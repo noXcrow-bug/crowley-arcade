@@ -55,23 +55,24 @@
   }
   .filters button.on{background:linear-gradient(180deg,#f0a24f,var(--accent-dk));color:#fff;border-color:#7d4410;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.3)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
-  .card{display:flex;flex-direction:column;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s ease, box-shadow .15s ease}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+  .card{aspect-ratio:1/1;display:flex;flex-direction:column;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s ease, box-shadow .15s ease}
   .card:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 30px rgba(0,0,0,.45)}
   .card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-  .art{height:150px;margin:14px 14px 0;border-radius:10px;display:grid;place-items:center;
+  .card.screw::before,.card.screw::after{width:7px;height:7px;top:6px;z-index:2}
+  .card.screw::before{left:6px}.card.screw::after{right:6px}
+  .art{flex:1;min-height:0;margin:16px 10px 0;border-radius:8px;position:relative;
     box-shadow:inset 0 2px 8px rgba(0,0,0,.45);border:1px solid rgba(0,0,0,.35);overflow:hidden}
-  .art svg{width:100%;height:100%}
-  .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
-  .card h2{font-size:22px;font-weight:800;color:#2c3238}
-  .meta{display:flex;gap:6px;flex-wrap:wrap}
-  .pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;background:rgba(47,53,60,.12);color:#3a4149;border:1px solid rgba(47,53,60,.2)}
-  .card p{font-size:15px;line-height:1.45;color:#3e454d;flex:1}
-  .play{
-    align-self:flex-start;margin-top:4px;font-weight:800;font-size:15px;letter-spacing:.04em;text-transform:uppercase;
-    padding:10px 20px;border-radius:9px;color:#fff;border:1px solid #7d4410;
-    background:linear-gradient(180deg,#f0a24f,var(--accent-dk));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.3)
-  }
+  .art svg{position:absolute;inset:0;width:100%;height:100%}
+  .go{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    color:#fff;font-size:13px;border:1px solid #7d4410;opacity:0;transform:scale(.8);transition:.15s;
+    background:linear-gradient(180deg,#f0a24f,var(--accent-dk));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.4)}
+  .card:hover .go,.card:focus-visible .go{opacity:1;transform:none}
+  @media (hover:none){.go{opacity:1;transform:none}}
+  .body{padding:8px 10px 10px;text-align:center}
+  .card h2{font-size:15px;font-weight:800;color:#2c3238;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pill{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(47,53,60,.12);color:#3a4149;border:1px solid rgba(47,53,60,.2)}
+  @media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
   footer{margin-top:34px;text-align:center;color:#b9c0c7;font-size:14px;line-height:1.6}
   footer b{color:#e8ebee}
   @media (max-width:520px){.wrap{padding:22px 12px 40px}header.metal{padding:28px 16px 22px}}
@@ -110,7 +111,7 @@ const games = [
    art:`<rect width="300" height="150" fill="#3b3f46"/><ellipse cx="150" cy="75" rx="125" ry="55" fill="none" stroke="#e8ebee" stroke-width="18"/><ellipse cx="150" cy="75" rx="125" ry="55" fill="none" stroke="#3b3f46" stroke-width="2" stroke-dasharray="10 10"/><rect x="60" y="112" width="34" height="16" rx="4" fill="#d9822b"/><text x="138" y="88" font-size="36" font-weight="900" fill="#f0a24f" font-family="Arial">+</text>`},
   {id:"decimal-depths", title:"Decimal Depths", grade:"Grade 5", skill:"Decimals", tags:["math"],
    blurb:"Pilot a submarine into the deep. Read depths, set your dive and steer by decimals.",
-   art:`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7fa8"/><stop offset="1" stop-color="#0b2236"/></linearGradient></defs><rect width="300" height="150" fill="url(#sea)"/><g fill="#f0a24f"><ellipse cx="150" cy="78" rx="52" ry="20"/><rect x="138" y="48" width="22" height="16" rx="4"/></g><circle cx="132" cy="78" r="6" fill="#bfe6f5"/><circle cx="154" cy="78" r="6" fill="#bfe6f5"/><g fill="#bfe6f5" opacity=".6"><circle cx="215" cy="60" r="4"/><circle cx="226" cy="44" r="3"/><circle cx="234" cy="30" r="2"/></g><text x="22" y="132" font-size="20" font-weight="800" fill="#bfe6f5" font-family="Arial">2.75 m</text>`},
+   art:`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7fa8"/><stop offset="1" stop-color="#0b2236"/></linearGradient></defs><rect width="300" height="150" fill="url(#sea)"/><g fill="#f0a24f"><ellipse cx="150" cy="78" rx="52" ry="20"/><rect x="138" y="48" width="22" height="16" rx="4"/></g><circle cx="132" cy="78" r="6" fill="#bfe6f5"/><circle cx="154" cy="78" r="6" fill="#bfe6f5"/><g fill="#bfe6f5" opacity=".6"><circle cx="215" cy="60" r="4"/><circle cx="226" cy="44" r="3"/><circle cx="234" cy="30" r="2"/></g><text x="96" y="132" font-size="20" font-weight="800" fill="#bfe6f5" font-family="Arial">2.75 m</text>`},
   {id:"frontier-fort", title:"Frontier Fort", grade:"Grade 5", skill:"Area, perimeter &amp; money", tags:["math"],
    blurb:"Build up a frontier fort, go fishing off the dock and get ready for the Harvest Festival. Area, perimeter and money do the building.",
    art:`<rect width="300" height="150" fill="#87b4d6"/><rect y="110" width="300" height="40" fill="#5c7a3a"/><g fill="#8a5a2b" stroke="#5e3b18" stroke-width="2"><rect x="70" y="60" width="160" height="52"/><rect x="60" y="40" width="26" height="72"/><rect x="214" y="40" width="26" height="72"/></g><g fill="#8a5a2b"><path d="M60 40l13-14 13 14z"/><path d="M214 40l13-14 13 14z"/></g><rect x="136" y="80" width="28" height="32" fill="#3d2610"/><path d="M150 22v20" stroke="#333" stroke-width="2"/><path d="M150 22h18l-6 5 6 5h-18z" fill="#d9822b"/>`},
@@ -131,13 +132,11 @@ const games = [
 const grid = document.getElementById("grid");
 function render(filter){
   grid.innerHTML = games.filter(g => filter==="all" || g.tags.includes(filter)).map(g => `
-    <a class="card metal" href="games/${g.id}.html" aria-label="Play ${g.title}">
-      <div class="art"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g.art}</svg></div>
+    <a class="card metal screw" href="games/${g.id}.html" aria-label="Play ${g.title}" title="${g.blurb.replace(/"/g,'&quot;')}">
+      <div class="art"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g.art}</svg><span class="go" aria-hidden="true">▶</span></div>
       <div class="body">
         <h2>${g.title}</h2>
-        <div class="meta"><span class="pill">${g.grade}</span><span class="pill">${g.skill}</span></div>
-        <p>${g.blurb}</p>
-        <span class="play">Play ▸</span>
+        <span class="pill">${g.grade}</span>
       </div>
     </a>`).join("");
 }
