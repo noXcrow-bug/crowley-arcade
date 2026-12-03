@@ -89,6 +89,7 @@
     <button class="on" data-f="all">All games</button>
     <button data-f="math">Math adventures</button>
     <button data-f="drive">Driving</button>
+    <button data-f="geo">Geography</button>
   </nav>
 
   <main class="grid" id="grid"></main>
@@ -116,6 +117,9 @@ const games = [
   {id:"sky-couriers", title:"Sky Couriers", grade:"Grade 5", skill:"Angles, time &amp; measurement", tags:["math"],
    blurb:"Fly deliveries across the sky. Angles, elapsed time, mass and capacity steer every run.",
    art:`<rect width="300" height="150" fill="#9fd0f0"/><g fill="#fff"><ellipse cx="60" cy="40" rx="34" ry="12"/><ellipse cx="240" cy="110" rx="40" ry="13"/><ellipse cx="200" cy="34" rx="22" ry="8"/></g><g transform="translate(150 78) rotate(-12)"><path d="M-50 0h80l20 -6-6 10h-94z" fill="#d9822b"/><path d="M-12 0l-14 -26h12l20 26z" fill="#a95f17"/><path d="M-12 4l-14 24h12l20 -24z" fill="#a95f17"/></g><rect x="96" y="104" width="22" height="18" fill="#c9a26b" stroke="#7a5a2b" stroke-width="2"/>`},
+  {id:"postcard-rover", title:"Postcard Rover", grade:"Grades 1–5", skill:"Geography of Canada", tags:["geo"],
+   blurb:"Drive a rover and a husky across Canada to match each postcard. Provinces, capitals and landforms, then a World Tour.",
+   art:`<rect width="300" height="150" fill="#17657a"/><path d="M40 60l40-22 50 6 0 70-50 14-40-18z" fill="#4fa37f"/><path d="M130 44l40-16 50 14 0 66-50 10-40-8z" fill="#5b8fd6"/><path d="M220 42l40 30-20 30-20 4z" fill="#e85f5c"/><rect x="196" y="92" width="64" height="44" rx="3" fill="#fff" stroke="#e2452f" stroke-width="3" stroke-dasharray="8 4"/><g transform="translate(108 96)"><rect x="-20" y="-14" width="40" height="16" rx="6" fill="#ffc93c" stroke="#11303a" stroke-width="2"/><circle cx="-11" cy="4" r="6" fill="#11303a"/><circle cx="12" cy="4" r="6" fill="#11303a"/><circle cx="-6" cy="-18" r="5" fill="#8d9aa3"/></g>`},
   {id:"gear-jammer", title:"Gear Jammer Truck School", grade:"All ages", skill:"Stick shift driving", tags:["drive"],
    blurb:"Learn to drive a big rig: clutch, gas, brake, shifting, safe turns and fuel stops.",
    art:`<rect width="300" height="150" fill="#c9b48a"/><rect y="112" width="300" height="38" fill="#4a4f56"/><path d="M0 131h300" stroke="#f0d36a" stroke-width="3" stroke-dasharray="18 14"/><rect x="60" y="56" width="130" height="50" fill="#e8ebee" stroke="#6b737c" stroke-width="2"/><path d="M190 70h40l22 20v16h-62z" fill="#d9822b"/><rect x="204" y="76" width="20" height="14" fill="#bfe6f5"/><g fill="#22262b"><circle cx="90" cy="110" r="11"/><circle cx="160" cy="110" r="11"/><circle cx="230" cy="110" r="11"/></g>`},
