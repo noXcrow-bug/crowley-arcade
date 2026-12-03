@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Gear Jammer Truck School</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -87,7 +87,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .bigact{position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:5;background:var(--amber);border:3px solid #111;border-radius:14px;padding:12px 22px;font:400 20px Bungee,sans-serif;box-shadow:0 6px 0 #111}
 .prog{position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:5;width:min(280px,70%);height:18px;border-radius:9px;background:rgba(0,0,0,.6);border:2px solid #fff;overflow:hidden}
 .prog div{height:100%;width:0;background:var(--amber)}
-.overlay{position:fixed;inset:0;z-index:10;background:rgba(10,12,14,.74);display:grid;place-items:center;overflow:auto;padding:16px}
+.overlay{touch-action:pan-y;position:fixed;inset:0;z-index:10;background:rgba(10,12,14,.74);display:grid;place-items:center;overflow:auto;padding:16px}
 .overlay[hidden],.panel[hidden],.bigact[hidden],.prog[hidden]{display:none}
 .card{width:min(860px,100%);border-radius:20px;padding:clamp(16px,3vw,28px);border:3px solid #5d6268;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 2px 0 #fff}
 .brand h1{margin:0;font:400 clamp(34px,6vw,52px)/1.05 Bungee,sans-serif;color:var(--red);text-shadow:0 2px 0 #fff,0 4px 0 rgba(0,0,0,.25)}
@@ -148,12 +148,70 @@ kbd{background:#16181b;color:#fff;border-radius:4px;padding:0 5px;font-family:in
  .pedal span{font-size:12px}
  #rangeBtn{min-height:34px;font-size:12px;padding:2px 8px}
 }
-@media(prefers-reduced-motion:reduce){.ghost,#rangeBtn.need{animation:none}.toast{animation:none}}
+
+/* ---- steering pad + gear pad ---- */
+#steerPad{width:100%;height:100%;min-height:0;display:grid;place-items:center;touch-action:none;position:relative}
+.gearpad{display:none;width:100%;height:100%;gap:6px;grid-template-rows:1fr .7fr 1fr;padding:6px;border-radius:14px;background:#2a2d31;border:2px solid #6b7076}
+.gp{border:2px solid #5d6268;border-radius:10px;background:#16181b;color:#e9ecef;font:400 18px/1 Bungee,sans-serif;min-height:40px;touch-action:none;padding:0}
+.gp.n{grid-column:1/-1;font-size:14px;color:#9aa1a8}
+.gp.on{background:var(--cyan);color:#111;border-color:#fff}
+.gp.gh{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,201,242,.45);animation:pulse 1s ease-in-out infinite}
+.gp.x{visibility:hidden}
+.gp small{display:block;font-size:10px;opacity:.75;margin-top:2px}
+#fsBtn{display:none}
+#rotHint{display:none}
+body.touch #fsBtn{display:block}
+body.touch #shifter{display:none}
+body.touch .gearpad{display:grid}
+body.touch #steerPad{background:linear-gradient(90deg,rgba(56,201,242,.18),transparent 22%,transparent 78%,rgba(56,201,242,.18)),#202326;border:2px solid #5d6268;border-radius:16px;cursor:ew-resize}
+body.touch #steerPad::before{content:"◀  slide to steer  ▶";position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:#8a9096;letter-spacing:.04em;pointer-events:none}
+body.touch #wheel{max-height:calc(100% - 14px)}
+body.touch #goal .gtx{display:none}
+body.touch #toasts{top:auto;bottom:70px;right:8px;max-width:80%}
+body.touch #coach{font-size:15px;padding:8px 12px;border-radius:14px;width:auto;max-width:94%}
+body.touch .vbtn{min-height:40px;padding:4px 10px;font-size:15px}
+body.touch .pedal span{font-size:12px}
+/* touch, upright phone */
+@media (orientation:portrait){
+ body.touch #rotHint{display:block}
+ body.touch #hud{height:auto;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto 92px 190px;grid-template-areas:"g g" "w w" "s p";gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+ body.touch .gauges{height:88px;grid-template-columns:104px 1fr;padding:6px 8px}
+ body.touch .dig{gap:4px;align-content:center}
+ body.touch #spd{font-size:26px}
+ body.touch #engBtn{min-height:36px;font-size:14px;padding:4px 8px}
+ body.touch .wbox{grid-template-rows:none;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
+ body.touch .sigs{flex-direction:column;gap:6px;justify-content:center}
+ body.touch .sigb{width:56px;height:40px}
+ body.touch #rangeBtn{min-height:34px}
+}
+/* touch, sideways phone: cockpit layout around the road */
+@media (orientation:landscape) and (max-height:600px){
+ body.touch #app{grid-template-columns:minmax(0,26%) minmax(0,1fr) minmax(0,30%);grid-template-rows:auto minmax(0,1fr) minmax(0,54%);grid-template-areas:"w g p" "w v p" "s v p";background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,rgba(0,0,0,.05) 1px 2px,rgba(255,255,255,0) 2px 4px),linear-gradient(180deg,#eef0f2 0%,#c6cacf 46%,#aeb3b9 56%,#d6d9dc 100%)}
+ body.touch #hud{display:contents}
+ body.touch #view{grid-area:v}
+ body.touch .gauges{height:70px;grid-template-columns:96px 1fr;border-radius:0;border-width:0 0 3px;padding:4px 8px}
+ body.touch .dig{grid-template-columns:auto auto;column-gap:8px;gap:2px}
+ body.touch #spd{font-size:24px}
+ body.touch .sp small{display:none}
+ body.touch #gear{font-size:18px;min-width:38px;padding:2px 6px}
+ body.touch #engBtn{min-height:34px;font-size:13px;padding:4px 8px}
+ body.touch .wbox{padding:8px 6px 4px 8px;grid-template-rows:minmax(0,1fr) auto}
+ body.touch .sbox{padding:4px 6px 8px 8px;gap:4px}
+ body.touch .gp{min-height:0;font-size:16px}
+ body.touch .gp small{font-size:9px}
+ body.touch .gearpad{gap:4px;padding:4px}
+ body.touch #rangeBtn{min-height:30px;font-size:12px;padding:2px 10px}
+ body.touch .pedals{padding:8px;gap:6px}
+ body.touch .sigb{width:52px;height:34px}
+ body.touch #goal{display:none}
+ body.touch #topbar{gap:4px;left:6px;top:6px}
+}
+@media(prefers-reduced-motion:reduce){.gp.gh,.ghost,#rangeBtn.need{animation:none}.toast{animation:none}}
 </style></head><body>
 <div id="app">
  <div id="view">
   <canvas id="cv"></canvas>
-  <div id="topbar"><button class="vbtn metal" id="menuBtn">Menu</button><button class="vbtn metal" id="muteBtn">Sound on</button></div>
+  <div id="topbar"><button class="vbtn metal" id="menuBtn">Menu</button><button class="vbtn metal" id="muteBtn">Sound on</button><button class="vbtn metal" id="fsBtn">Full screen</button></div>
   <div id="goal"></div>
   <div id="toasts"></div>
   <div id="coach"></div>
@@ -169,7 +227,7 @@ kbd{background:#16181b;color:#fff;border-radius:4px;padding:0 5px;font-family:in
  </div>
  <div id="hud" class="metal">
   <div class="wbox">
-   <svg id="wheel" viewBox="-100 -100 200 200" aria-label="Steering wheel. Tap the middle to honk.">
+   <div id="steerPad"><svg id="wheel" viewBox="-100 -100 200 200" aria-label="Steering wheel. Tap the middle to honk.">
     <defs><radialGradient id="hub" cx=".4" cy=".35"><stop offset="0" stop-color="#f4f5f6"/><stop offset="1" stop-color="#8d9399"/></radialGradient>
     <linearGradient id="spk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55595f"/><stop offset="1" stop-color="#25282c"/></linearGradient></defs>
     <g id="wheelG">
@@ -181,7 +239,7 @@ kbd{background:#16181b;color:#fff;border-radius:4px;padding:0 5px;font-family:in
      <text y="9" text-anchor="middle" font-family="Bungee" font-size="24" fill="#c8341f">GJ</text>
      <rect x="-6" y="-97" width="12" height="18" rx="2" fill="#c8341f"/>
     </g>
-   </svg>
+   </svg></div>
    <div class="sigs"><button class="sigb" id="sigL" aria-label="Left turn signal"><svg viewBox="0 0 24 24"><polygon points="3,12 13,3 13,8 21,8 21,16 13,16 13,21"/></svg></button><button class="sigb" id="sigR" aria-label="Right turn signal"><svg viewBox="0 0 24 24"><polygon points="21,12 11,3 11,8 3,8 3,16 11,16 11,21"/></svg></button></div>
   </div>
   <div class="gauges">
@@ -194,7 +252,7 @@ kbd{background:#16181b;color:#fff;border-radius:4px;padding:0 5px;font-family:in
    </div>
   </div>
   <div class="sbox">
-   <svg id="shifter" viewBox="0 0 120 160" aria-label="Gear shifter"></svg>
+   <svg id="shifter" viewBox="0 0 120 160" aria-label="Gear shifter"></svg><div class="gearpad" id="gearpad"></div>
    <button id="rangeBtn" hidden>RANGE LO</button>
   </div>
   <div class="pedals">
@@ -213,6 +271,8 @@ kbd{background:#16181b;color:#fff;border-radius:4px;padding:0 5px;font-family:in
   <label class="tog"><input type="checkbox" id="optAuto"> Auto-clutch helper</label>
   <label class="tog"><input type="checkbox" id="optCoach"> Coach tips and ghost shifter</label>
  </div>
+ <div class="opts"><span class="tog">Controls:</span><div class="chips ctlc" id="ctlChips"><button class="chip" data-c="auto">Auto</button><button class="chip" data-c="touch">Touch screen</button><button class="chip" data-c="keys">Keyboard / mouse / controller</button></div></div>
+ <p class="note" id="rotHint">Tip: turn your phone sideways for the biggest road view.</p>
  <div class="row" style="margin-top:4px"><button class="btn" id="resumeBtn" hidden>Resume drive</button></div>
  <div id="chapters"></div>
  <div class="free"><h3>Free Drive</h3><div class="chips" id="freeChips"></div><button class="btn" id="freeGo">Drive around town</button><p class="note" style="color:#cfd3d7">Traffic, gas station, gravel pit and job site. Earn trucks by finishing their first lesson.</p></div>
@@ -220,7 +280,7 @@ kbd{background:#16181b;color:#fff;border-radius:4px;padding:0 5px;font-family:in
   <div class="ctl">
    <div><h4>Keyboard</h4><p><kbd>W</kbd>/<kbd>↑</kbd> gas (hold <kbd>Shift</kbd> for full), <kbd>S</kbd>/<kbd>↓</kbd> brake, <kbd>Space</kbd> clutch, <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> steer, <kbd>1</kbd>–<kbd>6</kbd> gears, <kbd>R</kbd> reverse, <kbd>N</kbd> neutral, <kbd>T</kbd> range switch (semis), <kbd>Q</kbd>/<kbd>E</kbd> signals, <kbd>Enter</kbd> engine, <kbd>H</kbd> horn, <kbd>U</kbd> dump, <kbd>Esc</kbd> menu, <kbd>M</kbd> sound.</p></div>
    <div><h4>Controller</h4><p>RT gas, LT brake, LB clutch, left stick steers. Right stick moves the shifter (or Y up / X down, B neutral). RB range switch, D-pad signals, A engine, left stick click horn, Back dump, Start menu.</p></div>
-   <div><h4>Touch or mouse</h4><p>Drag the wheel; tap its middle to honk. Press the pedals (lower = harder). Slide up off the clutch to let it out slowly. Drag the shifter knob or tap a gear number. Tap the arrows to signal.</p></div>
+   <div><h4>Touch screen</h4><p>Slide your thumb left or right on the steering pad (it springs back to straight when you let go). Tap a gear button to shift. Press the pedals (lower = harder); lift off the clutch and it lets out slowly. Tap the middle of the wheel to honk.</p></div><div><h4>Mouse</h4><p>Drag the wheel; tap its middle to honk. Press the pedals (lower = harder). Slide up off the clutch to let it out slowly. Drag the shifter knob or tap a gear number. Tap the arrows to signal.</p></div>
   </div>
   <p class="note">Every drive starts with the engine off. A manual truck needs the clutch pushed in to start, stop and shift. Semis have 10 gears: the shifter has 5 slots and the RANGE switch picks low (1–5) or high (6–10).</p>
  </details>
@@ -244,6 +304,7 @@ const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const near=v=>G.reduce((b,g)=>Math.abs(g-v)<Math.abs(b-v)?g:b,G[0]);
 const inR=(r,x,y)=>x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h;
+const cap=(el,e)=>{try{el.setPointerCapture(e.pointerId)}catch(err){}};
 const towards=(c,t,rate,dt)=>c<t?Math.min(t,c+rate*dt):Math.max(t,c-rate*dt);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -404,16 +465,30 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 
-const wh=$('#wheel');let wHeld=false,wLast=0,wMoved=0,wHub=false;
+const wh=$('#wheel'),sp=$('#steerPad');let wHeld=false,wLast=0,wMoved=0,wHub=false,sx0=0,st0=0,spring=false;
 const wAng=e=>{const r=wh.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
-wh.addEventListener('pointerdown',e=>{wh.setPointerCapture(e.pointerId);wHeld=true;wLast=wAng(e);wMoved=0;const r=wh.getBoundingClientRect();wHub=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))<Math.min(r.width,r.height)*.18;e.preventDefault()});
-wh.addEventListener('pointermove',e=>{if(!wHeld)return;const a=wAng(e),d=wrap(a-wLast);wMoved+=Math.abs(d);if(!wHub||wMoved>.2)S.steer=clamp(S.steer+d*180/Math.PI/WDEG,-1,1);wLast=a});
-const wUp=()=>{if(wHeld&&wHub&&wMoved<.2&&playing)sfx('horn');wHeld=false};wh.addEventListener('pointerup',wUp);wh.addEventListener('pointercancel',wUp);
+sp.addEventListener('pointerdown',e=>{cap(sp,e);wHeld=true;spring=false;wLast=wAng(e);wMoved=0;sx0=e.clientX;st0=S.steer;const r=wh.getBoundingClientRect();wHub=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))<Math.min(r.width,r.height)*.18;e.preventDefault()});
+sp.addEventListener('pointermove',e=>{if(!wHeld)return;
+ if(TOUCH){const dx=e.clientX-sx0;wMoved=Math.abs(dx)/40;if(!wHub||Math.abs(dx)>8)S.steer=clamp(st0+dx/Math.max(80,sp.getBoundingClientRect().width*.32),-1,1);return}
+ const a=wAng(e),d=wrap(a-wLast);wMoved+=Math.abs(d);if(!wHub||wMoved>.2)S.steer=clamp(S.steer+d*180/Math.PI/WDEG,-1,1);wLast=a});
+const wUp=()=>{if(wHeld&&wHub&&wMoved<.2&&playing)sfx('horn');if(wHeld&&TOUCH)spring=true;wHeld=false};sp.addEventListener('pointerup',wUp);sp.addEventListener('pointercancel',wUp);
+// gear pad (touch)
+$('#gearpad').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-g]');if(!b)return;e.preventDefault();shiftSlot(b.dataset.g)});
+// touch detection + zoom blocking
+let TOUCH=false,sawTouch=false;
+function applyCtl(){const m=DATA.ctl||'auto';TOUCH=m==='touch'||(m==='auto'&&(sawTouch||matchMedia('(pointer:coarse)').matches));document.body.classList.toggle('touch',TOUCH);document.querySelectorAll('#ctlChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.c===m))}
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!sawTouch){sawTouch=true;applyCtl()}},true);
+$('#ctlChips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;DATA.ctl=b.dataset.c;save();applyCtl()};
+['gesturestart','gesturechange','gestureend','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+$('#fsBtn').onclick=()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
+ if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+ try{const p=f&&f.call(d);if(p&&p.catch)p.catch(()=>{toast('Full screen is not allowed here. Try opening the game in your browser.','bad');$('#fsBtn').style.display='none'});else if(!f){toast('Full screen is not available on this device.','bad');$('#fsBtn').style.display='none'}}catch(err){$('#fsBtn').style.display='none'}};
 
 document.querySelectorAll('.pedal').forEach(el=>{
  const k=el.dataset.k;let y0=0;
  const pos=e=>{const r=el.getBoundingClientRect();return clamp(.35+(e.clientY-r.top)/r.height*.9,.35,1)};
- el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);el._h=true;e.preventDefault();if(k==='c'){touch.cHeld=true;touch.c=1;y0=e.clientY}else touch[k]=pos(e)});
+ el.addEventListener('pointerdown',e=>{cap(el,e);el._h=true;e.preventDefault();if(k==='c'){touch.cHeld=true;touch.c=1;y0=e.clientY}else touch[k]=pos(e)});
  el.addEventListener('pointermove',e=>{if(!el._h)return;if(k==='c'){const r=el.getBoundingClientRect();touch.c=clamp(1-(y0-e.clientY)/(r.height*.8),0,1)}else touch[k]=pos(e)});
  const up=()=>{el._h=false;if(k==='c')touch.cHeld=false;else touch[k]=0};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
@@ -434,10 +509,13 @@ function buildShifter(){
  <circle id="ghost" class="ghost" r="18" fill="none" stroke="#38c9f2" stroke-width="4" stroke-dasharray="6 4" cx="60" cy="80" visibility="hidden"/>
  <g id="knobG"><circle r="15" fill="url(#knob)" stroke="#000" stroke-width="1.5"/><text id="knobT" y="5" text-anchor="middle" font-family="Bungee" font-size="12" fill="#fff">N</text></g>`;
  E.knob=$('#knobG');E.knobT=$('#knobT');E.ghost=$('#ghost');
+ const gp=$('#gearpad'),lab=g=>T.range&&g!=='R'?`${g}<small>or ${+g+5}</small>`:g;gp.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+ gp.innerHTML=T.layout.map(c=>c[0]?`<button class="gp" data-g="${c[0]}">${lab(c[0])}</button>`:'<span class="gp x"></span>').join('')+'<button class="gp n" data-g="N">NEUTRAL</button>'+T.layout.map(c=>c[1]?`<button class="gp" data-g="${c[1]}">${lab(c[1])}</button>`:'<span class="gp x"></span>').join('');
+ E.gp=[...gp.querySelectorAll('[data-g]')];
 }
 function svgPt(e){const r=sh.getBoundingClientRect(),s=Math.min(r.width/120,r.height/160),ox=(r.width-120*s)/2,oy=(r.height-160*s)/2;return[(e.clientX-r.left-ox)/s,(e.clientY-r.top-oy)/s]}
 function constrain(p){let x=clamp(p[0],COLS[0],COLS[COLS.length-1]),y=clamp(p[1],30,130);if(Math.abs(y-80)<10)return[x,80];const ci=COLS.reduce((b,c,i)=>Math.abs(c-x)<Math.abs(COLS[b]-x)?i:b,0),col=T.layout[ci];if(y<80&&!col[0]||y>80&&!col[1])return[COLS[ci],80];return[COLS[ci],y]}
-sh.addEventListener('pointerdown',e=>{sh.setPointerCapture(e.pointerId);shDrag=constrain(svgPt(e));e.preventDefault()});
+sh.addEventListener('pointerdown',e=>{cap(sh,e);shDrag=constrain(svgPt(e));e.preventDefault()});
 sh.addEventListener('pointermove',e=>{if(shDrag)shDrag=constrain(svgPt(e))});
 sh.addEventListener('pointerup',()=>{if(!shDrag)return;const[x,y]=shDrag;shDrag=null;let g='N';if(y<55||y>105){const ci=COLS.reduce((b,c,i)=>Math.abs(c-x)<Math.abs(COLS[b]-x)?i:b,0);g=T.layout[ci][y<55?0:1]||'N'}shiftSlot(g)});
 sh.addEventListener('pointercancel',()=>{shDrag=null});
@@ -464,8 +542,8 @@ function inputs(dt){
  pad.c=towards(pad.c,pad.clT||0,(pad.clT||0)>pad.c?8:1.4,dt);
  throttle=Math.max(inp.kg,touch.g,pad.gas||0);brake=Math.max(inp.kb,touch.b,pad.brake||0);clutch=Math.max(inp.kc,touch.c,pad.c);
  const dir=((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0);
- if(wHeld){}else if(pad.steer)S.steer=pad.steer;else if(dir)S.steer=clamp(S.steer+dir*1.7*dt,-1,1);
- else{const r=(1+Math.abs(S.v)*.12)*dt;S.steer=Math.abs(S.steer)<r?0:S.steer-Math.sign(S.steer)*r}
+ if(wHeld){}else if(pad.steer){spring=false;S.steer=pad.steer}else if(dir){spring=false;S.steer=clamp(S.steer+dir*1.7*dt,-1,1)}
+ else{const r=(spring?3.5:1+Math.abs(S.v)*.12)*dt;if(Math.abs(S.steer)<r)spring=false;S.steer=Math.abs(S.steer)<r?0:S.steer-Math.sign(S.steer)*r}
 }
 
 // ---------- geometry ----------
@@ -892,6 +970,7 @@ function hud(now){
  const gg=playing?ghostGear():null;let needR=false;
  if(gg){const gp=GATES[slotOf(gg)];if(gp){E.ghost.setAttribute('cx',gp[0]);E.ghost.setAttribute('cy',gp[1]);E.ghost.setAttribute('visibility','visible')}if(T.range&&(+gg>5)!==S.hi)needR=true}else E.ghost.setAttribute('visibility','hidden');
  E.range.classList.toggle('need',needR);
+ const cs=slotOf(S.gear),gs=gg?slotOf(gg):null;for(const b of E.gp){b.classList.toggle('on',b.dataset.g===cs);b.classList.toggle('gh',b.dataset.g===gs&&gs!==cs)}
  const blink=Math.floor(now/400)%2===0;
  E.sigL.classList.toggle('on',S.sig<0&&blink);E.sigR.classList.toggle('on',S.sig>0&&blink);
  if(S.sig&&blink!==lastBlink&&playing)sfx('tick');lastBlink=blink;
@@ -952,7 +1031,7 @@ $('#rMenu').onclick=()=>{$('#result').hidden=true;openMenu()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)openMenu()});
 
 // ---------- loop ----------
-mode='lesson';li=0;reset();S.started=false;fit();buildMenu();
+mode='lesson';li=0;reset();S.started=false;applyCtl();fit();buildMenu();
 let last=performance.now();
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
