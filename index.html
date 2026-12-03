@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crowley Arcade</title>
+<meta name="description" content="Free browser games by Noah Crowley. No accounts, no downloads, just click and play.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23585f68'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23f2f4f6' font-family='Arial' font-weight='bold'>CA</text></svg>">
+<style>
+  :root{
+    --ink:#1b1f24; --ink-soft:#4a525c; --steel-hi:#f3f5f7; --steel-mid:#c9ced4; --steel-lo:#8d949c;
+    --edge:#6b737c; --accent:#d9822b; --accent-dk:#a95f17;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:#2b3036}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    color:var(--ink); min-height:100vh;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, rgba(0,0,0,.035) 1px 2px, transparent 2px 4px),
+      linear-gradient(180deg,#2a2f35 0%,#3b4148 45%,#2b3036 100%);
+    
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:40px 20px 60px}
+  /* brushed metal plate */
+  .metal{
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 1px, rgba(0,0,0,.05) 1px 2px, rgba(255,255,255,0) 2px 3px),
+      linear-gradient(180deg,var(--steel-hi) 0%,var(--steel-mid) 55%,#b4bac1 100%);
+    border:1px solid var(--edge);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 0 rgba(0,0,0,.12), 0 10px 24px rgba(0,0,0,.35);
+    border-radius:14px; position:relative;
+  }
+  .screw::before,.screw::after{
+    content:"";position:absolute;width:10px;height:10px;border-radius:50%;top:10px;
+    background:radial-gradient(circle at 35% 35%,#fff,#9aa1a9 60%,#5d646c);
+    box-shadow:0 1px 1px rgba(0,0,0,.4);
+  }
+  .screw::before{left:10px}.screw::after{right:10px}
+  header.metal{padding:34px 28px 28px;text-align:center;margin-bottom:28px}
+  h1{
+    font-size:clamp(34px,6vw,58px);letter-spacing:.06em;text-transform:uppercase;font-weight:900;
+    color:#3c434b;text-shadow:0 1px 0 #fff, 0 -1px 0 rgba(0,0,0,.25);
+  }
+  h1 span{color:var(--accent);text-shadow:0 1px 0 #ffe3c4, 0 -1px 0 rgba(0,0,0,.3)}
+  .tag{margin-top:8px;color:var(--ink-soft);font-size:17px}
+  .chips{margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .chip{font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;background:#2f353c;color:#e8ebee;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+  .filters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 22px}
+  .filters button{
+    font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px;cursor:pointer;color:#2f353c;
+    border:1px solid var(--edge);
+    background:linear-gradient(180deg,#eef1f4,#bfc5cc);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.3);
+  }
+  .filters button.on{background:linear-gradient(180deg,#f0a24f,var(--accent-dk));color:#fff;border-color:#7d4410;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.3)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+  .card{display:flex;flex-direction:column;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s ease, box-shadow .15s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 30px rgba(0,0,0,.45)}
+  .card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .art{height:150px;margin:14px 14px 0;border-radius:10px;display:grid;place-items:center;
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.45);border:1px solid rgba(0,0,0,.35);overflow:hidden}
+  .art svg{width:100%;height:100%}
+  .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card h2{font-size:22px;font-weight:800;color:#2c3238}
+  .meta{display:flex;gap:6px;flex-wrap:wrap}
+  .pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;background:rgba(47,53,60,.12);color:#3a4149;border:1px solid rgba(47,53,60,.2)}
+  .card p{font-size:15px;line-height:1.45;color:#3e454d;flex:1}
+  .play{
+    align-self:flex-start;margin-top:4px;font-weight:800;font-size:15px;letter-spacing:.04em;text-transform:uppercase;
+    padding:10px 20px;border-radius:9px;color:#fff;border:1px solid #7d4410;
+    background:linear-gradient(180deg,#f0a24f,var(--accent-dk));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.3)
+  }
+  footer{margin-top:34px;text-align:center;color:#b9c0c7;font-size:14px;line-height:1.6}
+  footer b{color:#e8ebee}
+  @media (max-width:520px){.wrap{padding:22px 12px 40px}header.metal{padding:28px 16px 22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="metal screw">
+    <h1>Crowley <span>Arcade</span></h1>
+    <p class="tag">Free games in your browser. No accounts, no downloads, just click and play.</p>
+    <div class="chips"><span class="chip">Best on a computer</span><span class="chip">Progress saves on this device</span><span class="chip">Testing build</span></div>
+  </header>
+
+  <nav class="filters" aria-label="Filter games">
+    <button class="on" data-f="all">All games</button>
+    <button data-f="math">Math adventures</button>
+    <button data-f="drive">Driving</button>
+  </nav>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    Made by <b>Noah Crowley</b> in Windsor, Ontario.<br>
+    Found a bug or have an idea? Tell Noah what game, what happened, and what you clicked.
+  </footer>
+</div>
+
+<script>
+const games = [
+  {id:"times-trails", title:"Times Trails", grade:"Grade 3", skill:"Multiplication", tags:["math"],
+   blurb:"Pick your hero and work your way through maze trails where times tables open the path.",
+   art:`<rect width="300" height="150" fill="#2f5d3a"/><g stroke="#cfe8b8" stroke-width="10" fill="none" stroke-linecap="square"><path d="M20 30H120V70H60V120H200V40H280"/><path d="M240 120H280"/></g><circle cx="20" cy="30" r="9" fill="#f0a24f"/><text x="226" y="105" font-size="30" font-weight="900" fill="#fff" font-family="Arial">×</text>`},
+  {id:"sum-speedway", title:"Sum Speedway", grade:"Grade 3", skill:"Addition", tags:["math","drive"],
+   blurb:"Race the track and power up your car with quick addition. Faster sums, faster laps.",
+   art:`<rect width="300" height="150" fill="#3b3f46"/><ellipse cx="150" cy="75" rx="125" ry="55" fill="none" stroke="#e8ebee" stroke-width="18"/><ellipse cx="150" cy="75" rx="125" ry="55" fill="none" stroke="#3b3f46" stroke-width="2" stroke-dasharray="10 10"/><rect x="60" y="112" width="34" height="16" rx="4" fill="#d9822b"/><text x="138" y="88" font-size="36" font-weight="900" fill="#f0a24f" font-family="Arial">+</text>`},
+  {id:"decimal-depths", title:"Decimal Depths", grade:"Grade 5", skill:"Decimals", tags:["math"],
+   blurb:"Pilot a submarine into the deep. Read depths, set your dive and steer by decimals.",
+   art:`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7fa8"/><stop offset="1" stop-color="#0b2236"/></linearGradient></defs><rect width="300" height="150" fill="url(#sea)"/><g fill="#f0a24f"><ellipse cx="150" cy="78" rx="52" ry="20"/><rect x="138" y="48" width="22" height="16" rx="4"/></g><circle cx="132" cy="78" r="6" fill="#bfe6f5"/><circle cx="154" cy="78" r="6" fill="#bfe6f5"/><g fill="#bfe6f5" opacity=".6"><circle cx="215" cy="60" r="4"/><circle cx="226" cy="44" r="3"/><circle cx="234" cy="30" r="2"/></g><text x="22" y="132" font-size="20" font-weight="800" fill="#bfe6f5" font-family="Arial">2.75 m</text>`},
+  {id:"frontier-fort", title:"Frontier Fort", grade:"Grade 5", skill:"Area, perimeter &amp; money", tags:["math"],
+   blurb:"Build up a frontier fort, go fishing off the dock and get ready for the Harvest Festival. Area, perimeter and money do the building.",
+   art:`<rect width="300" height="150" fill="#87b4d6"/><rect y="110" width="300" height="40" fill="#5c7a3a"/><g fill="#8a5a2b" stroke="#5e3b18" stroke-width="2"><rect x="70" y="60" width="160" height="52"/><rect x="60" y="40" width="26" height="72"/><rect x="214" y="40" width="26" height="72"/></g><g fill="#8a5a2b"><path d="M60 40l13-14 13 14z"/><path d="M214 40l13-14 13 14z"/></g><rect x="136" y="80" width="28" height="32" fill="#3d2610"/><path d="M150 22v20" stroke="#333" stroke-width="2"/><path d="M150 22h18l-6 5 6 5h-18z" fill="#d9822b"/>`},
+  {id:"sky-couriers", title:"Sky Couriers", grade:"Grade 5", skill:"Angles, time &amp; measurement", tags:["math"],
+   blurb:"Fly deliveries across the sky. Angles, elapsed time, mass and capacity steer every run.",
+   art:`<rect width="300" height="150" fill="#9fd0f0"/><g fill="#fff"><ellipse cx="60" cy="40" rx="34" ry="12"/><ellipse cx="240" cy="110" rx="40" ry="13"/><ellipse cx="200" cy="34" rx="22" ry="8"/></g><g transform="translate(150 78) rotate(-12)"><path d="M-50 0h80l20 -6-6 10h-94z" fill="#d9822b"/><path d="M-12 0l-14 -26h12l20 26z" fill="#a95f17"/><path d="M-12 4l-14 24h12l20 -24z" fill="#a95f17"/></g><rect x="96" y="104" width="22" height="18" fill="#c9a26b" stroke="#7a5a2b" stroke-width="2"/>`},
+  {id:"gear-jammer", title:"Gear Jammer Truck School", grade:"All ages", skill:"Stick shift driving", tags:["drive"],
+   blurb:"Learn to drive a big rig: clutch, gas, brake, shifting, safe turns and fuel stops.",
+   art:`<rect width="300" height="150" fill="#c9b48a"/><rect y="112" width="300" height="38" fill="#4a4f56"/><path d="M0 131h300" stroke="#f0d36a" stroke-width="3" stroke-dasharray="18 14"/><rect x="60" y="56" width="130" height="50" fill="#e8ebee" stroke="#6b737c" stroke-width="2"/><path d="M190 70h40l22 20v16h-62z" fill="#d9822b"/><rect x="204" y="76" width="20" height="14" fill="#bfe6f5"/><g fill="#22262b"><circle cx="90" cy="110" r="11"/><circle cx="160" cy="110" r="11"/><circle cx="230" cy="110" r="11"/></g>`}
+];
+
+const grid = document.getElementById("grid");
+function render(filter){
+  grid.innerHTML = games.filter(g => filter==="all" || g.tags.includes(filter)).map(g => `
+    <a class="card metal" href="games/${g.id}.html" aria-label="Play ${g.title}">
+      <div class="art"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g.art}</svg></div>
+      <div class="body">
+        <h2>${g.title}</h2>
+        <div class="meta"><span class="pill">${g.grade}</span><span class="pill">${g.skill}</span></div>
+        <p>${g.blurb}</p>
+        <span class="play">Play ▸</span>
+      </div>
+    </a>`).join("");
+}
+document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".filters button").forEach(x => x.classList.toggle("on", x===b));
+  render(b.dataset.f);
+}));
+render("all");
+</script>
+</body>
+</html>
