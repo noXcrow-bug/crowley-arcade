@@ -69,6 +69,7 @@ p{margin:0}
   <div id="tStage"></div>
   <div class="menu">
     <button class="btn pink big" data-go="map">Film scenes</button>
+    <button class="btn mint" data-go="props">Prop Room</button>
     <button class="btn mint" data-go="studio">Studio Mode</button>
     <button class="btn" data-go="reel">Blooper Reel</button>
     <button class="btn" data-go="shop">Wardrobe</button>
@@ -144,6 +145,7 @@ p{margin:0}
 </style>
 <section class="view" id="v-map">
   <div class="maphead"><div><div class="kick">Five studios · thirty scenes</div><h2>Pick a scene</h2><div class="bar"><i id="mapBar"></i></div><p class="kick" id="mapCount"></p></div><button class="btn ghost sm" data-go="title">Back to the lobby</button></div>
+  <button class="bonus panel" data-go="props"><span class="mini" id="bonusAv"></span><span><span class="kick">Bonus zone</span><h3>Prop Room</h3><span>Match punctuation pictures to their names and their jobs.</span></span></button>
   <div class="worlds" id="worlds"></div>
   <div class="grown"><button class="lnk" id="unlockAll">Grown-ups: unlock every scene</button><button class="lnk" id="resetAll">Grown-ups: start over</button></div>
 </section>
@@ -254,6 +256,51 @@ textarea{width:100%;font:700 18px/1.5 'Zen Maru Gothic',sans-serif;border:3px so
   <h2 class="sh">Blooper Reel</h2>
   <p class="sub">Every funny mistake you find gets saved here. Finding bloopers is part of the job, so go ahead and try wrong answers on purpose.</p>
   <div class="reel" id="reel"></div>
+</section>
+
+<style>
+.bonus{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 18px;margin-bottom:20px;background:#fff3b0;color:#3a2140;line-height:1.35}
+.bonus .mini{width:58px;flex:none}.bonus h3{font-size:22px}.bonus .kick{color:#8a5a2b}
+.shelves{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px;margin:6px 0 20px}
+.shelf{padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:130px}
+.shelf .syms{font-family:'Mochiy Pop One';font-size:26px;letter-spacing:.18em;line-height:1.2}
+.shelf .kind{font-size:14px;font-weight:700;color:var(--soft)}
+.shelf.done{background:#c9f5e8;color:#1f5c4c;border-color:#1f8f72}.shelf.done .kind{color:#1f5c4c}
+.shelf:disabled{opacity:.45;cursor:not-allowed}
+.prompt{display:flex;gap:12px;align-items:center;padding:10px 16px;margin-bottom:16px;font-weight:700}
+.prompt .mini{width:60px;flex:none}
+.colh{font-size:13px;font-weight:900;color:var(--soft);text-align:center}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,3vw,24px)}
+.col{display:grid;gap:10px;align-content:start}
+.mc{position:relative;border:3px solid var(--line);border-radius:14px;background:var(--paper);padding:10px 12px;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;line-height:1.3;box-shadow:3px 3px 0 var(--line);transition:transform .1s}
+.mc.sym{font-family:'Mochiy Pop One';font-weight:400;font-size:clamp(40px,7vw,58px);line-height:1;min-height:88px;background-image:radial-gradient(circle at 14px 14px,var(--bg) 5px,transparent 6px)}
+.mc.name{font-family:'Mochiy Pop One';font-weight:400;font-size:clamp(16px,2.4vw,20px)}
+.mc.desc{font-size:clamp(14px,2vw,16px);text-align:left;justify-content:flex-start}
+.mc.sel{background:#fff3b0;color:#3a2140;transform:translateY(-4px);border-color:var(--D)}
+.mc.ok{background:var(--pc);color:#2b1d2e;border-color:var(--D);box-shadow:none;cursor:default}
+.mc.ok::after{content:attr(data-n);position:absolute;top:-11px;right:-9px;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--D);font:400 13px/22px 'Mochiy Pop One';text-align:center;color:#2b1d2e}
+.mc.no{animation:shake .12s 4;border-color:var(--pink)}
+.tipline{min-height:52px;margin-top:16px;padding:10px 14px;border-radius:12px;font-weight:700;text-align:center}
+.tipline.good{background:color-mix(in srgb,var(--mint) 16%,var(--paper));border:3px solid var(--mint)}
+.tipline.try{background:color-mix(in srgb,var(--pink) 12%,var(--paper));border:3px solid var(--pink)}
+.cat{display:grid;gap:8px;margin-bottom:16px}
+.cat div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;border-bottom:2px dotted var(--line);padding-bottom:8px}
+.cat b{font-family:'Mochiy Pop One';font-weight:400;font-size:30px;text-align:center}
+.cat span{font-weight:700;line-height:1.35}.cat i{font-style:normal;font-family:'Mochiy Pop One';display:block}
+</style>
+<section class="view" id="v-props">
+  <div id="pHome">
+    <h2 class="sh">Prop Room</h2>
+    <p class="sub">Momo's prop closet is a mess! Every punctuation mark is a prop. Match each prop to its name tag and to the job it does in a sentence.</p>
+    <div class="shelves" id="pShelves"></div>
+    <div class="row"><button class="btn mint" id="pCat">Prop catalogue</button><button class="btn ghost" data-go="map">Film scenes</button></div>
+  </div>
+  <div id="pPlay" hidden>
+    <div class="lvtop"><button class="btn ghost sm" id="pBack">Shelves</button><div class="mid"><div class="kick" id="pKick"></div><h2 id="pTitle"></h2></div></div>
+    <div class="prompt panel"><div class="mini"><div class="chr" id="pMomo" data-x="n"></div></div><p id="pSay"></p></div>
+    <div class="match"><div class="col" id="pA"></div><div class="col" id="pB"></div></div>
+    <p class="tipline" id="pTip">Tap a card on one side, then its match on the other side.</p>
+  </div>
 </section>
 
 <style>
@@ -503,7 +550,7 @@ const ALL=W.flatMap(w=>w.lv.map(l=>(l.w=w,l)));
 
 /* ---------- STATE ---------- */
 const KEY='pawstudio.v1';
-const fresh=()=>({coins:0,done:{},reel:[],own:['beret'],sets:['studio','park','home'],equip:{momo:'beret'},seen:{},mute:false,all:false,studio:{cast:['momo','kuma'],set:'studio',text:''}});
+const fresh=()=>({coins:0,done:{},reel:[],own:['beret'],sets:['studio','park','home'],equip:{momo:'beret'},seen:{},props:{},mute:false,all:false,studio:{cast:['momo','kuma'],set:'studio',text:''}});
 let S=fresh();
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S=Object.assign(S,j)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -558,6 +605,7 @@ const idx=l=>ALL.indexOf(l);
 const unlocked=l=>S.all||idx(l)===0||S.done[l.id]||S.done[ALL[idx(l)-1].id];
 R.map=()=>{
  const d=ALL.filter(l=>S.done[l.id]).length;
+ $('#bonusAv').innerHTML=chr('pip',S.equip.pip);
  $('#mapBar').style.width=d/ALL.length*100+'%';$('#mapCount').textContent=`${d} of ${ALL.length} scenes filmed`;
  $('#worlds').innerHTML=W.map((w,wi)=>`<article class="world panel" style="--wc:${w.col}"><div class="wtop"><div><div class="kick">Studio ${wi+1}</div><h3>${w.n}</h3><p>${w.sk}</p></div><div class="wav">${chr(w.hero,S.equip[w.hero])}</div></div><div class="lvs">${w.lv.map((l,i)=>`<button class="lvb${S.done[l.id]?' done':''}" data-lv="${l.id}" ${unlocked(l)?'':'disabled'} aria-label="Scene ${i+1}: ${esc(l.t)}${unlocked(l)?'':' (locked)'}"><b>${i+1}</b><span>${esc(l.t)}</span></button>`).join('')}</div><button class="lnk" data-lesson="${w.id}">Momo's lesson: ${esc(w.lesson.t)}</button></article>`).join('');
 };
@@ -696,6 +744,80 @@ $('#sGo').onclick=async()=>{
  $('#sNotes').innerHTML=`<p class="good">That’s a wrap! ${sents.length} sentence${sents.length===1?'':'s'} and ${talk} line${talk===1?'':'s'} of dialogue.</p>`+(notes.length?notes.map(n=>`<p>${esc(n)}</p>`).join(''):'<p class="good">Every sentence has a capital letter and an ending mark. Director-level work!</p>');
  sBusy=false;$('#sGo').disabled=false;
 };
+
+/* ---------- PROP ROOM ---------- */
+const MARKS={
+ period:{s:'.',n:'Period',d:'Ends a sentence that tells something.'},
+ question:{s:'?',n:'Question mark',d:'Ends a sentence that asks something.'},
+ exclaim:{s:'!',n:'Exclamation mark',d:'Ends a sentence with a big, strong feeling.'},
+ comma:{s:',',n:'Comma',d:'Makes a short pause, like between items in a list.'},
+ apos:{s:'’',n:'Apostrophe',d:'Shows who owns something, or squishes two words together.'},
+ quotes:{s:'“ ”',n:'Quotation marks',d:'Go around the exact words someone says.'},
+ colon:{s:':',n:'Colon',d:'Comes right before a list or an explanation.'},
+ semi:{s:';',n:'Semicolon',d:'Joins two related sentences without a joining word.'},
+ hyphen:{s:'-',n:'Hyphen',d:'Joins words into one, like well-known or five-year-old.'},
+ paren:{s:'( )',n:'Parentheses',d:'Hold extra information, like a little whisper on the side.'},
+ ellip:{s:'…',n:'Ellipsis',d:'Shows a trailing-off pause, or that words were left out.'}
+};
+const PCOL=['#ffb3cf','#a8ecd8','#ffd27a','#d3c2ff','#bfe6ff','#ffc9a8'];
+const PT={sym:'prop',name:'name tag',desc:'job'};
+const ROUNDS=[
+ {id:'p1',t:'Ending Marks',a:'sym',b:'name',m:['period','question','exclaim','comma']},
+ {id:'p2',t:'Ending Jobs',a:'desc',b:'sym',m:['period','question','exclaim','comma']},
+ {id:'p3',t:'Talking Props',a:'sym',b:'name',m:['apos','quotes','colon','comma','question']},
+ {id:'p4',t:'Talking Jobs',a:'desc',b:'sym',m:['apos','quotes','colon','exclaim','period']},
+ {id:'p5',t:'Tricky Props',a:'sym',b:'name',m:['semi','hyphen','paren','ellip','colon']},
+ {id:'p6',t:'Tricky Jobs',a:'desc',b:'sym',m:['semi','hyphen','paren','ellip','apos']},
+ {id:'p7',t:'The Big Sort',a:'desc',b:'name',m:6},
+ {id:'p8',t:'Prop Master',a:'sym',b:'desc',m:6}
+];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let P=null;
+const pOpen=i=>S.all||i===0||S.props[ROUNDS[i-1].id]||S.props[ROUNDS[i].id];
+R.props=()=>{
+ $('#pHome').hidden=false;$('#pPlay').hidden=true;
+ $('#pShelves').innerHTML=ROUNDS.map((r,i)=>{const ms=typeof r.m==='number'?['?','?','?']:r.m.map(k=>MARKS[k].s);return `<button class="shelf panel${S.props[r.id]?' done':''}" data-p="${i}" ${pOpen(i)?'':'disabled'}><span class="kick">Shelf ${i+1}${S.props[r.id]?' · sorted ✓':''}</span><h3>${esc(r.t)}</h3><span class="syms">${typeof r.m==='number'?'Mixed':esc(ms.join(' '))}</span><span class="kind">Match ${PT[r.a]}s to ${PT[r.b]}s</span></button>`}).join('');
+};
+function card(side,k,type){const M=MARKS[k],i=P.done.indexOf(k),ok=i>=0,sel=P.sel&&P.sel.side===side&&P.sel.k===k;const txt=type==='sym'?M.s:type==='name'?M.n:M.d;return `<button class="mc ${type}${ok?' ok':''}${sel?' sel':''}" data-side="${side}" data-k="${k}" ${ok?`style="--pc:${PCOL[i%PCOL.length]}" data-n="${i+1}" aria-disabled="true"`:''} aria-label="${type==='sym'?'Punctuation prop: '+esc(txt):esc(txt)}">${esc(txt)}</button>`}
+function pRender(){
+ const r=P.r;
+ $('#pA').innerHTML=`<div class="colh">${PT[r.a]}s</div>`+P.left.map(k=>card('a',k,r.a)).join('');
+ $('#pB').innerHTML=`<div class="colh">${PT[r.b]}s</div>`+P.right.map(k=>card('b',k,r.b)).join('');
+}
+function pMomo(act,ms=1100){const C=$('#pMomo');C.className='chr a-'+act;C.dataset.x=XP[act]||'n';clearTimeout(pMomo.t);pMomo.t=setTimeout(()=>{C.className='chr';C.dataset.x='n'},ms)}
+function pStart(i){
+ const r=ROUNDS[i],ks=typeof r.m==='number'?shuf(Object.keys(MARKS)).slice(0,r.m):r.m;
+ P={i,r,ks,left:shuf(ks),right:shuf(ks),done:[],sel:null,miss:0};
+ $('#pHome').hidden=true;$('#pPlay').hidden=false;
+ $('#pKick').textContent=`Prop Room · Shelf ${i+1} of ${ROUNDS.length}`;$('#pTitle').textContent=r.t;
+ $('#pSay').textContent=`Match each ${PT[r.a]} on the left to its ${PT[r.b]} on the right. Tap one card, then its partner.`;
+ $('#pMomo').innerHTML=chr('momo',S.equip.momo);
+ const t=$('#pTip');t.className='tipline';t.textContent='Tap a card on one side, then its match on the other side.';
+ pRender();window.scrollTo(0,0);
+}
+$('#pShelves').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){sfx('pop');pStart(+b.dataset.p)}});
+$('#pBack').onclick=()=>{sfx('pop');R.props()};
+$('#pCat').onclick=()=>{O.dataset.dis=1;ov(`<h3>Prop catalogue</h3><div class="cat">${Object.values(MARKS).map(M=>`<div><b>${esc(M.s)}</b><span><i>${esc(M.n)}</i>${esc(M.d)}</span></div>`).join('')}</div><div class="row"><button class="btn pink" data-x="c">Close</button></div>`,null,1)};
+document.addEventListener('click',e=>{
+ const c=e.target.closest('.mc');if(!c||!P||c.classList.contains('ok'))return;
+ const side=c.dataset.side,k=c.dataset.k,t=$('#pTip');
+ if(!P.sel||P.sel.side===side){P.sel={side,k};sfx('pop');pRender();return}
+ const first=P.sel.k;P.sel=null;
+ if(first===k){
+  P.done.push(k);sfx('coin');pMomo('happy');const M=MARKS[k];
+  t.className='tipline good';t.textContent=`Yes! That’s the ${M.n.toLowerCase()}. ${M.d}`;pRender();
+  if(P.done.length===P.ks.length)setTimeout(pDone,700);
+ }else{
+  P.miss++;sfx('boing');pMomo('shrug');const M=MARKS[k];
+  t.className='tipline try';t.textContent=`Not quite! That ${PT[P.r[side]]} belongs to the ${M.n.toLowerCase()}. Try another!`;
+  pRender();const a=$(`.mc[data-side="${side}"][data-k="${k}"]`),b=$(`.mc[data-side="${side==='a'?'b':'a'}"][data-k="${first}"]`);[a,b].forEach(x=>x&&x.classList.add('no'));
+ }
+});
+function pDone(){
+ const r=P.r,first=!S.props[r.id],gain=first?10:2;S.props[r.id]=1;S.coins+=gain;save();coins();sfx('win');pMomo('jump',1400);
+ const nx=ROUNDS[P.i+1];O.dataset.dis='';
+ ov(`<div class="stamp ok">Props sorted!</div><p class="cap">${P.miss===0?'Perfect sorting, not one mix-up!':`All sorted! (${P.miss} mix-up${P.miss===1?'':'s'} along the way, and that’s how you learn.)`}</p><div class="cat" style="margin-top:12px">${P.ks.map(k=>`<div><b>${esc(MARKS[k].s)}</b><span><i>${esc(MARKS[k].n)}</i>${esc(MARKS[k].d)}</span></div>`).join('')}</div><p class="gain">${ONI} +${gain} onigiri${first?'':' (replay bonus)'}</p><div class="row">${nx?'<button class="btn pink" data-x="next">Next shelf</button>':'<button class="btn pink" data-x="map">Go film scenes</button>'}<button class="btn ghost" data-x="again">Play again</button><button class="btn ghost" data-x="home">Shelves</button></div>`,x=>{if(x==='next')pStart(P.i+1);else if(x==='again')pStart(P.i);else if(x==='map')go('map');else R.props()});
+}
 
 /* ---------- REEL ---------- */
 R.reel=()=>{
