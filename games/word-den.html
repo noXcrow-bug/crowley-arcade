@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Den</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, cheerful, encouraging — a Grade 1 classroom reward chart come to life
+   IDEA: a little critter's den you furnish with coins earned by reading
+   PICTURE: the big word card + chunky picture tiles; Pip the critter cheers beside them
+   COLOUR and TYPE: sunshine yellow field, deep-blue ink, coral accent; Andika (made for early readers) + Baloo 2
+   LAYOUT: top bar with coins, three tabs (Play, Shop, My Den), one big card per screen */
+:root{color-scheme:light dark;--bg:light-dark(#fff6d6,#17193a);--sun:light-dark(#ffcf3d,#e0a91c);--ink:light-dark(#1d3557,#f2f4ff);--card:light-dark(#ffffff,#252a55);--soft:light-dark(#fff0b8,#2e3466);--coral:#ff5d73;--good:#2bb673;--line:light-dark(#1d3557,#0c0e24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Andika",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:"Baloo 2","Andika",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,12px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sun);border-bottom:4px solid var(--line);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.top h1{font-size:34px;color:#1d3557;margin-right:auto}
+.pill{display:flex;align-items:center;gap:6px;background:#fff;color:#1d3557;border:3px solid #1d3557;border-radius:999px;padding:4px 14px;font:800 20px "Baloo 2",sans-serif;white-space:nowrap}
+.pill.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.25)}}
+.tabs{display:flex;gap:8px;padding-block:14px;flex-wrap:wrap}
+.tab{flex:1 1 0;min-height:52px;border:3px solid var(--line);border-radius:16px;background:var(--card);font:800 20px "Baloo 2",sans-serif;box-shadow:0 4px 0 var(--line)}
+.tab[aria-selected=true]{background:var(--coral);color:#fff}
+</style>
+<header class="top"><div class="wrap">
+  <h1>Word Den</h1>
+  <div class="pill" id="coinPill" title="Coins"><span aria-hidden="true">🪙</span><span id="coins">0</span></div>
+  <div class="pill" title="Streak"><span aria-hidden="true">🔥</span><span id="streak">0</span></div>
+</div></header>
+<nav class="wrap tabs" role="tablist">
+  <button class="tab" role="tab" data-v="play" aria-selected="true">Play</button>
+  <button class="tab" role="tab" data-v="shop" aria-selected="false">Shop</button>
+  <button class="tab" role="tab" data-v="den" aria-selected="false">My Den</button>
+</nav>
+
+<style>
+.view{display:none;padding-bottom:40px}.view.on{display:block}
+.levels{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.lv{border:3px solid var(--line);background:var(--card);border-radius:12px;padding:6px 14px;min-height:44px;font-weight:700}
+.lv[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lv.hl{border-color:var(--coral)}.lv.hl[aria-pressed=true]{background:var(--coral);color:#fff;border-color:var(--line)}
+.heart{display:inline-block;background:#ffe0e5;color:#b3243a;border-radius:999px;padding:0 10px;font-weight:700}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:start}
+.wordcard{background:var(--card);border:4px solid var(--line);border-radius:24px;padding:18px;text-align:center;box-shadow:0 6px 0 var(--line)}
+.prompt{font-size:17px;opacity:.8;margin:0}
+.word{font:700 clamp(56px,12vw,96px)/1.1 "Andika",sans-serif;letter-spacing:.04em;margin:4px 0 10px}
+.dots{display:flex;justify-content:center;gap:6px;margin-bottom:14px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:transparent}
+.dot.done{background:var(--good)}.dot.now{background:var(--sun)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{aspect-ratio:1;border:4px solid var(--line);border-radius:20px;background:var(--soft);font-size:clamp(54px,11vw,88px);display:grid;place-items:center;box-shadow:0 5px 0 var(--line);transition:transform .12s}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.tile.right{background:var(--good);animation:pop .4s}
+.tile.wrong{opacity:.3;animation:shake .4s;pointer-events:none}
+.tile.gone{visibility:hidden}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.helpers{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.hb{border:3px solid var(--line);background:var(--card);border-radius:14px;min-height:48px;padding:4px 14px;font-weight:700}
+.hb:disabled{opacity:.4;cursor:default}
+.side{text-align:center}
+.bubble{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:8px;font-weight:700;font-size:16px;min-height:3.2em;display:grid;place-items:center}
+.petbox{position:relative;width:130px;margin:10px auto 0}
+.petbox .hatE{position:absolute;left:50%;top:-14px;transform:translateX(-50%) rotate(-8deg);font-size:40px}
+.pet.happy{animation:hop .5s}
+@keyframes hop{40%{transform:translateY(-16px)}}
+.done{text-align:center;padding:24px}
+.done h2{font-size:44px}
+.stars{font-size:52px;margin:10px 0}
+.go{border:4px solid var(--line);background:var(--coral);color:#fff;font:800 24px "Baloo 2",sans-serif;border-radius:18px;padding:10px 28px;box-shadow:0 5px 0 var(--line);min-height:56px}
+@media(max-width:600px){.stage{grid-template-columns:1fr}.side{display:flex;align-items:center;gap:10px;order:-1}.petbox{width:80px;margin:0}.petbox .hatE{font-size:26px;top:-10px}.bubble{flex:1}}
+</style>
+<section class="view on wrap" id="play">
+  <div class="levels" id="levels"></div>
+  <div class="stage">
+    <div class="wordcard" id="card"></div>
+    <aside class="side">
+      <div class="bubble" id="bubble">Read the word. Tap its picture!</div>
+      <div class="petbox" id="petPlay"></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.item{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:4px;box-shadow:0 4px 0 var(--line)}
+.item .ic{font-size:52px;line-height:1.1}
+.item h3{font-size:20px}
+.item p{margin:0;font-size:14px;opacity:.8;flex:1}
+.buy{border:3px solid var(--line);border-radius:12px;background:var(--sun);color:#1d3557;font-weight:700;min-height:44px;margin-top:6px;white-space:nowrap}
+.buy:disabled{opacity:.45;cursor:default}
+.buy.own{background:var(--good);color:#fff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+<section class="view wrap" id="shop">
+  <h2 style="font-size:36px;margin-bottom:10px">Pip's Shop</h2>
+  <div class="cats" id="cats"></div>
+  <div class="items" id="items"></div>
+</section>
+
+<style>
+.scene{position:relative;height:340px;border:4px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 6px 0 var(--line)}
+.scene .ground{position:absolute;left:0;right:0;bottom:0;height:34%}
+.scene .petbox{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);width:140px;margin:0}
+.deco{position:absolute;font-size:46px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}
+.twinkle{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%}
+.wardrobe{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.wb{font-size:30px;width:58px;height:58px;border:3px solid var(--line);border-radius:14px;background:var(--card)}
+.wb[aria-pressed=true]{background:var(--sun)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 14px}
+.stat b{display:block;font:800 32px "Baloo 2",sans-serif}
+details{background:var(--card);border:3px dashed var(--line);border-radius:16px;padding:12px 16px;margin-top:16px}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+</style>
+<section class="view wrap" id="den">
+  <h2 style="font-size:36px;margin-bottom:10px">Pip's Den</h2>
+  <div class="scene" id="scene"></div>
+  <h3 style="margin-top:16px">Hats</h3>
+  <div class="wardrobe" id="wardrobe"></div>
+  <h3>Backgrounds</h3>
+  <div class="wardrobe" id="themes"></div>
+  <div class="stats" id="stats"></div>
+  <details>
+    <summary>For grown-ups</summary>
+    <p>Each round is 10 words. A correct pick earns 5 coins, every 5 in a row earns 10 more, and finishing a round earns 20. Missed words come back later in the round so they get practised again. After two misses, Pip reads the word aloud for free. Level 1 is three-letter words, Level 2 four-letter words, Level 3 longer words. The three Heart levels practise heart words (common words you learn by heart because they don't sound out the usual way, like said, they, one and friend), each with a picture clue. Progress saves in this browser on this device only.</p>
+    <button class="hb" id="reset">Reset all progress</button>
+  </details>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const W={
+1:"cat🐱 dog🐶 sun☀️ hat🎩 pig🐷 bus🚌 bed🛏️ cup☕ fox🦊 bug🐛 egg🥚 hen🐔 pen🖊️ box📦 web🕸️ van🚐 bat🦇 cow🐮 ant🐜 car🚗 key🔑 owl🦉 jet🛩️ bee🐝 ear👂 leg🦵 map🗺️ net🥅 pie🥧 rat🐀",
+2:"fish🐟 frog🐸 duck🦆 star⭐ ship🚢 moon🌙 tree🌳 cake🎂 bike🚲 kite🪁 boat⛵ bell🔔 milk🥛 sock🧦 drum🥁 crab🦀 lion🦁 bear🐻 corn🌽 ring💍 hand✋ foot🦶 book📖 door🚪 rose🌹 sled🛷 tent⛺ gift🎁 coat🧥 shoe👟 nest🪺 seal🦭",
+h1:"I🙋 you👉 he👦 she👧 we👫 me🤳 look👀 one1️⃣ two2️⃣ go🟢 up⬆️ down⬇️ yes✅ no❌ said💬 play🛝 stop🛑",
+h2:"they👨‍👩‍👧 three3️⃣ four4️⃣ five5️⃣ give🎁 put📥 want🤲 here📍 come🫴 big🐘 little🐣 small🐁 what❓ where🧭 who🕵️ out🚪",
+h3:"friend🤝 people👥 school🏫 water💧 again🔁 laugh😂 eight8️⃣ love❤️ buy🛒 open📂 cold🥶 warm🧣 work🔨 walk🚶 talk🗣️ pretty🌺",
+3:"train🚂 house🏠 horse🐴 clock🕐 truck🚚 snake🐍 sheep🐑 chair🪑 plane✈️ rocket🚀 pizza🍕 rainbow🌈 turtle🐢 rabbit🐰 flower🌸 robot🤖 monkey🐵 cookie🍪 banana🍌 tiger🐯 whale🐳 penguin🐧 apple🍎 bread🍞 grapes🍇 snail🐌 zebra🦓 mouse🐭 carrot🥕 shark🦈 heart❤️ cloud☁️ ladder🪜"
+};
+const LV={};for(const k in W)LV[k]=W[k].split(' ').map(s=>{const m=s.match(/^([A-Za-z]+)(.+)$/);return{w:m[1],p:m[2],lv:+k.replace('h',''),g:k[0]==='h'?'h':'p'}});
+const ALL=[].concat(LV[1],LV[2],LV[3],LV.h1,LV.h2,LV.h3);
+const LVS=[['1','Level 1 · 3 letters'],['2','Level 2 · 4 letters'],['3','Level 3 · Big words'],['h1','❤️ Heart 1'],['h2','❤️ Heart 2'],['h3','❤️ Heart 3']];
+
+const SHOP=[
+{id:'hint',cat:'Helpers',ic:'🔍',name:'Peek',desc:'Hides one wrong picture.',price:15,use:true},
+{id:'say',cat:'Helpers',ic:'🔊',name:'Say it',desc:'Pip reads the word out loud.',price:10,use:true},
+{id:'shield',cat:'Helpers',ic:'🛡️',name:'Streak shield',desc:'One miss won’t break your streak.',price:25,use:true},
+{id:'double',cat:'Helpers',ic:'✨',name:'Double coins',desc:'Next 5 right answers pay double.',price:40,use:true},
+{id:'h_cap',cat:'Hats',ic:'🧢',name:'Ball cap',desc:'Sporty and cool.',price:30},
+{id:'h_bow',cat:'Hats',ic:'🎀',name:'Big bow',desc:'Extra fancy.',price:40},
+{id:'h_grad',cat:'Hats',ic:'🎓',name:'Smart cap',desc:'For super readers.',price:60},
+{id:'h_hard',cat:'Hats',ic:'⛑️',name:'Hard hat',desc:'Ready to build!',price:70},
+{id:'h_crown',cat:'Hats',ic:'👑',name:'Crown',desc:'Reading royalty.',price:150},
+{id:'d_plant',cat:'Den',ic:'🪴',name:'Plant',desc:'Makes the den cozy.',price:25},
+{id:'d_ball',cat:'Den',ic:'🎈',name:'Balloons',desc:'Party time!',price:30},
+{id:'d_teddy',cat:'Den',ic:'🧸',name:'Teddy',desc:'A friend for Pip.',price:40},
+{id:'d_art',cat:'Den',ic:'🖼️',name:'Painting',desc:'Hang it up high.',price:50},
+{id:'d_tank',cat:'Den',ic:'🐠',name:'Fish friend',desc:'Blub blub.',price:70},
+{id:'d_couch',cat:'Den',ic:'🛋️',name:'Couch',desc:'For reading time.',price:80},
+{id:'d_guitar',cat:'Den',ic:'🎸',name:'Guitar',desc:'Pip can rock.',price:90},
+{id:'d_trophy',cat:'Den',ic:'🏆',name:'Trophy',desc:'Champion reader!',price:150},
+{id:'t_beach',cat:'Backgrounds',ic:'🏖️',name:'Beach',desc:'Sun and sand.',price:60},
+{id:'t_snow',cat:'Backgrounds',ic:'⛄',name:'Snow day',desc:'Brrr, cozy!',price:80},
+{id:'t_candy',cat:'Backgrounds',ic:'🍭',name:'Candy land',desc:'Sweet and pink.',price:90},
+{id:'t_space',cat:'Backgrounds',ic:'🪐',name:'Outer space',desc:'Blast off!',price:120}
+];
+const THEMES={meadow:{ic:'🌼',sky:'linear-gradient(#a6dcff,#d9f1ff)',gr:'#7cc95a'},t_beach:{ic:'🏖️',sky:'linear-gradient(#7fd6ff,#c9f0ff)',gr:'#ffdf8a'},t_snow:{ic:'⛄',sky:'linear-gradient(#b9cdf0,#e8f0ff)',gr:'#ffffff'},t_candy:{ic:'🍭',sky:'linear-gradient(#ffc6e4,#ffe6f3)',gr:'#ff9fc8'},t_space:{ic:'🪐',sky:'linear-gradient(#140f3a,#3a2a7a)',gr:'#5b4a9e'}};
+const SPOTS=[[8,58],[84,56],[14,12],[78,10],[30,64],[66,66],[46,6],[90,30]];
+
+const DEF={coins:0,streak:0,best:0,level:'1',owned:{},inv:{hint:1,say:1,shield:0,double:0},dbl:0,hat:null,theme:'meadow',learned:{},rounds:0};
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('wordden')||'{}'))}catch(e){S=Object.assign({},DEF)}
+S.inv=Object.assign({},DEF.inv,S.inv);S.level=String(S.level);if(!LV[S.level])S.level='1';
+const save=()=>{try{localStorage.setItem('wordden',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function petSVG(mood){
+  const mouth=mood==='sad'?'M50 78 Q60 70 70 78':mood==='happy'?'M47 72 Q60 90 73 72 Z':'M50 74 Q60 84 70 74';
+  return `<svg class="pet" viewBox="0 0 120 120" aria-label="Pip the critter" role="img">
+  <ellipse cx="60" cy="112" rx="38" ry="6" fill="rgba(0,0,0,.18)"/>
+  <path d="M26 40 L22 10 L46 28 Z M94 40 L98 10 L74 28 Z" fill="#f08a24" stroke="#1d3557" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M29 34 L27 18 L40 28 Z M91 34 L93 18 L80 28 Z" fill="#ffc7a8"/>
+  <ellipse cx="60" cy="66" rx="44" ry="44" fill="#ff9f43" stroke="#1d3557" stroke-width="3"/>
+  <ellipse cx="60" cy="84" rx="26" ry="20" fill="#ffe2c4"/>
+  <ellipse cx="44" cy="44" rx="16" ry="8" fill="#ffc07a" opacity=".7"/>
+  <circle cx="44" cy="58" r="7" fill="#1d3557"/><circle cx="76" cy="58" r="7" fill="#1d3557"/>
+  <circle cx="46" cy="55" r="2.5" fill="#fff"/><circle cx="78" cy="55" r="2.5" fill="#fff"/>
+  <circle cx="32" cy="72" r="6" fill="#ff7a8a" opacity=".6"/><circle cx="88" cy="72" r="6" fill="#ff7a8a" opacity=".6"/>
+  <ellipse cx="60" cy="66" rx="4" ry="3" fill="#1d3557"/>
+  <path d="${mouth}" fill="${mood==='happy'?'#ff5d73':'none'}" stroke="#1d3557" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
+function petHTML(mood){const h=S.hat&&SHOP.find(i=>i.id===S.hat);return petSVG(mood)+(h?`<span class="hatE" aria-hidden="true">${h.ic}</span>`:'')}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+function hud(pop){$('coins').textContent=S.coins;$('streak').textContent=S.streak;if(pop){const p=$('coinPill');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}}
+function say(w){try{const u=new SpeechSynthesisUtterance(w);u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Sound is not available here')}}
+
+/* ---------- PLAY ---------- */
+let R=null;
+function newRound(){
+  const pool=shuf(LV[S.level]);R={queue:pool.slice(0,10),i:0,done:0,missed:0,cur:null,miss:0};nextWord();
+}
+function score(a,b){let s=0;if(a.slice(-2)===b.slice(-2))s+=3;if(a[0]===b[0])s+=2;if(a.length===b.length)s+=1;if(a[1]===b[1])s+=1;return s+Math.random()*1.5}
+function nextWord(){
+  if(R.i>=R.queue.length)return finish();
+  const t=R.queue[R.i];R.cur=t;R.miss=0;
+  const n=(S.level==='1'||S.level==='h1')?3:4;
+  const cands=ALL.filter(x=>x.w!==t.w&&x.p!==t.p&&x.g===t.g&&Math.abs(x.lv-t.lv)<=1).map(x=>({x,s:score(t.w,x.w)})).sort((a,b)=>b.s-a.s).slice(0,8);
+  const opts=shuf([t].concat(shuf(cands).slice(0,n-1).map(c=>c.x)));
+  R.opts=opts;drawCard();$('bubble').textContent=rnd(['Read the word. Tap its picture!','You can do it!','Sound it out slowly.','Which one is it?']);$('petPlay').innerHTML=petHTML('calm');
+}
+function drawCard(){
+  const t=R.cur,n=R.opts.length;
+  const dots=Array.from({length:R.queue.length},(_,k)=>`<span class="dot ${k<R.done?'done':k===R.done?'now':''}"></span>`).join('');
+  $('card').innerHTML=`<p class="prompt">${t.g==='h'?'<span class="heart">❤️ Heart word</span> ':''}Find the picture for</p><div class="word">${t.w}</div><div class="dots" aria-label="${R.done} of ${R.queue.length} done">${dots}</div>
+  <div class="grid ${n===3?'three':''}">${R.opts.map((o,k)=>`<button class="tile" data-k="${k}" aria-label="picture ${k+1}">${o.p}</button>`).join('')}</div>
+  <div class="helpers">
+   <button class="hb" id="uHint" ${S.inv.hint?'':'disabled'}>🔍 Peek ×${S.inv.hint}</button>
+   <button class="hb" id="uSay" ${S.inv.say?'':'disabled'}>🔊 Say it ×${S.inv.say}</button>
+   ${S.inv.shield?`<span class="hb" style="display:grid;place-items:center">🛡️ ×${S.inv.shield}</span>`:''}
+   ${S.dbl?`<span class="hb" style="display:grid;place-items:center">✨ ×2 for ${S.dbl}</span>`:''}
+  </div>`;
+}
+$('card').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!R||R.lock)return;
+  if(b.id==='uHint'){const wrong=[...document.querySelectorAll('.tile')].filter(x=>R.opts[x.dataset.k]!==R.cur&&!x.classList.contains('wrong')&&!x.classList.contains('gone'));if(!wrong.length)return;S.inv.hint--;rnd(wrong).classList.add('gone');b.textContent='🔍 Peek ×'+S.inv.hint;b.disabled=!S.inv.hint;save();return}
+  if(b.id==='uSay'){S.inv.say--;say(R.cur.w);b.textContent='🔊 Say it ×'+S.inv.say;b.disabled=!S.inv.say;save();return}
+  if(!b.classList.contains('tile'))return;
+  const o=R.opts[b.dataset.k];
+  if(o===R.cur){
+    R.lock=true;b.classList.add('right');
+    let g=5;if(S.dbl){g*=2;S.dbl--}
+    S.streak++;if(S.streak>S.best)S.best=S.streak;
+    let msg=rnd(['Yes! That’s '+o.w+'!','Great reading!','You got it!','Super!','Wow, nice!']);
+    if(S.streak%5===0){g+=10;msg='5 in a row! +10 bonus!'}
+    S.coins+=g;if(R.miss===0)S.learned[o.w]=(S.learned[o.w]||0)+1;
+    R.done++;R.i++;hud(true);save();
+    $('bubble').textContent=msg+' +'+g;$('petPlay').innerHTML=petHTML('happy');
+    setTimeout(()=>{R.lock=false;nextWord()},1100);
+  }else{
+    b.classList.add('wrong');R.miss++;
+    if(R.miss===1){R.missed++;R.queue.push(R.cur)}
+    if(S.inv.shield&&R.miss===1&&S.streak>0){S.inv.shield--;toast('🛡️ Shield saved your streak!')}else if(R.miss===1)S.streak=0;
+    hud();save();
+    $('bubble').textContent=R.miss>=2?'Listen… '+R.cur.w:'Oops! That is '+o.w+'. Try again!';
+    if(R.miss>=2)say(R.cur.w);
+    $('petPlay').innerHTML=petHTML('sad');
+  }
+});
+function finish(){
+  const stars=R.missed===0?3:R.missed<=2?2:1;
+  S.coins+=20;S.rounds++;hud(true);save();
+  $('card').innerHTML=`<div class="done"><h2>Round done!</h2><div class="stars" aria-label="${stars} stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>You read ${R.queue.length} words and earned a 20 coin bonus.</p><button class="go" id="again">Play again</button></div>`;
+  $('bubble').textContent='I’m so proud of you!';$('petPlay').innerHTML=petHTML('happy');
+}
+$('card').addEventListener('click',e=>{if(e.target.id==='again')newRound()});
+function drawLevels(){
+  $('levels').innerHTML=LVS.map(([l,t])=>`<button class="lv ${l[0]==='h'?'hl':''}" data-l="${l}" aria-pressed="${S.level===l}">${t}</button>`).join('');
+}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;S.level=b.dataset.l;save();drawLevels();newRound()});
+
+/* ---------- SHOP ---------- */
+let cat='Helpers';
+function drawShop(){
+  $('cats').innerHTML=['Helpers','Hats','Den','Backgrounds'].map(c=>`<button class="lv" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('');
+  $('items').innerHTML=SHOP.filter(i=>i.cat===cat).map(i=>{
+    const own=!i.use&&S.owned[i.id];
+    const lbl=i.use?`Buy 🪙${i.price} <small>(have ${S.inv[i.id]})</small>`:own?'Got it!':`Buy 🪙${i.price}`;
+    return `<div class="item"><div class="ic" aria-hidden="true">${i.ic}</div><h3>${i.name}</h3><p>${i.desc}</p><button class="buy ${own?'own':''}" data-id="${i.id}" ${own||S.coins<i.price?'disabled':''}>${lbl}</button></div>`}).join('');
+}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;drawShop()}});
+$('items').addEventListener('click',e=>{
+  const b=e.target.closest('.buy');if(!b)return;const i=SHOP.find(x=>x.id===b.dataset.id);
+  if(S.coins<i.price)return;S.coins-=i.price;
+  if(i.use){if(i.id==='double')S.dbl+=5;else S.inv[i.id]++}
+  else{S.owned[i.id]=1;if(i.cat==='Hats')S.hat=i.id;if(i.cat==='Backgrounds')S.theme=i.id}
+  save();hud(true);drawShop();toast('You got '+i.name+'!');
+});
+
+/* ---------- DEN ---------- */
+function drawDen(){
+  const th=THEMES[S.theme]||THEMES.meadow;
+  const decos=SHOP.filter(i=>i.cat==='Den'&&S.owned[i.id]);
+  const stars=S.theme==='t_space'?Array.from({length:30},(_,k)=>`<span class="twinkle" style="left:${(k*37)%100}%;top:${(k*53)%60}%"></span>`).join(''):'';
+  $('scene').style.background=th.sky;
+  $('scene').innerHTML=stars+`<div class="ground" style="background:${th.gr}"></div>`+decos.map((d,k)=>`<span class="deco" style="left:${SPOTS[k][0]}%;top:${SPOTS[k][1]}%;transform:translateX(-50%)">${d.ic}</span>`).join('')+`<div class="petbox">${petHTML('happy')}</div>`+(decos.length?'':`<p style="position:absolute;top:12px;left:0;right:0;text-align:center;font-weight:700;color:#1d3557">Buy things in the shop to fill Pip’s den!</p>`);
+  const hats=SHOP.filter(i=>i.cat==='Hats'&&S.owned[i.id]);
+  $('wardrobe').innerHTML=`<button class="wb" data-hat="" aria-pressed="${!S.hat}" aria-label="No hat">🚫</button>`+hats.map(h=>`<button class="wb" data-hat="${h.id}" aria-pressed="${S.hat===h.id}" aria-label="${h.name}">${h.ic}</button>`).join('')+(hats.length?'':'<span style="align-self:center;opacity:.7">No hats yet</span>');
+  const ths=['meadow'].concat(SHOP.filter(i=>i.cat==='Backgrounds'&&S.owned[i.id]).map(i=>i.id));
+  $('themes').innerHTML=ths.map(t=>`<button class="wb" data-th="${t}" aria-pressed="${S.theme===t}" aria-label="${t}">${THEMES[t].ic}</button>`).join('');
+  const learned=Object.keys(S.learned).length;
+  $('stats').innerHTML=[['Words read',learned+' / '+ALL.length],['Best streak',S.best],['Rounds done',S.rounds],['Coins',S.coins]].map(s=>`<div class="stat">${s[0]}<b>${s[1]}</b></div>`).join('');
+}
+$('wardrobe').addEventListener('click',e=>{const b=e.target.closest('[data-hat]');if(!b)return;S.hat=b.dataset.hat||null;save();drawDen()});
+$('themes').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;S.theme=b.dataset.th;save();drawDen()});
+$('reset').addEventListener('click',e=>{
+  const b=e.target;if(b.dataset.sure){S=JSON.parse(JSON.stringify(DEF));save();hud();drawDen();drawLevels();newRound();b.textContent='Reset all progress';delete b.dataset.sure;toast('Progress reset')}
+  else{b.dataset.sure=1;b.textContent='Tap again to really reset'}
+});
+
+/* ---------- TABS ---------- */
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const t=e.target.closest('.tab');if(!t)return;
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===t.dataset.v));
+  if(t.dataset.v==='shop')drawShop();if(t.dataset.v==='den')drawDen();
+  if(t.dataset.v==='play'&&R&&R.i<R.queue.length)drawCard();
+});
+
+hud();drawLevels();newRound();
+}
+</script>
+</body>
+</html>
