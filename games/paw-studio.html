@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paw Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bubbly anime cartoon studio for a 10-year-old; mistakes are funny bloopers, never failures
+   IDEA: a manga storyboard and film set: every screen is an inked comic panel, every scene is a take
+   PICTURE: an original chibi animal cast acting on illustrated stage sets inside a thick-inked panel
+   COLOUR and TYPE: sakura pink screentone ground, plum ink, mint and sunshine accents; Mochiy Pop One titles, Zen Maru Gothic text
+   LAYOUT: one column up to 980px: stage panel, script strip, big Action button; cards wrap on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3ed,#211429);--paper:light-dark(#fffafc,#2e1d38);--ink:light-dark(#3a2140,#fbeaf3);--soft:light-dark(#7a5a84,#d3bade);--line:light-dark(#3a2140,#f4bfd6);--tone:light-dark(#ffc4d9,#3b2449);--pink:#ff5c93;--mint:#2fbf9b;--sun:#ffcf4a;--D:#2b1d2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(var(--tone) 1.3px,transparent 1.6px) 0 0/14px 14px;color:var(--ink);font:500 17px/1.55 'Zen Maru Gothic',ui-rounded,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.disp,.btn{font-family:'Mochiy Pop One','Zen Maru Gothic',sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);border-bottom:3px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px;font-family:'Mochiy Pop One';font-size:20px;margin-right:auto}
+.brand svg{width:30px;height:30px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 12px;font-weight:900;min-height:40px}
+.pill svg{width:24px;height:24px}
+.wrap{max-width:980px;margin:0 auto;padding:18px max(4vw,14px) 56px}
+.view{display:none}.view.on{display:block;animation:pop .3s}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.panel{background:var(--paper);border:3px solid var(--line);border-radius:18px;box-shadow:5px 5px 0 var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--D);background:var(--sun);color:#3a2140;border-radius:999px;padding:10px 22px;min-height:48px;font-size:17px;box-shadow:3px 3px 0 var(--D);transition:transform .08s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--D)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pink{background:var(--pink);color:#fff}.btn.mint{background:var(--mint);color:#fff}
+.btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line)}
+.btn.big{font-size:22px;padding:14px 34px;min-height:60px}
+.btn.sm{font-size:14px;padding:6px 14px;min-height:44px}
+.btn svg{width:22px;height:22px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.kick{font-size:13px;font-weight:900;color:var(--soft);letter-spacing:.02em}
+.lnk{background:none;border:0;padding:8px 0;color:var(--pink);font-weight:900;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+</style>
+<header class="top">
+  <button class="brand" data-go="title" aria-label="Paw Studio home"><svg viewBox="0 0 32 32"><g fill="#ff5c93" stroke="#2b1d2e" stroke-width="1.6"><ellipse cx="16" cy="21" rx="8" ry="7"/><ellipse cx="7" cy="13" rx="3.2" ry="4"/><ellipse cx="12.5" cy="7.5" rx="3.2" ry="4"/><ellipse cx="19.5" cy="7.5" rx="3.2" ry="4"/><ellipse cx="25" cy="13" rx="3.2" ry="4"/></g></svg>Paw Studio</button>
+  <span class="pill" title="Onigiri: earn them by filming scenes"><span id="oniIcon"></span><span id="coins">0</span></span>
+  <button class="pill" id="mute" aria-pressed="false">Sound on</button>
+</header>
+
+<main class="wrap">
+
+<style>
+.hero{text-align:center;padding:6px 0 14px}
+.logo{font-size:clamp(44px,9vw,84px);color:var(--pink);-webkit-text-stroke:3px var(--D);paint-order:stroke fill;text-shadow:5px 5px 0 var(--D);letter-spacing:.01em}
+.tag{font-family:'Mochiy Pop One';font-size:clamp(17px,2.6vw,22px);margin-top:10px}
+.tag b{background:var(--sun);color:#3a2140;padding:2px 12px;border-radius:8px;border:2px solid var(--D);display:inline-block;transform:rotate(-3deg)}
+.menu{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:22px}
+.small{font-size:14px;color:var(--soft);text-align:center;margin-top:18px}
+</style>
+<section class="view on" id="v-title">
+  <div class="hero"><h1 class="logo">Paw Studio</h1><p class="tag"><b>Take two!</b> The grammar movie studio</p></div>
+  <div id="tStage"></div>
+  <div class="menu">
+    <button class="btn pink big" data-go="map">Film scenes</button>
+    <button class="btn mint" data-go="studio">Studio Mode</button>
+    <button class="btn" data-go="reel">Blooper Reel</button>
+    <button class="btn" data-go="shop">Wardrobe</button>
+  </div>
+  <p class="small">Tap an actor to say hi. Grade 5 grammar, punctuation and sentence structure, following Ontario's Language curriculum.</p>
+</section>
+
+<style>
+.stage{position:relative;aspect-ratio:16/9;min-height:220px;border:4px solid var(--D);border-radius:16px;overflow:hidden;background:#fff;box-shadow:6px 6px 0 var(--line)}
+.bd{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(rgba(43,29,46,.08) 1px,transparent 1.3px) 0 0/8px 8px}
+.act{position:absolute;bottom:5%;transform:translateX(-50%);max-width:150px;cursor:pointer}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3%)}}
+.chr{transform-origin:50% 100%}
+.chr svg{display:block;width:100%;height:auto;overflow:visible}
+.nm{display:block;width:max-content;margin:-4px auto 0;font-size:12px;font-weight:900;background:#fff;color:var(--D);border:2px solid var(--D);border-radius:999px;padding:0 8px;position:relative;z-index:2}
+.bub{position:absolute;bottom:96%;left:50%;transform:translateX(-50%);background:#fff;color:var(--D);border:3px solid var(--D);border-radius:20px;padding:5px 12px;font-weight:900;font-size:clamp(13px,1.8vw,16px);line-height:1.3;width:max-content;max-width:min(230px,42vw);text-align:center;z-index:5;animation:pop .2s}
+.bub::after{content:'';position:absolute;top:100%;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--D)}
+.bub.loud{background:#fff36b;border-radius:6px;font-family:'Mochiy Pop One';font-weight:400;transform:translateX(-50%) rotate(-3deg);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--D)}
+.fx{position:absolute;left:50%;top:10%;z-index:6;pointer-events:none}
+.fx span{position:absolute;left:0;transform:translateX(-50%);font-size:clamp(22px,3.2vw,36px);white-space:nowrap;animation:fx 1.9s forwards}
+@keyframes fx{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}20%{opacity:1;transform:translate(-50%,-12px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-70px)}}
+.narr{position:absolute;left:3%;top:4%;max-width:62%;background:#fffbe3;color:var(--D);border:3px solid var(--D);padding:3px 12px;font-weight:900;font-size:clamp(13px,1.7vw,16px);z-index:4;animation:pop .2s}
+.clap{position:absolute;inset:0;display:grid;place-items:center;z-index:8;background:rgba(43,29,46,.25);animation:clapOut .9s forwards}
+.clap div{width:min(220px,50%);border:3px solid var(--D);border-radius:8px;overflow:hidden;background:#2b1d2e;color:#fff;font-family:'Mochiy Pop One';text-align:center}
+.clap i{display:block;height:24px;background:repeating-linear-gradient(-45deg,#fff 0 14px,#2b1d2e 14px 28px);transform-origin:0 100%;animation:clapTop .35s}
+.clap b{display:block;padding:10px 6px;font-weight:400;font-size:clamp(14px,2vw,18px)}
+@keyframes clapTop{0%{transform:rotate(-24deg)}100%{transform:none}}
+@keyframes clapOut{80%{opacity:1}100%{opacity:0}}
+.a-jump,.a-happy,.a-blush{animation:jump .7s}
+@keyframes jump{30%{transform:translateY(-28%) scale(1.05,.95)}60%{transform:translateY(0) scale(1.1,.9)}}
+.a-hop{animation:jump .45s 3}
+.a-shake,.a-cry{animation:shake .12s 10}@keyframes shake{50%{transform:translateX(6%)}}
+.a-spin{animation:spin .9s 2 linear}@keyframes spin{to{transform:rotate(360deg)}}
+.a-sleep{animation:sway 1.6s ease-in-out infinite}@keyframes sway{50%{transform:rotate(-8deg) translateY(3%)}}
+.a-shrug{animation:shrug .9s 2}@keyframes shrug{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.a-wave .arm-r{animation:wave .3s 8 alternate;transform-box:fill-box;transform-origin:30% 90%}@keyframes wave{to{transform:rotate(-70deg)}}
+.a-run{animation:run 1.4s}@keyframes run{50%{transform:translateX(60%) scaleX(-1)}}
+.a-zoom{animation:zoom 1.4s}@keyframes zoom{40%{transform:translateX(320%) skewX(-14deg);opacity:0}41%{transform:translateX(-320%);opacity:0}100%{transform:none;opacity:1}}
+.a-bonk{animation:bonk 1.5s}@keyframes bonk{25%,75%{transform:rotate(85deg) translate(0,-8%)}}
+.a-tilt{animation:tilt 1.9s}@keyframes tilt{60%{transform:rotate(30deg) translateX(90%);opacity:.15}}
+.a-freeze{filter:grayscale(1) contrast(.9)}
+.a-flop{animation:flop 1.2s forwards}@keyframes flop{to{transform:scale(1.14,.84)}}
+.a-shout{animation:shout .15s 8}@keyframes shout{50%{transform:scale(1.12) rotate(3deg)}}
+.a-eat{animation:eat .25s 5}@keyframes eat{50%{transform:scale(1.04,.9)}}
+.a-look{animation:look 1.5s}@keyframes look{40%,70%{transform:translateX(10%) rotate(7deg)}}
+.a-shock{animation:shock .6s}@keyframes shock{20%{transform:translateY(-18%)}40%{transform:translateX(-4%)}60%{transform:translateX(4%)}}
+.chr .e-h,.chr .e-s,.chr .e-z,.chr .m-o,.chr .m-h{display:none}
+.chr[data-x=h] .e-n,.chr[data-x=h] .m-n,.chr[data-x=s] .e-n,.chr[data-x=s] .m-n,.chr[data-x=z] .e-n,.chr[data-x=c] .e-n,.chr[data-x=c] .m-n{display:none}
+.chr[data-x=h] .e-h,.chr[data-x=h] .m-h,.chr[data-x=s] .e-s,.chr[data-x=s] .m-o,.chr[data-x=z] .e-z,.chr[data-x=c] .e-z,.chr[data-x=c] .m-o{display:inline}
+</style>
+
+<style>
+.maphead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.maphead h2{font-size:clamp(30px,5vw,44px)}
+.bar{height:16px;width:min(320px,100%);border:3px solid var(--line);border-radius:999px;background:var(--paper);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--pink) 0 10px,#ff86b0 10px 20px)}
+.worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px}
+.world{overflow:hidden;display:flex;flex-direction:column}
+.wtop{display:flex;gap:10px;align-items:center;padding:14px 16px;background:var(--wc);color:#3a2140;border-bottom:3px solid var(--line)}
+.wtop h3{font-size:22px}.wtop p{font-size:14px;font-weight:700}.wtop .kick{color:#6b3a62}
+.wav{width:76px;flex:none;margin-left:auto}
+.lvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 14px 4px}
+.lvb{border:3px solid var(--line);background:var(--paper);border-radius:12px;padding:6px 4px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15}
+.lvb b{font-family:'Mochiy Pop One';font-weight:400;font-size:18px}
+.lvb span{font-size:12px;font-weight:700;text-align:center}
+.lvb.done{background:#c9f5e8;color:#1f5c4c;border-color:#1f8f72}
+.lvb.done b::after{content:' ✓'}
+.lvb:disabled{opacity:.4;cursor:not-allowed}
+.world .lnk{margin:2px 16px 10px;text-align:left}
+.grown{margin-top:28px;display:flex;flex-wrap:wrap;gap:16px;font-size:14px}
+</style>
+<section class="view" id="v-map">
+  <div class="maphead"><div><div class="kick">Five studios · thirty scenes</div><h2>Pick a scene</h2><div class="bar"><i id="mapBar"></i></div><p class="kick" id="mapCount"></p></div><button class="btn ghost sm" data-go="title">Back to the lobby</button></div>
+  <div class="worlds" id="worlds"></div>
+  <div class="grown"><button class="lnk" id="unlockAll">Grown-ups: unlock every scene</button><button class="lnk" id="resetAll">Grown-ups: start over</button></div>
+</section>
+
+<style>
+.lvtop{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.lvtop h2{font-size:clamp(24px,4vw,34px)}
+.lvtop .mid{flex:1}
+.dir{display:flex;gap:12px;align-items:center;padding:10px 16px;margin-bottom:16px}
+.dir .mini{width:52px;flex:none}
+.dir b{color:var(--pink)}
+.script{margin-top:18px;padding:16px 20px;font-size:clamp(19px,2.6vw,24px);line-height:2.15;font-weight:700}
+.slot{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:42px;padding:0 9px;margin:0 2px;border:3px solid var(--kc);border-radius:10px;background:color-mix(in srgb,var(--kc) 20%,var(--paper));font-weight:900;vertical-align:middle;line-height:1.2;white-space:normal;text-align:left;max-width:100%}
+.slot.empty{border-style:dashed;background:transparent}
+.slot.empty::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--kc)}
+.hint{animation:glow 1s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--pink) 45%,transparent)}}
+.how{font-size:15px;color:var(--soft);font-weight:700;line-height:1.4;margin-bottom:8px}
+.cards{display:grid;gap:10px}
+.sc{display:flex;gap:12px;align-items:center;text-align:left;border:3px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 14px;min-height:54px;font-size:clamp(16px,2.2vw,19px);line-height:1.35;font-weight:700}
+.sc .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#3a2140;border:2px solid var(--D);font-family:'Mochiy Pop One';font-size:15px}
+.sc.sel{background:#fff3b0;color:#3a2140;transform:translateX(6px)}
+.sc.cut>span:last-child{text-decoration:line-through;opacity:.45}
+.sc.cut .n{background:var(--pink);color:#fff}
+.acts{display:flex;justify-content:center;margin-top:20px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;font-weight:700;color:var(--soft)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--kc);margin-right:5px;vertical-align:-1px}
+</style>
+<section class="view" id="v-level">
+  <div class="lvtop"><button class="btn ghost sm" data-go="map">Scenes</button><div class="mid"><div class="kick" id="lvWorld"></div><h2 id="lvTitle"></h2></div><button class="btn ghost sm" id="lvLesson">Lesson</button></div>
+  <div class="dir panel"><div class="mini" id="lvMomo"></div><p><b>Director's note:</b> <span id="lvDir"></span></p></div>
+  <div id="lvStage"></div>
+  <div class="panel script" id="lvScript"></div>
+  <div class="legend" id="lvLegend"></div>
+  <div class="acts"><button class="btn pink big" id="lvAction">Action!</button></div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(40,16,48,.58);display:grid;place-items:center;padding:16px;z-index:50}
+.ov[hidden]{display:none}
+.card{background:var(--paper);border:4px solid var(--line);border-radius:22px;box-shadow:6px 6px 0 var(--line);padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto;animation:pop .25s}
+.card h3{font-size:24px;margin-bottom:12px}
+.stamp{display:inline-block;font-family:'Mochiy Pop One';font-size:clamp(28px,6vw,40px);color:#fff;background:var(--pink);padding:4px 18px;border:3px solid var(--D);border-radius:10px;transform:rotate(-4deg);margin-bottom:14px;box-shadow:4px 4px 0 var(--D)}
+.stamp.ok{background:var(--mint)}
+.cap{font-size:19px;font-weight:900;line-height:1.45}
+.final{font-size:18px;font-weight:700;background:#fffbe3;color:var(--D);border:3px dashed var(--D);border-radius:12px;padding:10px 14px;margin:4px 0 12px}
+.note{margin:14px 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--mint) 16%,var(--paper));border:3px solid var(--mint)}
+.note b{color:var(--mint);font-family:'Mochiy Pop One';font-weight:400}
+.gain{display:flex;align-items:center;gap:6px;font-weight:900;margin:10px 0 16px}
+.gain svg{width:26px;height:26px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{min-height:56px;min-width:64px;padding:8px 18px;border:3px solid var(--kc);border-radius:14px;background:color-mix(in srgb,var(--kc) 14%,var(--paper));font-weight:900;font-size:clamp(18px,3vw,26px);line-height:1.25;text-align:left}
+.opt.on{background:var(--kc);color:#fff}
+.opt i{font-size:16px;font-style:normal;color:var(--soft)}
+.opt.on i{color:#fff}
+.les{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.les .lav{width:86px;flex:none}
+.ll{margin:0 0 12px;padding-left:20px;font-weight:700;line-height:1.5}
+.ll li{margin:4px 0}
+.exr{display:flex;gap:10px;align-items:baseline;margin:6px 0;font-weight:700}
+.exr span:first-child{flex:none;font-size:12px;font-weight:900;padding:1px 8px;border-radius:6px;color:#fff}
+.oops{background:var(--pink)}.yes{background:var(--mint)}
+.ex{border-top:3px dotted var(--line);padding-top:10px;margin-bottom:16px}
+</style>
+
+<style>
+.studio{display:grid;gap:18px}
+.pad{padding:16px 18px}
+.lab{display:block;font-weight:900;margin:12px 0 6px;font-size:15px}
+.lab:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 14px 3px 4px;min-height:44px;font-weight:900;font-size:15px}
+.chip.on{background:var(--sun);color:#3a2140;border-color:var(--D)}
+.chip .mini{width:34px;height:34px;overflow:hidden;border-radius:50%;background:#fff;border:2px solid var(--D)}
+.chip .mini svg{width:100%;transform:scale(1.6) translateY(14%)}
+.chip.txt{padding:3px 14px}
+textarea{width:100%;font:700 18px/1.5 'Zen Maru Gothic',sans-serif;border:3px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--paper);color:var(--ink);resize:vertical}
+.notes{margin-top:14px;display:grid;gap:8px}
+.notes p{padding:8px 12px;border-radius:10px;border:2px solid var(--line);font-weight:700;font-size:15px}
+.notes p.good{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 14%,var(--paper))}
+.sh{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.sub{color:var(--soft);font-weight:700;margin-bottom:16px}
+</style>
+<section class="view" id="v-studio">
+  <h2 class="sh">Studio Mode</h2>
+  <p class="sub">Write your own scene. The actors do exactly what your punctuation says: ! makes them shout, ? makes them wonder, and words in “quotation marks” go in speech bubbles.</p>
+  <div class="studio">
+    <div id="sStage"></div>
+    <div class="panel pad">
+      <span class="lab">Cast (pick up to 3)</span><div class="chips" id="sCast"></div>
+      <span class="lab">Set</span><div class="chips" id="sSet"></div>
+      <label class="lab" for="sText">Your script</label>
+      <textarea id="sText" rows="5" placeholder="Kuma found a giant cookie. “Is this for me?” asked Kuma."></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="sIdea">Story starter</button><button class="btn pink big" id="sGo">Action!</button></div>
+      <div class="notes" id="sNotes"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.reel{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.rc{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.rc .cap{font-size:16px;flex:1}
+.empty{padding:28px;text-align:center;font-weight:700}
+.empty .mini{width:110px;margin:0 auto 10px}
+</style>
+<section class="view" id="v-reel">
+  <h2 class="sh">Blooper Reel</h2>
+  <p class="sub">Every funny mistake you find gets saved here. Finding bloopers is part of the job, so go ahead and try wrong answers on purpose.</p>
+  <div class="reel" id="reel"></div>
+</section>
+
+<style>
+.shopTop{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:16px 18px;margin-bottom:16px}
+.prevc{width:130px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:12px;margin:10px 0 24px}
+.item{padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:15px}
+.item .ip{width:84px}
+.item .sp{width:100%;aspect-ratio:16/9;border-radius:10px;border:2px solid var(--D)}
+.owned{font-size:13px;color:var(--mint);font-weight:900}
+.secT{font-size:22px;margin-top:6px}
+@media(max-width:600px){.shopTop{grid-template-columns:1fr}.prevc{width:110px;margin:auto}}
+</style>
+<section class="view" id="v-shop">
+  <h2 class="sh">Wardrobe</h2>
+  <p class="sub">Spend onigiri on costumes and new sets. Actors wear their costumes in every scene. You earn onigiri for perfect takes (+10) and new bloopers (+5).</p>
+  <div class="panel shopTop"><div class="prevc" id="shPrev"></div><div><div class="chips" id="shA"></div></div></div>
+  <h3 class="secT">Hats and accessories</h3><div class="items" id="shHats"></div>
+  <h3 class="secT">Sets for Studio Mode</h3><div class="items" id="shSets"></div>
+</section>
+
+</main>
+<div class="ov" id="ov" hidden></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const ONI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C8 2.5 2.5 13 2.5 17c0 3 3 4.5 9.5 4.5s9.5-1.5 9.5-4.5c0-4-5.5-14.5-9.5-14.5z" fill="#fff" stroke="#3a2140" stroke-width="1.8"/><rect x="7" y="14.5" width="10" height="7" rx="1.5" fill="#2e4a3a"/><circle cx="9.5" cy="10.5" r="1.1" fill="#3a2140"/><circle cx="14.5" cy="10.5" r="1.1" fill="#3a2140"/><path d="M10.6 12.6q1.4 1.2 2.8 0" stroke="#3a2140" fill="none" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="7.6" cy="12.4" rx="1.3" ry=".8" fill="#ff8fab"/><ellipse cx="16.4" cy="12.4" rx="1.3" ry=".8" fill="#ff8fab"/></svg>';
+
+/* ---------- CAST (all original characters) ---------- */
+const CAST={
+ momo:{n:'Momo',k:'bunny',m:'#fff0f5',l:'#ffffff',in:'#ffb3c9',ir:'#ff4f8b',role:'Director’s helper. Knows every rule.'},
+ kuma:{n:'Kuma',k:'bear',m:'#c98f5e',l:'#f2d6b8',in:'#e8a98a',ir:'#7a4422',role:'Gentle giant. Loves honey toast.'},
+ suki:{n:'Suki',k:'cat',m:'#fff5e8',l:'#ffffff',in:'#ffb3c0',ir:'#2fae73',role:'Calico star. Ready for her close-up.',calico:1},
+ kitsu:{n:'Kitsu',k:'fox',m:'#ff9348',l:'#fff6ea',in:'#ffd2b0',ir:'#b8641e',role:'Brave fox. Does her own stunts.'},
+ pip:{n:'Pip',k:'hamster',m:'#f6c46e',l:'#fff4da',in:'#ffb8a8',ir:'#5a3a26',role:'Speedy snacker. Always hungry.'},
+ lulu:{n:'Lulu',k:'bunny',m:'#e9dfff',l:'#ffffff',in:'#c9b6ff',ir:'#7d5cff',role:'Momo’s little sister.'},
+ rou:{n:'Rou',k:'wolf',m:'#a3afc2',l:'#eef2f7',in:'#d6dbe6',ir:'#3d64d8',role:'Cool wolf. Secretly shy.'},
+ pan:{n:'Granny Pan',k:'panda',m:'#ffffff',l:'#ffffff',in:'#3a3236',ir:'#6b5a8a',limb:'#3a3236',role:'Everyone’s granny.',granny:1}
+};
+const HI={momo:'Places, everyone!',kuma:'Hello, friend!',suki:'Ready for my close-up!',kitsu:'Let’s do this!',pip:'Is it snack time?',lulu:'Hi hi!',rou:'…hey.',pan:'Hello, dear!'};
+
+const OL='stroke="#2b1d2e" stroke-width="2.4" stroke-linejoin="round"';
+const flower=(x,y,c)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle cx="${(5*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(5*Math.sin(a*Math.PI/180)).toFixed(1)}" r="4.2" fill="${c}" stroke="#2b1d2e" stroke-width="1.2"/>`).join('')}<circle r="3" fill="#ffd34d"/></g>`;
+const HATS={
+ beret:{n:'Director beret',p:20,s:`<path d="M30 37Q34 13 62 13Q92 14 93 35Q70 27 30 37Z" fill="#e64b6b" ${OL}/><circle cx="62" cy="10" r="3.6" fill="#e64b6b" stroke="#2b1d2e" stroke-width="1.8"/>`},
+ clip:{n:'Sakura clip',p:15,s:flower(84,36,'#ffb7cf')},
+ bow:{n:'Big bow',p:20,s:`<g transform="translate(84 33) rotate(15)"><path d="M0 0L-15 -10L-15 10Z M0 0L15 -10L15 10Z" fill="#ff5c93" stroke="#2b1d2e" stroke-width="2" stroke-linejoin="round"/><circle r="4.6" fill="#ff2e74" stroke="#2b1d2e" stroke-width="2"/></g>`},
+ ninja:{n:'Ninja band',p:30,s:`<path d="M98 42L116 34M98 45L115 54" stroke="#e8384f" stroke-width="5" stroke-linecap="round"/><rect x="19" y="37" width="82" height="10" rx="5" fill="#e8384f" stroke="#2b1d2e" stroke-width="2"/><rect x="52" y="38" width="16" height="8" rx="2" fill="#dfe5ee" stroke="#2b1d2e" stroke-width="1.5"/>`},
+ shades:{n:'Star shades',p:30,s:`<rect x="32" y="58" width="25" height="16" rx="6" fill="#2b1d2e"/><rect x="63" y="58" width="25" height="16" rx="6" fill="#2b1d2e"/><path d="M57 63h6" stroke="#2b1d2e" stroke-width="3"/><path d="M36 62h7M67 62h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`},
+ phones:{n:'Headphones',p:35,s:`<path d="M21 66Q21 17 60 17Q99 17 99 66" stroke="#6b5cff" stroke-width="6" fill="none"/><rect x="11" y="54" width="16" height="26" rx="7" fill="#a596ff" stroke="#2b1d2e" stroke-width="2"/><rect x="93" y="54" width="16" height="26" rx="7" fill="#a596ff" stroke="#2b1d2e" stroke-width="2"/>`},
+ berry:{n:'Strawberry hat',p:40,s:`<path d="M29 40Q33 5 60 5Q87 5 91 40Q60 30 29 40Z" fill="#ff4d6d" ${OL}/><g fill="#ffe08a"><ellipse cx="46" cy="22" rx="1.6" ry="2.4"/><ellipse cx="60" cy="16" rx="1.6" ry="2.4"/><ellipse cx="74" cy="22" rx="1.6" ry="2.4"/><ellipse cx="52" cy="31" rx="1.6" ry="2.4"/><ellipse cx="68" cy="31" rx="1.6" ry="2.4"/></g><path d="M48 8Q54 -4 60 6Q66 -4 72 8Q60 3 48 8Z" fill="#49c9a8" stroke="#2b1d2e" stroke-width="1.8"/>`},
+ flowers:{n:'Flower crown',p:45,s:[[28,42,'#ffb7cf'],[40,32,'#fff'],[54,27,'#c9b6ff'],[68,27,'#ffb7cf'],[81,32,'#fff'],[92,42,'#c9b6ff']].map(f=>flower(...f)).join('')},
+ wizard:{n:'Wizard hat',p:60,s:`<path d="M32 37L68 -14L90 37Z" fill="#7a5cd6" ${OL}/><ellipse cx="60" cy="38" rx="40" ry="8" fill="#6a4cc6" ${OL}/><path d="M64 9l2 5 5 .5-4 3 1 5-4-3-4 3 1-5-4-3 5-.5z" fill="#ffd34d"/><circle cx="52" cy="26" r="2" fill="#ffd34d"/>`},
+ crown:{n:'Star crown',p:80,s:`<path d="M39 35L42 12L51 24L60 5L69 24L78 12L81 35Z" fill="#ffd34d" ${OL}/><circle cx="60" cy="28" r="3.2" fill="#ff5c93"/><circle cx="48" cy="30" r="2.2" fill="#49c9a8"/><circle cx="72" cy="30" r="2.2" fill="#49c9a8"/>`}
+};
+
+let UID=0;
+function chr(id,hat){
+ const c=CAST[id],m=c.m,l=c.l,lim=c.limb||m,k=c.k,u='c'+(UID++),pd=k==='panda',E=pd?'#fff':'#2b1d2e';
+ let tail='',ears='',extra='';
+ if(k==='fox'||k==='wolf')tail=`<path d="M80 128Q124 122 116 80Q106 104 82 110Z" fill="${m}" ${OL}/><path d="M116 80Q118 96 109 104Q112 90 116 80Z" fill="${l}"/>`;
+ else if(k==='cat')tail=`<path d="M84 132Q116 130 108 98" stroke="#2b1d2e" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M84 132Q116 130 108 98" stroke="${m}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+ else tail=`<circle cx="86" cy="134" r="8" fill="${k==='bunny'?'#fff':lim}" ${OL}/>`;
+ if(k==='bunny')ears=[[44,-12],[76,12]].map(([x,r])=>`<ellipse cx="${x}" cy="14" rx="10" ry="26" fill="${m}" ${OL} transform="rotate(${r} ${x} 14)"/><ellipse cx="${x}" cy="17" rx="4.5" ry="16" fill="${c.in}" transform="rotate(${r} ${x} 17)"/>`).join('');
+ else if(k==='bear'||k==='panda')ears=[28,92].map(x=>`<circle cx="${x}" cy="32" r="14" fill="${pd?lim:m}" ${OL}/>${pd?'':`<circle cx="${x}" cy="32" r="7" fill="${c.in}"/>`}`).join('');
+ else if(k==='hamster')ears=[30,90].map(x=>`<circle cx="${x}" cy="34" r="11" fill="${m}" ${OL}/><circle cx="${x}" cy="34" r="5" fill="${c.in}"/>`).join('');
+ else if(k==='cat')ears=`<path d="M24 52L30 10L58 30Z" fill="${m}" ${OL}/><path d="M31 41L34 20L48 31Z" fill="${c.in}"/><path d="M96 52L90 10L62 30Z" fill="${k==='cat'&&c.calico?'#5d4b45':m}" ${OL}/><path d="M89 41L86 20L72 31Z" fill="${c.in}"/>`;
+ else ears=`<path d="M20 56L26 4L58 28Z" fill="${m}" ${OL}/><path d="M28 44L30 16L47 30Z" fill="${c.in}"/><path d="M100 56L94 4L62 28Z" fill="${m}" ${OL}/><path d="M92 44L90 16L73 30Z" fill="${c.in}"/>`;
+ if(c.granny)ears+=`<circle cx="60" cy="24" r="12" fill="#ece6ee" ${OL}/>`;
+ if(c.calico)extra=`<path d="M14 40Q34 26 52 30Q44 52 18 72Z" fill="#f39a4f"/><path d="M78 28Q102 34 108 62Q90 52 78 28Z" fill="#5d4b45"/>`;
+ if(k==='fox'||k==='wolf')extra=`<ellipse cx="60" cy="86" rx="24" ry="16" fill="${l}"/>`;
+ if(k==='bear')extra=`<ellipse cx="60" cy="83" rx="13" ry="9" fill="${l}"/>`;
+ if(k==='hamster')extra=`<ellipse cx="34" cy="83" rx="14" ry="11" fill="${l}"/><ellipse cx="86" cy="83" rx="14" ry="11" fill="${l}"/>`;
+ if(pd)extra=`<ellipse cx="45" cy="68" rx="11" ry="13" fill="${lim}" transform="rotate(20 45 68)"/><ellipse cx="75" cy="68" rx="11" ry="13" fill="${lim}" transform="rotate(-20 75 68)"/>`;
+ const eye=f=>[45,75].map(f).join('');
+ const en=eye(x=>`${pd?`<ellipse cx="${x}" cy="67" rx="8.6" ry="11" fill="#fff"/>`:''}<ellipse cx="${x}" cy="67" rx="7" ry="9.5" fill="#2b1d2e"/><ellipse cx="${x}" cy="71" rx="5.2" ry="5" fill="${c.ir}" opacity=".85"/><circle cx="${x+2.4}" cy="62.5" r="3" fill="#fff"/><circle cx="${x-2.4}" cy="72" r="1.4" fill="#fff"/>`);
+ const eh=eye(x=>`<path d="M${x-7} 69Q${x} 59 ${x+7} 69" stroke="${E}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`);
+ const es=eye(x=>`<circle cx="${x}" cy="67" r="7" fill="#fff" stroke="#2b1d2e" stroke-width="2.4"/><circle cx="${x}" cy="67" r="2.4" fill="#2b1d2e"/>`);
+ const ez=eye(x=>`<path d="M${x-7} 66Q${x} 72 ${x+7} 66" stroke="${E}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`);
+ const wm=['cat','fox','wolf','bunny'].includes(k);
+ const mn=wm?`<path d="M53 82Q56.5 86 60 82Q63.5 86 67 82" stroke="#2b1d2e" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:`<path d="M55 83Q60 87 65 83" stroke="#2b1d2e" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+ const nose=k==='bunny'?`<path d="M57 77h6l-3 3z" fill="${c.in}"/>`:`<ellipse cx="60" cy="78" rx="3.4" ry="2.4" fill="#2b1d2e"/>`;
+ const glasses=c.granny?`<g fill="none" stroke="#b07a3a" stroke-width="2.4"><circle cx="45" cy="67" r="12.5"/><circle cx="75" cy="67" r="12.5"/><path d="M57.5 66h5"/></g>`:'';
+ const shawl=c.granny?`<path d="M33 110Q60 128 87 110L85 132Q60 142 35 132Z" fill="#b98ad9" ${OL}/>`:'';
+ return `<svg viewBox="0 -16 120 166" aria-hidden="true"><defs><clipPath id="${u}"><ellipse cx="60" cy="66" rx="42" ry="38"/></clipPath></defs>${tail}${ears}
+<ellipse cx="60" cy="122" rx="28" ry="24" fill="${m}" ${OL}/><ellipse cx="60" cy="126" rx="16" ry="14" fill="${l}"/>${shawl}
+<ellipse cx="46" cy="144" rx="11" ry="6" fill="${lim}" ${OL}/><ellipse cx="74" cy="144" rx="11" ry="6" fill="${lim}" ${OL}/>
+<ellipse class="arm-l" cx="34" cy="118" rx="7" ry="11" fill="${lim}" ${OL}/><ellipse class="arm-r" cx="86" cy="118" rx="7" ry="11" fill="${lim}" ${OL}/>
+<ellipse cx="60" cy="66" rx="42" ry="38" fill="${m}"/><g clip-path="url(#${u})">${extra}</g><ellipse cx="60" cy="66" rx="42" ry="38" fill="none" ${OL}/>
+<g class="e-n">${en}</g><g class="e-h">${eh}</g><g class="e-s">${es}</g><g class="e-z">${ez}</g>${glasses}
+<ellipse cx="33" cy="81" rx="7" ry="4" fill="#ff7fa3" opacity=".55"/><ellipse cx="87" cy="81" rx="7" ry="4" fill="#ff7fa3" opacity=".55"/>${nose}
+<g class="m-n">${mn}</g><g class="m-h"><path d="M53 82Q60 94 67 82Z" fill="#2b1d2e"/><path d="M56.5 87Q60 91 63.5 87Z" fill="#ff7f9f"/></g><g class="m-o"><ellipse cx="60" cy="87" rx="4" ry="5" fill="#2b1d2e"/></g>
+${hat&&HATS[hat]?HATS[hat].s:''}</svg>`;
+}
+
+/* ---------- SETS ---------- */
+const stripes=Array.from({length:12},(_,i)=>`<rect x="${i*36}" width="16" height="176" fill="#ffe2c0"/>`).join('');
+const city=[[0,92,58],[54,70,48],[98,110,66],[160,58,44],[200,96,60],[256,74,52],[304,118,46],[346,84,54]].map(([x,y,w])=>{let win='';for(let yy=y+10;yy<178;yy+=16)for(let xx=x+8;xx<x+w-8;xx+=13)win+=`<rect x="${xx}" y="${yy}" width="6" height="8" rx="1.5" fill="${(xx+yy)%3?'#ffe27a':'#6b5bb0'}"/>`;return`<rect x="${x}" y="${y}" width="${w}" height="${190-y}" fill="#4a3a8a"/>${win}`}).join('');
+const stars=Array.from({length:44},(_,i)=>`<circle cx="${(i*97)%400}" cy="${(i*53)%170}" r="${(i%3)*.6+.6}" fill="#fff" opacity="${.5+(i%2)*.4}"/>`).join('');
+const SETS={
+ studio:{n:'Sound Stage',p:0,s:`<rect width="400" height="225" fill="#ffe3ee"/><ellipse cx="200" cy="112" rx="140" ry="104" fill="#fff6cf" opacity=".8"/><rect y="178" width="400" height="47" fill="#e0a273"/><path d="M0 178H400M0 200H400" stroke="#c4835a" stroke-width="2"/><path d="M0 0H78Q62 100 88 225H0Z" fill="#ec4d78"/><path d="M400 0H322Q338 100 312 225H400Z" fill="#ec4d78"/><path d="M22 0Q30 110 24 225M50 0Q57 110 56 225M378 0Q370 110 376 225M350 0Q343 110 344 225" stroke="#c9325c" stroke-width="5" fill="none"/><path d="M0 0H400V20Q380 34 360 20Q340 34 320 20Q300 34 280 20Q260 34 240 20Q220 34 200 20Q180 34 160 20Q140 34 120 20Q100 34 80 20Q60 34 40 20Q20 34 0 20Z" fill="#c9325c"/>`},
+ park:{n:'Sunny Park',p:0,s:`<rect width="400" height="225" fill="#c9ecff"/><circle cx="330" cy="46" r="24" fill="#fff1a8"/><g fill="#fff"><ellipse cx="90" cy="44" rx="34" ry="12"/><ellipse cx="112" cy="36" rx="20" ry="12"/><ellipse cx="240" cy="60" rx="28" ry="10"/></g><path d="M0 150Q100 110 200 140T400 130V225H0Z" fill="#9fdc8e"/><path d="M0 175Q120 150 260 172T400 165V225H0Z" fill="#7ccb74"/><rect x="50" y="98" width="12" height="72" fill="#a8744d"/><circle cx="56" cy="90" r="30" fill="#5fb85f"/><circle cx="34" cy="108" r="20" fill="#6cc36a"/><circle cx="80" cy="106" r="20" fill="#6cc36a"/>`},
+ home:{n:'Cozy House',p:0,s:`<rect width="400" height="225" fill="#fff0d9"/>${stripes}<rect x="250" y="36" width="96" height="78" rx="8" fill="#bfe6ff" stroke="#c98f5e" stroke-width="6"/><path d="M298 36V114M250 75H346" stroke="#c98f5e" stroke-width="5"/><circle cx="324" cy="57" r="10" fill="#fff6b0"/><rect y="176" width="400" height="49" fill="#d9a06f"/><ellipse cx="200" cy="202" rx="150" ry="15" fill="#ff9fbf" opacity=".7"/><rect x="40" y="122" width="40" height="54" rx="6" fill="#e86f52"/><circle cx="60" cy="108" r="22" fill="#6cc36a"/><circle cx="48" cy="96" r="12" fill="#5fb85f"/>`},
+ sakura:{n:'Sakura Hill',p:40,s:`<rect width="400" height="225" fill="#ffe1ef"/><circle cx="80" cy="50" r="22" fill="#fff7d6"/><path d="M0 160Q140 128 260 150T400 142V225H0Z" fill="#c6e8a8"/><path d="M0 185Q160 168 400 182V225H0Z" fill="#b2dc95"/><path d="M322 182Q316 122 300 96M318 132Q340 112 352 100" stroke="#8a5a4a" stroke-width="10" fill="none" stroke-linecap="round"/><g fill="#ffb7cf"><circle cx="300" cy="84" r="30"/><circle cx="340" cy="92" r="28"/><circle cx="322" cy="64" r="26"/><circle cx="362" cy="70" r="20"/></g><g fill="#ff8fb4"><circle cx="310" cy="76" r="4"/><circle cx="336" cy="88" r="4"/><circle cx="350" cy="66" r="3"/><circle cx="292" cy="94" r="3"/></g><g fill="#ffb7cf"><ellipse cx="160" cy="70" rx="4" ry="2.5" transform="rotate(30 160 70)"/><ellipse cx="220" cy="110" rx="4" ry="2.5" transform="rotate(-20 220 110)"/><ellipse cx="120" cy="128" rx="4" ry="2.5"/><ellipse cx="250" cy="40" rx="4" ry="2.5"/></g>`},
+ beach:{n:'Sparkle Beach',p:40,s:`<rect width="400" height="225" fill="#bfeaff"/><circle cx="310" cy="50" r="26" fill="#fff0a0"/><rect y="116" width="400" height="44" fill="#5bc8e4"/><path d="M0 148Q50 140 100 148T200 148T300 148T400 148V160H0Z" fill="#fff" opacity=".7"/><path d="M0 155Q200 140 400 156V225H0Z" fill="#ffe1a6"/><path d="M84 176L98 94" stroke="#7a5a3e" stroke-width="4"/><path d="M50 108Q98 66 146 106Z" fill="#ff6f9d"/><path d="M82 100Q98 72 114 100Z" fill="#fff"/>`},
+ city:{n:'Neon City',p:50,s:`<defs><linearGradient id="gCity" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d6bd6"/><stop offset="1" stop-color="#ffb38f"/></linearGradient></defs><rect width="400" height="225" fill="url(#gCity)"/><circle cx="320" cy="56" r="20" fill="#fff4c2" opacity=".9"/>${city}<rect y="186" width="400" height="39" fill="#3b2f6b"/><path d="M0 206H400" stroke="#ffe27a" stroke-width="3" stroke-dasharray="18 14"/>`},
+ space:{n:'Moon Base',p:70,s:`<rect width="400" height="225" fill="#1d1650"/>${stars}<circle cx="320" cy="60" r="28" fill="#ff9fc4"/><ellipse cx="320" cy="60" rx="48" ry="10" fill="none" stroke="#ffd34d" stroke-width="4" transform="rotate(-15 320 60)"/><path d="M0 178Q200 158 400 180V225H0Z" fill="#cfc8e8"/><ellipse cx="90" cy="200" rx="22" ry="6" fill="#b2a9d6"/><ellipse cx="300" cy="206" rx="30" ry="7" fill="#b2a9d6"/>`}
+};
+
+/* ---------- SKILL KINDS ---------- */
+const KIND={
+ cap:{c:'#20a985',l:'Capital letter?',tip:'Start every sentence with a capital letter. Names of people, places, days and months always get capitals too.'},
+ end:{c:'#ff4f8b',l:'Pick an ending mark',tip:'Every sentence needs an ending mark: a period to tell, a question mark to ask, and an exclamation mark for big feelings.'},
+ com:{c:'#3d8ff0',l:'Comma or no comma?',tip:'Commas make a tiny pause: between items in a list, after an opener like “After lunch”, before and/but/so when joining two sentences, and before the closing quotation mark in dialogue.'},
+ quo:{c:'#9a66ff',l:'Quotation mark?',tip:'Put quotation marks “ ” around the exact words a character says, and nothing else.'},
+ apo:{c:'#f07c1f',l:'Pick the right spelling',tip:'Apostrophes do two jobs. They show who owns something (Kuma’s hat, the bunnies’ ears), and they squish two words together, with the apostrophe where the missing letters were (can not → can’t).'},
+ conj:{c:'#c99400',l:'Pick a joining word',tip:'Joining words show how ideas connect: and adds, but gives a twist, so shows a result, because gives a reason, when tells the time, and unless means “except if”.'},
+ word:{c:'#1aa3b8',l:'Pick the right kind of word',tip:'Nouns are people, places and things. Verbs are actions. Adjectives describe nouns. Adverbs describe how an action happens (they often end in -ly).'},
+ tense:{c:'#d14fc0',l:'Pick the verb tense',tip:'Keep a story in one time. If it happened yesterday, use the past tense (went, played).'},
+ topic:{c:'#6a7cff',l:'Pick the topic sentence',tip:'A topic sentence tells the reader what the whole paragraph is about. Every other sentence should fit under it.'},
+ con:{c:'#6a7cff',l:'Pick the concluding sentence',tip:'A concluding sentence wraps up the paragraph and ties back to the big idea.'},
+ tr:{c:'#6a7cff',l:'Pick a transition word',tip:'Transition words like First, Next, Then and Finally show the order things happened in.'},
+ order:{c:'#6a7cff',tip:'Topic sentence first, detail sentences in order, concluding sentence last.'},
+ cut:{c:'#6a7cff',tip:'Every sentence in a paragraph should be about the same big idea. Snip anything that wanders off-topic.'}
+};
+const KNAME={cap:'capitals',end:'ending marks',com:'commas',quo:'quotation marks',apo:'apostrophes',conj:'joining words',word:'word types',tense:'tense',topic:'topic sentence',con:'concluding sentence',tr:'transitions'};
+
+/* ---------- SCENES ---------- */
+const FISH={t:'No quotation marks! Kitsu thought the line was hers and grabbed the fish.',b:[['kitsu','eat','I love fish!','🐟'],['suki','cry','Hey!','💢']]};
+const W=[
+{id:'w1',n:'Silent Films',sk:'Capitals and ending marks',col:'#ffb3cf',hero:'kuma',
+ lesson:{t:'Capitals and ending marks',l:['Every sentence starts with a capital letter.','Every sentence ends with an ending mark: . or ? or !','Use . to tell, ? to ask, and ! for big feelings.','Names of people, places and days always get capitals: Kuma, Toronto, Monday.'],ex:[['kuma is asleep','Kuma is asleep.'],['where is pip','Where is Pip?']]},
+ lv:[
+ {id:'1-1',t:'Wake Up, Kuma!',set:'home',cast:['kuma'],dir:'Kuma is sleeping, and then the sun comes up. Give the first sentence its ending mark.',sc:`Kuma is fast asleep[end:_|?|.*] The sun is up.`,
+  ok:[['kuma','sleep','','💤','Kuma is fast asleep.'],['kuma','happy','Good morning!','☀️','The sun is up.']],
+  bl:{'0|':{t:'No ending mark! The sentence never ended, so Kuma never woke up. The sun waited… and waited.',b:[['kuma','sleep','zzz…','💤'],['kuma','sleep','','🌞']]},'0|?':{t:'A question mark turned it into a question! Kuma isn’t sure if he’s asleep.',b:[['kuma','shrug','Am I… asleep?','❓']]}}},
+ {id:'1-2',t:'Cake Mystery',set:'home',cast:['suki','pip'],dir:'Suki asks a question. Then we find out who did it.',sc:`[cap:who|Who*] ate my cake[end:_|.|?*] It was Pip.`,
+  ok:[['suki','shock','Who ate my cake?','🍰','Who ate my cake?'],['pip','blush','…crumbs.','💦','It was Pip.']],
+  bl:{'0|who':{t:'No capital letter at the start! Nobody knew the scene had begun, so Pip was still eating the cake on camera.',b:[['pip','eat','Nom nom…','🍰']]},'1|.':{t:'A period means telling, not asking. Suki announced “Who ate my cake.” and nobody answered.',b:[['suki','shrug','Who ate my cake.','🦗']]}}},
+ {id:'1-3',t:'Spider!',set:'park',cast:['kitsu'],dir:'Kitsu is TERRIFIED. Make her scream it!',sc:`[cap:there|There*] is a spider on my tail[end:_|.|?|!*]`,
+  ok:[['kitsu','shout','There is a spider on my tail!','🕷️'],['kitsu','run','','💨']],
+  bl:{'1|.':{t:'A period keeps it calm. Kitsu just yawned at the spider. Use ! for big feelings!',b:[['kitsu','sleep','There is a spider on my tail.','🕷️']]},'1|?':{t:'A question mark made Kitsu ASK the spider. The spider waved hello.',b:[['kitsu','shrug','Is there a spider on my tail?','🕷️']]}}},
+ {id:'1-4',t:'The Big Trip',set:'city',cast:['pip','pan'],dir:'Pip visits Granny Pan. Days, cities and names all get capitals.',sc:`On [cap:monday|Monday*], Pip took the train to [cap:toronto|Toronto*] to visit [cap:granny pan|Granny Pan*].`,
+  ok:[['pip','run','','🚆','On Monday, Pip took the train to Toronto.'],['pan','happy','My little Pip!','💕'],['pip','hop','Granny!','✨']],
+  bl:{'0|monday':{t:'Lowercase “monday” isn’t a real day! Pip waited at the station forever.',b:[['pip','sleep','Is it monday yet?','🕰️']]},'1|toronto':{t:'Lowercase “toronto” sent the train to a tiny toy town instead!',b:[['pip','shock','This city is so small!','🧸']]},'2|granny pan':{t:'Without capitals, “granny pan” is just… a pan. Pip hugged a frying pan!',b:[['pip','blush','Hi, granny pan!','🍳'],['pan','shrug','I’m over here, dear.','👓']]}}},
+ {id:'1-5',t:'Rainy Window',set:'home',cast:['momo'],dir:'Momo wonders about the weather. Then she checks.',sc:`[cap:is|Is*] it raining outside[end:_|.|!|?*] Momo peeked out the window[end:_|?|.*]`,
+  ok:[['momo','shrug','Is it raining outside?','☔'],['momo','look','','🌈','Momo peeked out the window.']],
+  bl:{'1|!':{t:'An exclamation mark made Momo SHOUT her question. The window rattled!',b:[['momo','shout','IS IT RAINING OUTSIDE!','🌩️']]},'1|.':{t:'A period turned her question into a fact. Momo just announced the weather without checking.',b:[['momo','shrug','Is it raining outside.','🤷']]}}},
+ {id:'1-6',t:'Lights Out!',set:'studio',cast:['suki','kuma','pip'],dir:'Finale! The lights go out, Suki gasps LOUDLY, Kuma asks a question, and Pip giggles.',sc:`[cap:the|The*] lights went out[end:_|?|.*] Suki gasped[end:_|?|!*] [cap:who|Who*] turned off the lights[end:_|.|?*] Pip giggled in the dark[end:_|?|.*]`,
+  ok:[['kuma','shock','','🌑','The lights went out.'],['suki','shout','Eeek!','❗','Suki gasped!'],['kuma','shrug','Who turned off the lights?','🔦'],['pip','happy','Hee hee!','🤭','Pip giggled in the dark.']],
+  bl:{'2|?':{t:'A question mark made Suki’s gasp a question. She politely asked if she was gasping.',b:[['suki','shrug','Gasp?','❓']]}}}
+ ]},
+{id:'w2',n:'Talkies',sk:'Quotation marks and apostrophes',col:'#d3c2ff',hero:'suki',
+ lesson:{t:'Talking and owning',l:['Quotation marks “ ” go around the exact words someone says.','A comma or end mark goes INSIDE the closing quotation mark: “I love fish,” said Suki.','An apostrophe shows who owns something: Kuma’s hat (one bear), the bunnies’ ears (two bunnies).','An apostrophe squishes two words: can not → can’t, he is → he’s, it is → it’s.'],ex:[['Suki said, I love fish.','Suki said, “I love fish.”'],['Kumas hat flew away.','Kuma’s hat flew away.']]},
+ lv:[
+ {id:'2-1',t:'Say Hello',set:'studio',cast:['kuma'],dir:'Kuma greets the audience. Wrap his exact words in quotation marks.',sc:`Kuma waved and said, [quo:_|“*]Hello, everyone![quo:_|”*]`,
+  ok:[['kuma','wave','Hello, everyone!','👋','Kuma waved and said…']],
+  bl:{'0|':{t:'No opening quotation mark! The narrator didn’t know Kuma was talking, so the narrator read the line in a robot voice.',b:[['kuma','freeze','HELLO. EVERYONE.','🤖']]},'1|':{t:'No closing quotation mark! Kuma never stopped talking… he’s still going.',b:[['kuma','wave','Hello, everyone! And also… and…','🔁']]}}},
+ {id:'2-2',t:'Fish Fan',set:'beach',cast:['suki','kitsu'],dir:'Suki says she loves fish. Make sure SHE gets the line.',sc:`[quo:_|“*]I love fish[com:_|,*][quo:_|”*] said Suki.`,
+  ok:[['suki','happy','I love fish.','🐟'],['kitsu','happy','Same!','💕']],
+  bl:{'0|':FISH,'2|':FISH,'1|':{t:'Missing comma before the closing quotation mark! The line ran straight into “said Suki”, so Suki said her own name.',b:[['suki','shrug','I love fish said Suki','❓']]}}},
+ {id:'2-3',t:'One Hat',set:'park',cast:['kuma'],dir:'One bear. One hat. The wind takes it!',sc:`A gust of wind stole [apo:Kumas|Kumas'|Kuma's*] hat.`,
+  ok:[['kuma','shock','My hat!','🎩'],['kuma','run','Come back!','💨']],
+  bl:{'0|Kumas':{t:'“Kumas” with no apostrophe means MORE THAN ONE Kuma. Three Kumas showed up looking for a hat!',b:[['kuma','shrug','Which one of us?','🐻🐻🐻']]},"0|Kumas'":{t:'“Kumas’” means a hat owned by a whole crowd of Kumas. They all argued over one hat!',b:[['kuma','shake','My hat! No, MY hat!','💢']]}}},
+ {id:'2-4',t:'Floppy Ears',set:'sakura',cast:['momo','lulu'],dir:'TWO bunnies. Both of their ears flop down.',sc:`The two [apo:bunnys|bunny's|bunnies'*] ears flopped down.`,
+  ok:[['momo','flop','','〰️'],['lulu','flop','So sleepy…','💤','The two bunnies’ ears flopped down.']],
+  bl:{'0|bunnys':{t:'“bunnys” isn’t a real word, so the ears got confused and tied themselves into a bow!',b:[['momo','shock','My ears!','🎀']]},"0|bunny's":{t:'“bunny’s” means just ONE bunny. Only Momo’s ears flopped, and Lulu felt left out.',b:[['momo','flop','','〰️'],['lulu','cry','What about me?','💧']]}}},
+ {id:'2-5',t:'Can’t Stop!',set:'park',cast:['pip'],dir:'Pip is running too fast to stop. Fix the squished words.',sc:`Pip [apo:cant|ca'nt|can't*] stop running. [apo:Hes|Hes'|He's*] way too fast!`,
+  ok:[['pip','zoom','I can’t stop!','💨'],['pip','bonk','','💫']],
+  bl:{'0|cant':{t:'Without an apostrophe, “cant” is a different word that means to tip or tilt. Pip tilted sideways and slid right off the stage!',b:[['pip','tilt','Whoaaa!','↘️']]},"0|ca'nt":{t:'The apostrophe goes where the missing letter was: can not → can’t. The “o” fell out in the wrong spot!',b:[['pip','bonk','','🅾️']]},'1|Hes':{t:'“Hes” isn’t a word! Pip’s name tag fell off and nobody knew who was running.',b:[['pip','run','','🏷️']]}}},
+ {id:'2-6',t:'Where’s My Bow?',set:'studio',cast:['suki','kitsu'],dir:'Finale! Suki asks a question. Kitsu answers with a squished word.',sc:`[quo:_|“*]Where is my bow[end:_|.|?*][quo:_|”*] asked Suki. Kitsu giggled and said, [quo:_|“*][apo:Its|Its'|It's*] on your tail![quo:_|”*]`,
+  ok:[['suki','shrug','Where is my bow?','🎀'],['kitsu','happy','It’s on your tail!','🤭'],['suki','blush','Oh!','💕']],
+  bl:{'1|.':{t:'A period made Suki’s question flat, so Kitsu thought it was just a fact and nodded.',b:[['suki','shrug','Where is my bow.','🎀'],['kitsu','happy','Yep!','👍']]},'4|Its':{t:'“Its” with no apostrophe means “belonging to it”. Kitsu said “belonging-to-it on your tail” and everyone got dizzy.',b:[['kitsu','spin','Its on your tail!','😵']]}}}
+ ]},
+{id:'w3',n:'Action Movies',sk:'Joining sentences, fragments and run-ons',col:'#ffd27a',hero:'kitsu',
+ lesson:{t:'Joining sentences',l:['Join two complete sentences with a comma plus a joining word: for, and, nor, but, or, yet, so.','Words like because, when, if and unless make one part depend on the other.','When the “when” part comes first, put a comma after it.','A fragment is only half a sentence. A run-on is two sentences crashed together.'],ex:[['It rained we stayed inside.','It rained, so we stayed inside.'],['Because I was hungry.','I ate lunch because I was hungry.']]},
+ lv:[
+ {id:'3-1',t:'Broken Bridge',set:'park',cast:['kitsu'],dir:'The bridge is broken. Show that’s WHY Kitsu jumps.',sc:`The bridge was broken[com:_|,*] [conj:or|and|so*] Kitsu leaped over the river.`,
+  ok:[['kitsu','shock','The bridge is broken!','🌉'],['kitsu','jump','Hyaa!','✨']],
+  bl:{'1|or':{t:'“or” gives a choice! Kitsu stood at the edge choosing… and choosing… forever.',b:[['kitsu','shrug','Bridge… or river?','🤔']]},'1|and':{t:'“and” just adds facts. Kitsu leaped, but nobody knew WHY. The audience was confused.',b:[['kitsu','jump','','❓']]},'0|':{t:'Missing the comma before the joining word! The two sentences crashed together and Kitsu tripped.',b:[['kitsu','bonk','','💫']]}}},
+ {id:'3-2',t:'Rain Twist',set:'home',cast:['momo'],dir:'Momo wants to play, but there’s a sad twist.',sc:`Momo wanted to play outside[com:_|,*] [conj:so|and|but*] it was raining.`,
+  ok:[['momo','happy','Let’s play!','⚽'],['momo','cry','Aww, rain…','🌧️']],
+  bl:{'1|so':{t:'“so” means “because of that”. Momo wanted to play outside, so… she MADE it rain?!',b:[['momo','shock','Did I do that?','🌧️']]},'1|and':{t:'“and” hides the twist. Momo smiled in the rain like nothing was wrong.',b:[['momo','happy','La la la!','🌧️']]}}},
+ {id:'3-3',t:'Hungry Bear',set:'home',cast:['kuma'],dir:'Kuma is hungry. Give the REASON.',sc:`Kuma was hungry [conj:so|although|because*] he skipped breakfast.`,
+  ok:[['kuma','cry','So hungry…','🍯'],['kuma','eat','Honey toast!','🍞']],
+  bl:{'0|so':{t:'“so” flipped it around! Kuma was hungry, so he skipped breakfast?! His tummy growled at him.',b:[['kuma','shake','Grrrowl!','🍽️']]},'0|although':{t:'“although” means something surprising happens anyway. That doesn’t make sense here, so Kuma scratched his head.',b:[['kuma','shrug','Huh?','❓']]}}},
+ {id:'3-4',t:'The Bell',set:'city',cast:['pip'],dir:'Pip waits for the bell. THEN he runs to class.',sc:`[conj:Unless|When*] the bell rings[com:_|,*] Pip runs to class.`,
+  ok:[['pip','look','','🔔','When the bell rings,'],['pip','run','Off to class!','🎒']],
+  bl:{'0|Unless':{t:'“Unless” flipped the meaning! Now Pip runs to class all day long, EXCEPT when the bell rings.',b:[['pip','run','','🏃'],['pip','sleep','','🔔']]},'1|':{t:'When the “when” part comes first, it needs a comma after it. Without the pause, Pip ran before the bell even rang!',b:[['pip','zoom','','💨']]}}},
+ {id:'3-5',t:'Fragment Fix',set:'beach',cast:['suki'],dir:'Suki finds a shell. Make it ONE complete sentence.',sc:`Suki found a shiny shell[end:.|!|_*] [cap:On|on*] the beach by the rocks.`,
+  ok:[['suki','happy','A shiny shell!','🐚']],
+  bl:{'0|.':{t:'“On the beach by the rocks.” is a fragment. Nobody is doing anything in it, so the beach just sat there waiting!',b:[['suki','freeze','','⏸️']]},'0|!':{t:'That still splits off a fragment, and now it’s a shouted fragment. The rocks were startled!',b:[['suki','shout','On the beach by the rocks!','🪨']]},'1|On':{t:'A capital letter in the middle of a sentence made everyone stop, like a new sentence was starting.',b:[['suki','freeze','','⏸️']]}}},
+ {id:'3-6',t:'Run-On Rescue',set:'park',cast:['kitsu','kuma'],dir:'Finale! Fix the run-on so each sentence stands on its own. End with a heroic shout!',sc:`Kitsu's kite flew high[end:_|,|.*] [cap:it|It*] got stuck in a tree[end:_|,|.*] [cap:kuma|Kuma*] climbed up to save it[end:_|.|!*]`,
+  ok:[['kitsu','happy','Fly high!','🪁'],['kitsu','shock','Oh no, the tree!','🌳'],['kuma','jump','I’ll save it!','🦸']],
+  bl:{'0|,':{t:'A comma alone can’t hold two sentences together. That’s called a comma splice, and the kite string snapped!',b:[['kitsu','shock','My kite!','🪁']]},'2|,':{t:'Another comma splice! The tree couldn’t tell where one sentence ended, so it dropped the kite on Kuma’s head.',b:[['kuma','bonk','Ow!','🪁']]},'4|.':{t:'A period made Kuma’s big rescue sound boring. He climbed the tree… and yawned.',b:[['kuma','sleep','','🌳']]}}}
+ ]},
+{id:'w4',n:'Slice of Life',sk:'Word types, tense and list commas',col:'#a8ecd8',hero:'pip',
+ lesson:{t:'Word power',l:['Nouns name people, places and things: cake, park, Kuma.','Verbs are actions: run, baked, sings.','Adjectives describe nouns: sparkly, tiny. Adverbs describe how: quickly, softly.','Keep a story in one time. Yesterday means past tense.','Commas separate the items in a list.'],ex:[['Pip ran quick.','Pip ran quickly.'],['Yesterday Momo goes to the park.','Yesterday, Momo went to the park.']]},
+ lv:[
+ {id:'4-1',t:'Picnic Basket',set:'sakura',cast:['pip'],dir:'Pip packs THREE separate snacks.',sc:`Pip packed apples[com:_|,*] berries[com:_|,*] and cheese for the picnic.`,
+  ok:[['pip','hop','Apples!','🍎'],['pip','hop','Berries!','🫐'],['pip','happy','And cheese!','🧀']],
+  bl:{'0|':{t:'No comma after apples! “Apples berries” became one weird new fruit: the apple-berry!',b:[['pip','shock','What is THIS?','🍎🫐']]},'1|':{t:'No comma after berries! The berries and the cheese got mashed into berry-cheese. Yuck?',b:[['pip','shake','Berry cheese?!','🧀']]}}},
+ {id:'4-2',t:'Dress Up',set:'city',cast:['suki'],dir:'Make Suki’s dress look amazing. Pick a describing word (an adjective).',sc:`Suki wore a [word:quickly|danced|sparkly*] dress to the party.`,
+  ok:[['suki','spin','Ta-da!','✨'],['suki','blush','','💖']],
+  bl:{'0|quickly':{t:'“quickly” is an adverb. It describes HOW something is done, not what a thing looks like. The dress zoomed away!',b:[['suki','shock','Come back, dress!','👗💨']]},'0|danced':{t:'“danced” is a verb, an action word. Now the dress is dancing all by itself!',b:[['suki','spin','Whoa!','💃']]}}},
+ {id:'4-3',t:'Late Bear',set:'city',cast:['kuma'],dir:'Kuma is late for the bus! HOW does he run? Pick an adverb.',sc:`Kuma ran [word:slowly|quick|quickly*] to the bus stop.`,
+  ok:[['kuma','zoom','Wait for me!','🚌']],
+  bl:{'0|slowly':{t:'“slowly” is an adverb, but it means the opposite! Kuma strolled like a snail and missed the bus.',b:[['kuma','sleep','La la…','🐌']]},'0|quick':{t:'“quick” is an adjective, so it describes a thing. To tell HOW Kuma ran, use the adverb “quickly”. Kuma got stuck!',b:[['kuma','freeze','','⏸️']]}}},
+ {id:'4-4',t:'Bake Off',set:'home',cast:['kitsu','pan'],dir:'Kitsu does something nice for Granny. Pick the verb (an action word).',sc:`Kitsu [word:pizza|happy|baked*] a cake for Granny Pan.`,
+  ok:[['kitsu','eat','','🎂','Kitsu baked a cake for Granny Pan.'],['pan','happy','How lovely!','💕']],
+  bl:{'0|pizza':{t:'“pizza” is a noun, a thing, not an action. A pizza fell out of the sky!',b:[['kitsu','shock','Huh?!','🍕']]},'0|happy':{t:'“happy” is an adjective. “Kitsu happy a cake?” Kitsu just stood there smiling at the cake.',b:[['kitsu','happy','…','🎂']]}}},
+ {id:'4-5',t:'Yesterday',set:'sakura',cast:['momo'],dir:'This story happened YESTERDAY. Keep both verbs in the past tense.',sc:`Yesterday, Momo [tense:goes|will go|went*] to the park and [tense:plays|will play|played*] on the swings.`,
+  ok:[['momo','run','','🌳','Yesterday…'],['momo','hop','Wheee!','✨']],
+  bl:{'0|goes':{t:'“goes” is happening right NOW. Momo time-travelled from yesterday to today!',b:[['momo','spin','What day is it?','⏰']]},'0|will go':{t:'“will go” is the future! Momo zoomed all the way into tomorrow.',b:[['momo','zoom','','🚀']]},'1|plays':{t:'Tense mix-up! Momo went to the park yesterday but plays today, so the swing moved with nobody on it.',b:[['momo','shrug','Huh?','⏰']]}}},
+ {id:'4-6',t:'Nap Time',set:'home',cast:['pip'],dir:'After lunch, Pip naps. Add the opener comma, then pick a noun for where he sleeps.',sc:`After lunch[com:_|,*] Pip curled up in his [word:softly|yawned|bed*].`,
+  ok:[['pip','eat','','🍙','After lunch,'],['pip','sleep','','💤']],
+  bl:{'1|softly':{t:'“softly” is an adverb, not a place. Pip curled up in… nothing, and plopped onto the floor!',b:[['pip','bonk','Oof!','💫']]},'1|yawned':{t:'“yawned” is a verb. “Curled up in his yawned”? Pip yawned so big he fell over.',b:[['pip','sleep','Yaaawn…','😪']]},'0|':{t:'After an opener like “After lunch”, add a comma so the actors can take a breath. Pip ran out of air!',b:[['pip','shake','*gasp*','💨']]}}}
+ ]},
+{id:'w5',n:'The Premiere',sk:'Perfect paragraphs',col:'#ffb38f',hero:'momo',
+ lesson:{t:'Perfect paragraphs',l:['A paragraph is a group of sentences about ONE big idea.','The topic sentence goes first. It tells what the paragraph is about.','Detail sentences explain the idea and give examples.','A concluding sentence wraps it all up.','Transitions like First, Next, Then and Finally keep things in order.'],ex:[['Finally, I woke up. First, I ate cake.','First, I woke up. Finally, I ate cake.']]},
+ lv:[
+ {id:'5-1',t:'Topic Time',set:'home',cast:['kuma'],dir:'Choose a topic sentence that fits this whole paragraph.',sc:`[topic:The sky is very blue.|Pip has a hamster wheel.|Kuma loves to bake.*] Every morning, he makes fresh bread. He fills honey buns for his friends. Baking makes Kuma happy.`,
+  ok:[['kuma','happy','I love to bake!','🥖'],['kuma','eat','Honey buns!','🍯']],
+  bl:{'0|The sky is very blue.':{t:'That topic sentence is about the sky, but the paragraph is about baking! The audience stared at the sky, confused.',b:[['kuma','look','','☁️']]},'0|Pip has a hamster wheel.':{t:'That topic sentence is about Pip! Kuma kept baking while everyone searched for a hamster.',b:[['kuma','shrug','Pip?','🐹']]}}},
+ {id:'5-2',t:'Sandwich Steps',set:'home',cast:['pip'],dir:'Pip makes a sandwich. Put the steps in order with transition words.',sc:`Pip made a giant sandwich. [tr:Finally|Next|First*], he grabbed the bread. [tr:Finally|First|Next*], he piled on the cheese. [tr:First|Next|Finally*], he took a huge bite!`,
+  ok:[['pip','hop','','🍞','First, the bread.'],['pip','hop','','🧀','Next, the cheese.'],['pip','eat','Nom!','🥪','Finally, a huge bite!']],
+  bl:{'0|Finally':{t:'Starting with “Finally” made Pip think he was already done. He bit an empty plate!',b:[['pip','eat','Crunch?!','🍽️']]},'2|First':{t:'Ending with “First” made Pip start all over again. He’s still making sandwiches.',b:[['pip','spin','Again?!','🔁']]}}},
+ {id:'5-3',t:'Sunflower',type:'order',set:'sakura',cast:['momo','kuma'],dir:'Put the scenes in order: topic sentence, the steps, then the ending.',
+  s:['Momo grew a giant sunflower.','First, she planted a tiny seed.','Next, she watered it every day.','Then, a green sprout popped up.','Finally, the sunflower grew taller than Kuma!'],
+  ok:[['momo','happy','My sunflower!','🌻'],['momo','eat','','🌱','First, a tiny seed.'],['momo','hop','','💧','Next, water every day.'],['kuma','shock','It’s taller than me!','🌻']]},
+ {id:'5-4',t:'Beach Day',set:'beach',cast:['suki'],dir:'Pick the concluding sentence that wraps up Suki’s day.',sc:`Suki spent the whole day at the beach. She built a sandcastle with a moat. She splashed in the waves. [con:First, she packed a towel.|Suki has a red bike.|It was the best beach day ever!*]`,
+  ok:[['suki','hop','','🏰'],['suki','happy','Best day ever!','🌊']],
+  bl:{'0|First, she packed a towel.':{t:'“First” is a beginning word, so the story started over! Suki packed her towel again… and again.',b:[['suki','shrug','Wait, again?','🔁']]},'0|Suki has a red bike.':{t:'That ending is about a bike, not the beach! A red bike rolled across the sand.',b:[['suki','shock','Where did that come from?','🚲']]}}},
+ {id:'5-5',t:'Odd One Out',type:'cut',set:'park',cast:['kitsu'],dir:'One sentence doesn’t belong in Kitsu’s garden paragraph. Snip it out!',
+  s:['Kitsu has a wonderful garden.','She grows carrots, peas and strawberries.','Pizza is round.','Every evening, she waters the plants.','Kitsu’s garden is her favourite place.'],bad:2,
+  ok:[['kitsu','happy','My garden!','🥕'],['kitsu','hop','','🍓'],['kitsu','blush','My favourite place.','🌷']],
+  bl:{none:{t:'“Pizza is round” stayed in! Right in the middle of the garden scene, a giant pizza rolled across the stage.',b:[['kitsu','shock','A PIZZA?!','🍕']]}}},
+ {id:'5-6',t:'Opening Night',type:'order',set:'studio',cast:['momo','kuma','suki'],dir:'The grand finale! Put the whole paragraph in order.',
+  s:['Opening night at Paw Studio was a huge success.','First, the cast walked down the red carpet.','Next, the lights dimmed and the movie began.','Then, the audience laughed at every blooper.','Finally, everyone cheered and threw flowers.','It was the best night in Paw Studio history!'],
+  ok:[['momo','happy','Welcome!','🎬'],['kuma','wave','','📸'],['suki','happy','Hee hee!','😂'],['momo','jump','Thank you!','💐'],['kuma','spin','','🎉'],['suki','blush','Best night ever!','🌟']]}
+ ]}
+];
+const ALL=W.flatMap(w=>w.lv.map(l=>(l.w=w,l)));
+
+/* ---------- STATE ---------- */
+const KEY='pawstudio.v1';
+const fresh=()=>({coins:0,done:{},reel:[],own:['beret'],sets:['studio','park','home'],equip:{momo:'beret'},seen:{},mute:false,all:false,studio:{cast:['momo','kuma'],set:'studio',text:''}});
+let S=fresh();
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S=Object.assign(S,j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const coins=()=>{$('#coins').textContent=S.coins};
+
+/* ---------- SOUND ---------- */
+let AC;
+function tone(f,d,type='sine',v=.08,to){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={pop:()=>tone(660,.08,'triangle'),clap:()=>{tone(190,.06,'square',.08);setTimeout(()=>tone(120,.09,'square',.08),70)},jump:()=>tone(400,.25,'sine',.06,900),bonk:()=>tone(320,.3,'square',.04,80),shout:()=>tone(520,.2,'sawtooth',.03,700),sleep:()=>tone(300,.6,'sine',.04,200),win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.28,'triangle',.07),i*110)),boing:()=>tone(180,.55,'sine',.09,620),coin:()=>{tone(988,.08,'square',.04);setTimeout(()=>tone(1319,.16,'square',.04),80)}};
+const AS={jump:'jump',hop:'jump',happy:'jump',blush:'jump',bonk:'bonk',shock:'bonk',shout:'shout',sleep:'sleep',zoom:'jump',spin:'boing',tilt:'boing'};
+const sfx=n=>{if(!S.mute&&SFX[n])SFX[n]()};
+
+/* ---------- STAGE ---------- */
+const XP={sleep:'z',cry:'c',shock:'s',bonk:'s',freeze:'s',shout:'s',happy:'h',wave:'h',jump:'h',hop:'h',blush:'h',eat:'h',spin:'h',zoom:'h',flop:'z'};
+function makeStage(el,cast,set){
+ const n=cast.length,w=Math.min(19,86/n);
+ el.innerHTML=`<div class="stage"><svg class="bd" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SETS[set].s}</svg><div class="narr" hidden></div>${cast.map((id,i)=>`<div class="act" data-id="${id}" style="left:${(i+1)/(n+1)*100}%;width:${w}%"><div class="bub" hidden></div><div class="fx"></div><div class="bob" style="animation-delay:-${i*.7}s"><div class="chr" data-x="n">${chr(id,S.equip[id])}</div></div><span class="nm">${esc(CAST[id].n)}</span></div>`).join('')}</div>`;
+ return el.firstChild;
+}
+async function play(st,beats){
+ for(const [a,act,say,fx,narr] of beats){
+  if(!st.isConnected)return;
+  const A=st.querySelector(`.act[data-id="${a}"]`)||st.querySelector('.act');if(!A)continue;
+  const C=A.querySelector('.chr'),B=A.querySelector('.bub'),N=st.querySelector('.narr');
+  C.dataset.x=XP[act]||'n';C.className='chr a-'+act;
+  if(say){B.textContent=say;B.hidden=false;B.classList.toggle('loud',act==='shout')}
+  if(fx){const f=document.createElement('span');f.textContent=fx;A.querySelector('.fx').append(f);setTimeout(()=>f.remove(),2000)}
+  if(narr){N.textContent=narr;N.hidden=false}
+  sfx(AS[act]||'pop');
+  await wait(Math.min(3400,1500+(say||'').length*45));
+  B.hidden=true;C.className='chr';C.dataset.x='n';
+ }
+ const N=st.querySelector('.narr');if(N)N.hidden=true;
+}
+async function hop(A){const C=A.querySelector('.chr'),B=A.querySelector('.bub');if(C.className!=='chr')return;C.className='chr a-happy';C.dataset.x='h';B.textContent=HI[A.dataset.id];B.hidden=false;sfx('jump');await wait(1400);C.className='chr';C.dataset.x='n';B.hidden=true}
+
+/* ---------- OVERLAY ---------- */
+const O=$('#ov');
+function ov(html,fn,dismiss){O.innerHTML=`<div class="card" role="dialog" aria-modal="true">${html}</div>`;O.hidden=false;O.onclick=e=>{const b=e.target.closest('[data-x]');if(b){O.hidden=true;fn&&fn(b.dataset.x);return}if(dismiss&&e.target===O)O.hidden=true};const f=O.querySelector('[data-x]');f&&f.focus();return O.firstChild}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!O.hidden&&O.dataset.dis)O.hidden=true});
+
+/* ---------- NAV ---------- */
+const R={};
+function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));R[v]&&R[v]();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){sfx('pop');go(g.dataset.go)}});
+
+/* title */
+R.title=()=>{const st=makeStage($('#tStage'),['pip','suki','momo','kuma','kitsu'],'studio');st.onclick=e=>{const a=e.target.closest('.act');a&&hop(a)}};
+
+/* map */
+const idx=l=>ALL.indexOf(l);
+const unlocked=l=>S.all||idx(l)===0||S.done[l.id]||S.done[ALL[idx(l)-1].id];
+R.map=()=>{
+ const d=ALL.filter(l=>S.done[l.id]).length;
+ $('#mapBar').style.width=d/ALL.length*100+'%';$('#mapCount').textContent=`${d} of ${ALL.length} scenes filmed`;
+ $('#worlds').innerHTML=W.map((w,wi)=>`<article class="world panel" style="--wc:${w.col}"><div class="wtop"><div><div class="kick">Studio ${wi+1}</div><h3>${w.n}</h3><p>${w.sk}</p></div><div class="wav">${chr(w.hero,S.equip[w.hero])}</div></div><div class="lvs">${w.lv.map((l,i)=>`<button class="lvb${S.done[l.id]?' done':''}" data-lv="${l.id}" ${unlocked(l)?'':'disabled'} aria-label="Scene ${i+1}: ${esc(l.t)}${unlocked(l)?'':' (locked)'}"><b>${i+1}</b><span>${esc(l.t)}</span></button>`).join('')}</div><button class="lnk" data-lesson="${w.id}">Momo's lesson: ${esc(w.lesson.t)}</button></article>`).join('');
+};
+$('#worlds').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b){sfx('pop');start(b.dataset.lv);return}const ls=e.target.closest('[data-lesson]');if(ls)lesson(W.find(w=>w.id===ls.dataset.lesson))});
+$('#unlockAll').onclick=()=>ov(`<h3>Unlock every scene?</h3><p>All 30 scenes open right away, so you can jump to any skill. Progress and onigiri stay the same.</p><div class="row" style="margin-top:16px"><button class="btn pink" data-x="y">Unlock all</button><button class="btn ghost" data-x="n">Cancel</button></div>`,x=>{if(x==='y'){S.all=true;save();R.map()}},1);
+$('#resetAll').onclick=()=>ov(`<h3>Start over?</h3><p>This clears every filmed scene, blooper, costume and onigiri on this device. It can’t be undone.</p><div class="row" style="margin-top:16px"><button class="btn pink" data-x="y">Start over</button><button class="btn ghost" data-x="n">Keep my progress</button></div>`,x=>{if(x==='y'){const m=S.mute;S=fresh();S.mute=m;save();coins();R.map()}},1);
+
+function lesson(w,then){
+ ov(`<div class="les"><div class="lav">${chr('momo',S.equip.momo)}</div><div><div class="kick">Momo's lesson · ${esc(w.n)}</div><h3>${esc(w.lesson.t)}</h3></div></div><ul class="ll">${w.lesson.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="ex">${w.lesson.ex.map(([a,b])=>`<div class="exr"><span class="oops">Blooper</span><span>${esc(a)}</span></div><div class="exr"><span class="yes">Perfect</span><span>${esc(b)}</span></div>`).join('')}</div><div class="row"><button class="btn pink" data-x="ok">Let's film!</button></div>`,()=>{S.seen[w.id]=1;save();then&&then()});
+}
+
+/* ---------- LEVEL ---------- */
+let L=null;
+function parse(str){const parts=[],slots=[];let last=0,m;const re=/\[(\w+):([^\]]*)\]/g;while((m=re.exec(str))){parts.push({t:str.slice(last,m.index)});let ans='';const opts=m[2].split('|').map(x=>{const st=x.endsWith('*');if(st)x=x.slice(0,-1);x=x==='_'?'':x;if(st)ans=x;return x});parts.push({s:slots.length});slots.push({k:m[1],opts,ans});last=re.lastIndex}parts.push({t:str.slice(last)});return{parts,slots}}
+function start(id){
+ const lv=ALL.find(l=>l.id===id);
+ L={lv,takes:0,busy:false,hint:-1,sel:-1,cut:-1};
+ if(lv.type==='order'){let o;const n=lv.s.length;do{o=[...Array(n).keys()].sort(()=>Math.random()-.5)}while(o.some((v,i)=>v===i)&&o.filter((v,i)=>v===i).length>1||o.every((v,i)=>v===i));L.order=o}
+ else if(lv.type!=='cut'){const p=parse(lv.sc);L.parts=p.parts;L.slots=p.slots;L.vals=p.slots.map(s=>s.opts[0])}
+ go('level');
+ if(!S.seen[lv.w.id])lesson(lv.w);
+}
+R.level=()=>{
+ const lv=L.lv,i=lv.w.lv.indexOf(lv);
+ $('#lvWorld').textContent=`${lv.w.n} · Scene ${i+1} of ${lv.w.lv.length}`;
+ $('#lvTitle').textContent=lv.t;$('#lvDir').textContent=lv.dir;
+ $('#lvMomo').innerHTML=chr('momo',S.equip.momo);
+ L.st=makeStage($('#lvStage'),lv.cast,lv.set);
+ const ks=lv.type?[lv.type]:[...new Set(L.slots.map(s=>s.k))];
+ $('#lvLegend').innerHTML=lv.type?'':ks.map(k=>`<span style="--kc:${KIND[k].c}"><i></i>${KNAME[k]}</span>`).join('')+'<span>Tap a box to change it.</span>';
+ rScript();$('#lvAction').disabled=false;
+};
+function rScript(){
+ const lv=L.lv;let h;
+ if(lv.type==='order')h=`<p class="how">Tap one scene, then another, to swap them.</p><div class="cards">${L.order.map((si,pos)=>`<button class="sc${L.sel===pos?' sel':''}${L.hint===pos?' hint':''}" data-pos="${pos}"><span class="n">${pos+1}</span><span>${esc(lv.s[si])}</span></button>`).join('')}</div>`;
+ else if(lv.type==='cut')h=`<p class="how">Tap the sentence that doesn’t belong to snip it out.</p><div class="cards">${lv.s.map((s,i)=>`<button class="sc${L.cut===i?' cut':''}${L.hint===i?' hint':''}" data-cut="${i}" aria-pressed="${L.cut===i}"><span class="n">${L.cut===i?'✂':i+1}</span><span>${esc(s)}</span></button>`).join('')}</div>`;
+ else h=L.parts.map(p=>p.s===undefined?esc(p.t):(()=>{const s=L.slots[p.s],v=L.vals[p.s];return `<button class="slot${v===''?' empty':''}${L.hint===p.s?' hint':''}" data-s="${p.s}" style="--kc:${KIND[s.k].c}" aria-label="${esc(KIND[s.k].l)}: ${v===''?'nothing':esc(v)}">${esc(v)}</button>`})()).join('');
+ $('#lvScript').innerHTML=h;
+}
+$('#lvScript').addEventListener('click',e=>{
+ if(L.busy)return;
+ const s=e.target.closest('[data-s]'),p=e.target.closest('[data-pos]'),c=e.target.closest('[data-cut]');
+ if(s){const i=+s.dataset.s,sl=L.slots[i];sfx('pop');O.dataset.dis=1;
+  const card=ov(`<h3>${esc(KIND[sl.k].l)}</h3><div class="opts">${sl.opts.map((o,j)=>`<button class="opt${L.vals[i]===o?' on':''}" style="--kc:${KIND[sl.k].c}" data-x="${j}">${o===''?'<i>nothing</i>':esc(o)}</button>`).join('')}</div>`,x=>{L.vals[i]=sl.opts[+x];sfx('pop');rScript();const b=$(`[data-s="${i}"]`);b&&b.focus()},1);}
+ else if(p){const pos=+p.dataset.pos;sfx('pop');if(L.sel<0)L.sel=pos;else{[L.order[L.sel],L.order[pos]]=[L.order[pos],L.order[L.sel]];L.sel=-1;L.hint=-1}rScript()}
+ else if(c){const i=+c.dataset.cut;sfx('pop');L.cut=L.cut===i?-1:i;rScript()}
+});
+$('#lvLesson').onclick=()=>lesson(L.lv.w);
+
+function finalText(){const lv=L.lv;if(lv.type==='order')return lv.s.join(' ');if(lv.type==='cut')return lv.s.filter((_,i)=>i!==lv.bad).join(' ');return L.parts.map(p=>p.s===undefined?p.t:L.slots[p.s].ans).join('')}
+function gen(k,v,lv){
+ const a=lv.cast[0],N=CAST[a].n;
+ const G={
+  cap:{t:`No capital letter! Nobody could tell a new sentence was starting, so ${N} bonked into the scenery.`,b:[[a,'bonk','','💫']]},
+  com:v===''?{t:'Missing comma! The words crashed together and everybody tripped.',b:[[a,'bonk','','💫']]}:{t:'A stray comma made the actors pause in the wrong spot.',b:[[a,'freeze','…','⏸️']]},
+  quo:{t:'Quotation mark missing! The narrator didn’t know where the talking started or stopped, so the line got lost.',b:[[a,'shrug','Wait, is it my line?','❓']]},
+  apo:{t:'Apostrophe mix-up! The props went to the wrong owner.',b:[[a,'shrug','Whose is this?','❓']]},
+  conj:{t:'That joining word doesn’t fit the meaning. The two ideas bonked heads!',b:[[a,'bonk','','💥']]},
+  word:{t:'That word is the wrong kind for this spot, so the scene went totally silly!',b:[[a,'spin','','🌀']]},
+  tense:{t:'Time mix-up! The scene flickered between yesterday, today and tomorrow.',b:[[a,'spin','What day is it?','⏰']]},
+  topic:{t:'That sentence doesn’t match the rest of the paragraph. The audience got lost!',b:[[a,'shrug','','❓']]},
+  con:{t:'That ending doesn’t wrap up the story. The curtain closed on the wrong scene!',b:[[a,'shrug','','❓']]},
+  tr:{t:'Transition mix-up! The steps happened in a scrambled order.',b:[[a,'spin','','🔀']]}
+ };
+ if(k==='end'){
+  if(v==='')return{t:`No ending mark! The sentence never stopped, so ${N} kept talking until falling asleep.`,b:[[a,'sleep','…and and and…','💤']]};
+  if(v==='?')return{t:`A question mark turned it into a question. ${N} got very confused.`,b:[[a,'shrug','?','❓']]};
+  if(v==='!')return{t:`An exclamation mark made ${N} SHOUT the whole line!`,b:[[a,'shout','!!!','❗']]};
+  if(v===',')return{t:'A comma can’t hold up two whole sentences. That’s a comma splice, and the set wobbled!',b:[[a,'shake','','🫨']]};
+  return{t:`A period here made it calm and flat. ${N} just yawned.`,b:[[a,'sleep','','😪']]};
+ }
+ return G[k];
+}
+$('#lvAction').onclick=async()=>{
+ if(L.busy)return;L.busy=true;$('#lvAction').disabled=true;O.hidden=true;
+ const lv=L.lv,st=L.st;
+ const cl=document.createElement('div');cl.className='clap';cl.innerHTML=`<div><i></i><b>${esc(lv.id)} · Take ${L.takes+1}</b></div>`;st.append(cl);sfx('clap');await wait(900);cl.remove();
+ let wrong=-1,bl,tip;
+ if(lv.type==='order'){wrong=L.order.findIndex((v,i)=>v!==i);if(wrong>=0){const s=lv.s[L.order[wrong]];bl={t:wrong===0?`The movie opened with “${s}” But that’s not the topic sentence, so the audience had no idea what the movie was about!`:wrong===lv.s.length-1?'The ending isn’t at the end! The actors bowed… and then the story kept going.':`Scenes out of order! “${s}” happened at the wrong time, so the story got scrambled.`,b:[[lv.cast[0],'spin','Wait… what happens next?','🔀']]};tip=KIND.order.tip;bl.key='order|'+wrong}}
+ else if(lv.type==='cut'){if(L.cut!==lv.bad){wrong=lv.bad;bl=L.cut<0?{...lv.bl.none,key:'none'}:{t:`You snipped “${lv.s[L.cut]}” But that one belonged! Now there’s a hole in the story.`,b:[[lv.cast[0],'shrug','I forgot my line!','🕳️']],key:'cut|'+L.cut};tip=KIND.cut.tip}}
+ else{wrong=L.slots.findIndex((s,i)=>L.vals[i]!==s.ans);if(wrong>=0){const s=L.slots[wrong],key=wrong+'|'+L.vals[wrong];bl={...((lv.bl&&lv.bl[key])||gen(s.k,L.vals[wrong],lv)),key};tip=KIND[s.k].tip}}
+ if(wrong<0){
+  await play(st,lv.ok);if(!st.isConnected)return;
+  const first=!S.done[lv.id],gain=first?10:2;S.done[lv.id]=1;S.coins+=gain;save();coins();sfx('win');
+  const nx=ALL[idx(lv)+1],last=!nx;
+  O.dataset.dis='';
+  ov(`<div class="stamp ok">Perfect take!</div><p class="kick">Final script</p><p class="final">${esc(finalText())}</p><p class="gain">${ONI} +${gain} onigiri${first?'':' (replay bonus)'}</p>${last?'<p class="cap">That’s a wrap on all thirty scenes! You’re officially a Paw Studio director.</p>':''}<div class="row" style="margin-top:12px">${nx?'<button class="btn pink" data-x="next">Next scene</button>':'<button class="btn pink" data-x="map">Wrap party!</button>'}<button class="btn ghost" data-x="again">Watch again</button><button class="btn ghost" data-x="map">Scenes</button></div>`,x=>{if(x==='next')start(nx.id);else if(x==='map')go('map');else{L.busy=false;$('#lvAction').disabled=false;$('#lvAction').click()}});
+ }else{
+  await play(st,bl.b);if(!st.isConnected)return;
+  sfx('boing');L.takes++;
+  const rid=lv.id+'#'+bl.key,isNew=!S.reel.some(r=>r.id===rid);
+  if(isNew){S.reel.push({id:rid,lv:lv.id,t:bl.t,b:bl.b});S.coins+=5;save();coins()}
+  if(L.takes>=2)L.hint=wrong;
+  O.dataset.dis='';
+  ov(`<div class="stamp">Blooper!</div><p class="cap">${esc(bl.t)}</p><div class="note"><b>Director's note</b><p>${esc(tip)}</p></div>${isNew?`<p class="gain">${ONI} New blooper for your reel! +5</p>`:''}${L.takes>=2?'<p class="kick">Psst, the glowing spot is the one to fix.</p>':''}<div class="row" style="margin-top:12px"><button class="btn pink" data-x="two">Take two!</button></div>`,()=>{rScript()});
+ }
+ L.busy=false;$('#lvAction').disabled=false;
+};
+
+/* ---------- STUDIO MODE ---------- */
+const STARTERS=['Kuma found a giant cookie. “Is this for me?” asked Kuma. Pip shouted, “No, it’s mine!”','The lights went out! Suki whispered, “Who is there?” It was only Kitsu with a snack.','Momo built a rocket. “Ready, set, go!” she cried. The rocket landed in Granny Pan’s garden.','Rou wanted to dance, but he was shy. Lulu said, “You can do it!” Rou danced all night.','It was Pip’s birthday. First, his friends hid. Then, Pip opened the door. “Surprise!” everyone yelled.','Kitsu lost her favourite scarf. She looked under the bed, in the closet and behind the couch. Kuma was wearing it!'];
+let sBusy=false;
+R.studio=()=>{
+ const sc=S.studio;if(!S.sets.includes(sc.set))sc.set='studio';
+ $('#sCast').innerHTML=Object.keys(CAST).map(id=>`<button class="chip${sc.cast.includes(id)?' on':''}" data-c="${id}" aria-pressed="${sc.cast.includes(id)}"><span class="mini">${chr(id,S.equip[id])}</span>${esc(CAST[id].n)}</button>`).join('');
+ $('#sSet').innerHTML=S.sets.map(k=>`<button class="chip txt${sc.set===k?' on':''}" data-set="${k}" aria-pressed="${sc.set===k}">${esc(SETS[k].n)}</button>`).join('')+(S.sets.length<Object.keys(SETS).length?'<button class="chip txt" data-go="shop">More sets in the Wardrobe</button>':'');
+ if(document.activeElement!==$('#sText'))$('#sText').value=sc.text;
+ if(!sBusy)makeStage($('#sStage'),sc.cast,sc.set);
+};
+$('#sCast').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||sBusy)return;const c=S.studio.cast,id=b.dataset.c;if(c.includes(id)){if(c.length>1)c.splice(c.indexOf(id),1)}else{if(c.length>=3)c.shift();c.push(id)}sfx('pop');save();R.studio()});
+$('#sSet').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b||sBusy)return;S.studio.set=b.dataset.set;sfx('pop');save();R.studio()});
+$('#sText').addEventListener('input',e=>{S.studio.text=e.target.value;save()});
+$('#sIdea').onclick=()=>{const t=STARTERS[Math.floor(Math.random()*STARTERS.length)];$('#sText').value=t;S.studio.text=t;save();sfx('pop')};
+function split(t){const s=t.replace(/\s+/g,' ').trim(),out=[];let cur='',q=false;for(let i=0;i<s.length;i++){const ch=s[i],nx=s[i+1];cur+=ch;if(ch==='“')q=true;else if(ch==='”')q=false;else if(ch==='"')q=!q;if(/[.!?]/.test(ch)&&!q&&(nx===undefined||nx===' ')){out.push(cur.trim());cur=''}else if((ch==='”'||(ch==='"'&&!q))&&/[.!?]/.test(s[i-1])&&(nx===undefined||(nx===' '&&/[A-Z]/.test(s[i+2]||'')))){out.push(cur.trim());cur=''}}if(cur.trim())out.push(cur.trim());return out}
+$('#sGo').onclick=async()=>{
+ if(sBusy)return;const sc=S.studio,text=$('#sText').value.trim(),notes=[];
+ if(!text){$('#sNotes').innerHTML='<p>Write a few sentences first, or tap Story starter for an idea.</p>';return}
+ sBusy=true;$('#sGo').disabled=true;
+ const st=makeStage($('#sStage'),sc.cast,sc.set),sents=split(text),beats=[];let talk=0;
+ sents.forEach((s,i)=>{
+  const qm=s.match(/[“"]([^”"]*)[”"]?/),speech=qm?qm[1].trim():'',rest=qm?s.replace(qm[0],' '):s;
+  const who=sc.cast.find(id=>new RegExp('\\b'+CAST[id].n.split(' ')[0]+'\\b','i').test(rest))||sc.cast.find(id=>new RegExp('\\b'+CAST[id].n.split(' ')[0]+'\\b','i').test(s))||sc.cast[i%sc.cast.length];
+  let em=(speech.match(/[.!?]$/)||[])[0]||(s.replace(/[”"]$/,'').match(/[.!?]$/)||[])[0]||'';
+  const act=em==='!'?(speech?'shout':'jump'):em==='?'?'shrug':em==='.'?'happy':'sleep';
+  const fx={'!':'❗','?':'❓','.':'✨','':'💤'}[em];
+  if(speech)talk++;
+  beats.push([who,act,speech||(em?'':'…'),fx,speech?'':s]);
+  if(/^[“"]?[a-z]/.test(s))notes.push(`Sentence ${i+1} starts with a lowercase letter. A capital tells the actors a new sentence is starting.`);
+  if(!/[.!?][”"]?$/.test(s))notes.push(`Sentence ${i+1} has no ending mark, so ${CAST[who].n} kept talking until falling asleep.`);
+  if(speech&&!/[,.!?]$/.test(speech)&&!/[.!?]$/.test(s.replace(/[”"]$/,'')))notes.push(`The dialogue in sentence ${i+1} needs a comma or end mark inside the closing quotation mark.`);
+ });
+ const open=(text.match(/“/g)||[]).length,close=(text.match(/”/g)||[]).length,str=(text.match(/"/g)||[]).length;
+ if(open!==close||str%2)notes.push('One of the quotation marks is missing its partner. Every “ needs a ”.');
+ $('#sNotes').innerHTML='';
+ await play(st,beats);
+ $('#sNotes').innerHTML=`<p class="good">That’s a wrap! ${sents.length} sentence${sents.length===1?'':'s'} and ${talk} line${talk===1?'':'s'} of dialogue.</p>`+(notes.length?notes.map(n=>`<p>${esc(n)}</p>`).join(''):'<p class="good">Every sentence has a capital letter and an ending mark. Director-level work!</p>');
+ sBusy=false;$('#sGo').disabled=false;
+};
+
+/* ---------- REEL ---------- */
+R.reel=()=>{
+ $('#reel').innerHTML=S.reel.length?S.reel.map((r,i)=>{const lv=ALL.find(l=>l.id===r.lv);return `<article class="panel rc"><div class="kick">${esc(lv?lv.w.n+' · '+lv.t:'')}</div><p class="cap">${esc(r.t)}</p><button class="btn sm pink" data-r="${i}">Watch it</button></article>`}).join(''):`<div class="panel empty" style="grid-column:1/-1"><div class="mini">${chr('pip',S.equip.pip)}</div><p>No bloopers yet! A blooper happens when the actors follow a mistake. Try a wrong mark on purpose. It’s allowed!</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn pink" data-go="map">Go film</button></div></div>`;
+ $('#reel').insertAdjacentHTML('afterbegin',S.reel.length?`<p class="kick" style="grid-column:1/-1">${S.reel.length} blooper${S.reel.length===1?'':'s'} collected</p>`:'');
+};
+$('#reel').addEventListener('click',async e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.reel[+b.dataset.r],lv=ALL.find(l=>l.id===r.lv);if(!lv)return;O.dataset.dis=1;ov(`<div class="stamp">Blooper!</div><div id="rpS"></div><p class="cap" style="margin-top:12px">${esc(r.t)}</p><div class="row" style="margin-top:12px"><button class="btn pink" data-x="c">Close</button></div>`,null,1);const st=makeStage($('#rpS'),lv.cast,lv.set);await wait(300);play(st,r.b)});
+
+/* ---------- SHOP ---------- */
+let shopA='momo';
+R.shop=()=>{
+ $('#shA').innerHTML=Object.keys(CAST).map(id=>`<button class="chip${shopA===id?' on':''}" data-sa="${id}" aria-pressed="${shopA===id}"><span class="mini">${chr(id,S.equip[id])}</span>${esc(CAST[id].n)}</button>`).join('');
+ $('#shPrev').innerHTML=chr(shopA,S.equip[shopA]);
+ $('#shHats').innerHTML=Object.entries(HATS).map(([k,h])=>{const own=S.own.includes(k),on=S.equip[shopA]===k;return `<div class="item panel"><div class="ip">${chr(shopA,k)}</div><b>${esc(h.n)}</b>${own?`<button class="btn sm ${on?'ghost':'mint'}" data-wear="${k}">${on?'Take off':'Wear'}</button>`:`<button class="btn sm" data-buy="${k}" ${S.coins<h.p?'disabled':''} aria-label="Buy for ${h.p} onigiri">${ONI} ${h.p}</button>`}</div>`}).join('');
+ $('#shSets').innerHTML=Object.entries(SETS).map(([k,s])=>`<div class="item panel"><svg class="sp" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s.s}</svg><b>${esc(s.n)}</b>${S.sets.includes(k)?'<span class="owned">Ready in Studio Mode</span>':`<button class="btn sm" data-bset="${k}" ${S.coins<s.p?'disabled':''} aria-label="Buy for ${s.p} onigiri">${ONI} ${s.p}</button>`}</div>`).join('');
+};
+$('#v-shop').addEventListener('click',e=>{
+ const a=e.target.closest('[data-sa]'),w=e.target.closest('[data-wear]'),b=e.target.closest('[data-buy]'),bs=e.target.closest('[data-bset]');
+ if(a){shopA=a.dataset.sa;sfx('pop')}
+ else if(w){const k=w.dataset.wear;S.equip[shopA]=S.equip[shopA]===k?'':k;sfx('pop')}
+ else if(b){const k=b.dataset.buy;if(S.coins>=HATS[k].p){S.coins-=HATS[k].p;S.own.push(k);S.equip[shopA]=k;sfx('coin')}}
+ else if(bs){const k=bs.dataset.bset;if(S.coins>=SETS[k].p){S.coins-=SETS[k].p;S.sets.push(k);sfx('coin')}}
+ else return;
+ save();coins();R.shop();
+});
+
+/* ---------- BOOT ---------- */
+$('#oniIcon').innerHTML=ONI;
+const mb=$('#mute');const rm=()=>{mb.textContent=S.mute?'Sound off':'Sound on';mb.setAttribute('aria-pressed',S.mute)};
+mb.onclick=()=>{S.mute=!S.mute;save();rm();sfx('pop')};
+rm();coins();R.title();
+}
+</script>
+</body>
+</html>
