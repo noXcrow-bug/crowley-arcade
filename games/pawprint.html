@@ -411,7 +411,7 @@ function pose(name){D.T=Object.assign(P0(),POSES[name]||{});}
 function dropToy(){const toy=D.carryToy;if(toy&&toy.held===D.id){toy.held=null;toy.x=clamp(D.x+D.face*22,20,940);toy.y=clamp(D.y+3,FT+6,FB);toy.z=0;toy.vx=toy.vy=toy.vz=0;}D.carry=null;D.carryToy=null;}
 function start(type,extra){if(type!=='fetch'&&D.carry)dropToy();D.T.mouth=0;D.action=Object.assign({type,t:0,phase:0},extra||{});resetFx();}
 function done(){D.action=null;resetFx();}
-function resetFx(){D.rollA=0;D.hop=0;D.scratch=0;D.wiggle=0;D.gazeOverride=null;if(D.eyes!=='closed'||!(D.action&&D.action.type==='sleep'))D.eyes='open';D.favNow=false;}
+function resetFx(){D.rollA=0;D.hop=0;D.scratch=0;D.wiggle=0;D.gazeOverride=null;D.earKick=0;D.tilt=0;if(D.eyes!=='closed'||!(D.action&&D.action.type==='sleep'))D.eyes='open';D.favNow=false;}
 function busy(){const a=D.action&&D.action.type;return a==='teach'||a==='trick';}
 
 /* ---------- needs / hud ---------- */
@@ -532,7 +532,7 @@ function drawDog(d,opt){
   if(d.collar){const mx=mix(shX-2,hx-4,.62),my=mix(shY-2,hy+6,.62);c.save();c.translate(mx,my);c.rotate(Math.atan2(hy+6-shY,hx-4-shX)+Math.PI/2);c.fillStyle=d.collar;c.fillRect(-T*.31,-3,T*.62,6);c.restore();c.fillStyle='#e7c24a';c.beginPath();c.arc(mx+3,my+6,3.2,0,7);c.fill();}
   // ---- head ----
   c.save();c.translate(hx,hy);c.rotate((d.tilt||0)+(d.gaze||0)+P.sniff*.3);
-  const R=16*(L.head||1)*(1+yg*.25),k=R/16,sn=L.snout||1,eb=d.earsBack||0,es=d.earSw||0;
+  const R=16*(L.head||1)*(1+yg*.25),k=R/16,sn=L.snout||1,eb=d.earsBack||0,es=clamp(d.earSw||0,-.35,.35);
   const et=L.earType,ek=Math.min(k,1.12)*(1-yg*.18);
   if(et==='flop'||et==='long'){c.save();c.fillStyle=shade(ear,-.18);c.translate(R*.05,-R*.72);c.rotate(-.35+es*.7-eb*.3);c.beginPath();c.ellipse(0,(et==='long'?15:10)*ek,5.5*ek,(et==='long'?18:12)*ek,0,0,7);c.fill();c.restore();}
   if(fl){c.fillStyle=line;[[-2.5,.5],[-2,.55],[2.3,.5],[2.75,.5],[3.1,.45]].forEach(([an,r])=>{c.beginPath();c.arc(Math.cos(an)*R*.8,Math.sin(an)*R*.8,R*(r*.7+.08*fl)+1.5,0,7);c.fill();});
@@ -685,7 +685,7 @@ function chooseAction(){
   const ftoy=pickToy();if(ftoy)o.push(['fetch',((100-n.fun)*.5+t.energy*.25)*(n.energy>15?1:.15)*(cd('fetch')?.2:1)]);
   const mates=roomEnts().filter(e=>e!==D&&e.dog&&!['sleep','teach','trick','play','eat','drink','fetch','petted','treat'].includes(e.action?.type)&&e.dog.needs.energy>35);
   if(mates.length&&n.energy>35&&!cd('play'))o.push(['play',(100-n.fun)*.45+(100-n.social)*.3+t.energy*.3]);
-  if(!cd('idleAnim'))o.push(['idleAnim',30]);
+  if(!cd('idleAnim'))o.push(['idleAnim',16]);
   if(SLIPPER.stored)o=o.filter(x=>x[0]!=='chew');
   if(room.treats.length)o.push(['treat',120]);
   if(!cd('attention'))o.push(['attention',(100-n.social)*.65*(.5+t.affection/100)]);
@@ -785,13 +785,13 @@ function runAction(dt){
       n.fun=clamp(n.fun+dt*2.2,0,100);n.social=clamp(n.social+dt*1.4,0,100);n.energy=clamp(n.energy-dt*1.1,0,100);
       if(a.t>6){D.cool.play=time+30;D.pantT=4;pose('lie');diary('playdates',1);done();}}
     break;}
-  case 'idleAnim':{if(a.kind==null){a.kind=pick(['yawn','stretch','sniff','shakehead','look','tailchase','wiggle']);if(a.kind==='tailchase'&&t.mischief+t.energy<115)a.kind='look';if(a.kind==='wiggle'&&n.fun<30)a.kind='yawn';}
+  case 'idleAnim':{if(a.kind==null){a.kind=pick(['yawn','yawn','stretch','stretch','sniff','sniff','look','look','shakehead','tailchase','wiggle']);if(a.kind==='tailchase'&&t.mischief+t.energy<115)a.kind='look';if(a.kind==='wiggle'&&n.fun<30)a.kind='yawn';}
     const k=a.kind;
-    if(k==='yawn'){pose('sit');const o=a.t>.3&&a.t<1.6;D.T.mouth=o?1:0;D.eyes=o?'closed':'open';D.earsBack=o?.6:0;if(a.t>2.2){D.cool.idleAnim=time+6;done();}}
-    else if(k==='stretch'){pose(a.t<1.4?'bow':'stand');D.earsBack=a.t<1.4?.5:0;D.tailUp=.9;if(a.t>2){D.cool.idleAnim=time+6;done();}}
-    else if(k==='sniff'){if(a.tx==null){a.tx=clamp(D.x+rand(-170,170),60,900);a.ty=clamp(D.y+rand(-40,40),FT+20,FB-8);}const arr=moveTo(a.tx,a.ty,45,dt);pose('sniff');D.wag=4;if(arr||a.t>4.5){D.cool.idleAnim=time+5;done();}}
-    else if(k==='shakehead'){pose('stand');D.earKick=1;D.tilt=Math.sin(a.t*32)*.16*(1-a.t/.9);if(a.t>.9){D.tilt=0;D.cool.idleAnim=time+6;done();}}
-    else if(k==='look'){pose('sit');D.gazeOverride=Math.sin(a.t*1.7)*.28;if(a.t>2.8){D.cool.idleAnim=time+5;done();}}
+    if(k==='yawn'){pose('sit');const o=a.t>.3&&a.t<1.6;D.T.mouth=o?1:0;D.eyes=o?'closed':'open';D.earsBack=o?.6:0;if(a.t>2.2){D.cool.idleAnim=time+rand(10,18);done();}}
+    else if(k==='stretch'){pose(a.t<1.4?'bow':'stand');D.earsBack=a.t<1.4?.5:0;D.tailUp=.9;if(a.t>2){D.cool.idleAnim=time+rand(10,18);done();}}
+    else if(k==='sniff'){if(a.tx==null){a.tx=clamp(D.x+rand(-170,170),60,900);a.ty=clamp(D.y+rand(-40,40),FT+20,FB-8);}const arr=moveTo(a.tx,a.ty,45,dt);pose('sniff');D.wag=4;if(arr||a.t>4.5){D.cool.idleAnim=time+rand(10,18);done();}}
+    else if(k==='shakehead'){pose('stand');D.earKick=Math.max(0,1-a.t/.6);D.tilt=Math.sin(a.t*14)*.1*(1-a.t/.6);if(a.t>.6){D.tilt=0;D.earKick=0;D.cool.idleAnim=time+rand(12,20);done();}}
+    else if(k==='look'){pose('sit');D.gazeOverride=Math.sin(a.t*1.7)*.28;if(a.t>2.8){D.cool.idleAnim=time+rand(10,18);done();}}
     else if(k==='tailchase'){pose('stand');if(a.f==null)a.f=D.face;D.face=Math.floor(a.t/.19)%2?-a.f:a.f;D.hop=Math.abs(Math.sin(a.t*10))*5;D.T.mouth=.6;D.tailUp=1;D.wag=16;if(a.t>1.9){D.face=a.f;D.hop=0;D.cool.idleAnim=time+12;done();}}
     else if(k==='wiggle'){pose('back');D.eyes='happy';D.T.mouth=.5;D.wiggle=Math.sin(a.t*14)*.09;D.tailUp=.8;D.wag=12;if(a.t>2.4){D.wiggle=0;D.cool.idleAnim=time+10;done();}}
     break;}
@@ -826,7 +826,7 @@ function updDog(dt){
    D.gaze=mix(D.gaze||0,gz,Math.min(1,dt*5));
    D.pantT=Math.max(0,(D.pantT||0)-dt);
    if(D.T.mouth<.05&&(nn.energy<28||act0==='play'||D.pantT>0)&&act0!=='sleep'&&act0!=='dsleep')D.P.mouth=.38+.14*Math.sin(time*13);
-   D.earKick=Math.max(0,(D.earKick||0)-dt*1.4);D.earSw=Math.sin(D.walkPh)*.2*D.moving+(D.earKick>0?Math.sin(time*36)*.55*D.earKick:0)+(D.hop>2?-.25:0);}
+   D.earKick=Math.max(0,(D.earKick||0)-dt*2.5);D.earSw=clamp(Math.sin(D.walkPh)*.12*D.moving+(D.earKick>0?Math.sin(time*14)*.22*D.earKick:0)+(D.hop>2?-.15:0),-.35,.35);}
   const n=S.dog.needs,happy=(n.fun+n.social)/200,act=D.action&&D.action.type;
   if(!['zoomies','greet','scolded','fetch','trick'].includes(act)){D.tailUp=mix(D.tailUp,.3+.55*happy+(act==='petted'?.15:0),dt*3);D.wag=mix(D.wag,2+10*happy+(act==='petted'||act==='attention'?5:0),dt*3);}
   if(act!=='scolded')D.earsBack=Math.max(0,D.earsBack-dt);
