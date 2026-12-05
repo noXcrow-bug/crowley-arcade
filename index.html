@@ -55,6 +55,11 @@
   }
   .filters button.on{background:linear-gradient(180deg,#f0a24f,var(--accent-dk));color:#fff;border-color:#7d4410;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.3)}
+  .kinds{display:flex;justify-content:center;gap:0;margin:0 auto 16px;width:max-content;max-width:100%;border-radius:14px;padding:5px;
+    background:linear-gradient(180deg,#1f2328,#2f353c);box-shadow:inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.12)}
+  .kinds button{font:inherit;font-weight:800;font-size:16px;padding:11px 22px;border:0;border-radius:10px;cursor:pointer;color:#c9ced4;background:none}
+  .kinds button.on{color:#2f353c;background:linear-gradient(180deg,var(--steel-hi),var(--steel-mid));box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.4)}
+  .kinds button:focus-visible,.filters button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
   .card{aspect-ratio:1/1;display:flex;flex-direction:column;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s ease, box-shadow .15s ease}
   .card:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 30px rgba(0,0,0,.45)}
@@ -86,7 +91,12 @@
     <div class="chips"><span class="chip">Best on a computer</span><span class="chip">Progress saves on this device</span><span class="chip">Testing build</span></div>
   </header>
 
-  <nav class="filters" aria-label="Filter games">
+  <nav class="kinds" aria-label="Game sections">
+    <button class="on" data-k="learn">Learning games</button>
+    <button data-k="fun">Just for fun</button>
+  </nav>
+
+  <nav class="filters" id="filters" aria-label="Filter games">
     <button class="on" data-f="all">All games</button>
     <button data-f="math">Math adventures</button>
     <button data-f="drive">Driving</button>
@@ -134,12 +144,17 @@ const games = [
    art:`<rect width="300" height="150" fill="#ffe3ee"/><path d="M0 0h60q-12 75 8 150H0z" fill="#ec4d78"/><path d="M300 0h-60q12 75-8 150h68z" fill="#ec4d78"/><rect y="122" width="300" height="28" fill="#e0a273"/><g transform="translate(150 84)" stroke="#2b1d2e" stroke-width="3"><ellipse cx="-14" cy="-44" rx="8" ry="22" fill="#fff0f5" transform="rotate(-12 -14 -44)"/><ellipse cx="14" cy="-44" rx="8" ry="22" fill="#fff0f5" transform="rotate(12 14 -44)"/><ellipse cx="0" cy="30" rx="22" ry="18" fill="#fff0f5"/><ellipse cx="0" cy="0" rx="34" ry="30" fill="#fff0f5"/><path d="M-30 -18q6-22 30-22q26 0 30 18q-20-8-60 4z" fill="#e64b6b"/></g><g transform="translate(150 84)"><ellipse cx="-12" cy="2" rx="6" ry="8" fill="#2b1d2e"/><ellipse cx="12" cy="2" rx="6" ry="8" fill="#2b1d2e"/><circle cx="-10" cy="-2" r="2.5" fill="#fff"/><circle cx="14" cy="-2" r="2.5" fill="#fff"/><ellipse cx="-22" cy="12" rx="6" ry="3" fill="#ff7fa3" opacity=".6"/><ellipse cx="22" cy="12" rx="6" ry="3" fill="#ff7fa3" opacity=".6"/></g><g transform="translate(214 40) rotate(-6)"><rect width="66" height="34" rx="8" fill="#fff36b" stroke="#2b1d2e" stroke-width="3"/><text x="33" y="25" text-anchor="middle" font-size="20" font-weight="900" fill="#2b1d2e" font-family="Arial">! ? ,</text></g><g transform="translate(26 34) rotate(-8)"><rect width="74" height="12" fill="#fff" stroke="#2b1d2e" stroke-width="2"/><rect y="12" width="74" height="26" fill="#2b1d2e"/><text x="37" y="31" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Arial">TAKE 2</text></g>`},
   {id:"word-den", title:"Word Den", grade:"Grade 1", skill:"Reading &amp; heart words", tags:["read"],
    blurb:"Read the word and tap the matching picture. Earn coins to buy hats, helpers and furniture for Pip's den. Three phonics levels and three heart-word levels.",
-   art:`<rect width="300" height="150" fill="#ffcf3d"/><rect y="104" width="300" height="46" fill="#7cc95a"/><rect x="28" y="26" width="120" height="58" rx="12" fill="#fff" stroke="#1d3557" stroke-width="4"/><text x="88" y="68" text-anchor="middle" font-size="34" font-weight="900" fill="#1d3557" font-family="Arial">cat</text><g transform="translate(220 92)"><ellipse cx="0" cy="34" rx="32" ry="6" fill="#000" opacity=".2"/><path d="M-30 -14l-4 -26 20 16zM30 -14l4 -26 -20 16z" fill="#f08a24" stroke="#1d3557" stroke-width="3"/><circle r="36" fill="#ff9f43" stroke="#1d3557" stroke-width="3"/><ellipse cy="14" rx="20" ry="15" fill="#ffe2c4"/><circle cx="-12" cy="-6" r="5" fill="#1d3557"/><circle cx="12" cy="-6" r="5" fill="#1d3557"/><path d="M-9 8q9 12 18 0z" fill="#ff5d73" stroke="#1d3557" stroke-width="2"/></g><g fill="#fff" stroke="#1d3557" stroke-width="3"><circle cx="62" cy="122" r="10"/><circle cx="110" cy="122" r="10"/></g>`}
+   art:`<rect width="300" height="150" fill="#ffcf3d"/><rect y="104" width="300" height="46" fill="#7cc95a"/><rect x="28" y="26" width="120" height="58" rx="12" fill="#fff" stroke="#1d3557" stroke-width="4"/><text x="88" y="68" text-anchor="middle" font-size="34" font-weight="900" fill="#1d3557" font-family="Arial">cat</text><g transform="translate(220 92)"><ellipse cx="0" cy="34" rx="32" ry="6" fill="#000" opacity=".2"/><path d="M-30 -14l-4 -26 20 16zM30 -14l4 -26 -20 16z" fill="#f08a24" stroke="#1d3557" stroke-width="3"/><circle r="36" fill="#ff9f43" stroke="#1d3557" stroke-width="3"/><ellipse cy="14" rx="20" ry="15" fill="#ffe2c4"/><circle cx="-12" cy="-6" r="5" fill="#1d3557"/><circle cx="12" cy="-6" r="5" fill="#1d3557"/><path d="M-9 8q9 12 18 0z" fill="#ff5d73" stroke="#1d3557" stroke-width="2"/></g><g fill="#fff" stroke="#1d3557" stroke-width="3"><circle cx="62" cy="122" r="10"/><circle cx="110" cy="122" r="10"/></g>`},
+  {id:"mochi-life", title:"Mochi Life", grade:"All ages", skill:"Dress-up & gacha", tags:[], kind:"fun",
+   blurb:"Make your own cute anime chibi, pull capsules for rare outfits, pets and accessories, catch stars to earn gems and act out scenes in the Studio.",
+   art:`<rect width="300" height="150" fill="#ffd6ea"/><g fill="#fff" opacity=".8"><circle cx="30" cy="24" r="3"/><circle cx="270" cy="30" r="3"/><circle cx="250" cy="120" r="2"/><circle cx="46" cy="118" r="2"/></g><g transform="translate(210 80)"><circle r="44" fill="#fff" opacity=".7" stroke="#fff" stroke-width="4"/><g><circle cx="-16" cy="12" r="11" fill="#fff"/><path d="M-27 12a11 11 0 0 1 22 0z" fill="#5fd3ff"/><circle cx="12" cy="18" r="11" fill="#fff"/><path d="M1 18a11 11 0 0 1 22 0z" fill="#ffd34d"/><circle cx="-2" cy="-12" r="11" fill="#fff"/><path d="M-13 -12a11 11 0 0 1 22 0z" fill="#b36bff"/></g></g><g transform="translate(96 78)"><path d="M-40 -6q-26 40-10 74q4-40 14-64zM40 -6q26 40 10 74q-4-40-14-64z" fill="#e889b2"/><circle r="40" fill="#ff9ec8"/><ellipse cx="0" cy="6" rx="34" ry="31" fill="#ffe0cf"/><path d="M-36 0q0-36 36-36q36 0 36 36q-8-14-18-16q-6 10-18 12q-4-12-10-16q-8 12-26 20z" fill="#ff9ec8"/><ellipse cx="-13" cy="10" rx="7" ry="9" fill="#a98bff"/><ellipse cx="13" cy="10" rx="7" ry="9" fill="#a98bff"/><circle cx="-10" cy="6" r="2.5" fill="#fff"/><circle cx="16" cy="6" r="2.5" fill="#fff"/><path d="M-4 24q4 4 8 0" stroke="#3b1f2e" stroke-width="2" fill="none"/><ellipse cx="-22" cy="20" rx="5" ry="3" fill="#ff8fb1" opacity=".6"/><ellipse cx="22" cy="20" rx="5" ry="3" fill="#ff8fb1" opacity=".6"/><g transform="translate(26 -30) rotate(20)"><path d="M0 0l-12-8v16zM0 0l12-8v16z" fill="#ff5d8f"/></g></g>`}
 ];
-
 const grid = document.getElementById("grid");
-function render(filter){
-  grid.innerHTML = games.filter(g => filter==="all" || g.tags.includes(filter)).map(g => `
+let kind = location.hash === "#fun" ? "fun" : "learn", filt = "all";
+function render(){
+  document.querySelectorAll(".kinds button").forEach(x => x.classList.toggle("on", x.dataset.k===kind));
+  document.getElementById("filters").style.display = kind==="learn" ? "" : "none";
+  grid.innerHTML = games.filter(g => (g.kind||"learn")===kind && (kind==="fun" || filt==="all" || g.tags.includes(filt))).map(g => `
     <a class="card metal screw" href="games/${g.id}.html" aria-label="Play ${g.title}" title="${g.blurb.replace(/"/g,'&quot;')}">
       <div class="art"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g.art}</svg><span class="go" aria-hidden="true">▶</span></div>
       <div class="body">
@@ -150,9 +165,13 @@ function render(filter){
 }
 document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".filters button").forEach(x => x.classList.toggle("on", x===b));
-  render(b.dataset.f);
+  filt = b.dataset.f; render();
 }));
-render("all");
+document.querySelectorAll(".kinds button").forEach(b => b.addEventListener("click", () => {
+  kind = b.dataset.k; history.replaceState(null, "", kind==="fun" ? "#fun" : location.pathname); render();
+}));
+addEventListener("hashchange", () => { kind = location.hash==="#fun" ? "fun" : "learn"; render(); });
+render();
 </script>
 </body>
 </html>
