@@ -30,9 +30,6 @@ input:focus{outline:3px solid #f6c08f;border-color:var(--acc)}
 .bondbar i{display:block;height:100%;background:#e9579a;border-radius:9px}
 .top a{color:var(--soft);font-weight:800;text-decoration:none}
 .top a:hover{color:var(--accd)}
-.main{display:grid;grid-template-columns:190px 1fr;gap:12px}
-.needs{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:9px}
-.needs h3{font-size:16px;color:var(--soft)}
 .need{display:grid;grid-template-columns:24px 1fr;gap:6px;align-items:center}
 .need .ic{font-size:17px;text-align:center}
 .need .lab{font-size:12px;font-weight:800;color:var(--soft);display:flex;justify-content:space-between}
@@ -40,9 +37,6 @@ input:focus{outline:3px solid #f6c08f;border-color:var(--acc)}
 .need .bar i{display:block;height:100%;border-radius:9px;transition:width .3s,background .3s}
 .stage{position:relative;border-radius:18px;overflow:hidden;border:3px solid #d9bd97;background:#e9d6b9;box-shadow:0 6px 0 #d9bd97}
 canvas{display:block;width:100%;height:auto;touch-action:none;aspect-ratio:16/9}
-.talk{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,250,241,.94);border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
-.talk b{color:var(--accd);white-space:nowrap;font-family:Fredoka,sans-serif;font-weight:600}
-.talk.off{display:none}
 .toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:12px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
 .toast.on{opacity:1}
 .modeui{position:absolute;left:50%;top:52px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:flex-start;max-width:70%}
@@ -140,17 +134,64 @@ canvas{display:block;width:100%;height:auto;touch-action:none;aspect-ratio:16/9}
 .chips2 span{border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;background:#fff}
 .chips2 span.no{opacity:.45}
 .ribbon{padding:3px 10px;border-radius:999px;font-weight:800;font-size:13px;color:#fff}
+.ib{min-height:38px;width:42px;padding:0;font-size:17px}
+.stage{margin-top:2px}
+.hudn{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:8px;background:rgba(255,250,241,.9);border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;min-height:0;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.hudn:hover{background:#fffaf1}
+.hudname{font:600 15px Fredoka,sans-serif;white-space:nowrap}
+.hudname small{font:800 11px Nunito;color:var(--soft);margin-left:4px}
+.rings{display:flex;gap:4px}
+.ring{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(59,42,29,.13) 0)}
+.ring em{font-style:normal;width:23px;height:23px;border-radius:50%;background:#fffaf1;display:grid;place-items:center;font-size:13px}
+.ring.low{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.dock{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;background:rgba(255,250,241,.92);border:2px solid var(--line);border-radius:18px;padding:5px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.dock button{width:50px;height:50px;min-height:0;padding:0;border-radius:13px;border:2px solid transparent;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}
+.dock button span{font-size:21px}
+.dock button small{font:800 9.5px Nunito;color:var(--soft);margin-top:2px}
+.dock button.on{background:#ffe3c7;border-color:var(--acc)}
+.dock .dsep{width:2px;height:30px;background:var(--line);margin:0 3px;border-radius:2px}
+.dogmenu{position:absolute;z-index:5;transform:translate(-50%,-100%);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px;display:grid;gap:4px;min-width:190px;box-shadow:0 6px 18px rgba(59,42,29,.22)}
+.dogmenu h4{margin:2px 6px 4px;font:600 16px Fredoka,sans-serif}
+.dogmenu h4 small{font:700 12px Nunito;color:var(--soft)}
+.dogmenu button{justify-content:flex-start;text-align:left;min-height:36px;border-width:0;background:transparent;border-radius:10px}
+.dogmenu button:hover{background:#fff3e3}
+.dogmenu::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:var(--card);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.cmdrow{grid-template-columns:1fr auto}
+.good{border-radius:999px;padding:0 20px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.tabs button{min-height:48px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+.tabs button span{font-size:19px}
+.moregrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.moregrid button{min-height:86px;flex-direction:column;display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;background:#fff}
+.moregrid button span{font-size:28px}
+.moregrid button small{font:700 11px Nunito;color:var(--soft)}
+.needrow{display:grid;grid-template-columns:24px 70px 1fr 34px;gap:8px;align-items:center;margin:6px 0;font-weight:800}
+.tipline{display:none}
+.zenx{display:none;position:absolute;right:10px;top:10px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;background:rgba(255,250,241,.55);border:0;opacity:.6}
+.zenx:hover{opacity:1}
+body.zen{background:#1b140e;overflow:hidden}
+body.zen .wrap{max-width:none;padding:0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+body.zen .top,body.zen .cmdrow,body.zen .tabs,body.zen .dock,body.zen .hudn,body.zen .arrbar,body.zen .dogmenu{display:none !important}
+body.zen .stage{border:0;border-radius:0;box-shadow:none;width:min(100vw,calc(100vh*16/9));margin:0}
+body.zen .zenx{display:block}
 @media (max-width:760px){
-  .main{grid-template-columns:1fr}
-  .needs{order:2;display:grid;grid-template-columns:repeat(2,1fr)}
-  .needs h3{grid-column:1/-1}
-  .cmdrow{grid-template-columns:1fr auto}
-  .cmdrow .good{grid-column:1/-1;min-height:50px}
-  .talk{position:static;font-size:13px;border-radius:0;border-width:2px 0 0}
-  .top .chips{order:3;flex-basis:100%}
-  .top .logo{flex:1}
-  .chip{padding:3px 10px;font-size:13px}
-  .modeui{top:44px;max-width:96%}
+  .wrap{padding:8px 8px 84px}
+  .top .chips{flex:0 1 auto}
+  .top .logo{flex:1;font-size:22px}
+  .top a{display:none}
+  .chip{padding:3px 9px;font-size:13px}
+  .hudn{left:6px;top:6px;padding:3px 4px 3px 9px;gap:5px}
+  .hudname{font-size:13px}.hudname small{display:none}
+  .ring{width:22px;height:22px}.ring em{width:17px;height:17px;font-size:10px}
+  .dock{position:static;transform:none;margin:0;border:0;border-top:2px solid var(--line);border-radius:0;justify-content:space-around;padding:4px;box-shadow:none;background:var(--card)}
+  .dock button{width:46px;height:44px}.dock button span{font-size:19px}.dock button small{font-size:9px}
+  .hudname{display:none}.hudn{padding:3px}
+  .tipline{display:block;margin-top:8px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-weight:700;font-size:13px;min-height:20px}
+  .tipline:empty{display:none}
+  .tabs{position:fixed;left:0;right:0;bottom:0;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--line);z-index:15;gap:4px}
+  .tabs button{flex-direction:column;gap:0;min-height:50px;font-size:12px;border:0;background:transparent}
+  .modeui{top:40px;max-width:96%}
   .modeui .card{padding:6px 8px;font-size:13px}
 }
 </style></head>
@@ -159,54 +200,42 @@ canvas{display:block;width:100%;height:auto;touch-action:none;aspect-ratio:16/9}
   <header class="top">
     <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#c25c1a"><ellipse cx="20" cy="26" rx="9" ry="8"/><circle cx="9" cy="17" r="4.2"/><circle cx="16" cy="10" r="4.2"/><circle cx="24" cy="10" r="4.2"/><circle cx="31" cy="17" r="4.2"/></g></svg>Pawprint</div>
     <div class="chips">
-      <span class="chip" id="hName">Puppy</span>
-      <span class="chip">Bond <b id="hBond">1</b><span class="bondbar"><i id="hBondBar"></i></span></span>
       <span class="chip" title="Paw Points">🐾 <b id="hPP">0</b></span>
       <span class="chip" title="Treats in the bag">🦴 <b id="hTreats">0</b></span>
     </div>
-    <span class="dogtabs" id="dogtabs"></span>
-    <button id="soundBtn" title="Sound on or off">🔊</button>
+    <button class="ib" id="soundBtn" title="Sound on or off">🔊</button>
+    <button class="ib" id="zenBtn" title="Zen mode: just the dogs">⛶</button>
     <a href="../index.html#fun">← Arcade</a>
   </header>
-  <div class="main">
-    <aside class="needs" id="needs"><h3>How is your dog?</h3></aside>
-    <div>
-      <div class="stage" id="stage">
-        <canvas id="cv" width="960" height="540" aria-label="Your dog's home"></canvas>
-        <div class="talk" id="talk"><b>Dog Talk</b><span id="talkText"></span></div>
-        <div class="modeui" id="modeui"></div><div class="cornerui" id="cornerui"></div>
-        <div class="toast" id="toast"></div>
-      </div>
-      <div class="tools" id="tools">
-        <button data-tool="hand" class="on" title="Click and drag over your dog to pet">✋ Pet</button>
-        <button data-tool="toy" title="Drag and let go to throw">🎾 Throw toy</button>
-        <button data-tool="treat" title="Click the floor to drop a treat">🦴 Treat</button>
-        <button data-tool="sponge" title="Rub your dog to brush and bathe">🧽 Bath</button>
-        <button data-tool="arrange" title="Move bowls, beds, toys and decorations">✏️ Arrange</button>
-        <span class="sep"></span>
-        <button data-act="food" title="Fill the food bowl">🍖 Fill food</button>
-        <button data-act="water" title="Fill the water bowl">💧 Fill water</button>
-        <button data-act="photo" title="Save a photo">📷 Photo</button>
-        <button data-act="desktop" title="Desktop buddy: your dog keeps you company in a little window on top of your other apps">🖥️ Desktop</button>
-      </div>
-      <div class="arrbar hidden" id="arrbar"></div>
-      <div class="cmdrow">
-        <input id="cmd" placeholder="Say something… try your dog's name, or a trick like “sit”" autocomplete="off" maxlength="40">
-        <button id="sayBtn">Say</button>
-        <button id="goodBtn" class="good">Good dog! <kbd>Space</kbd></button>
-      </div>
-      <nav class="menu" id="menu">
-        <button data-open="tricks">📖 Trick Book</button>
-        <button data-open="walk">🌳 Go for a walk</button>
-        <button data-open="show">🏆 Show ring</button>
-        <button data-open="shop">🛍️ Shop</button>
-        <button data-open="diary">📔 Diary</button>
-        <button data-open="kennel">🏠 Kennel</button>
-        <button data-open="album">📸 Album</button>
-        <button data-open="profile">🐶 Profile</button>
-      </nav>
+  <div class="stage" id="stage">
+    <canvas id="cv" width="960" height="540" aria-label="Your dog's home"></canvas>
+    <button class="hudn" id="hudN" title="How is your dog? Tap for details"><span class="hudname" id="hName"></span><span class="rings" id="rings"></span></button>
+    <div class="dock" id="tools">
+      <button data-tool="hand" class="on" title="Pet: drag across a dog. Tap a dog for more."><span>✋</span><small>Pet</small></button>
+      <button data-tool="toy" title="Throw: grab a toy, flick and let go"><span>🎾</span><small>Throw</small></button>
+      <button data-tool="treat" title="Treat: click the floor to drop one"><span>🦴</span><small>Treat</small></button>
+      <button data-tool="sponge" title="Bath: rub a dog to wash it"><span>🧽</span><small>Bath</small></button>
+      <button data-tool="arrange" title="Arrange: move things in the room"><span>✏️</span><small>Arrange</small></button>
+      <i class="dsep"></i>
+      <button data-act="photo" title="Take a photo"><span>📷</span><small>Photo</small></button>
     </div>
+    <div class="dogmenu hidden" id="dogmenu"></div>
+    <div class="modeui" id="modeui"></div><div class="cornerui" id="cornerui"></div>
+    <button class="zenx" id="zenX" title="Leave zen mode (Esc)">✕</button>
+    <div class="toast" id="toast"></div>
   </div>
+  <div class="tipline" id="tipline"></div>
+  <div class="arrbar hidden" id="arrbar"></div>
+  <div class="cmdrow">
+    <input id="cmd" placeholder="Talk to your dog… try its name, or a trick like “sit”, then press Enter" autocomplete="off" maxlength="40">
+    <button id="goodBtn" class="good" title="Praise your dog (Space)">🐾 Good dog!</button>
+  </div>
+  <nav class="tabs" id="menu">
+    <button data-open="tricks"><span>📖</span>Tricks</button>
+    <button data-open="walk"><span>🌳</span>Walk</button>
+    <button data-open="shop"><span>🛍️</span>Shop</button>
+    <button data-open="more"><span>☰</span>More</button>
+  </nav>
 </div>
 
 <div class="sheet hidden" id="sheet"><div class="box"><button class="x" id="sheetX" aria-label="Close">✕</button><div id="sheetBody"></div></div></div>
@@ -415,13 +444,24 @@ function resetFx(){D.rollA=0;D.hop=0;D.scratch=0;D.wiggle=0;D.gazeOverride=null;
 function busy(){const a=D.action&&D.action.type;return a==='teach'||a==='trick';}
 
 /* ---------- needs / hud ---------- */
-function buildNeeds(){const box=$('#needs');for(const [k,ic,lab] of NEEDS){const d=document.createElement('div');d.className='need';d.innerHTML=`<span class="ic">${ic}</span><div><div class="lab"><span>${lab}</span><span id="nv-${k}"></span></div><div class="bar"><i id="nb-${k}"></i></div></div>`;box.appendChild(d);}}
-function hud(){const n=S.dog.needs;if(S.nursery&&!S.nursery.announced&&Date.now()>=S.nursery.ready){S.nursery.announced=true;sfx('yay');toast('The puppies have arrived! Open the Kennel to meet them.');}for(const [k] of NEEDS){const v=Math.round(n[k]);const b=$('#nb-'+k);b.style.width=v+'%';b.style.background=v>60?'var(--good)':v>30?'var(--warn)':'var(--bad)';$('#nv-'+k).textContent=v;}
-  $('#hName').innerHTML=`${esc(S.dog.name)} ${sexIcon(S.dog)} <small>${stage()} · day ${Math.floor(ageDays())+1}</small>`;
-  const l=bondLv(),lo=BOND[l-1],hi=BOND[l]||BOND[l-1]+400;$('#hBond').textContent=l;$('#hBondBar').style.width=clamp((S.dog.bondXP-lo)/(hi-lo)*100,0,100)+'%';
-  {const re=roomEnts(),key=re.map(e=>e.id+(e===D?'*':'')).join()+re.map(e=>e.dog.name).join();if(key!==hud.k){hud.k=key;$('#dogtabs').innerHTML=re.length>1?re.map(e=>`<button data-dogtab="${e.id}" class="${e===D?'on':''}" title="Talk to and care for ${esc(e.dog.name)}">${esc(e.dog.name)}</button>`).join(''):'';}}
+function buildNeeds(){$('#rings').innerHTML=NEEDS.map(([k,ic,lab])=>`<i class="ring" id="nr-${k}" title="${lab}"><em>${ic}</em></i>`).join('');}
+let tip=null,lastTalk='',lastTipAt=-99;
+function hud(){const n=S.dog.needs;if(S.nursery&&!S.nursery.announced&&Date.now()>=S.nursery.ready){S.nursery.announced=true;sfx('yay');toast('The puppies have arrived! Open the Kennel to meet them.');}
+  for(const [k,,lab] of NEEDS){const v=Math.round(n[k]),r=$('#nr-'+k);r.style.setProperty('--p',v);r.style.setProperty('--c',v>60?'#4f9d5a':v>30?'#e0a325':'#d4553f');r.classList.toggle('low',v<30);r.title=lab+': '+v;}
+  const nm=`${esc(S.dog.name)} ${sexIcon(S.dog)}<small>♥${bondLv()}</small>`;if($('#hName').innerHTML!==nm)$('#hName').innerHTML=nm;
   $('#hPP').textContent=S.pp;$('#hTreats').textContent=S.treats;$('#soundBtn').textContent=S.sound?'🔊':'🔈';
-  const tk=$('#talk');tk.classList.toggle('off',!S.talk);if(S.talk){const t=dogTalk();if($('#talkText').textContent!==t)$('#talkText').textContent=t;}}
+  const t=dogTalk(),instr=!!teach||scene==='walk'||scene==='trial';
+  if(instr)tip={text:t,until:Infinity,instr:true};
+  else{if(tip&&tip.instr)tip=null;if(t!==lastTalk){lastTalk=t;if(S.talk&&!document.body.classList.contains('zen')&&time-lastTipAt>7&&scene==='home'){tip={text:t,until:time+5.5,start:time};lastTipAt=time;}}}}
+function wrapText(t,max){c.font='700 15px Nunito';const words=t.split(' '),lines=[];let cur='';for(const w of words){const tr=cur?cur+' '+w:w;if(c.measureText(tr).width>max&&cur){lines.push(cur);cur=w;}else cur=tr;}if(cur)lines.push(cur);return lines;}
+const narrow=matchMedia('(max-width:760px)');
+function drawTip(){const tl=$('#tipline'),txt=tip&&time<=tip.until?'💬 '+tip.text:'';if(tl.textContent!==txt)tl.textContent=txt;if(narrow.matches)return;if(!tip)return;if(time>tip.until){tip=null;return;}
+  const a=tip.instr?1:clamp(Math.min((time-tip.start)*4,(tip.until-time)*2),0,1);if(a<=0)return;c.save();c.globalAlpha=a;
+  const lines=wrapText('💬 '+tip.text,tip.instr?620:300),lh=20,w=Math.max(...lines.map(l=>c.measureText(l).width))+26,h=lines.length*lh+16;
+  let x,y,tail=false;if(tip.instr){x=480;y=H-78-h;}else{const hw=D.headW||{x:D.x,y:D.y-80};x=clamp(hw.x,w/2+8,W-w/2-8);y=Math.max(8,hw.y-36-h-(D.bubble?36:0));tail=true;}
+  c.fillStyle='rgba(255,250,241,.96)';c.strokeStyle='#e3cdb0';c.lineWidth=2;c.beginPath();c.roundRect(x-w/2,y,w,h,12);c.fill();c.stroke();
+  if(tail){const hx=clamp((D.headW||D).x,x-w/2+20,x+w/2-20);c.beginPath();c.moveTo(hx-8,y+h-1);c.lineTo(hx,y+h+9);c.lineTo(hx+8,y+h-1);c.closePath();c.fill();c.beginPath();c.moveTo(hx-8,y+h);c.lineTo(hx,y+h+9);c.lineTo(hx+8,y+h);c.stroke();}
+  c.fillStyle='#3b2a1d';lines.forEach((l,i)=>c.fillText(l,x-w/2+13,y+8+lh*(i+1)-5));c.restore();}
 let toastT=0;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600);}
 
 function dogTalk(){
@@ -666,6 +706,7 @@ function drawHome(){
   for(const toy of roomToys()){if(toy.held)continue;items.push({y:toy.inHand?999:toy.y,f:()=>{if(!toy.inHand){c.fillStyle='rgba(60,35,15,.2)';c.beginPath();c.ellipse(toy.x,toy.y,9,3,0,0,7);c.fill();}drawToy(toy.type,toy.x,toy.y-toy.z-7,8);}});}
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
   const tags=[];if(re.length>1&&tool!=='arrange')for(const e of re.slice().sort((a,b)=>a.x-b.x)){const nm=e.dog.name,foc=e===D;c.font='800 12px Nunito';const w=c.measureText(nm).width+14,x=e.x;let y=Math.min(H-10,e.y+15);for(const tg of tags)if(Math.abs(tg.x-x)<(tg.w+w)/2&&Math.abs(tg.y-y)<16)y=tg.y-17;tags.push({x,y,w});c.fillStyle=foc?'#e2762f':'rgba(255,250,241,.85)';c.beginPath();c.roundRect(x-w/2,y-9,w,17,8);c.fill();c.fillStyle=foc?'#fff':'#3b2a1d';c.textAlign='center';c.fillText(nm,x,y+4);c.textAlign='left';}
+  if(tool!=='arrange')for(const [k,b] of [['food',BOWL_FOOD],['water',BOWL_WATER]])if(S.bowls[k]<.12){const by=b.y-46-Math.abs(Math.sin(time*3))*6;c.fillStyle='rgba(255,250,241,.95)';c.strokeStyle='#e2762f';c.lineWidth=2;c.beginPath();c.roundRect(b.x-30,by-14,60,26,13);c.fill();c.stroke();c.fillStyle='#c25c1a';c.font='800 12px Nunito';c.textAlign='center';c.fillText((k==='food'?'🍖':'💧')+' tap',b.x,by+4);c.textAlign='left';}
   if(tool==='arrange'&&scene==='home'){c.save();c.setLineDash([6,5]);
     for(const it of its){if(it.kind==='rug')continue;const b=DECOR[it.kind].box;c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.5;c.strokeRect(it.x+b[0],it.y+b[1],b[2]-b[0],b[3]-b[1]);}
     const sel=arr.sel;if(sel){c.strokeStyle='#e2762f';c.lineWidth=3;if(sel.item){const it=sel.item,b=DECOR[it.kind].box;c.strokeRect(it.x+b[0],it.y+b[1],b[2]-b[0],b[3]-b[1]);}else{const t=sel.toy;c.beginPath();c.arc(t.x,t.y-t.z-7,16,0,7);c.stroke();}}
@@ -871,7 +912,9 @@ cv.addEventListener('pointerdown',e=>{if(!S)return;const p=evPos(e);ptr.down=tru
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   if(scene!=='home')return;
   if(tool==='arrange'){const h=arrHit(p);arr.sel=h;arr.drag=null;if(h){const o=h.item||h.toy;arr.drag={dx:o.x-p.x,dy:o.y-p.y};}renderArr();return;}
-  if((tool==='hand'||tool==='sponge')&&entAt(p)){const e=entAt(p);if(e===D||setFocus(e.id)){ptr.petting=true;if(!busy()&&D.action?.type!=='sleep')start('petted');D.lastStroke=time;}}
+  closeDogMenu();ptr.tapT=performance.now();ptr.moved=0;ptr.tapEnt=null;
+  if(!entAt(p)&&!(tool==='toy'&&toyAt(p,60))){const bk=bowlAt(p);if(bk){fillBowl(bk);return;}}
+  if((tool==='hand'||tool==='sponge')&&entAt(p)){const e=entAt(p);if(e===D||setFocus(e.id)){ptr.tapEnt=e;ptr.petting=true;if(!busy()&&D.action?.type!=='sleep')start('petted');D.lastStroke=time;}}
   else if(tool==='toy'){const toy=toyAt(p,60);if(!toy){const all=roomToys();toast(!all.length?'No toys in the room. Check Storage or the Shop.':all.every(t=>t.held)?'Wait for the drop!':'Grab a toy on the floor, then flick to throw it.');return;}ptr.toy=toy;toy.inHand=true;holdToy(p,toy);}
   else if(tool==='treat'){if(S.treats<1){toast('Out of treats! Buy more in the Shop.');return;}if(room.treats.length>=3){toast('Let your dog eat those first.');return;}
     S.treats--;room.treats.push({x:clamp(p.x,30,930),y:clamp(p.y,FT+14,FB)});sfx('pop');const fe=D;for(const e of roomEnts())withDog(e,()=>{if(!busy()&&!['sleep','eat','drink','treat','fetch'].includes(D.action?.type)&&(e===fe||Math.random()<.75))start('treat');});}
@@ -880,13 +923,14 @@ cv.addEventListener('pointermove',e=>{if(!S)return;const p=evPos(e);const dx=p.x
   ptr.x=p.x;ptr.y=p.y;ptr.active=time;if(p.y>FT){ptr.fx=p.x;ptr.fy=p.y;}
   ptr.hist.push({x:p.x,y:p.y,t:now});while(ptr.hist.length&&now-ptr.hist[0].t>110)ptr.hist.shift();
   if(scene!=='home')return;
-  cv.style.cursor=tool==='arrange'?(arrHit(p)?'move':'default'):tool==='hand'?(entAt(p)?'grab':'default'):tool==='toy'?'pointer':tool==='treat'?'copy':'cell';
+  cv.style.cursor=tool==='arrange'?(arrHit(p)?'move':'default'):bowlAt(p)&&!entAt(p)?'pointer':tool==='hand'?(entAt(p)?'grab':'default'):tool==='toy'?'pointer':tool==='treat'?'copy':'cell';
   if(!ptr.down)return;
+  ptr.moved=(ptr.moved||0)+d;
   if(ptr.petting&&hitDog(p)){ptr.dist+=d;if(ptr.dist>=34){const el=Math.max(1,now-(ptr.lastS||now-200));const speed=ptr.dist/el*1000;ptr.dist=0;ptr.lastS=now;tool==='sponge'?scrub(p):stroke(p,speed);}}
   if(tool==='toy'&&ptr.toy&&ptr.toy.inHand)holdToy(p,ptr.toy);
   if(tool==='arrange')arrMove(p);
 });
-const endPtr=e=>{if(!S)return;ptr.down=false;ptr.petting=false;if(scene==='home'&&tool==='toy'&&ptr.toy&&ptr.toy.inHand)throwToy(ptr.toy);ptr.toy=null;if(arr.drag){arr.drag=null;save();}
+const endPtr=e=>{if(!S)return;const wasTap=scene==='home'&&tool==='hand'&&ptr.tapEnt&&ptr.down&&(ptr.moved||0)<10&&performance.now()-(ptr.tapT||0)<350;ptr.down=false;ptr.petting=false;if(wasTap)openDogMenu(ptr.tapEnt);ptr.tapEnt=null;if(scene==='home'&&tool==='toy'&&ptr.toy&&ptr.toy.inHand)throwToy(ptr.toy);ptr.toy=null;if(arr.drag){arr.drag=null;save();}
   if(scene==='home'&&D.action?.type==='petted'&&tool==='sponge'&&S.dog.needs.clean>90&&D.action.bathed){start('shakeoff');}};
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 function holdToy(p,toy){toy.x=clamp(p.x,20,940);if(p.y>FT+6){toy.y=clamp(p.y,FT+6,FB);toy.z=0;}else{toy.y=FT+10;toy.z=FT+10-p.y;}toy.vx=toy.vy=toy.vz=0;}
@@ -1006,7 +1050,7 @@ function drawWalk(){const W_=walk,off=W_.off;const [s1,s2]=skyCols();const g=c.c
     if(ev.k==='npc')list.push({y:ev.d.y,f:()=>drawDog(ev.d)});}
   list.push({y:D.y,f:()=>drawDog(D)});list.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
   if(D.collarW){c.strokeStyle='#d6452f';c.lineWidth=3;c.beginPath();c.moveTo(D.collarW.x,D.collarW.y);c.quadraticCurveTo(D.x-120,D.y-60,D.x-210,D.y-150);c.stroke();c.fillStyle='#f6d2b4';c.strokeStyle='#8a5a2b';c.lineWidth=2;c.beginPath();c.ellipse(D.x-212,D.y-152,14,11,0,0,7);c.fill();c.stroke();}
-  const left=Math.max(0,Math.ceil(W_.dur-W_.t));c.font='800 16px Nunito';c.fillStyle='rgba(255,250,241,.92)';c.beginPath();c.roundRect(14,14,178,32,10);c.fill();c.fillStyle='#3b2a1d';c.fillText('🌳 Walk · '+left+'s left',26,36);}
+  const left=Math.max(0,Math.ceil(W_.dur-W_.t));c.font='800 16px Nunito';c.fillStyle='rgba(255,250,241,.92)';c.beginPath();c.roundRect(14,58,178,32,10);c.fill();c.fillStyle='#3b2a1d';c.fillText('🌳 Walk · '+left+'s left',26,80);}
 
 /* ---------- show ring ---------- */
 function learnedList(){return TRICKS.filter(t=>S.dog.tricks[t.id].learned).map(t=>t.id);}
@@ -1037,7 +1081,7 @@ function drawTrial(){c.fillStyle='#3a5a8a';c.fillRect(0,0,W,H);c.fillStyle='#2f4
   c.fillStyle='#fff';c.fillRect(jx-40,jy-100,30,38);c.strokeStyle='#999';c.strokeRect(jx-40,jy-100,30,38);
   drawDog(D);
   const T=trial;if(T.phase==='ask'){const p=1-T.t/8;c.fillStyle='rgba(255,250,241,.95)';c.beginPath();c.roundRect(300,96,360,48,14);c.fill();c.fillStyle='#3b2a1d';c.font='600 22px Fredoka';c.textAlign='center';c.fillText('Show me: '+TR[T.target].name,480,128);c.textAlign='left';c.fillStyle=p>.4?'#4f9d5a':'#d4553f';c.fillRect(300,148,360*p,8);}
-  c.font='800 16px Nunito';c.fillStyle='rgba(255,250,241,.92)';c.beginPath();c.roundRect(14,14,200,32,10);c.fill();c.fillStyle='#3b2a1d';c.fillText(`Round ${Math.min(5,T.round)}/5 · ${T.score} pts`,26,36);}
+  c.font='800 16px Nunito';c.fillStyle='rgba(255,250,241,.92)';c.beginPath();c.roundRect(14,58,200,32,10);c.fill();c.fillStyle='#3b2a1d';c.fillText(`Round ${Math.min(5,T.round)}/5 · ${T.score} pts`,26,80);}
 
 /* ---------- mode UI ---------- */
 function renderModeUI(){const m=$('#modeui');let h='',k='';
@@ -1046,7 +1090,7 @@ function renderModeUI(){const m=$('#modeui');let h='',k='';
     else if(cur&&cur.k==='npc')h=`<div class="card"><p>A dog is coming. What do you do?</p><button class="pri" data-act="hi">👋 Say hi</button> <button data-act="space">↔️ Give space</button></div>`;
     k=`<button data-act="home">🏠 Head home</button>`;}
   m.innerHTML=h;$('#cornerui').innerHTML=k;renderArr();
-  const hide=scene!=='home';$('#tools').style.visibility=hide||teach?'hidden':'visible';$('#menu').style.visibility=hide||teach?'hidden':'visible';
+  const hide=scene!=='home';$('#tools').style.visibility=hide||teach?'hidden':'visible';$('#menu').style.visibility=hide||teach?'hidden':'visible';$('#hudN').style.visibility=scene==='desktop'?'hidden':'visible';if(hide)closeDogMenu();
   $('#cmd').placeholder=scene==='trial'?'Type the cue word and press Enter':scene==='walk'?'Type “home” to head home early':'Say something… try your dog’s name, or a trick like “sit”';}
 const modeClick=e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(a==='dig')digWalk();else if(a==='hi')npcChoice(true);else if(a==='space')npcChoice(false);else if(a==='home')finishWalk();else if(a==='stopteach')stopTeach();};$('#modeui').addEventListener('click',modeClick);$('#cornerui').addEventListener('click',modeClick);
 
@@ -1110,6 +1154,9 @@ function sheetShow(){const L=learnedList(),lv=bondLv();let h=`<h2>🏆 Show ring
   const ok=lv>=3&&L.length>=3;h+=`<p>${lv>=3?'✅':'🔒'} Bond level 3 (you are ${lv})<br>${L.length>=3?'✅':'🔒'} Know 3 tricks (you know ${L.length})</p>`;
   h+=ok?`<button class="pri" data-trial>Enter the ring</button>`:`<p class="muted">Keep playing, petting and teaching to unlock it.</p>`;openSheet(h);}
 $('#sheetBody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.dfill){fillBowl(t.dataset.dfill);sheetDog();return;}
+  if(t.dataset.open2){const o=t.dataset.open2;o==='tricks'?sheetTricks():o==='diary'?sheetDiary():sheetProfile();return;}
+  if(t.dataset.more){const k=t.dataset.more;if(k==='talk'){S.talk=!S.talk;tip=null;sheetMore();return;}closeSheet();if(k==='show')sheetShow();else if(k==='kennel')sheetKennel();else if(k==='album')sheetAlbum();else if(k==='diary')sheetDiary();else if(k==='profile')sheetProfile();else if(k==='desktop')openDesktop();else if(k==='zen')setZen(true);return;}
   if(t.dataset.stk&&ed){ed.stickers.push({e:t.dataset.stk,x:480+rand(-60,60),y:250+rand(-40,40),s:90,r:rand(-.2,.2)});ed.sel=ed.stickers.length-1;renderEd();renderSelRow();sfx('pop');return;}
   if(t.dataset.sk&&ed&&ed.sel>=0){const st=ed.stickers[ed.sel];if(t.dataset.sk==='big')st.s=Math.min(260,st.s*1.2);else if(t.dataset.sk==='small')st.s=Math.max(24,st.s/1.2);else if(t.dataset.sk==='turn')st.r+=Math.PI/8;else{ed.stickers.splice(ed.sel,1);ed.sel=-1;}renderEd();renderSelRow();return;}
   if(t.dataset.frame&&ed){ed.frame=t.dataset.frame;document.querySelectorAll('#sheetBody [data-frame]').forEach(b=>b.classList.toggle('on',b===t));renderEd();return;}
@@ -1145,27 +1192,52 @@ $('#sheetBody').addEventListener('change',e=>{const t=e.target;if(t.dataset.sel)
   if(t.dataset.set){S[t.dataset.set]=t.checked;}});
 function equip(cat,id){S.equip[cat]=id;if(cat==='collar')S.dog.collar=id;}
 $('#menu').addEventListener('click',e=>{const o=e.target.closest('[data-open]')?.dataset.open;if(!o)return;
-  if(o==='album')sheetAlbum();else if(o==='tricks')sheetTricks();else if(o==='kennel')sheetKennel();else if(o==='shop')sheetShop();else if(o==='diary')sheetDiary();else if(o==='profile')sheetProfile();else if(o==='walk')openWalk();else if(o==='show')sheetShow();});
+  if(o==='more')sheetMore();else if(o==='album')sheetAlbum();else if(o==='tricks')sheetTricks();else if(o==='kennel')sheetKennel();else if(o==='shop')sheetShop();else if(o==='diary')sheetDiary();else if(o==='profile')sheetProfile();else if(o==='walk')openWalk();else if(o==='show')sheetShow();});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tool){tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x===b));
     if(tool!=='arrange'){arr.sel=null;}renderArr();
-    toast({hand:'Click and drag across a dog to pet. Find the favourite spot!',toy:'Grab a toy, flick and let go to throw it.',treat:'Click the floor to drop a treat.',sponge:'Rub your dog to wash away the dirt.',arrange:'Drag anything in the room to move it.'}[tool]);}
-  else if(b.dataset.act==='food'){if(S.bowls.food>.9){toast('The food bowl is already full.');return;}S.bowls.food=1;sfx('pop');for(const e of roomEnts())withDog(e,()=>{if(S.dog.needs.hunger<70&&!busy()&&['wander','rest','askFood','attention','idleAnim'].includes(D.action?.type))start('eat');});}
-  else if(b.dataset.act==='water'){if(S.bowls.water>.9){toast('The water bowl is already full.');return;}S.bowls.water=1;sfx('pop');for(const e of roomEnts())withDog(e,()=>{if(S.dog.needs.thirst<70&&!busy()&&['wander','rest','askWater','attention','idleAnim'].includes(D.action?.type))start('drink');});}
+    closeDogMenu();toast({hand:'Drag across a dog to pet it. Tap a dog for treats, tricks and more.',toy:'Grab a toy, flick and let go to throw it.',treat:'Click the floor to drop a treat.',sponge:'Rub your dog to wash away the dirt.',arrange:'Drag anything in the room to move it.'}[tool]);}
+  else if(b.dataset.act==='food')fillBowl('food');
+  else if(b.dataset.act==='water')fillBowl('water');
   else if(b.dataset.act==='desktop'){openDesktop();}
   else if(b.dataset.act==='photo'){openPhoto();}});
-$('#sayBtn').onclick=()=>{say($('#cmd').value);$('#cmd').value='';};
 $('#cmd').addEventListener('keydown',e=>{if(e.key==='Enter'){say($('#cmd').value);$('#cmd').value='';}});
 $('#goodBtn').onclick=praise;
+function fillBowl(k){const food=k==='food';if(S.bowls[k]>.9){toast(food?'The food bowl is already full.':'The water bowl is already full.');return;}S.bowls[k]=1;sfx('pop');const bw=food?BOWL_FOOD:BOWL_WATER;part('text',bw.x,bw.y-40,{text:food?'🍖 filled!':'💧 filled!'});
+  for(const e of roomEnts())withDog(e,()=>{const need=food?'hunger':'thirst';if(S.dog.needs[need]<70&&!busy()&&['wander','rest',food?'askFood':'askWater','attention','idleAnim'].includes(D.action?.type))start(food?'eat':'drink');});}
+function bowlAt(p){for(const [k,b] of [['food',BOWL_FOOD],['water',BOWL_WATER]]){if(b&&p.x>b.x-34&&p.x<b.x+34&&p.y>b.y-30&&p.y<b.y+12)return k;}return null;}
+/* dog pop-up menu */
+let dmEnt=null;
+function openDogMenu(e){dmEnt=e;const d=e.dog,m=$('#dogmenu'),hw=e.headW||{x:e.x,y:e.y-80},others=roomEnts().length>1;
+  m.innerHTML=`<h4>${esc(d.name)} ${sexIcon(d)} <small>${stageOf(d)} · bond ${bondOf(d)}</small></h4><button data-dm="feed">🦴 Give a treat <small class="muted">(${S.treats} left)</small></button><button data-dm="call">🗣️ Call over</button><button data-dm="teach">📖 Teach a trick</button><button data-dm="card">📊 Needs &amp; bond</button><button data-dm="profile">🐶 Profile</button>${others?'<button data-dm="rest">😴 Send to rest</button>':''}`;
+  m.style.left=clamp(hw.x/W*100,14,86)+'%';m.style.top=clamp((hw.y-24)/H*100,38,95)+'%';m.classList.remove('hidden');}
+function closeDogMenu(){$('#dogmenu').classList.add('hidden');dmEnt=null;}
+$('#dogmenu').addEventListener('click',ev=>{const a=ev.target.closest('[data-dm]')?.dataset.dm;if(!a||!dmEnt)return;const e=dmEnt;closeDogMenu();if(e!==D&&!setFocus(e.id))return;
+  if(a==='feed'){if(S.treats<1){toast('Out of treats! Buy more in the Shop.');return;}S.treats--;const n=S.dog.needs;n.hunger=clamp(n.hunger+3,0,100);addBond(1);diary('treats',1);sfx('pop');start('idle',{pose:'sit',dur:1.2});D.eyes='happy';D.T.mouth=.5;part('heart',D.x,D.y-90);part('heart',D.x+14,D.y-100);}
+  else if(a==='call')say(S.dog.name+' come');
+  else if(a==='teach')sheetTricks();else if(a==='card')sheetDog();else if(a==='profile')sheetProfile();
+  else if(a==='rest'){const others=roomEnts().filter(x=>x!==e);if(others.length){setFocus(others[0].id);sendRest(e.id);}}});
+document.addEventListener('pointerdown',ev=>{if(dmEnt&&!ev.target.closest('#dogmenu')&&ev.target!==cv)closeDogMenu();});
+function sheetDog(){const d=S.dog,n=d.needs,l=bondLv(),lo=BOND[l-1],hi=BOND[l]||BOND[l-1]+400;
+  let h=`<h2>${esc(d.name)} ${sexIcon(d)}</h2><p class="muted">${esc(d.breedName)} · ${stage()} · day ${Math.floor(ageDays())+1}</p>`;
+  h+=`<div class="needrow"><span>💗</span><span>Bond ${l}</span><div class="prog"><i style="width:${clamp((d.bondXP-lo)/(hi-lo)*100,0,100)}%;background:#e9579a"></i></div><span></span></div>`;
+  for(const [k,ic,lab] of NEEDS){const v=Math.round(n[k]);h+=`<div class="needrow"><span>${ic}</span><span>${lab}</span><div class="prog"><i style="width:${v}%;background:${v>60?'var(--good)':v>30?'var(--warn)':'var(--bad)'}"></i></div><span>${v}</span></div>`;}
+  h+=`<p class="muted" style="font-size:13px">Tip: click the bowls in the room to fill them. Tap a dog for treats, tricks and more.</p><div class="edrow"><button data-dfill="food">🍖 Fill food</button><button data-dfill="water">💧 Fill water</button><button data-open2="tricks">📖 Tricks</button><button data-open2="diary">📔 Diary</button><button data-open2="profile">🐶 Profile</button></div>`;
+  openSheet(h);}
+function sheetMore(){const items=[['show','🏆','Show ring','Win ribbons'],['kennel','🏠','Kennel','Your dogs and puppies'],['album','📸','Album','Your photos'],['diary','📔','Diary','Written by your dog'],['profile','🐶','Profile','Personality and genes'],['desktop','🖥️','Desktop buddy','Dog on top of your apps'],['zen','⛶','Zen mode','Just the dogs'],['talk','💬','Dog Talk tips',S.talk?'On':'Off']];
+  openSheet(`<h2>☰ More</h2><div class="moregrid">${items.map(([k,ic,t,sub])=>`<button data-more="${k}"><span>${ic}</span>${t}<small>${sub}</small></button>`).join('')}</div>`);}
+function setZen(on){document.body.classList.toggle('zen',on);closeDogMenu();tip=null;try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});}catch(_){}}
+$('#zenBtn').onclick=()=>setZen(true);$('#zenX').onclick=()=>setZen(false);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('zen'))setZen(false);});
+$('#hudN').onclick=()=>{if(scene==='home')sheetDog();};
 $('#arrbar').addEventListener('click',e=>{const a=e.target.closest('[data-arr]')?.dataset.arr;if(!a)return;const sel=arr.sel;
   if(a==='flip'&&sel&&sel.item){sel.item.flip=!sel.item.flip;save();}
   else if(a==='store'&&sel){(sel.item||sel.toy).stored=true;if(sel.toy)sel.toy.inHand=false;arr.sel=null;save();toast('Put away. Find it in Storage.');}
   else if(a==='storage')sheetStorage();
   else if(a==='done'){tool='hand';document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x.dataset.tool==='hand'));arr.sel=null;}
   renderArr();});
-$('#dogtabs').addEventListener('click',e=>{const b=e.target.closest('[data-dogtab]');if(b&&scene==='home'){setFocus(b.dataset.dogtab);hud.k='';hud();}});
 $('#soundBtn').onclick=()=>{S.sound=!S.sound;hud();};
-document.addEventListener('keydown',e=>{if(!S)return;if(e.code==='Space'&&document.activeElement!==$('#cmd')&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){e.preventDefault();praise();}if(e.key==='Escape')closeSheet();});
+document.addEventListener('keydown',e=>{if(!S)return;if(e.code==='Space'&&document.activeElement!==$('#cmd')&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){e.preventDefault();praise();}if(e.key==='Escape'){closeSheet();closeDogMenu();if(document.body.classList.contains('zen'))setZen(false);}});
 
 /* ---------- photo album ---------- */
 const STICKERS=['❤️','⭐','🦴','🎀','👑','🌸','🎄','☀️','🐾','😎','🎉','💤','🌈','🎈','✨','🧁','🎁','❄️','🐶','💕'];
@@ -1390,7 +1462,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(scene!=='
       updToys(dt);drawHome();drawTeach();for(const e of roomEnts())withDog(e,drawBubble);}
     else if(scene==='walk'){updWalk(dt);updDog(dt);if(walk)drawWalk();else drawHome();}
     else if(scene==='trial'){updTrial(dt);updDog(dt);if(trial)drawTrial();else drawHome();}
-    if(scene!=='home')drawBubble();updParts(dt);drawParts();
+    if(scene!=='home')drawBubble();updParts(dt);drawParts();if(!document.body.classList.contains('zen')||tip&&tip.instr)drawTip();
     hudT+=dt;if(hudT>.25){hudT=0;hud();}saveT+=dt;if(saveT>5){saveT=0;save();}}}
   catch(err){console.error(err);}
   requestAnimationFrame(frame);}
