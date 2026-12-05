@@ -59,7 +59,7 @@ main{max-width:1240px;margin:auto;padding:4px max(4vw,14px) 48px}
 .cats button{padding:0 14px}.cats button.on{background:var(--pink);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-top:14px}
 .opt{position:relative;background:var(--lav);border-radius:20px;padding:6px 6px 8px;aspect-ratio:1/1.08;display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid transparent}
-.opt .pv{flex:1;width:100%;display:flex}.opt .pv svg{width:100%;height:100%}
+.opt .pv{flex:1;width:100%;min-height:0;display:flex;overflow:hidden}.opt .pv svg{width:100%;height:100%}
 .opt span{font-size:13px;line-height:1.2}
 .opt.on{border-color:var(--pink);background:#fff}
 .opt.lock .pv{filter:grayscale(1) opacity(.45)}
@@ -211,23 +211,42 @@ main{max-width:1240px;margin:auto;padding:4px max(4vw,14px) 48px}
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ONE={dress:1,kimono:1,idol:1};
+const ONE={dress:1,kimono:1,idol:1,overalls:1,maid:1,raincoat:1,magical:1,gown:1,space:1};
 const ITEMS=[
-['hair','short','Short & sweet','F'],['hair','long','Long flow','F'],['hair','twin','Twintails','F'],['hair','bob','Bob cut','F'],['hair','pony','Ponytail','R'],['hair','buns','Space buns','R'],['hair','spiky','Spiky hero','SR'],['hair','princess','Princess curls','UR'],
-['eyes','sparkle','Sparkle','F'],['eyes','happy','Happy','F'],['eyes','sleepy','Sleepy','F'],['eyes','wink','Wink','R'],['eyes','star','Starry','SR'],['eyes','heart','Heart eyes','UR'],
-['mouth','smile','Smile','F'],['mouth','open','Cheer','F'],['mouth','cat','Cat mouth','F'],['mouth','o','Ooh','R'],['mouth','smug','Smug','R'],['mouth','tongue','Bleh','SR'],
-['top','tee','T-shirt','F'],['top','hoodie','Hoodie','F'],['top','sailor','Sailor uniform','F'],['top','dress','Sundress','F'],['top','jacket','Blazer','R'],['top','kimono','Yukata','SR'],['top','idol','Idol stage dress','UR'],
-['bottom','skirt','Skirt','F'],['bottom','shorts','Shorts','F'],['bottom','pants','Pants','F'],['bottom','frill','Frilly skirt','R'],
-['acc','none','Nothing','F'],['acc','bow','Bow','F'],['acc','glasses','Glasses','F'],['acc','catears','Cat ears','R'],['acc','bunny','Bunny ears','R'],['acc','flower','Flower clip','R'],['acc','headphones','Headphones','SR'],['acc','horns','Little horns','SR'],['acc','crown','Crown','SR'],['acc','halo','Halo','UR'],['acc','witch','Witch hat','UR'],
-['pet','none','No pet','F'],['pet','chick','Chick','R'],['pet','kitty','Kitty','R'],['pet','slime','Slime','SR'],['pet','bun','Bunny','SR'],['pet','dragon','Baby dragon','UR']
+['hair','short','Short & sweet','F'],['hair','long','Long flow','F'],['hair','twin','Twintails','F'],['hair','bob','Bob cut','F'],['hair','braids','Twin braids','F'],['hair','sidepony','Side ponytail','F'],['hair','fluffy','Fluffy','F'],['hair','pigtails','Low pigtails','F'],['hair','halfup','Half-up bun','F'],
+['hair','pony','Ponytail','R'],['hair','buns','Space buns','R'],['hair','wavy','Wavy','R'],['hair','hime','Hime cut','R'],
+['hair','spiky','Spiky hero','SR'],['hair','curlybob','Curly bob','SR'],['hair','longtwin','Super twintails','SR'],['hair','princess','Princess curls','UR'],['hair','rapunzel','Floor-length','UR'],
+['bangs','fringe','Classic','F'],['bangs','blunt','Blunt','F'],['bangs','side','Side swept','F'],['bangs','parted','Middle part','F'],['bangs','wispy','Wispy','R'],['bangs','spikyb','Spiky','R'],['bangs','swoop','Mysterious','SR'],
+['eyes','sparkle','Sparkle','F'],['eyes','round','Dot eyes','F'],['eyes','happy','Happy','F'],['eyes','closed','Calm','F'],['eyes','sleepy','Sleepy','F'],['eyes','cool','Cool','F'],
+['eyes','wink','Wink','R'],['eyes','doe','Doe eyes','R'],['eyes','teary','Teary','R'],['eyes','spiral','Dizzy','R'],['eyes','star','Starry','SR'],['eyes','catslit','Cat eyes','SR'],['eyes','heart','Heart eyes','UR'],['eyes','galaxy','Galaxy','UR'],
+['mouth','smile','Smile','F'],['mouth','open','Cheer','F'],['mouth','cat','Cat mouth','F'],['mouth','grin','Grin','F'],['mouth','flat','Hmm','F'],['mouth','wavy','Nervous','F'],
+['mouth','o','Ooh','R'],['mouth','smug','Smug','R'],['mouth','fang','Fang','R'],['mouth','kiss','Kissy','R'],['mouth','laugh','Big laugh','R'],['mouth','tongue','Bleh','SR'],['mouth','shock','Gasp','SR'],
+['face','none','Nothing','F'],['face','glasses','Glasses','F'],['face','freckles','Freckles','F'],['face','bandaid','Bandage','F'],['face','shy','Shy lines','F'],
+['face','starsticker','Star sticker','R'],['face','heart','Heart sticker','R'],['face','whiskers','Whiskers','R'],['face','sunglasses','Sunglasses','SR'],['face','eyepatch','Eyepatch','SR'],['face','foxpaint','Fox markings','UR'],
+['top','tee','T-shirt','F'],['top','hoodie','Hoodie','F'],['top','sailor','Sailor uniform','F'],['top','dress','Sundress','F'],['top','sweater','Turtleneck','F'],['top','tank','Tank top','F'],['top','gakuran','School jacket','F'],['top','overalls','Overalls','F'],['top','jersey','Sports jersey','F'],
+['top','jacket','Blazer','R'],['top','cardigan','Cardigan','R'],['top','puffer','Puffer jacket','R'],['top','maid','Café uniform','R'],['top','raincoat','Raincoat','R'],
+['top','kimono','Yukata','SR'],['top','magical','Magical girl','SR'],['top','knight','Knight armour','SR'],['top','bunnyhood','Bunny hoodie','SR'],
+['top','idol','Idol stage dress','UR'],['top','gown','Ball gown','UR'],['top','space','Space suit','UR'],
+['bottom','skirt','Skirt','F'],['bottom','shorts','Shorts','F'],['bottom','pants','Pants','F'],['bottom','plaid','Plaid skirt','F'],['bottom','longskirt','Long skirt','F'],['bottom','leggings','Leggings','F'],['bottom','cargo','Cargo pants','F'],
+['bottom','frill','Frilly skirt','R'],['bottom','tutu','Tutu','R'],['bottom','starskirt','Star skirt','SR'],
+['shoes','sneakers','Sneakers','F'],['shoes','boots','Boots','F'],['shoes','maryjanes','Mary Janes','F'],['shoes','socks','Knee socks','F'],
+['shoes','rainboots','Rain boots','R'],['shoes','platforms','Platforms','R'],['shoes','slippers','Bunny slippers','SR'],['shoes','skates','Roller skates','SR'],['shoes','glass','Glass slippers','UR'],
+['acc','none','Nothing','F'],['acc','bow','Bow','F'],['acc','beret','Beret','F'],['acc','cap','Cap','F'],['acc','beanie','Beanie','F'],['acc','headband','Headband','F'],['acc','starclips','Star clips','F'],
+['acc','catears','Cat ears','R'],['acc','bunny','Bunny ears','R'],['acc','flower','Flower clip','R'],['acc','foxears','Fox ears','R'],['acc','bearears','Bear ears','R'],['acc','sunhat','Sun hat','R'],['acc','party','Party hat','R'],['acc','antenna','Antennae','R'],
+['acc','headphones','Headphones','SR'],['acc','horns','Little horns','SR'],['acc','crown','Crown','SR'],['acc','tiara','Tiara','SR'],['acc','flowercrown','Flower crown','SR'],['acc','mushroom','Mushroom hat','SR'],['acc','halo','Halo','UR'],['acc','witch','Witch hat','UR'],
+['back','none','Nothing','F'],['back','bigbow','Big back bow','F'],['back','cattail','Cat tail','F'],['back','backpack','Backpack','F'],['back','cape','Cape','R'],['back','fairy','Fairy wings','R'],['back','foxtail','Fox tail','R'],
+['back','angel','Angel wings','SR'],['back','devil','Bat wings','SR'],['back','butterfly','Butterfly wings','UR'],['back','aura','Sparkle aura','UR'],
+['pet','none','No pet','F'],['pet','chick','Chick','R'],['pet','kitty','Kitty','R'],['pet','puppy','Puppy','R'],['pet','frog','Froggy','R'],['pet','bear','Teddy','R'],['pet','fox','Fox kit','R'],
+['pet','slime','Slime','SR'],['pet','bun','Bunny','SR'],['pet','ghost','Ghosty','SR'],['pet','dragon','Baby dragon','UR'],['pet','unicorn','Unicorn','UR']
 ].map(([cat,id,name,r])=>({cat,id,name,r,key:cat+':'+id}));
 const BY=Object.fromEntries(ITEMS.map(i=>[i.key,i]));
 const POOL=ITEMS.filter(i=>i.r!=='F');
-const SKIN=['#fff0e6','#ffe0cf','#f5c9a8','#e0a982','#b97a56','#8a5537'];
-const HUES=['#ff9ec8','#ff5d8f','#ffb86b','#ffe066','#9be15d','#3fcfb4','#5fd3ff','#5b8cff','#a98bff','#7a3fb0','#3b2a2a','#6b4a3a','#f2e6d0','#ffffff','#9aa0b5','#2b2b3a'];
-const DEF={name:'Mochi',hair:'twin',eyes:'sparkle',mouth:'smile',top:'sailor',bottom:'skirt',acc:'bow',pet:'none',skin:'#ffe0cf',hairColor:'#ff9ec8',eyeColor:'#a98bff',topColor:'#5b8cff',bottomColor:'#5b8cff',shoeColor:'#3b2a2a',blush:true};
+const SKIN=['#fff0e6','#ffe0cf','#f5c9a8','#e0a982','#d99a6c','#b97a56','#8a5537','#5e3a26'];
+const HUES=['#ff9ec8','#ff5d8f','#e5577a','#ff8a5b','#ffb86b','#ffe066','#9be15d','#3fcfb4','#5fd3ff','#5b8cff','#1f6f8b','#a98bff','#7a3fb0','#ffd1e8','#c7f0ff','#d9c7ff','#c8f5d0','#556b2f','#3b2a2a','#6b4a3a','#f2e6d0','#ffffff','#9aa0b5','#2b2b3a'];
+const DEF={name:'Mochi',hair:'twin',bangs:'fringe',eyes:'sparkle',mouth:'smile',face:'none',top:'sailor',bottom:'skirt',shoes:'sneakers',acc:'bow',back:'none',pet:'none',skin:'#ffe0cf',hairColor:'#ff9ec8',eyeColor:'#a98bff',topColor:'#5b8cff',bottomColor:'#5b8cff',shoeColor:'#3b2a2a',accColor:'#ff5d8f',blush:true};
+const norm=c=>{c={...DEF,...c};if(c.acc==='glasses'){c.acc='none';if(c.face==='none')c.face='glasses'}for(const k of ['hair','bangs','eyes','mouth','face','top','bottom','shoes','acc','back','pet'])if(!BY[k+':'+c[k]])c[k]=DEF[k];return c};
 let S={gems:300,owned:[],cur:{...DEF},cast:[],studio:{bg:'park',actors:[],cap:''},gift:'',best:0};
-try{const d=JSON.parse(localStorage.getItem('mochiLife')||'null');if(d)S={...S,...d,cur:{...DEF,...d.cur}}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem('mochiLife')||'null');if(d){S={...S,...d};S.cur=norm(d.cur);S.cast=(S.cast||[]).map(norm)}}catch(e){}
 const save=()=>{try{localStorage.setItem('mochiLife',JSON.stringify(S))}catch(e){}};
 const has=k=>BY[k]&&(BY[k].r==='F'||S.owned.includes(k));
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
@@ -236,83 +255,192 @@ let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on')
 const sh=(h,p)=>{const n=parseInt(h.slice(1),16),f=x=>Math.max(0,Math.min(255,Math.round(p<0?x*(1+p):x+(255-x)*p)));return '#'+((1<<24)|(f(n>>16)<<16)|(f(n>>8&255)<<8)|f(n&255)).toString(16).slice(1)};
 const star=(cx,cy,r,fill)=>{let d='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}return `<path d="${d}Z" fill="${fill}"/>`};
 const heart=(cx,cy,s,fill)=>`<path d="M${cx} ${cy+s*.9}C${cx-s*1.4} ${cy} ${cx-s*.8} ${cy-s} ${cx} ${cy-s*.35}C${cx+s*.8} ${cy-s} ${cx+s*1.4} ${cy} ${cx} ${cy+s*.9}Z" fill="${fill}"/>`;
+const flower=(x,y,col,r=5)=>[0,72,144,216,288].map(a=>`<circle cx="${(x+r*1.6*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(y+r*1.6*Math.sin(a*Math.PI/180)).toFixed(1)}" r="${r}" fill="${col}"/>`).join('')+`<circle cx="${x}" cy="${y}" r="${r*.75}" fill="#ffd34d"/>`;
 const mir=s=>s+`<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
+const two=f=>f(90)+f(110);
 const LN='#3b1f2e';
-function hairBack(c){const h=c.hairColor,d=sh(h,-.22),cap=`<ellipse cx="100" cy="100" rx="63" ry="60" fill="${h}"/>`,tie='#ff5d8f';
+const LONG=d=>`<path d="M38 100Q36 38 100 38Q164 38 162 100L168 226Q136 244 100 238Q64 244 32 226Z" fill="${d}"/>`;
+function hairBack(c){const h=c.hairColor,d=sh(h,-.22),A=c.accColor,cap=`<ellipse cx="100" cy="100" rx="63" ry="60" fill="${h}"/>`;
+ const ring=(n,r,a0,a1,rx,ry,col)=>Array.from({length:n},(_,i)=>{const a=Math.PI*(a0+(a1-a0)*i/(n-1));return `<circle cx="${(100+rx*Math.cos(a)).toFixed(1)}" cy="${(100+ry*Math.sin(a)).toFixed(1)}" r="${r}" fill="${typeof col==='function'?col(i):col}"/>`}).join('');
  switch(c.hair){
- case 'long':return `<path d="M38 100Q36 38 100 38Q164 38 162 100L168 226Q136 244 100 238Q64 244 32 226Z" fill="${d}"/>`+cap;
- case 'twin':return mir(`<path d="M46 86Q2 110 14 196Q20 236 42 256Q38 206 58 112Z" fill="${d}"/>`)+cap+mir(`<circle cx="46" cy="92" r="7" fill="${tie}"/>`);
+ case 'long':return LONG(d)+cap;
+ case 'twin':return mir(`<path d="M46 86Q2 110 14 196Q20 236 42 256Q38 206 58 112Z" fill="${d}"/>`)+cap+mir(`<circle cx="46" cy="92" r="7" fill="${A}"/>`);
  case 'bob':return `<path d="M36 100Q34 36 100 36Q166 36 164 100L166 162Q150 172 134 164L66 164Q50 172 34 162Z" fill="${d}"/>`+cap;
- case 'pony':return `<path d="M146 64Q206 70 194 160Q190 196 170 216Q178 156 150 104Z" fill="${d}"/>`+cap+`<circle cx="152" cy="68" r="7" fill="${tie}"/>`;
+ case 'braids':return mir(Array.from({length:6},(_,i)=>`<ellipse cx="${44-i}" cy="${124+i*20}" rx="${(12-i*.6).toFixed(1)}" ry="12" fill="${i%2?d:h}"/>`).join('')+`<path d="M38 242L32 258M38 242L44 258" stroke="${d}" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="240" r="6" fill="${A}"/>`)+cap;
+ case 'sidepony':return `<path d="M56 70Q-4 80 10 172Q16 204 36 218Q30 152 62 110Z" fill="${d}"/>`+cap+`<circle cx="54" cy="74" r="7" fill="${A}"/>`;
+ case 'fluffy':return ring(9,21,1.02,1.98,64,60,h)+mir(`<circle cx="42" cy="132" r="18" fill="${d}"/><circle cx="46" cy="154" r="14" fill="${h}"/>`)+cap;
+ case 'pigtails':return mir(`<path d="M52 136Q18 146 20 200Q24 222 40 230Q36 190 62 160Z" fill="${d}"/>`)+cap+mir(`<circle cx="50" cy="142" r="7" fill="${A}"/>`);
+ case 'halfup':return LONG(d)+cap+`<circle cx="100" cy="34" r="17" fill="${h}"/><path d="M90 30Q100 20 110 30" stroke="${d}" stroke-width="3" fill="none"/><circle cx="100" cy="50" r="5" fill="${A}"/>`;
+ case 'pony':return `<path d="M146 64Q206 70 194 160Q190 196 170 216Q178 156 150 104Z" fill="${d}"/>`+cap+`<circle cx="152" cy="68" r="7" fill="${A}"/>`;
  case 'buns':return mir(`<circle cx="52" cy="52" r="24" fill="${h}"/><path d="M40 48Q52 36 64 50" stroke="${d}" stroke-width="3" fill="none"/>`)+cap;
+ case 'wavy':return `<path d="M38 100Q36 38 100 38Q164 38 162 100Q176 130 162 160Q178 190 164 220Q152 246 128 236Q114 250 100 240Q86 250 72 236Q48 246 36 220Q22 190 38 160Q24 130 38 100Z" fill="${d}"/>`+cap;
+ case 'hime':return `<path d="M40 100Q38 38 100 38Q162 38 160 100V236H40Z" fill="${d}"/>`+cap;
  case 'spiky':return `<path d="M36 112L20 74L50 64L40 28L78 42L94 8L114 40L144 18L144 54L180 52L164 94L176 124L150 120L100 90L50 120Z" fill="${h}"/>`+cap;
+ case 'curlybob':return ring(16,19,-.25,1.25,62,62,i=>i%2?d:h)+ring(9,18,1.05,1.95,62,58,h)+cap;
+ case 'longtwin':return mir(`<path d="M46 66Q-8 100 6 222Q12 274 36 298Q28 222 58 92Z" fill="${d}"/>`)+cap+mir(`<circle cx="48" cy="68" r="8" fill="${A}"/>`);
  case 'princess':return `<path d="M38 100Q36 38 100 38Q164 38 162 100L164 200L36 200Z" fill="${d}"/>`+mir(`<ellipse cx="40" cy="190" rx="18" ry="16" fill="${h}"/><ellipse cx="40" cy="218" rx="15" ry="14" fill="${d}"/><ellipse cx="42" cy="242" rx="12" ry="12" fill="${h}"/>`)+cap;
+ case 'rapunzel':return `<path d="M38 100Q36 38 100 38Q164 38 162 100L178 296Q100 312 22 296Z" fill="${d}"/>`+flower(38,206,'#fff',4)+flower(164,240,'#ffd1e8',4)+flower(40,276,'#ffd1e8',4)+flower(156,288,'#fff',4)+cap;
  default:return cap}}
-function hairFront(c){const h=c.hairColor,d=sh(h,-.22),shortSide=c.hair==='short'||c.hair==='spiky';
- const side=shortSide?`<path d="M42 96Q38 126 46 140Q50 120 54 104Z" fill="${h}"/>`:`<path d="M42 96Q36 138 48 166Q54 132 56 104Z" fill="${h}"/>`;
- const fr=c.hair==='spiky'?'M40 112Q34 44 100 40Q166 44 160 112L148 84L138 104L126 74L114 100L100 70L86 100L74 74L62 104L52 84Z':'M40 110Q36 44 100 42Q164 44 160 110Q152 90 142 80Q136 98 122 102Q118 84 106 72Q98 96 80 100Q78 86 72 78Q60 92 50 106Z';
- return mir(side)+`<path d="${fr}" fill="${h}" stroke="${d}" stroke-width="1.5" stroke-opacity=".5"/><path d="M68 60Q100 47 132 60" stroke="#fff" stroke-opacity=".45" stroke-width="5" fill="none" stroke-linecap="round"/>`}
+const BANG={fringe:'M40 110Q36 44 100 42Q164 44 160 110Q152 90 142 80Q136 98 122 102Q118 84 106 72Q98 96 80 100Q78 86 72 78Q60 92 50 106Z',
+ blunt:'M40 112Q36 44 100 42Q164 44 160 112L158 98H42Z',
+ side:'M40 112Q36 44 100 42Q164 44 160 112Q150 80 120 72Q90 70 60 100Q50 108 40 112Z',
+ parted:'M40 114Q36 44 100 42Q164 44 160 114Q150 70 104 58L100 68L96 58Q50 70 40 114Z',
+ wispy:'M40 110Q36 44 100 42Q164 44 160 110L152 92L146 104L136 84L128 100L118 80L110 98L100 78L90 98L82 80L72 100L64 84L54 104L48 92Z',
+ spikyb:'M40 112Q34 44 100 40Q166 44 160 112L148 84L138 104L126 74L114 100L100 70L86 100L74 74L62 104L52 84Z',
+ swoop:'M40 106Q36 44 100 42Q164 44 160 122Q158 138 146 142Q148 112 130 96Q100 76 60 96Q48 102 40 106Z'};
+function hairFront(c){const h=c.hairColor,d=sh(h,-.22);
+ const side=c.hair==='hime'?`<path d="M40 96V170H58V104Z" fill="${h}"/>`:['short','spiky','fluffy','curlybob'].includes(c.hair)?`<path d="M42 96Q38 126 46 140Q50 120 54 104Z" fill="${h}"/>`:`<path d="M42 96Q36 138 48 166Q54 132 56 104Z" fill="${h}"/>`;
+ return mir(side)+`<path d="${BANG[c.bangs]||BANG.fringe}" fill="${h}" stroke="${d}" stroke-width="1.5" stroke-opacity=".5"/><path d="M68 60Q100 47 132 60" stroke="#fff" stroke-opacity=".45" stroke-width="5" fill="none" stroke-linecap="round"/>`}
 function eye(c,x,kind){const e=c.eyeColor,dk=sh(e,-.5),lt=sh(e,.55),y=120;
  const lash=`<path d="M${x-14} ${y-9}Q${x} ${y-21} ${x+14} ${y-9}" stroke="${LN}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
- const ball=hl=>`<ellipse cx="${x}" cy="${y}" rx="12" ry="15" fill="#fff"/><ellipse cx="${x}" cy="${y+2}" rx="10.5" ry="13" fill="${e}"/><ellipse cx="${x}" cy="${y+8}" rx="7" ry="5" fill="${lt}" opacity=".75"/><ellipse cx="${x}" cy="${y+1}" rx="4.5" ry="6" fill="${dk}"/>`+hl+lash;
+ const ball=(hl,pu)=>`<ellipse cx="${x}" cy="${y}" rx="12" ry="15" fill="#fff"/><ellipse cx="${x}" cy="${y+2}" rx="10.5" ry="13" fill="${e}"/><ellipse cx="${x}" cy="${y+8}" rx="7" ry="5" fill="${lt}" opacity=".75"/>`+(pu??`<ellipse cx="${x}" cy="${y+1}" rx="4.5" ry="6" fill="${dk}"/>`)+hl+lash;
+ const hl0=`<circle cx="${x+4}" cy="${y-6}" r="4" fill="#fff"/><circle cx="${x-4}" cy="${y+8}" r="2" fill="#fff"/>`;
  switch(kind){
  case 'happy':return `<path d="M${x-11} ${y+4}Q${x} ${y-12} ${x+11} ${y+4}" stroke="${LN}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ case 'closed':return `<path d="M${x-11} ${y}Q${x} ${y+9} ${x+11} ${y}" stroke="${LN}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+ case 'round':return `<ellipse cx="${x}" cy="${y+2}" rx="7" ry="9" fill="${dk}"/><circle cx="${x+2}" cy="${y-1}" r="2.6" fill="#fff"/>`;
  case 'sleepy':return `<path d="M${x-12} ${y-1}L${x+12} ${y-1}Q${x+12} ${y+14} ${x} ${y+14}Q${x-12} ${y+14} ${x-12} ${y-1}Z" fill="${e}"/><circle cx="${x}" cy="${y+5}" r="4" fill="${dk}"/><circle cx="${x+4}" cy="${y+3}" r="2.5" fill="#fff"/><path d="M${x-14} ${y-1}H${x+14}" stroke="${LN}" stroke-width="3.6" stroke-linecap="round"/>`;
+ case 'cool':{const o=x<100?-1:1;return `<path d="M${x+13*o} ${y-5}Q${x} ${y-12} ${x-12*o} ${y}Q${x} ${y+9} ${x+13*o} ${y-5}Z" fill="#fff"/><circle cx="${x}" cy="${y-1}" r="6.5" fill="${e}"/><circle cx="${x}" cy="${y-1}" r="3" fill="${dk}"/><circle cx="${x+2}" cy="${y-3}" r="1.8" fill="#fff"/><path d="M${x+15*o} ${y-7}Q${x} ${y-14} ${x-13*o} ${y}" stroke="${LN}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`}
+ case 'doe':return ball(`<circle cx="${x+4}" cy="${y-6}" r="5" fill="#fff"/><circle cx="${x-5}" cy="${y+7}" r="2.5" fill="#fff"/><circle cx="${x+5}" cy="${y+6}" r="1.5" fill="#fff"/>`)+`<path d="M${x-8} ${y+16}l-2 3M${x} ${y+17}v3M${x+8} ${y+16}l2 3" stroke="${LN}" stroke-width="1.6" stroke-linecap="round"/>`;
+ case 'teary':return ball(hl0)+`<path d="M${x-12} ${y+12}Q${x} ${y+19} ${x+12} ${y+12}" stroke="#8fd8ff" stroke-width="3" fill="none" stroke-linecap="round"/>`+(x<100?`<path d="M${x-10} ${y+16}q-4 7 0 9q4-2 0-9z" fill="#8fd8ff"/>`:'');
+ case 'spiral':return `<circle cx="${x}" cy="${y}" r="12" fill="#fff" stroke="${LN}" stroke-width="2"/><path d="M${x} ${y}a2 2 0 1 1 3 2a5 5 0 1 1-7-4a8 8 0 1 1 11 7" stroke="${LN}" stroke-width="2" fill="none"/>`;
+ case 'catslit':return ball(`<circle cx="${x+5}" cy="${y-6}" r="3" fill="#fff"/>`,`<ellipse cx="${x}" cy="${y+1}" rx="2" ry="11" fill="${dk}"/>`);
  case 'star':return ball(star(x+2,y-4,7,'#fff')+`<circle cx="${x-4}" cy="${y+8}" r="2" fill="#fff"/>`);
+ case 'galaxy':return ball(star(x-3,y-3,4,'#fff')+`<circle cx="${x+4}" cy="${y+4}" r="1.4" fill="#ffd34d"/><circle cx="${x-2}" cy="${y+8}" r="1.2" fill="#ff9ec8"/><circle cx="${x+5}" cy="${y-6}" r="1.2" fill="#c7f0ff"/>`,`<ellipse cx="${x}" cy="${y+1}" rx="7.5" ry="10" fill="#1b1440"/>`);
  case 'heart':return `<ellipse cx="${x}" cy="${y}" rx="12" ry="15" fill="#fff"/>`+heart(x,y+2,11,e)+`<circle cx="${x+4}" cy="${y-3}" r="3" fill="#fff"/>`+lash;
- default:return ball(`<circle cx="${x+4}" cy="${y-6}" r="4" fill="#fff"/><circle cx="${x-4}" cy="${y+8}" r="2" fill="#fff"/>`)}}
+ default:return ball(hl0)}}
 function eyes(c){const R=122;if(c.eyes==='wink')return eye(c,78,'sparkle')+`<path d="M${R+10} 112L${R-8} 120L${R+10} 128" stroke="${LN}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;return eye(c,78,c.eyes)+eye(c,R,c.eyes)}
 function mouth(c){const r='#e5577a',st=`stroke="${LN}" stroke-width="2.6" fill="none" stroke-linecap="round"`;switch(c.mouth){
  case 'open':return `<path d="M91 139Q100 156 109 139Z" fill="${r}" stroke="${LN}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="100" cy="148" rx="4" ry="2.5" fill="#ff9fb4"/>`;
  case 'cat':return `<path d="M90 140Q95 146 100 140Q105 146 110 140" ${st}/>`;
+ case 'grin':return `<path d="M90 138H110Q110 152 100 152Q90 152 90 138Z" fill="#fff" stroke="${LN}" stroke-width="2" stroke-linejoin="round"/><path d="M91 144H109" stroke="${LN}" stroke-width="1.2" opacity=".5"/>`;
+ case 'flat':return `<path d="M94 142H106" ${st}/>`;
+ case 'wavy':return `<path d="M90 142q2.5-3 5 0t5 0t5 0t5 0" ${st}/>`;
  case 'o':return `<ellipse cx="100" cy="144" rx="4.5" ry="5.5" fill="${r}" stroke="${LN}" stroke-width="2"/>`;
  case 'smug':return `<path d="M93 143Q102 146 109 138" ${st}/>`;
+ case 'fang':return `<path d="M93 140Q100 147 107 140" ${st}/><path d="M102 143.5L104 149L106 142.5Z" fill="#fff" stroke="${LN}" stroke-width="1"/>`;
+ case 'kiss':return `<path d="M98 136q7 2.5 0 5q7 2.5 0 5" ${st}/>`;
+ case 'laugh':return `<path d="M87 137Q100 162 113 137Z" fill="${r}" stroke="${LN}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="100" cy="151" rx="6" ry="3.5" fill="#ff9fb4"/>`;
  case 'tongue':return `<path d="M99 143Q99 152 104 152Q109 152 108 142Z" fill="#ff8fa8" stroke="${LN}" stroke-width="1.5"/><path d="M92 140Q100 147 108 140" ${st}/>`;
+ case 'shock':return `<ellipse cx="100" cy="146" rx="7" ry="9" fill="#5a1f33" stroke="${LN}" stroke-width="2"/>`;
  default:return `<path d="M93 140Q100 147 107 140" ${st}/>`}}
-function body(c){const s=c.skin,t=c.topColor,td=sh(t,-.2),b=c.bottomColor,bd=sh(b,-.2);let o='';
+function face(c){switch(c.face){
+ case 'glasses':return `<g fill="#fff" fill-opacity=".18" stroke="#3b1f4a" stroke-width="3"><circle cx="78" cy="121" r="16"/><circle cx="122" cy="121" r="16"/></g><path d="M94 120Q100 116 106 120" stroke="#3b1f4a" stroke-width="3" fill="none"/>`;
+ case 'freckles':return mir([[62,132],[68,136],[60,139],[67,129]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.5" fill="#c77a5a"/>`).join(''));
+ case 'bandaid':return `<g transform="rotate(-20 136 134)"><rect x="124" y="130" width="24" height="9" rx="4" fill="#f5c9a0"/><rect x="132" y="130" width="8" height="9" fill="#e9b285"/></g>`;
+ case 'shy':return mir(`<path d="M62 132l-3 6M67 132l-3 6M72 132l-3 6" stroke="#ff5d8f" stroke-width="1.6" stroke-linecap="round"/>`);
+ case 'starsticker':return star(138,138,7,'#ffd34d');
+ case 'heart':return heart(64,138,6,'#ff5d8f');
+ case 'whiskers':return mir(`<path d="M50 132L66 136M50 140L66 140M52 148L66 144" stroke="${LN}" stroke-width="1.5" stroke-linecap="round"/>`);
+ case 'sunglasses':return `<path d="M62 112H94Q94 132 78 132Q62 132 62 112ZM106 112H138Q138 132 122 132Q106 132 106 112Z" fill="#222" stroke="#111" stroke-width="2"/><path d="M94 114H106M62 112L48 108M138 112L152 108" stroke="#111" stroke-width="3"/><path d="M68 117h7M112 117h7" stroke="#fff" stroke-width="2" opacity=".6"/>`;
+ case 'eyepatch':return `<path d="M44 96L156 142" stroke="#222" stroke-width="3"/><ellipse cx="122" cy="121" rx="15" ry="16" fill="#2b2b3a"/>`+star(122,121,5,'#ffd34d');
+ case 'foxpaint':return mir(`<path d="M56 128l14 4M58 136l12 1" stroke="#e5577a" stroke-width="3" stroke-linecap="round"/>`);
+ default:return ''}}
+function shoes(c){const sc=c.shoeColor,s2=sh(sc,-.25),A=c.accColor;switch(c.shoes){
+ case 'boots':return two(x=>`<rect x="${x-8}" y="234" width="16" height="28" rx="5" fill="${sc}"/><ellipse cx="${x}" cy="262" rx="12" ry="6.5" fill="${sc}"/><rect x="${x-8}" y="234" width="16" height="5" rx="2" fill="${s2}"/>`);
+ case 'maryjanes':return two(x=>`<ellipse cx="${x}" cy="262" rx="12" ry="6.5" fill="${sc}"/><path d="M${x-7} 255H${x+7}" stroke="${sc}" stroke-width="3"/>`);
+ case 'socks':return two(x=>`<rect x="${x-7}" y="228" width="14" height="32" rx="5" fill="#fff"/><path d="M${x-7} 233H${x+7}" stroke="${A}" stroke-width="2.5"/><ellipse cx="${x}" cy="262" rx="12" ry="6.5" fill="${sc}"/>`);
+ case 'rainboots':return two(x=>`<rect x="${x-9}" y="232" width="18" height="30" rx="6" fill="#ffd34d"/><ellipse cx="${x}" cy="263" rx="13" ry="6.5" fill="#ffd34d"/><path d="M${x-5} 238V254" stroke="#fff" stroke-width="2.5" opacity=".7" stroke-linecap="round"/>`);
+ case 'platforms':return two(x=>`<rect x="${x-12}" y="259" width="24" height="11" rx="4" fill="${s2}"/><ellipse cx="${x}" cy="259" rx="12" ry="6" fill="${sc}"/>`);
+ case 'slippers':return two(x=>`<ellipse cx="${x-4}" cy="252" rx="3" ry="7" fill="#fff" stroke="#f3c6d8"/><ellipse cx="${x+4}" cy="252" rx="3" ry="7" fill="#fff" stroke="#f3c6d8"/><ellipse cx="${x}" cy="262" rx="13" ry="7.5" fill="#fff" stroke="#f3c6d8"/><circle cx="${x-3}" cy="261" r="1.3" fill="${LN}"/><circle cx="${x+3}" cy="261" r="1.3" fill="${LN}"/>`);
+ case 'skates':return two(x=>`<rect x="${x-8}" y="240" width="16" height="22" rx="5" fill="${sc}"/><rect x="${x-12}" y="257" width="24" height="7" rx="3" fill="${sc}"/><circle cx="${x-7}" cy="268" r="4" fill="${A}"/><circle cx="${x+7}" cy="268" r="4" fill="${A}"/>`);
+ case 'glass':return two(x=>`<ellipse cx="${x}" cy="262" rx="12" ry="6.5" fill="#c7f0ff" opacity=".9" stroke="#fff" stroke-width="2"/>`+star(x+6,258,3.5,'#fff'));
+ default:return two(x=>`<ellipse cx="${x}" cy="262" rx="12" ry="6.5" fill="${sc}"/><path d="M${x-11} 265H${x+11}" stroke="#fff" stroke-width="2.5"/>`)}}
+function back(c,late){const A=c.accColor;if(!!{fairy:1,angel:1,devil:1,butterfly:1}[c.back]!==!!late)return '';switch(c.back){
+ case 'bigbow':return `<path d="M100 206L40 182L46 232Z M100 206L160 182L154 232Z" fill="${A}"/><path d="M96 210L80 250M104 210L120 250" stroke="${sh(A,-.2)}" stroke-width="8" stroke-linecap="round"/>`;
+ case 'cattail':return `<path d="M108 222Q150 236 160 200Q166 176 150 170" stroke="${c.hairColor}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+ case 'backpack':return `<rect x="54" y="166" width="92" height="62" rx="16" fill="${A}"/>`;
+ case 'cape':return `<path d="M70 170L42 266Q100 280 158 266L130 170Z" fill="${A}"/><path d="M70 170L56 266M130 170L144 266" stroke="${sh(A,-.25)}" stroke-width="3"/>`;
+ case 'fairy':return mir(`<ellipse cx="48" cy="164" rx="36" ry="18" transform="rotate(-30 48 164)" fill="#bff2ff" opacity=".8" stroke="#fff" stroke-width="2"/><ellipse cx="56" cy="206" rx="24" ry="12" transform="rotate(25 56 206)" fill="#e2d4ff" opacity=".8" stroke="#fff" stroke-width="2"/>`);
+ case 'foxtail':return `<path d="M110 226Q180 240 176 180Q172 150 150 160Q160 200 110 210Z" fill="#ff9f43"/><path d="M176 180Q172 150 150 160Q162 168 166 186Z" fill="#fff"/>`;
+ case 'angel':return mir(`<path d="M80 180Q22 128 14 160Q8 190 30 196Q12 208 32 220Q26 234 52 230Q72 222 86 198Z" fill="#fff" stroke="#dfe4ff" stroke-width="2"/>`);
+ case 'devil':return mir(`<path d="M82 184L18 148L28 176L8 182L28 198L16 214L76 202Z" fill="#4e2a7a"/>`);
+ case 'butterfly':return mir(`<path d="M86 186Q30 120 12 150Q0 180 50 196Q14 214 30 240Q50 256 86 206Z" fill="#ff9ec8" stroke="#a98bff" stroke-width="3"/><circle cx="40" cy="160" r="7" fill="#fff" opacity=".8"/><circle cx="42" cy="222" r="5" fill="#fff" opacity=".8"/>`);
+ case 'aura':return `<ellipse cx="100" cy="140" rx="98" ry="150" fill="#fff6b0" opacity=".4"/>`+[[22,60,8],[178,90,7],[16,200,6],[184,226,9],[30,272,5],[166,14,6]].map(([x,y,r])=>star(x,y,r,'#ffd34d')).join('');
+ default:return ''}}
+function body(c){const s=c.skin,t=c.topColor,td=sh(t,-.2),b=c.bottomColor,bd=sh(b,-.2),A=c.accColor;let o='';
  const torso=f=>`<path d="M70 174Q100 160 130 174L136 218L64 218Z" fill="${f}"/>`;
- o+=`<rect x="85" y="214" width="13" height="46" rx="6" fill="${s}"/><rect x="102" y="214" width="13" height="46" rx="6" fill="${s}"/><ellipse cx="90" cy="262" rx="12" ry="6.5" fill="${c.shoeColor}"/><ellipse cx="110" cy="262" rx="12" ry="6.5" fill="${c.shoeColor}"/>`;
+ const SK=`<path d="M64 212L136 212L148 246Q100 254 52 246Z" fill="${b}"/>`,PANTS=f=>`<path d="M65 212H135L132 258H104L100 228L96 258H68Z" fill="${f}"/>`;
+ o+=`<rect x="85" y="214" width="13" height="46" rx="6" fill="${s}"/><rect x="102" y="214" width="13" height="46" rx="6" fill="${s}"/>`+shoes(c);
  o+=`<rect x="93" y="148" width="14" height="22" fill="${sh(s,-.08)}"/>`;
  if(c.top==='hoodie')o+=`<path d="M68 176Q100 148 132 176L128 162Q100 146 72 162Z" fill="${td}"/>`;
- const sw=c.top==='kimono'?22:13,sl=c.top==='sailor'?'#ffffff':t;
+ const sw={kimono:22,puffer:18}[c.top]||13,sl={sailor:'#ffffff',tank:s,cardigan:t,knight:'#cfd6e0',space:'#f2f4f8',overalls:'#ffffff'}[c.top]||t;
  o+=mir(`<path d="M74 176L60 210" stroke="${sl}" stroke-width="${sw}" stroke-linecap="round"/><circle cx="58" cy="218" r="7" fill="${s}"/>`);
  switch(c.top){
  case 'hoodie':o+=torso(t)+`<path d="M82 200H118L114 214H86Z" fill="${td}"/><path d="M95 170V188M105 170V188" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;break;
- case 'sailor':o+=torso('#ffffff')+`<path d="M72 172L100 196L128 172L134 182L100 208L66 182Z" fill="${t}"/><path d="M100 196L91 212L100 207L109 212Z" fill="#ff5d8f"/>`;break;
- case 'jacket':o+=torso(t)+`<path d="M92 166L100 218L108 166Z" fill="#fff"/><path d="M98 172H102L104 196L100 201L96 196Z" fill="#ff5d8f"/><path d="M92 166L84 192L100 204Z M108 166L116 192L100 204Z" fill="${td}"/>`;break;
+ case 'sailor':o+=torso('#ffffff')+`<path d="M72 172L100 196L128 172L134 182L100 208L66 182Z" fill="${t}"/><path d="M100 196L91 212L100 207L109 212Z" fill="${A}"/>`;break;
+ case 'jacket':o+=torso(t)+`<path d="M92 166L100 218L108 166Z" fill="#fff"/><path d="M98 172H102L104 196L100 201L96 196Z" fill="${A}"/><path d="M92 166L84 192L100 204Z M108 166L116 192L100 204Z" fill="${td}"/>`;break;
  case 'dress':o+=`<path d="M66 206L134 206L152 250Q100 262 48 250Z" fill="${t}"/>`+torso(t)+`<rect x="66" y="202" width="68" height="7" rx="3" fill="#fff"/>`;break;
- case 'kimono':o+=`<path d="M68 174Q100 160 132 174L140 256L60 256Z" fill="${t}"/>${[[78,230],[118,236],[96,248],[112,188],[82,190]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${sh(t,.5)}"/>`).join('')}<path d="M88 166L112 208L104 210L84 172Z" fill="#fff"/><rect x="66" y="198" width="68" height="14" fill="#ffd34d"/>`;break;
+ case 'sweater':o+=`<rect x="89" y="154" width="22" height="18" rx="6" fill="${td}"/>`+torso(t)+`<rect x="64" y="210" width="72" height="9" rx="3" fill="${td}"/>`;break;
+ case 'tank':o+=torso(t)+`<path d="M84 176Q100 186 116 176" fill="none" stroke="${td}" stroke-width="2"/>`;break;
+ case 'gakuran':o+=torso(t)+`<rect x="92" y="158" width="16" height="12" rx="2" fill="${td}"/><path d="M100 170V218" stroke="${td}" stroke-width="2"/>`+[180,194,208].map(y=>`<circle cx="100" cy="${y}" r="2.6" fill="#ffd34d"/>`).join('');break;
+ case 'overalls':o+=torso('#ffffff')+PANTS(t).replace('212','206')+`<rect x="80" y="184" width="40" height="28" rx="4" fill="${t}"/><path d="M82 186L76 170M118 186L124 170" stroke="${t}" stroke-width="5"/><circle cx="84" cy="190" r="2.5" fill="#ffd34d"/><circle cx="116" cy="190" r="2.5" fill="#ffd34d"/><rect x="92" y="192" width="16" height="10" rx="2" fill="${td}"/>`;break;
+ case 'jersey':o+=torso(t)+`<text x="100" y="208" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="28" fill="#fff">7</text><path d="M90 166Q100 176 110 166" stroke="#fff" stroke-width="3" fill="none"/>`;break;
+ case 'cardigan':o+=torso('#ffffff')+`<path d="M70 174Q84 166 94 166L98 218H64Z M130 174Q116 166 106 166L102 218H136Z" fill="${t}"/>`+[184,198].map(y=>`<circle cx="95" cy="${y}" r="2" fill="#fff"/>`).join('');break;
+ case 'puffer':o+=`<path d="M62 174Q100 154 138 174L142 222L58 222Z" fill="${t}"/>`+[186,200,212].map(y=>`<path d="M62 ${y}H138" stroke="${td}" stroke-width="2.5"/>`).join('')+`<rect x="88" y="156" width="24" height="14" rx="6" fill="${td}"/><path d="M100 170V222" stroke="${td}" stroke-width="2"/>`;break;
+ case 'maid':o+=`<path d="M66 206L134 206L152 250Q100 262 48 250Z" fill="${t}"/>`+torso(t)+`<path d="M78 204H122L130 244Q100 252 70 244Z" fill="#fff"/><path d="M84 170Q100 182 116 170L112 162Q100 170 88 162Z" fill="#fff"/><path d="M100 176l-7-4v8zM100 176l7-4v8z" fill="${A}"/><path d="M52 250Q100 264 148 250" stroke="#fff" stroke-width="4" fill="none"/>`;break;
+ case 'raincoat':o+=`<path d="M68 172Q100 158 132 172L142 242L58 242Z" fill="${t}"/><path d="M100 168V242" stroke="${td}" stroke-width="2"/>`+[184,202,220].map(y=>`<rect x="103" y="${y}" width="6" height="3" rx="1.5" fill="${td}"/>`).join('')+`<path d="M86 166L100 178L114 166" stroke="${td}" stroke-width="3" fill="none"/>`;break;
+ case 'kimono':o+=`<path d="M68 174Q100 160 132 174L140 256L60 256Z" fill="${t}"/>${[[78,230],[118,236],[96,248],[112,188],[82,190]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${sh(t,.5)}"/>`).join('')}<path d="M88 166L112 208L104 210L84 172Z" fill="#fff"/><rect x="66" y="198" width="68" height="14" fill="${A}"/>`;break;
+ case 'magical':o+=`<path d="M60 206L140 206L160 246Q100 260 40 246Z" fill="#fff"/><path d="M64 204L136 204L152 240Q100 252 48 240Z" fill="${t}"/>`+torso(t)+mir(`<circle cx="72" cy="178" r="10" fill="#fff"/>`)+`<path d="M100 184L80 172L80 196Z M100 184L120 172L120 196Z" fill="${A}"/>`+heart(100,185,6,'#ffd34d')+`<rect x="64" y="202" width="72" height="6" rx="3" fill="${A}"/>`;break;
+ case 'knight':o+=torso('#cfd6e0')+`<path d="M80 172Q100 166 120 172L118 206Q100 214 82 206Z" fill="#e8edf3"/><path d="M100 176V206" stroke="#a9b3c1" stroke-width="2"/>`+mir(`<ellipse cx="70" cy="178" rx="14" ry="10" fill="#b8c1ce"/>`)+`<rect x="64" y="208" width="72" height="10" fill="${t}"/>`;break;
+ case 'bunnyhood':o+=mir(`<ellipse cx="78" cy="22" rx="11" ry="32" transform="rotate(-14 78 22)" fill="${t}"/><ellipse cx="78" cy="26" rx="5" ry="20" transform="rotate(-14 78 26)" fill="#ffb3cc"/>`)+`<path d="M68 176Q100 148 132 176L128 162Q100 146 72 162Z" fill="${td}"/>`+torso(t)+`<path d="M82 200H118L114 214H86Z" fill="${td}"/>`;break;
  case 'idol':o+=`<path d="M62 206L138 206L158 248Q100 262 42 248Z" fill="#fff"/><path d="M66 204L134 204L150 240Q100 252 50 240Z" fill="${t}"/>`+torso(t)+mir(`<circle cx="72" cy="178" r="10" fill="${sh(t,.3)}"/>`)+star(100,188,9,'#ffd34d')+`<rect x="66" y="202" width="68" height="6" rx="3" fill="#fff"/>`;break;
+ case 'gown':o+=`<path d="M64 200L136 200L172 262Q100 278 28 262Z" fill="${t}"/><path d="M72 204L128 204L150 252Q100 262 50 252Z" fill="${sh(t,.3)}"/>`+torso(t)+mir(`<circle cx="70" cy="178" r="11" fill="${sh(t,.3)}"/>`)+`<path d="M86 170Q100 184 114 170" stroke="#fff" stroke-width="3" fill="none"/><circle cx="100" cy="184" r="5" fill="#ff9ec8" stroke="#fff" stroke-width="2"/><rect x="66" y="200" width="68" height="6" rx="3" fill="#fff"/>`;break;
+ case 'space':o+=PANTS('#f2f4f8')+torso('#f2f4f8')+`<rect x="84" y="182" width="32" height="22" rx="4" fill="#9aa0b5"/><circle cx="92" cy="190" r="3" fill="#ff5d8f"/><circle cx="102" cy="190" r="3" fill="#ffd34d"/><circle cx="112" cy="190" r="3" fill="#3fcfb4"/><rect x="66" y="206" width="68" height="6" fill="${t}"/>`;break;
  default:o+=torso(t)+`<path d="M90 166Q100 176 110 166" stroke="${td}" stroke-width="3" fill="none"/>`}
  if(!ONE[c.top])switch(c.bottom){
  case 'shorts':o+=`<path d="M65 212H135L137 238H103L100 226L97 238H63Z" fill="${b}"/>`;break;
- case 'pants':o+=`<path d="M65 212H135L132 258H104L100 228L96 258H68Z" fill="${b}"/>`;break;
+ case 'pants':o+=PANTS(b);break;
+ case 'cargo':o+=PANTS(b)+`<rect x="70" y="232" width="11" height="13" rx="2" fill="${bd}"/><rect x="119" y="232" width="11" height="13" rx="2" fill="${bd}"/>`;break;
+ case 'leggings':o+=`<rect x="85" y="214" width="13" height="40" rx="6" fill="${b}"/><rect x="102" y="214" width="13" height="40" rx="6" fill="${b}"/><path d="M66 212H134L136 228H64Z" fill="${b}"/>`;break;
+ case 'longskirt':o+=`<path d="M64 212L136 212L150 258Q100 266 50 258Z" fill="${b}"/><path d="M86 216L80 258M114 216L120 258" stroke="${bd}" stroke-width="2"/>`;break;
+ case 'plaid':o+=SK+`<path d="M60 224H140M56 236H144M78 212L72 250M100 212V252M122 212L128 250" stroke="${bd}" stroke-width="2" opacity=".75"/>`;break;
+ case 'tutu':o+=`<path d="M60 210Q30 226 46 238Q40 250 60 246Q70 256 86 248Q100 258 114 248Q130 256 140 246Q160 250 154 238Q170 226 140 210Z" fill="${sh(b,.45)}"/><path d="M64 210H136L140 230Q100 240 60 230Z" fill="${b}"/>`;break;
+ case 'starskirt':o+=SK+[[78,232],[100,242],[122,230],[90,220],[112,222],[66,242],[134,242]].map(([x,y])=>star(x,y,4,'#fff')).join('');break;
  case 'frill':o+=Array.from({length:11},(_,i)=>`<circle cx="${54+i*9.2}" cy="249" r="5.5" fill="#fff"/>`).join('');
- default:o+=`<path d="M64 212L136 212L148 246Q100 254 52 246Z" fill="${b}"/><path d="M84 214L80 248M100 214V251M116 214L120 248" stroke="${bd}" stroke-width="2"/>`}
+ default:o+=SK+`<path d="M84 214L80 248M100 214V251M116 214L120 248" stroke="${bd}" stroke-width="2"/>`}
  return o}
 function accBack(c){const h=c.hairColor;switch(c.acc){
  case 'catears':return mir(`<path d="M44 74L46 10L86 46Z" fill="${h}"/><path d="M54 60L54 26L76 46Z" fill="#ffb3cc"/>`);
  case 'bunny':return mir(`<ellipse cx="72" cy="14" rx="12" ry="36" transform="rotate(-12 72 14)" fill="#fff" stroke="#f3c6d8" stroke-width="2"/><ellipse cx="72" cy="16" rx="5" ry="25" transform="rotate(-12 72 16)" fill="#ffb3cc"/>`);
+ case 'foxears':return mir(`<path d="M42 82L36 4L86 46Z" fill="#ff9f43"/><path d="M50 66L46 22L74 48Z" fill="#fff3e6"/>`);
+ case 'bearears':return mir(`<circle cx="50" cy="46" r="18" fill="#b97a56"/><circle cx="50" cy="46" r="9" fill="#f5c9a8"/>`);
+ case 'antenna':return mir(`<path d="M82 44Q74 12 60 2" stroke="${LN}" stroke-width="3" fill="none"/><circle cx="60" cy="2" r="7" fill="#9be15d"/>`);
  case 'horns':return mir(`<path d="M60 60Q44 30 56 6Q64 34 82 46Z" fill="#7a3fb0"/>`);
  default:return ''}}
-function accFront(c){switch(c.acc){
- case 'bow':return `<g transform="translate(142 56) rotate(20)"><path d="M0 0L-20 -13L-20 13Z M0 0L20 -13L20 13Z" fill="#ff5d8f"/><circle r="5.5" fill="#ff8fb5"/></g>`;
- case 'glasses':return `<g fill="#fff" fill-opacity=".18" stroke="#3b1f4a" stroke-width="3"><circle cx="78" cy="121" r="16"/><circle cx="122" cy="121" r="16"/></g><path d="M94 120Q100 116 106 120" stroke="#3b1f4a" stroke-width="3" fill="none"/>`;
- case 'flower':return `<g transform="translate(146 66)">${[0,72,144,216,288].map(a=>`<circle cx="${(9*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(9*Math.sin(a*Math.PI/180)).toFixed(1)}" r="7" fill="#fff"/>`).join('')}<circle r="5" fill="#ffd34d"/></g>`;
- case 'headphones':return `<path d="M44 112Q40 30 100 30Q160 30 156 112" stroke="#6a5acd" stroke-width="8" fill="none"/><rect x="33" y="100" width="18" height="32" rx="8" fill="#ff6fa8"/><rect x="149" y="100" width="18" height="32" rx="8" fill="#ff6fa8"/>`;
+function accFront(c){const A=c.accColor,Ad=sh(A,-.22);switch(c.acc){
+ case 'bow':return `<g transform="translate(142 56) rotate(20)"><path d="M0 0L-20 -13L-20 13Z M0 0L20 -13L20 13Z" fill="${A}"/><circle r="5.5" fill="${sh(A,.3)}"/></g>`;
+ case 'beret':return `<g transform="rotate(-12 96 44)"><ellipse cx="96" cy="42" rx="60" ry="20" fill="${A}"/><ellipse cx="96" cy="52" rx="54" ry="8" fill="${Ad}"/><circle cx="96" cy="21" r="5" fill="${Ad}"/></g>`;
+ case 'cap':return `<path d="M44 66Q46 16 100 16Q154 16 156 66Z" fill="${A}"/><path d="M100 16V66" stroke="${Ad}" stroke-width="2"/><path d="M40 64Q100 52 170 70Q176 80 162 80Q110 66 44 74Z" fill="${Ad}"/><circle cx="100" cy="17" r="5" fill="${Ad}"/>`;
+ case 'beanie':return `<path d="M42 76Q40 14 100 14Q160 14 158 76Z" fill="${A}"/><rect x="38" y="62" width="124" height="18" rx="9" fill="${Ad}"/><circle cx="100" cy="12" r="12" fill="#fff"/>`;
+ case 'headband':return `<path d="M44 82Q42 34 100 32Q158 34 156 82" stroke="${A}" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+ case 'starclips':return star(62,74,10,'#ffd34d')+star(78,60,7,'#fff6a0');
+ case 'flower':return flower(146,66,'#fff',6);
+ case 'sunhat':return `<ellipse cx="100" cy="52" rx="86" ry="18" fill="#ffe2a8" stroke="#e8c27c" stroke-width="2"/><path d="M60 52Q60 8 100 8Q140 8 140 52Z" fill="#ffe2a8" stroke="#e8c27c" stroke-width="2"/><path d="M61 38Q100 30 139 38L140 48Q100 40 60 48Z" fill="${A}"/>`+flower(134,42,'#fff',4);
+ case 'party':return `<g transform="rotate(14 104 40)"><path d="M78 46L104 -20L130 46Z" fill="#5fd3ff"/><path d="M90 16H118M84 32H124" stroke="#fff" stroke-width="5"/><circle cx="104" cy="-20" r="7" fill="${A}"/></g>`;
+ case 'headphones':return `<path d="M44 112Q40 30 100 30Q160 30 156 112" stroke="#6a5acd" stroke-width="8" fill="none"/><rect x="33" y="100" width="18" height="32" rx="8" fill="${A}"/><rect x="149" y="100" width="18" height="32" rx="8" fill="${A}"/>`;
  case 'crown':return `<path d="M70 46L72 14L86 30L100 6L114 30L128 14L130 46Z" fill="#ffd34d" stroke="#e0a800" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="36" r="4.5" fill="#ff5d8f"/><circle cx="82" cy="39" r="3" fill="#5fd3ff"/><circle cx="118" cy="39" r="3" fill="#5fd3ff"/>`;
+ case 'tiara':return `<path d="M72 50L78 30L88 42L100 18L112 42L122 30L128 50Q100 42 72 50Z" fill="#eef4ff" stroke="#a9b8d6" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="36" r="4" fill="#ff9ec8"/>`;
+ case 'flowercrown':return Array.from({length:7},(_,i)=>{const x=46+i*18;return flower(x,40+((x-100)/54)**2*26,['#ff9ec8','#fff','#a98bff','#ffd1e8'][i%4],5)}).join('');
+ case 'mushroom':return `<path d="M28 70Q28 -2 100 -2Q172 -2 172 70Q100 56 28 70Z" fill="#ff5d5d"/>`+[[70,26,9],[112,14,7],[142,40,8],[98,44,6],[52,52,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('');
  case 'halo':return `<ellipse cx="100" cy="12" rx="36" ry="9" fill="none" stroke="#ffe066" stroke-width="6"/><ellipse cx="100" cy="12" rx="36" ry="9" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>`;
- case 'witch':return `<g transform="rotate(-8 100 50)"><path d="M58 52L104 -16L142 52Z" fill="#6b3fa0"/><path d="M104 -16Q128 -10 126 6" stroke="#6b3fa0" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="54" rx="66" ry="12" fill="#4e2a7a"/><rect x="66" y="38" width="70" height="9" fill="#ff6fa8"/>${star(100,42,6,'#ffd34d')}</g>`;
+ case 'witch':return `<g transform="rotate(-8 100 50)"><path d="M58 52L104 -16L142 52Z" fill="#6b3fa0"/><path d="M104 -16Q128 -10 126 6" stroke="#6b3fa0" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="54" rx="66" ry="12" fill="#4e2a7a"/><rect x="66" y="38" width="70" height="9" fill="${A}"/>${star(100,42,6,'#ffd34d')}</g>`;
  default:return ''}}
 function pet(id){const g=s=>`<g transform="translate(168 262)">${s}</g>`,E=`<circle cx="-5" cy="2" r="2" fill="${LN}"/><circle cx="5" cy="2" r="2" fill="${LN}"/>`;switch(id){
  case 'chick':return g(`<ellipse cy="6" rx="15" ry="13" fill="#ffe066"/>${E}<path d="M-3 7H3L0 11Z" fill="#ff9f43"/><path d="M-2 -7Q0 -13 3 -7" stroke="#ffc400" stroke-width="2" fill="none"/>`);
- case 'kitty':return g(`<ellipse cy="12" rx="13" ry="8" fill="#f5c08a"/><path d="M-11 -6L-9 -18L-2 -11Z M11 -6L9 -18L2 -11Z" fill="#f5c08a"/><circle cy="0" r="12" fill="#f5c08a"/>${E}<path d="M-3 5Q0 7 3 5" stroke="${LN}" stroke-width="1.4" fill="none"/>`);
+ case 'kitty':return g(`<ellipse cy="12" rx="13" ry="8" fill="#f5c08a"/><path d="M-11 -6L-9 -18L-2 -11Z M11 -6L9 -18L2 -11Z" fill="#f5c08a"/><circle r="12" fill="#f5c08a"/>${E}<path d="M-3 5Q0 7 3 5" stroke="${LN}" stroke-width="1.4" fill="none"/>`);
+ case 'puppy':return g(`<ellipse cy="12" rx="13" ry="8" fill="#fff3e0"/><circle r="12" fill="#fff3e0"/><ellipse cx="-11" cy="0" rx="5" ry="9" fill="#b97a56"/><ellipse cx="11" cy="0" rx="5" ry="9" fill="#b97a56"/>${E}<ellipse cy="6" rx="2.5" ry="1.8" fill="${LN}"/>`);
+ case 'frog':return g(`<ellipse cy="8" rx="16" ry="11" fill="#7ed957"/><circle cx="-7" cy="-4" r="6" fill="#7ed957"/><circle cx="7" cy="-4" r="6" fill="#7ed957"/><circle cx="-7" cy="-4" r="2.5" fill="${LN}"/><circle cx="7" cy="-4" r="2.5" fill="${LN}"/><path d="M-6 8Q0 12 6 8" stroke="${LN}" stroke-width="1.5" fill="none"/>`);
+ case 'bear':return g(`<circle cx="-9" cy="-10" r="5" fill="#b97a56"/><circle cx="9" cy="-10" r="5" fill="#b97a56"/><ellipse cy="12" rx="13" ry="8" fill="#b97a56"/><circle r="12" fill="#b97a56"/><ellipse cy="5" rx="5" ry="4" fill="#f5c9a8"/>${E}`);
+ case 'fox':return g(`<path d="M-12 -4L-10 -20L-2 -10Z M12 -4L10 -20L2 -10Z" fill="#ff9f43"/><ellipse cy="12" rx="12" ry="8" fill="#ff9f43"/><circle r="12" fill="#ff9f43"/><path d="M-12 2Q0 14 12 2Q0 8 -12 2Z" fill="#fff"/>${E}<circle cy="6" r="1.6" fill="${LN}"/>`);
  case 'slime':return g(`<path d="M-17 16Q-19 -12 0 -14Q19 -12 17 16Z" fill="#5fe0c8" opacity=".92"/><ellipse cx="-7" cy="-6" rx="4" ry="2.5" fill="#fff" opacity=".75"/>${E.replace(/cy="2"/g,'cy="4"')}`);
  case 'bun':return g(`<ellipse cx="-5" cy="-14" rx="4" ry="12" fill="#fff" stroke="#f3c6d8" stroke-width="1.5"/><ellipse cx="5" cy="-14" rx="4" ry="12" fill="#fff" stroke="#f3c6d8" stroke-width="1.5"/><ellipse cy="6" rx="15" ry="12" fill="#fff" stroke="#f3c6d8" stroke-width="1.5"/>${E}<circle cy="7" r="1.6" fill="#ff8fb5"/>`);
+ case 'ghost':return g(`<path d="M-14 14V0Q-14 -16 0 -16Q14 -16 14 0V14L9 10L4 14L0 10L-4 14L-9 10Z" fill="#fff" stroke="#d9d4ef" stroke-width="1.5"/>${E}<ellipse cy="8" rx="2.5" ry="3" fill="${LN}"/>`);
  case 'dragon':return g(`<path d="M-10 -2L-24 -14L-18 4Z M10 -2L24 -14L18 4Z" fill="#9be15d"/><ellipse cy="6" rx="14" ry="13" fill="#5fcf6f"/><ellipse cy="11" rx="8" ry="6" fill="#d9f7a8"/><path d="M-6 -5L-4 -14L-1 -6Z M6 -5L4 -14L1 -6Z" fill="#ffd34d"/>${E}`);
+ case 'unicorn':return g(`<ellipse cy="12" rx="13" ry="8" fill="#fff" stroke="#f3c6d8" stroke-width="1.2"/><circle r="12" fill="#fff" stroke="#f3c6d8" stroke-width="1.2"/><path d="M-2 -11L0 -24L2 -11Z" fill="#ffd34d"/><path d="M6 -11Q17 -10 14 4Q10 -4 4 -6Z" fill="#a98bff"/><path d="M8 -6Q14 0 12 8Q8 2 6 0Z" fill="#ff9ec8"/>${E}`);
  default:return ''}}
-function svgChar(c,vb){c={...DEF,...c};return `<svg viewBox="${vb||'0 -24 200 324'}" xmlns="http://www.w3.org/2000/svg">`+accBack(c)+hairBack(c)+body(c)+`<ellipse cx="100" cy="108" rx="56" ry="52" fill="${c.skin}"/>`+(c.blush?`<ellipse cx="68" cy="137" rx="9" ry="5" fill="#ff8fb1" opacity=".55"/><ellipse cx="132" cy="137" rx="9" ry="5" fill="#ff8fb1" opacity=".55"/>`:'')+eyes(c)+mouth(c)+hairFront(c)+accFront(c)+pet(c.pet)+`</svg>`}
-const VB={hair:'14 -22 172 178',eyes:'38 86 124 72',mouth:'60 104 80 62',top:'34 146 132 122',bottom:'40 196 120 74',acc:'14 -22 172 178',pet:'142 234 52 50'};
+function svgChar(c,vb){c=norm(c);if(vb===VB.pet)return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${pet(c.pet)}</svg>`;return `<svg viewBox="${vb||'0 -24 200 324'}" xmlns="http://www.w3.org/2000/svg">`+back(c)+accBack(c)+hairBack(c)+back(c,1)+body(c)+`<ellipse cx="100" cy="108" rx="56" ry="52" fill="${c.skin}"/>`+(c.blush?`<ellipse cx="68" cy="137" rx="9" ry="5" fill="#ff8fb1" opacity=".55"/><ellipse cx="132" cy="137" rx="9" ry="5" fill="#ff8fb1" opacity=".55"/>`:'')+eyes(c)+mouth(c)+hairFront(c)+face(c)+accFront(c)+pet(c.pet)+`</svg>`}
+const VB={hair:'0 -24 200 300',bangs:'14 -10 172 166',eyes:'38 86 124 72',mouth:'60 104 80 62',face:'30 76 140 90',top:'24 140 152 140',bottom:'36 196 128 80',shoes:'58 216 84 60',acc:'14 -22 172 178',back:'0 40 200 260',pet:'142 234 52 50'};
 const HEAD='14 -22 172 178';
 const LOCK='<svg class="lk" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3" fill="#3b1f4a"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#3b1f4a" stroke-width="2.6" fill="none"/></svg>';
 const tryOn=(c,i)=>{const p={...c,[i.cat]:i.id};if(i.cat==='bottom'&&ONE[p.top])p.top='tee';return p};
@@ -323,8 +451,8 @@ function renderGems(){$('#gems').textContent=S.gems;const g=$('#gift'),done=S.gi
 $('#gift').onclick=()=>{if(S.gift===today())return;S.gift=today();S.gems+=150;save();renderGems();toast('+150 gems! See you tomorrow')};
 
 /* ---------- create ---------- */
-const CATS=[['hair','Hair'],['eyes','Eyes'],['mouth','Mouth'],['top','Outfit'],['bottom','Bottom'],['acc','Extras'],['pet','Pet'],['colors','Colors']];
-const PAL=[['skin','Skin',SKIN],['hairColor','Hair',HUES],['eyeColor','Eyes',HUES],['topColor','Outfit',HUES],['bottomColor','Bottom',HUES],['shoeColor','Shoes',HUES]];
+const CATS=[['hair','Hair'],['bangs','Bangs'],['eyes','Eyes'],['mouth','Mouth'],['face','Face'],['top','Outfit'],['bottom','Bottom'],['shoes','Shoes'],['acc','Hats & ears'],['back','Back'],['pet','Pet'],['colors','Colors']];
+const PAL=[['skin','Skin',SKIN],['hairColor','Hair',HUES],['eyeColor','Eyes',HUES],['topColor','Outfit',HUES],['bottomColor','Bottom',HUES],['shoeColor','Shoes',HUES],['accColor','Accent',HUES]];
 let cat='hair';
 function renderHero(){$('#hero').innerHTML=svgChar(S.cur);$('#cname').value=S.cur.name}
 function renderWard(){
@@ -342,9 +470,9 @@ $('#ward').addEventListener('input',e=>{const k=e.target.dataset.ci;if(k){S.cur[
 $('#ward').addEventListener('change',e=>{if(e.target.dataset.ci)renderWard()});
 $('#cname').addEventListener('input',e=>{S.cur.name=e.target.value.trim()||'Mochi';save()});
 const pick=a=>a[Math.random()*a.length|0];
-$('#rand').onclick=()=>{const c={...S.cur};for(const k of ['hair','eyes','mouth','top','bottom','acc','pet'])c[k]=pick(ITEMS.filter(i=>i.cat===k&&has(i.key))).id;c.hairColor=pick(HUES);c.eyeColor=pick(HUES);c.topColor=pick(HUES);c.bottomColor=pick(HUES);c.shoeColor=pick(HUES);c.skin=pick(SKIN);S.cur=c;upd()};
+$('#rand').onclick=()=>{const c={...S.cur};for(const k of ['hair','bangs','eyes','mouth','face','top','bottom','shoes','acc','back','pet'])c[k]=pick(ITEMS.filter(i=>i.cat===k&&has(i.key))).id;c.hairColor=pick(HUES);c.eyeColor=pick(HUES);c.topColor=pick(HUES);c.bottomColor=pick(HUES);c.shoeColor=pick(HUES);c.accColor=pick(HUES);c.face=Math.random()<.6?'none':c.face;c.back=Math.random()<.6?'none':c.back;c.skin=pick(SKIN);S.cur=c;upd()};
 $('#saveC').onclick=()=>{if(S.cast.length>=12){toast('Your cast is full. Delete someone first');return}S.cast.push({...S.cur});save();renderCast();renderAddSel();toast(`${S.cur.name} joined your cast!`)};
-$('#castl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d!=null){S.cast.splice(+b.dataset.d,1);save();renderCast();renderAddSel();return}if(b.dataset.l!=null){S.cur={...DEF,...S.cast[+b.dataset.l]};upd();window.scrollTo({top:0,behavior:'smooth'})}});
+$('#castl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d!=null){S.cast.splice(+b.dataset.d,1);save();renderCast();renderAddSel();return}if(b.dataset.l!=null){S.cur=norm(S.cast[+b.dataset.l]);upd();window.scrollTo({top:0,behavior:'smooth'})}});
 
 /* ---------- gacha ---------- */
 const RC={R:'#4aa8ff',SR:'#b36bff',UR:'#ffad1f'},REF={R:20,SR:40,UR:100},RANK={R:1,SR:2,UR:3};
