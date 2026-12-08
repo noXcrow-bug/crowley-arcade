@@ -53,7 +53,12 @@ button:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
 .levels{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .lv{border:3px solid var(--line);background:var(--card);border-radius:12px;padding:6px 14px;min-height:44px;font-weight:700}
 .lv[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.lv.hl{border-color:var(--coral)}.lv.hl[aria-pressed=true]{background:var(--coral);color:#fff;border-color:var(--line)}
+.lv.hl{border-color:var(--coral)}
+.grades{display:flex;gap:6px;width:100%;margin-bottom:2px}
+.gb{flex:1;min-height:48px;border:3px solid var(--line);border-radius:14px;background:var(--soft);font:800 19px "Baloo 2",sans-serif;box-shadow:0 3px 0 var(--line)}
+.gb[aria-pressed=true]{background:var(--sun);color:#1d3557}
+.word.long{font-size:clamp(40px,8vw,72px);letter-spacing:.01em}
+.word.riddle{font-size:clamp(22px,4.2vw,30px);line-height:1.35;letter-spacing:0;text-align:left;max-width:30em;margin:8px auto 14px;text-wrap:pretty}.lv.hl[aria-pressed=true]{background:var(--coral);color:#fff;border-color:var(--line)}
 .heart{display:inline-block;background:#ffe0e5;color:#b3243a;border-radius:999px;padding:0 10px;font-weight:700}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:start}
 .wordcard{background:var(--card);border:4px solid var(--line);border-radius:24px;padding:18px;text-align:center;box-shadow:0 6px 0 var(--line)}
@@ -140,7 +145,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
   <div class="stats" id="stats"></div>
   <details>
     <summary>For grown-ups</summary>
-    <p>Each round is 10 words. A correct pick earns 5 coins, every 5 in a row earns 10 more, and finishing a round earns 20. Missed words come back later in the round so they get practised again. After two misses, Pip reads the word aloud for free. Level 1 is three-letter words, Level 2 four-letter words, Level 3 longer words. The three Heart levels practise heart words (common words you learn by heart because they don't sound out the usual way, like said, they, one and friend), each with a picture clue. Progress saves in this browser on this device only.</p>
+    <p>Each round is 10 words. A correct pick earns 5 coins, every 5 in a row earns 10 more, and finishing a round earns 20. Missed words come back later in the round so they get practised again. After two misses, Pip reads the word aloud for free. Pick a grade at the top. Grade 1: Level 1 is three-letter words, Level 2 four-letter words, Level 3 longer words, and the three Heart levels practise heart words (common words you learn by heart because they don't sound out the usual way, like said, they, one and friend), each with a picture clue. Grade 2: digraphs and blends (sh, ch, th, wh, bl, sk, tr), vowel teams (ai, ee, ea, oa, ow, oo, igh, ou, oi, oy), bossy R and compound words, tricky words with silent or odd letters, and short riddles that build reading for meaning. Grade 3: three-syllable words, words of four or more syllables, tricky spellings (Canadian spelling, like colour and neighbour) and longer riddles with clue words to think about. Progress saves in this browser on this device only.</p>
     <button class="hb" id="reset">Reset all progress</button>
   </details>
 </section>
@@ -154,11 +159,36 @@ const W={
 h1:"I🙋 you👉 he👦 she👧 we👫 me🤳 look👀 one1️⃣ two2️⃣ go🟢 up⬆️ down⬇️ yes✅ no❌ said💬 play🛝 stop🛑",
 h2:"they👨‍👩‍👧 three3️⃣ four4️⃣ five5️⃣ give🎁 put📥 want🤲 here📍 come🫴 big🐘 little🐣 small🐁 what❓ where🧭 who🕵️ out🚪",
 h3:"friend🤝 people👥 school🏫 water💧 again🔁 laugh😂 eight8️⃣ love❤️ buy🛒 open📂 cold🥶 warm🧣 work🔨 walk🚶 talk🗣️ pretty🌺",
+g2a:"shell🐚 chick🐥 thumb👍 whale🐳 cheese🧀 brush🪥 plug🔌 flag🚩 glove🧤 spoon🥄 skunk🦨 trumpet🎺 dress👗 crown👑 brick🧱 sloth🦥 swan🦢 lunch🍱 peach🍑 teeth🦷 cherry🍒 wheel🛞 chips🍟 shrimp🦐",
+g2b:"rain🌧️ paint🎨 mail📬 nail💅 queen👸 seed🌱 leaf🍃 meat🍖 beach🏖️ goat🐐 road🛣️ soap🧼 snow❄️ bowl🥣 boot👢 pool🏊 light💡 night🌃 mouth👄 clown🤡 coin🪙 toy🧸",
+g2c:"shirt👕 bird🐦 girl👧 purse👛 turkey🦃 fork🍴 horn📯 storm⛈️ farm🚜 yarn🧶 cart🛒 worm🪱 cupcake🧁 popcorn🍿 snowman☃️ sunflower🌻 football🏈 baseball⚾ pancake🥞 mailbox📫 ladybug🐞 cowboy🤠 sunglasses🕶️ backpack🎒 skateboard🛹",
+g2h:"eye👁️ money💰 honey🍯 ocean🌊 earth🌍 island🏝️ wolf🐺 castle🏰 guitar🎸 ghost👻 write✍️ climb🧗 sword⚔️ watch⌚ listen👂 thread🧵 feather🪶 build🏗️ touch👆",
+g3a:"butterfly🦋 umbrella☂️ dinosaur🦕 elephant🐘 telephone☎️ computer💻 hamburger🍔 kangaroo🦘 octopus🐙 volcano🌋 tomato🍅 potato🥔 strawberry🍓 pineapple🍍 ambulance🚑 broccoli🥦 crocodile🐊 astronaut🧑‍🚀 microscope🔬 telescope🔭 envelope✉️ firefighter🧑‍🚒 calendar📅 motorcycle🏍️ flamingo🦩 gorilla🦍 avocado🥑 bicycle🚲 hospital🏥 violin🎻 saxophone🎷",
+g3b:"caterpillar🐛 helicopter🚁 watermelon🍉 television📺 rhinoceros🦏 hippopotamus🦛 thermometer🌡️ tarantula🕷️ graduation🎓 celebration🎉 electricity⚡ invitation💌 dictionary📘 macaroni🍝 mosquito🦟 orangutan🦧 parachute🪂 detective🕵️ magician🪄 basketball🏀 stethoscope🩺",
+g3h:"scissors✂️ autumn🍂 thought💭 neighbour🏘️ colour🖍️ treasure💎 measure📏 weigh⚖️ journey🧳 surprise😮 wrench🔧 kneel🧎 calm😌 half🌗 answer✅ science🧪 tongue👅 yacht🛥️ cough🤧 muscle💪 fruit🍇",
 3:"train🚂 house🏠 horse🐴 clock🕐 truck🚚 snake🐍 sheep🐑 chair🪑 plane✈️ rocket🚀 pizza🍕 rainbow🌈 turtle🐢 rabbit🐰 flower🌸 robot🤖 monkey🐵 cookie🍪 banana🍌 tiger🐯 whale🐳 penguin🐧 apple🍎 bread🍞 grapes🍇 snail🐌 zebra🦓 mouse🐭 carrot🥕 shark🦈 heart❤️ cloud☁️ ladder🪜"
 };
-const LV={};for(const k in W)LV[k]=W[k].split(' ').map(s=>{const m=s.match(/^([A-Za-z]+)(.+)$/);return{w:m[1],p:m[2],lv:+k.replace('h',''),g:k[0]==='h'?'h':'p'}});
-const ALL=[].concat(LV[1],LV[2],LV[3],LV.h1,LV.h2,LV.h3);
-const LVS=[['1','Level 1 · 3 letters'],['2','Level 2 · 4 letters'],['3','Level 3 · Big words'],['h1','❤️ Heart 1'],['h2','❤️ Heart 2'],['h3','❤️ Heart 3']];
+/* riddles: read the clues, pick who or what it is. [picture, category, text] */
+const RID={
+g2r:[["🐙","sea","I live in the sea. I have eight long arms."],["🦀","sea","I walk sideways on the sand. I have two big claws."],["🐳","sea","I am the biggest animal in the sea. I spray water out of my head."],["🦈","sea","I swim fast. I have lots and lots of sharp teeth."],["🐢","sea","I swim slowly. I carry my shell like a house on my back."],["🐠","sea","I am a small fish with bright stripes. I hide in the coral."],
+["🐮","farm","I live on a farm. I say moo and give you milk."],["🐔","farm","I live on a farm. I lay eggs and say cluck."],["🐷","farm","I am pink. I roll in the mud and say oink."],["🐑","farm","I have soft wool. It can keep you warm."],["🐴","farm","You can ride on my back. I say neigh."],
+["🍌","food","I am long and yellow. Monkeys love to eat me."],["🍎","food","I am red and crunchy. I grow on a tree."],["🍕","food","I am round and cut into slices. I have cheese on top."],["🥕","food","I am orange and grow under the ground. Rabbits love me."],["🍦","food","I am cold and sweet. I melt fast in the sun."],["🎂","food","You see me on your birthday. I have candles on top."],
+["☀️","sky","I shine in the day and keep you warm."],["🌙","sky","I shine in the sky at night. Sometimes I look like a banana."],["🌈","sky","I come out after the rain. I have many colours."],["❄️","sky","I fall from the sky in winter. I am cold and white."],["⛈️","sky","I bring rain, thunder and flashes of light."],
+["🚲","go","I have two wheels. You push my pedals with your feet."],["🚌","go","I am big and yellow. I take kids to school."],["✈️","go","I have wings. I fly people far away."],["🚂","go","I ride on tracks and go choo choo."],["🚒","go","I am red. I help put out fires."]],
+g3r:[["🦒","animal","I am the tallest animal on land. My long neck helps me reach leaves at the tops of trees."],["🐘","animal","I am the largest animal on land. I use my trunk to drink and to spray water on my back."],["🦉","animal","I sleep during the day and hunt at night. I can turn my head almost all the way around."],["🐻","animal","I sleep through most of the winter in a cozy den. I love honey, berries and fish."],["🦫","animal","I am a symbol of Canada. I build dams with sticks, mud and my strong front teeth."],["🦔","animal","When I feel scared, I curl up into a ball of sharp spines."],["🐧","animal","I am a bird, but I cannot fly. I am an excellent swimmer in icy water."],["🦇","animal","I am a mammal that can truly fly. I find bugs in the dark by listening to echoes."],["🐪","animal","I can walk for days across the desert without a drink. I store fat in the humps on my back."],["🦎","animal","I am a lizard who can change colour to match what is around me."],
+["🧑‍🚒","job","I wear a helmet and a heavy coat. I climb ladders and spray water to keep people safe."],["🧑‍⚕️","job","I listen to your heartbeat and help you get better when you are sick."],["🧑‍🍳","job","I work in a busy kitchen. I chop, stir and taste food before it goes to your table."],["🧑‍🚀","job","I wear a special suit and travel far above the clouds to live in a space station."],["🧑‍🌾","job","I wake up early to feed the animals and plant seeds in my fields."],["🧑‍🏫","job","I help a whole class learn to read, write and solve math problems."],["🧑‍🔧","job","I fix cars and trucks when their engines make strange noises."],
+["🌋","place","I am a mountain with melted rock deep inside. Sometimes I erupt with smoke and lava."],["🏜️","place","I am hot and sandy. It hardly ever rains here, and only a few plants can live here."],["🏔️","place","I am very tall and rocky. My top is covered with snow all year long."],["🏝️","place","I am a small piece of land with water all around me."],["🌊","place","I am huge, deep and salty. Whales, sharks and coral reefs live in me."],
+["🧭","tool","My needle always points north, so explorers never get lost."],["🔭","tool","I make stars and planets that are far away look much closer."],["🌡️","tool","I tell you how hot or cold something is."],["⏰","tool","I ring loudly in the morning to wake you up."],["🗺️","tool","I show roads, rivers, lakes and towns as if you were looking down from above."],["🔦","tool","I help you see in the dark. I need batteries to work."],["🧲","tool","I can pull paper clips and nails toward me without even touching them."]]
+};
+const GR=k=>k[0]==='g'?+k[1]:1;
+const LV={};for(const k in W)LV[k]=W[k].split(' ').map(s=>{const m=s.match(/^([A-Za-z]+)(.+)$/);return{w:m[1],p:m[2],lv:+k.replace(/\D/g,'')||0,g:(k[0]==='h'||k.endsWith('h'))?'h':'p',gr:GR(k)}});
+for(const k in RID)LV[k]=RID[k].map(r=>({w:r[2],p:r[0],c:r[1],g:'r',gr:GR(k),lv:0}));
+const ALL=Object.keys(LV).reduce((a,k)=>a.concat(LV[k]),[]);
+const LVS=[['1','Level 1 · 3 letters',1],['2','Level 2 · 4 letters',1],['3','Level 3 · Big words',1],['h1','❤️ Heart 1',1],['h2','❤️ Heart 2',1],['h3','❤️ Heart 3',1],
+['g2a','Level 1 · sh, ch, th & blends',2],['g2b','Level 2 · Vowel teams',2],['g2c','Level 3 · Bossy R & compound words',2],['g2h','❤️ Tricky words',2],['g2r','🧩 Riddles',2],
+['g3a','Level 1 · Big words',3],['g3b','Level 2 · Super-long words',3],['g3h','❤️ Tricky words',3],['g3r','🧩 Riddles',3]];
+const lvInfo=l=>LVS.find(x=>x[0]===l)||[l,'Level '+l,1];
+const skillName=l=>{const i=lvInfo(l);return 'Reading · '+(i[2]>1?'Grade '+i[2]+' · ':'')+i[1]};
 
 const SHOP=[
 {id:'hint',cat:'Helpers',ic:'🔍',name:'Peek',desc:'Hides one wrong picture.',price:15,use:true},
@@ -226,14 +256,17 @@ function nextWord(){
   if(R.i>=R.queue.length)return finish();
   const t=R.queue[R.i];R.cur=t;R.miss=0;
   const n=(S.level==='1'||S.level==='h1')?3:4;
-  const cands=ALL.filter(x=>x.w!==t.w&&x.p!==t.p&&x.g===t.g&&Math.abs(x.lv-t.lv)<=1).map(x=>({x,s:score(t.w,x.w)})).sort((a,b)=>b.s-a.s).slice(0,8);
+  let cands;
+  if(t.g==='r')cands=LV[S.level].filter(x=>x!==t&&x.p!==t.p).map(x=>({x,s:(x.c===t.c?3:0)+Math.random()*2})).sort((a,b)=>b.s-a.s).slice(0,5);
+  else if(t.gr>1)cands=ALL.filter(x=>x.w!==t.w&&x.p!==t.p&&x.g===t.g&&x.gr===t.gr).map(x=>({x,s:score(t.w,x.w)})).sort((a,b)=>b.s-a.s).slice(0,8);
+  else cands=ALL.filter(x=>x.w!==t.w&&x.p!==t.p&&x.g===t.g&&x.gr===1&&Math.abs(x.lv-t.lv)<=1).map(x=>({x,s:score(t.w,x.w)})).sort((a,b)=>b.s-a.s).slice(0,8);
   const opts=shuf([t].concat(shuf(cands).slice(0,n-1).map(c=>c.x)));
-  R.opts=opts;drawCard();$('bubble').textContent=rnd(['Read the word. Tap its picture!','You can do it!','Sound it out slowly.','Which one is it?']);$('petPlay').innerHTML=petHTML('calm');
+  R.opts=opts;drawCard();$('bubble').textContent=t.g==='r'?rnd(['Read every clue!','Who or what is it?','Read it slowly. You can do it!']):rnd(['Read the word. Tap its picture!','You can do it!','Sound it out slowly.','Which one is it?']);$('petPlay').innerHTML=petHTML('calm');
 }
 function drawCard(){
   const t=R.cur,n=R.opts.length;
   const dots=Array.from({length:R.queue.length},(_,k)=>`<span class="dot ${k<R.done?'done':k===R.done?'now':''}"></span>`).join('');
-  $('card').innerHTML=`<p class="prompt">${t.g==='h'?'<span class="heart">❤️ Heart word</span> ':''}Find the picture for</p><div class="word">${t.w}</div><div class="dots" aria-label="${R.done} of ${R.queue.length} done">${dots}</div>
+  $('card').innerHTML=`<p class="prompt">${t.g==='r'?'<span class="heart" style="background:#dff3ff;color:#1d5a8a">🧩 Riddle</span> Read the clues. Who or what am I?':(t.g==='h'?'<span class="heart">❤️ '+(t.gr>1?'Tricky':'Heart')+' word</span> ':'')+'Find the picture for'}</p><div class="word ${t.g==='r'?'riddle':t.w.length>9?'long':''}">${t.w}</div><div class="dots" aria-label="${R.done} of ${R.queue.length} done">${dots}</div>
   <div class="grid ${n===3?'three':''}">${R.opts.map((o,k)=>`<button class="tile" data-k="${k}" aria-label="picture ${k+1}">${o.p}</button>`).join('')}</div>
   <div class="helpers">
    <button class="hb" id="uHint" ${S.inv.hint?'':'disabled'}>🔍 Peek ×${S.inv.hint}</button>
@@ -248,22 +281,22 @@ $('card').addEventListener('click',e=>{
   if(b.id==='uSay'){S.inv.say--;say(R.cur.w);b.textContent='🔊 Say it ×'+S.inv.say;b.disabled=!S.inv.say;save();return}
   if(!b.classList.contains('tile'))return;
   const o=R.opts[b.dataset.k];
-  if(o===R.cur){if(!R.miss)window.CA&&CA.answer('Reading · '+((LVS.find(x=>x[0]===S.level)||[0,'Level '+S.level])[1]),true,o.w);
+  if(o===R.cur){if(!R.miss)window.CA&&CA.answer(skillName(S.level),true,o.g==='r'?o.p+' riddle':o.w);
     R.lock=true;b.classList.add('right');
     let g=5;if(S.dbl){g*=2;S.dbl--}
     S.streak++;if(S.streak>S.best)S.best=S.streak;
-    let msg=rnd(['Yes! That’s '+o.w+'!','Great reading!','You got it!','Super!','Wow, nice!']);
+    let msg=o.g==='r'?rnd(['You solved it!','Riddle master!','Great reading!','Yes! '+o.p]):rnd(['Yes! That’s '+o.w+'!','Great reading!','You got it!','Super!','Wow, nice!']);
     if(S.streak%5===0){g+=10;msg='5 in a row! +10 bonus!'}
     S.coins+=g;if(R.miss===0)S.learned[o.w]=(S.learned[o.w]||0)+1;
     R.done++;R.i++;hud(true);save();
     $('bubble').textContent=msg+' +'+g;$('petPlay').innerHTML=petHTML('happy');
     setTimeout(()=>{R.lock=false;nextWord()},1100);
   }else{
-    b.classList.add('wrong');R.miss++;if(R.miss===1)window.CA&&CA.answer('Reading · '+((LVS.find(x=>x[0]===S.level)||[0,'Level '+S.level])[1]),false,R.cur.w);
+    b.classList.add('wrong');R.miss++;if(R.miss===1)window.CA&&CA.answer(skillName(S.level),false,R.cur.g==='r'?R.cur.p+' riddle: '+R.cur.w:R.cur.w);
     if(R.miss===1){R.missed++;R.queue.push(R.cur)}
     if(S.inv.shield&&R.miss===1&&S.streak>0){S.inv.shield--;toast('🛡️ Shield saved your streak!')}else if(R.miss===1)S.streak=0;
     hud();save();
-    $('bubble').textContent=R.miss>=2?'Listen… '+R.cur.w:'Oops! That is '+o.w+'. Try again!';
+    $('bubble').textContent=R.miss>=2?(R.cur.g==='r'?'Listen to the clues…':'Listen… '+R.cur.w):(R.cur.g==='r'?'Not that one. Read the clues again!':'Oops! That is '+o.w+'. Try again!');
     if(R.miss>=2)say(R.cur.w);
     $('petPlay').innerHTML=petHTML('sad');
   }
@@ -271,14 +304,18 @@ $('card').addEventListener('click',e=>{
 function finish(){
   const stars=R.missed===0?3:R.missed<=2?2:1;
   S.coins+=20;S.rounds++;hud(true);save();
-  $('card').innerHTML=`<div class="done"><h2>Round done!</h2><div class="stars" aria-label="${stars} stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>You read ${R.queue.length} words and earned a 20 coin bonus.</p><button class="go" id="again">Play again</button></div>`;
+  $('card').innerHTML=`<div class="done"><h2>Round done!</h2><div class="stars" aria-label="${stars} stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>You read ${R.queue.length} ${S.level.endsWith('r')?'riddles':'words'} and earned a 20 coin bonus.</p><button class="go" id="again">Play again</button></div>`;
   $('bubble').textContent='I’m so proud of you!';$('petPlay').innerHTML=petHTML('happy');
 }
 $('card').addEventListener('click',e=>{if(e.target.id==='again')newRound()});
 function drawLevels(){
-  $('levels').innerHTML=LVS.map(([l,t])=>`<button class="lv ${l[0]==='h'?'hl':''}" data-l="${l}" aria-pressed="${S.level===l}">${t}</button>`).join('');
+  const g=lvInfo(S.level)[2];
+  $('levels').innerHTML='<div class="grades" role="group" aria-label="Grade">'+[1,2,3].map(n=>`<button class="gb" data-g="${n}" aria-pressed="${g===n}">Grade ${n}</button>`).join('')+'</div>'+
+    LVS.filter(x=>x[2]===g).map(([l,t])=>`<button class="lv ${l.includes('h')?'hl':''}" data-l="${l}" aria-pressed="${S.level===l}">${t}</button>`).join('');
 }
-$('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;S.level=b.dataset.l;save();drawLevels();newRound()});
+function setLevel(l){S.level=l;S.lvName=(lvInfo(l)[2]>1?'Grade '+lvInfo(l)[2]+' · ':'')+lvInfo(l)[1];S.lastLv=S.lastLv||{};S.lastLv[lvInfo(l)[2]]=l;save();drawLevels();newRound()}
+$('levels').addEventListener('click',e=>{const gb=e.target.closest('.gb');if(gb){const g=+gb.dataset.g;return setLevel((S.lastLv&&S.lastLv[g])||LVS.find(x=>x[2]===g)[0])}
+  const b=e.target.closest('.lv');if(!b)return;setLevel(b.dataset.l)});
 
 /* ---------- SHOP ---------- */
 let cat='Helpers';
@@ -310,7 +347,7 @@ function drawDen(){
   const ths=['meadow'].concat(SHOP.filter(i=>i.cat==='Backgrounds'&&S.owned[i.id]).map(i=>i.id));
   $('themes').innerHTML=ths.map(t=>`<button class="wb" data-th="${t}" aria-pressed="${S.theme===t}" aria-label="${t}">${THEMES[t].ic}</button>`).join('');
   const learned=Object.keys(S.learned).length;
-  $('stats').innerHTML=[['Words read',learned+' / '+ALL.length],['Best streak',S.best],['Rounds done',S.rounds],['Coins',S.coins]].map(s=>`<div class="stat">${s[0]}<b>${s[1]}</b></div>`).join('');
+  $('stats').innerHTML=[['Words & riddles read',learned+' / '+ALL.length],['Best streak',S.best],['Rounds done',S.rounds],['Coins',S.coins]].map(s=>`<div class="stat">${s[0]}<b>${s[1]}</b></div>`).join('');
 }
 $('wardrobe').addEventListener('click',e=>{const b=e.target.closest('[data-hat]');if(!b)return;S.hat=b.dataset.hat||null;save();drawDen()});
 $('themes').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;S.theme=b.dataset.th;save();drawDen()});

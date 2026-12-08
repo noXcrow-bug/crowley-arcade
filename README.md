@@ -5,6 +5,9 @@ Free browser games by Noah Crowley. No accounts, no downloads.
 - `index.html` — the arcade home page, with the "Who's playing?" player picker
 - `parent.html` — PIN-locked parent area: play time, accuracy by skill, game progress, manage players, backups
 - `profiles.js` — shared player-profile script loaded by every page
+- `mathkit.js` — shared question maker, grade picker, shop and round screens for the four Grades 1–6
+  arithmetic games (Maple Run +, Lily Leap −, Slime Patrol ×, Critter Café ÷). Change a grade's
+  stages in `STAGES` there and all four games follow.
 - `games/` — one HTML file per game
 
 ## Players

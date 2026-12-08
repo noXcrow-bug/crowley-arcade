@@ -264,11 +264,18 @@ const ADAPT = {
   'timekeepers': s => ({rows:(s.list || []).filter(x => x && (sum(x.stars) || x.coins)).map(x => [x.name, `${sum(x.stars)} stars · ${cnt(x.stars)} lessons · ${(x.arts||[]).length} museum pieces`])}),
   'paw-studio': s => ({rows:[['Scenes finished', cnt(s.done)], ['Bloopers saved', (s.reel || []).length], ['Onigiri coins', s.coins || 0], ['Prop Room shelves', cnt(s.props)]]}),
   'jumble-jar': s => ({rows:(s.players || []).map(p => [p.name, `Grade ${p.grade} · ${p.coins} coins`])}),
-  'word-den': s => ({rows:[['Level', s.level], ['Rounds finished', s.rounds || 0], ['Words read first try', cnt(s.learned)], ['Best streak', s.best || 0]]}),
+  'maple-run': s => arith(s, 'add'), 'lily-leap': s => arith(s, 'sub'), 'slime-patrol': s => arith(s, 'mul'), 'critter-cafe': s => arith(s, 'div'),
+  'word-den': s => ({rows:[['Level', s.lvName || s.level], ['Rounds finished', s.rounds || 0], ['Words read first try', cnt(s.learned)], ['Best streak', s.best || 0]]}),
   'gear-jammer': s => ({rows:(s.profiles || []).filter(p => cnt(p.stars)).map(p => [p.name, `${sum(p.stars)} stars · ${Object.values(p.stars).filter(v => v > 0).length} lessons passed`])}),
   'mochi-life': s => ({rows:[['Gems', s.gems || 0], ['Items collected', (s.owned || []).length], ['Characters made', (s.cast || []).length]]}),
   'pawprint': s => ({rows:[['Dogs', (s.kennel || []).length]].concat((s.kennel || []).slice(0, 6).map(d => [d.name || 'Puppy', String(d.breed || '').replace(/[-_]/g, ' ')]))})
 };
+function arith(s){
+  const st = s.stars || {}, byGrade = {};
+  Object.keys(st).forEach(k => { const g = k.split('-')[0]; byGrade[g] = (byGrade[g] || 0) + (+st[k] || 0); });
+  return {rows:[['Now on', s.grade ? 'Grade ' + s.grade + ', stage ' + ((s.stage || 0) + 1) + ' of 3' : 'Not started'], ['Rounds finished', s.rounds || 0],
+    ['Answers right', s.right || 0], ['Best streak', s.best || 0]].concat(Object.keys(byGrade).sort().map(g => ['Grade ' + g + ' stars', byGrade[g] + ' / 9']))};
+}
 function mazes(s, op){
   const top = Object.entries(s.misses || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
   return {rows:[['Level stars', sum(s.stars)], ['Levels cleared', Object.values(s.stars || {}).filter(v => v > 0).length]],

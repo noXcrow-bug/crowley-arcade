@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../profiles.js" data-game="maple-run"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maple Run</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Maple Run: addition, Grades 1-6. Toboggan down a snowy hill and steer through the gate
+   with the right sum. Winter navy ink, red toque accent, Fredoka. */
+:root{--mk-bg:#e9f3fb;--mk-ink:#16324f;--mk-card:#fff;--mk-soft:#dcecf8;--mk-line:#16324f;--mk-accent:#d63a2f;--mk-gold:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--mk-bg);color:var(--mk-ink);font:17px/1.4 "Fredoka",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--mk-accent);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 12px}
+.top{background:var(--mk-ink);color:#fff;border-bottom:4px solid #0b1d30}
+.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:8px}
+.top h1{margin:0;font-size:30px;line-height:1}
+.top h1 span{color:#ff6b5a}
+#mk-stage{opacity:.8;font-size:15px;margin-right:auto;flex:1 1 100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:flex;gap:6px;align-items:center;background:#fff;color:var(--mk-ink);border-radius:999px;padding:3px 12px;font-weight:700;font-size:19px}
+.tabs{display:flex;gap:6px}
+.tab{border:2px solid #fff6;background:transparent;color:#fff;border-radius:10px;padding:5px 12px;font-weight:700;min-height:42px}
+.tab[aria-selected=true]{background:#fff;color:var(--mk-ink)}
+.view{display:none;padding:12px 0 30px}.view.on{display:block}
+.qbar{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--mk-line);border-radius:18px;padding:8px 14px;margin-bottom:10px;box-shadow:0 4px 0 var(--mk-line)}
+#mk-q{font-size:clamp(30px,6vw,46px);font-weight:700;flex:1;text-align:center;line-height:1.1}
+.qbar small{opacity:.6;font-weight:700;white-space:nowrap}
+.say{border:3px solid var(--mk-line);background:var(--mk-soft);border-radius:12px;width:48px;height:48px;font-size:22px}
+#mk-vis:empty{display:none}#mk-vis{background:#fff;border:3px dashed #9cc0dd;border-radius:14px;padding:4px 8px;margin:-4px 0 10px}
+.field{position:relative;border:4px solid var(--mk-line);border-radius:20px;overflow:hidden;box-shadow:0 5px 0 var(--mk-line);background:#f4f9ff}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#fffffff0;border:3px solid var(--mk-line);border-radius:999px;padding:4px 16px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+.msg.on{opacity:1}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.ans{min-height:64px;border:3px solid var(--mk-line);border-radius:16px;background:#fff;font-size:clamp(20px,4.6vw,30px);font-weight:700;box-shadow:0 4px 0 var(--mk-line)}
+.ans.lane{background:#fff3c4}
+.ans.dead{opacity:.35}
+.ans:active{transform:translateY(3px);box-shadow:0 1px 0 var(--mk-line)}
+.help{font-size:14px;opacity:.7;text-align:center;margin:8px 0 0}
+h2{margin:0 0 10px;font-size:30px}
+</style>
+<script src="../mathkit.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Maple <span>Run</span></h1>
+  <span id="mk-stage"></span>
+  <span class="pill" title="Coins">🍁 <span id="mk-coins">0</span></span>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-v="play">Ride</button>
+    <button class="tab" role="tab" data-v="grades">Grades</button>
+    <button class="tab" role="tab" data-v="shop">Shop</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="view" id="v-play">
+    <div class="qbar"><div id="mk-q" aria-live="polite"></div><small id="mk-prog"></small><button class="say" id="mk-say" aria-label="Read it to me">🔊</button></div>
+    <div id="mk-vis"></div>
+    <div class="field"><canvas id="cv" width="760" height="470" aria-label="Snowy hill. Steer the toboggan into the gate with the right answer."></canvas><div class="msg" id="msg"></div></div>
+    <div class="answers" id="answers"></div>
+    <p class="help">Tap an answer to ride through its gate. Keyboard: ← → to steer, Space to go, or press 1 2 3.</p>
+  </section>
+  <section class="view" id="v-grades"><h2>Pick your hill</h2><div id="mk-pick"></div></section>
+  <section class="view" id="v-shop"><h2>Lodge Shop</h2><div id="mk-shop"></div></section>
+</main>
+
+<script>
+(function(){
+const sw=(c,s)=>`<span style="display:inline-block;width:46px;height:46px;border-radius:${s||'50%'};background:${c};border:3px solid #16324f"></span>`;
+const ITEMS=[
+ {id:'q_red',cat:'Toques',name:'Red toque',price:0,col:'#d63a2f'},
+ {id:'q_blue',cat:'Toques',name:'Blue toque',price:30,col:'#2f6fd6'},
+ {id:'q_green',cat:'Toques',name:'Green toque',price:40,col:'#2a9d5a'},
+ {id:'q_purple',cat:'Toques',name:'Purple toque',price:50,col:'#8a4fd6'},
+ {id:'q_pink',cat:'Toques',name:'Pink toque',price:50,col:'#ff6fae'},
+ {id:'q_gold',cat:'Toques',name:'Gold toque',price:150,col:'#f2b705'},
+ {id:'s_wood',cat:'Sleds',name:'Wood toboggan',price:0,col:'#b9773a'},
+ {id:'s_red',cat:'Sleds',name:'Red racer',price:40,col:'#d63a2f'},
+ {id:'s_blue',cat:'Sleds',name:'Ice blue',price:60,col:'#5fc4f0'},
+ {id:'s_black',cat:'Sleds',name:'Night rider',price:90,col:'#2a2f3a'},
+ {id:'s_gold',cat:'Sleds',name:'Golden sled',price:180,col:'#f2b705'},
+ {id:'tr_none',cat:'Trails',ic:'➖',name:'Snow spray',price:0},
+ {id:'tr_spark',cat:'Trails',ic:'✨',name:'Sparkles',price:50},
+ {id:'tr_heart',cat:'Trails',ic:'💖',name:'Hearts',price:80},
+ {id:'tr_maple',cat:'Trails',ic:'🍁',name:'Maple leaves',price:100},
+ {id:'tr_rain',cat:'Trails',ic:'🌈',name:'Rainbow',price:160},
+ {id:'b_day',cat:'Hills',ic:'☀️',name:'Sunny day',price:0},
+ {id:'b_sunset',cat:'Hills',ic:'🌅',name:'Sunset',price:80},
+ {id:'b_night',cat:'Hills',ic:'🌌',name:'Northern lights',price:150}
+];
+ITEMS.forEach(i=>{if(!i.ic)i.ic=sw(i.col,i.cat==='Sleds'?'10px':'50% 50% 10px 10px')});
+const HILL={b_day:{snow:'#f4f9ff',sh:'#d6e8f7',tree:'#2a7a4a'},b_sunset:{snow:'#fff0ea',sh:'#f6cfc4',tree:'#2d5e45'},b_night:{snow:'#c9d6ef',sh:'#a7b8db',tree:'#1d4a3a',night:1}};
+
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),W=760,H=470,SLED_Y=385,HOLD_Y=150;
+const $=id=>document.getElementById(id);
+const laneX=i=>W*(.27+.23*i);
+let gate=null,sled={lane:1,x:laneX(1),bump:0,jump:0},leaves=[],trees=[],parts=[],pops=[],speed=0,last=0,state='idle',auto=false;
+for(let i=0;i<14;i++)trees.push({side:i%2,y:i*70-40,x:Math.random()*40,s:.8+Math.random()*.5});
+
+const G=MK.game({op:'add',key:'maplerun.v1',items:ITEMS,n:10,nOpts:()=>3,emo:['🍁','❄️'],doneTitle:'Made it to the lodge!',
+  onStart(){parts=[];pops=[]},
+  onQuestion(p){
+    gate={y:-90,opts:p.opts,dead:[],state:'come',judged:false,glow:-1};state='come';
+    leaves=[];for(let i=0;i<4;i++)leaves.push({lane:MK.R(0,2),y:-200-i*90-Math.random()*60});
+    drawAnswers();
+  },
+  onShop(){},onView(v){}
+});
+function eq(cat){return MK.equipped(ITEMS,G.S,cat)}
+
+function drawAnswers(){
+  if(!gate)return;
+  $('answers').innerHTML=gate.opts.map((o,i)=>`<button class="ans ${i===sled.lane?'lane':''} ${gate.dead.includes(i)?'dead':''}" data-i="${i}">${o}</button>`).join('');
+}
+$('answers').addEventListener('click',e=>{const b=e.target.closest('.ans');if(b)choose(+b.dataset.i)});
+function steer(l){if(!gate||gate.state==='pass')return;sled.lane=Math.max(0,Math.min(2,l));drawAnswers()}
+function choose(l){if(!gate||gate.state==='pass'||gate.state==='back'||gate.dead.includes(l))return;steer(l);go()}
+function go(){if(!gate||!(gate.state==='hold'||gate.state==='come'))return;if(gate.dead.includes(sled.lane))return say2('That gate is closed. Pick another!');gate.state='pass'}
+addEventListener('keydown',e=>{
+  if(G.view!=='play'||!$('mk-done').hidden)return;
+  if(e.key==='ArrowLeft'||e.key==='a'){steer(sled.lane-1);e.preventDefault()}
+  else if(e.key==='ArrowRight'||e.key==='d'){steer(sled.lane+1);e.preventDefault()}
+  else if(e.key===' '||e.key==='ArrowUp'||e.key==='Enter'){go();e.preventDefault()}
+  else if(/^[123]$/.test(e.key))choose(+e.key-1);
+});
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  const l=x<W*.385?0:x>W*.615?2:1;
+  if(gate&&Math.abs(y-gate.y)<50)choose(l);else steer(l);
+});
+function say2(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(say2.t);say2.t=setTimeout(()=>m.classList.remove('on'),1500)}
+
+function burst(x,y,n,cols){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=80+Math.random()*220;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,life:1,c:cols[i%cols.length],s:4+Math.random()*5})}}
+
+function judge(){
+  const choice=gate.opts[sled.lane],r=G.check(choice);
+  if(r.ok){
+    gate.state='pass';gate.win=true;sled.jump=1;
+    burst(laneX(sled.lane),gate.y,40,['#d63a2f','#ffd23f','#2f6fd6','#2a9d5a','#fff']);
+    pops.push({x:laneX(sled.lane),y:gate.y-30,t:'+'+r.coins+(r.bonus?' 🔥':''),life:1});
+    say2(r.bonus?'5 in a row! Bonus!':MK.pick(['Woo-hoo!','Nice sum!','Right on!','Zoom!','You got it!']));
+  }else{
+    gate.dead.push(sled.lane);gate.state='back';sled.bump=1;
+    burst(laneX(sled.lane),SLED_Y-20,26,['#fff','#e3f0fb','#c7dcef']);
+    say2(r.tries>=2?'Try the glowing gate!':'Poof! Try another gate.');
+    if(r.tries>=2)gate.glow=gate.opts.indexOf(G.p.ans);
+    drawAnswers();
+  }
+}
+
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  const S=G.S,playing=G.view==='play'&&gate;
+  // speeds
+  let v=60;
+  if(playing){
+    if(gate.state==='come'){v=180;gate.y+=v*dt;if(gate.y>=HOLD_Y){gate.y=HOLD_Y;gate.state='hold'}}
+    else if(gate.state==='hold'){v=70}
+    else if(gate.state==='pass'){v=gate.win?520:420;gate.y+=v*dt;
+      if(!gate.judged&&gate.y>=SLED_Y-24&&!gate.win){gate.judged=true;judge()}
+      if(gate.win&&gate.y>H+80){gate=null;setTimeout(()=>G.next(),150)}}
+    else if(gate.state==='back'){v=40;gate.y-=420*dt;if(gate.y<=HOLD_Y){gate.y=HOLD_Y;gate.state='hold';gate.judged=false}}
+  }
+  speed+=(v-speed)*Math.min(1,dt*4);
+  sled.x+=(laneX(sled.lane)-sled.x)*Math.min(1,dt*10);
+  sled.bump=Math.max(0,sled.bump-dt*2);sled.jump=Math.max(0,sled.jump-dt*1.6);
+  trees.forEach(tr=>{tr.y+=speed*dt;if(tr.y>H+60){tr.y-=14*70;tr.x=Math.random()*40}});
+  leaves.forEach(l=>{l.y+=speed*dt;if(!l.got&&Math.abs(l.y-SLED_Y)<28&&Math.abs(laneX(l.lane)-sled.x)<40){l.got=1;S.coins++;S.save();G.hud(true);pops.push({x:laneX(l.lane),y:l.y-20,t:'+1',life:.8})}});
+  // trail
+  const tr=eq('Trails').id;
+  if(speed>50&&Math.random()<dt*30){
+    const c=tr==='tr_rain'?`hsl(${(t/5)%360},90%,60%)`:tr==='tr_heart'?'#ff5d8f':tr==='tr_maple'?'#d63a2f':tr==='tr_spark'?'#ffd23f':'#ffffff';
+    parts.push({x:sled.x+(Math.random()-.5)*40,y:SLED_Y+24,vx:(Math.random()-.5)*30,vy:speed*.6,life:.8,c,s:tr==='tr_none'?4:6,sh:tr});
+  }
+  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt*(p.sh?0:1);p.life-=dt});parts=parts.filter(p=>p.life>0);
+  pops.forEach(p=>{p.y-=40*dt;p.life-=dt});pops=pops.filter(p=>p.life>0);
+  draw(t);requestAnimationFrame(frame);
+}
+
+function draw(t){
+  const hill=HILL[eq('Hills').id]||HILL.b_day;
+  cx.fillStyle=hill.snow;cx.fillRect(0,0,W,H);
+  if(hill.night){const g=cx.createLinearGradient(0,0,0,170);g.addColorStop(0,'#0d1a3a');g.addColorStop(1,'rgba(13,26,58,0)');cx.fillStyle=g;cx.fillRect(0,0,W,170);
+    for(let k=0;k<3;k++){cx.strokeStyle=`rgba(80,255,170,${.18-k*.04})`;cx.lineWidth=26-k*6;cx.beginPath();for(let x=0;x<=W;x+=20){const y=40+k*22+Math.sin(x/90+t/1500+k)*18;x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}}
+  // track lines
+  cx.strokeStyle=hill.sh;cx.lineWidth=3;cx.setLineDash([24,22]);cx.lineDashOffset=-(t/1000*speed)%46;
+  [W*.385,W*.615].forEach(x=>{cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()});cx.setLineDash([]);
+  cx.fillStyle=hill.sh;cx.fillRect(W*.14,0,6,H);cx.fillRect(W*.86-6,0,6,H);
+  // trees
+  trees.forEach(tr=>{const x=tr.side?W-40-tr.x:40+tr.x;tree(x,tr.y,tr.s,hill.tree)});
+  // leaves (coins)
+  cx.font='30px serif';cx.textAlign='center';cx.textBaseline='middle';
+  leaves.forEach(l=>{if(!l.got&&l.y>-30&&l.y<H+30){cx.save();cx.translate(laneX(l.lane),l.y);cx.rotate(Math.sin(t/300+l.y)*.3);cx.fillText('🍁',0,0);cx.restore()}});
+  if(gate)drawGate(t);
+  // parts
+  parts.forEach(p=>{cx.globalAlpha=Math.max(0,Math.min(1,p.life*1.5));cx.fillStyle=p.c;
+    if(p.sh==='tr_heart'){cx.font=p.s*2.4+'px serif';cx.fillText('♥',p.x,p.y)}else{cx.beginPath();cx.arc(p.x,p.y,p.s,0,7);cx.fill()}});cx.globalAlpha=1;
+  beaver(sled.x,SLED_Y,t);
+  cx.font='700 26px Fredoka, sans-serif';cx.lineWidth=5;cx.strokeStyle='#fff';
+  pops.forEach(p=>{cx.globalAlpha=Math.min(1,p.life*2);cx.fillStyle='#16324f';cx.strokeText(p.t,p.x,p.y);cx.fillText(p.t,p.x,p.y)});cx.globalAlpha=1;
+}
+function tree(x,y,s,c){cx.save();cx.translate(x,y);cx.scale(s,s);cx.fillStyle='rgba(0,0,0,.08)';cx.beginPath();cx.ellipse(6,42,24,7,0,0,7);cx.fill();
+  cx.fillStyle='#6b4423';cx.fillRect(-4,28,8,14);cx.fillStyle=c;
+  [[0,-40,18],[0,-20,26],[0,2,32]].forEach(([a,b,w])=>{cx.beginPath();cx.moveTo(a,b-22);cx.lineTo(a+w,b+18);cx.lineTo(a-w,b+18);cx.closePath();cx.fill()});
+  cx.fillStyle='#fff';cx.beginPath();cx.moveTo(0,-62);cx.lineTo(9,-48);cx.lineTo(-9,-48);cx.fill();cx.restore()}
+function drawGate(t){
+  const y=gate.y;
+  cx.fillStyle='#16324f';cx.fillRect(W*.14,y-36,W*.72,6);
+  [W*.14,W*.385,W*.615,W*.86].forEach(x=>{cx.fillRect(x-4,y-40,8,64)});
+  gate.opts.forEach((o,i)=>{
+    const x=laneX(i),dead=gate.dead.includes(i),glow=gate.glow===i;
+    cx.save();cx.translate(x,y);
+    if(glow){cx.shadowColor='#ffd23f';cx.shadowBlur=24+Math.sin(t/150)*8}
+    cx.fillStyle=dead?'#b8c2cc':['#d63a2f','#2f6fd6','#2a9d5a'][i];
+    rr(-W*.105,-28,W*.21,52,10);cx.fill();cx.shadowBlur=0;
+    cx.lineWidth=3;cx.strokeStyle='#16324f';cx.stroke();
+    const fs=o.length>8?20:o.length>5?25:31;cx.font=`700 ${fs}px Fredoka, sans-serif`;cx.fillStyle='#fff';cx.fillText(o,0,-1);
+    if(dead){cx.font='26px serif';cx.fillText('❄️',W*.085,-24)}
+    cx.restore();
+  });
+}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function beaver(x,y,t){
+  const hop=Math.sin(sled.jump*Math.PI)*28,wob=Math.sin(sled.bump*20)*sled.bump*10;
+  cx.save();cx.translate(x+wob,y-hop);
+  cx.fillStyle='rgba(0,0,0,.15)';cx.beginPath();cx.ellipse(0,30+hop,44,9,0,0,7);cx.fill();
+  // sled
+  cx.fillStyle=eq('Sleds').col;cx.strokeStyle='#16324f';cx.lineWidth=3;rr(-34,-4,68,34,8);cx.fill();cx.stroke();
+  cx.beginPath();cx.arc(0,-6,30,Math.PI*1.15,Math.PI*1.85);cx.stroke();
+  // tail
+  cx.fillStyle='#5a3a1e';cx.beginPath();cx.ellipse(0,40,13,18,0,0,7);cx.fill();cx.strokeStyle='#3a2410';cx.lineWidth=1.5;for(let k=-1;k<=1;k++){cx.beginPath();cx.moveTo(-10,36+k*7);cx.lineTo(10,36+k*7);cx.stroke()}
+  // body + head
+  cx.fillStyle='#9a6234';cx.strokeStyle='#16324f';cx.lineWidth=3;cx.beginPath();cx.ellipse(0,4,24,22,0,0,7);cx.fill();cx.stroke();
+  cx.beginPath();cx.arc(0,-24,20,0,7);cx.fill();cx.stroke();
+  cx.fillStyle='#9a6234';[-17,17].forEach(ex=>{cx.beginPath();cx.arc(ex,-36,6,0,7);cx.fill();cx.stroke()});
+  cx.fillStyle='#e9c79a';cx.beginPath();cx.ellipse(0,-16,10,8,0,0,7);cx.fill();
+  cx.fillStyle='#16324f';cx.beginPath();cx.arc(-7,-28,3,0,7);cx.arc(7,-28,3,0,7);cx.fill();cx.beginPath();cx.ellipse(0,-20,4,3,0,0,7);cx.fill();
+  cx.fillStyle='#fff';cx.fillRect(-4,-14,4,6);cx.fillRect(0,-14,4,6);
+  // toque
+  const tq=eq('Toques').col;cx.fillStyle=tq;cx.beginPath();cx.moveTo(-19,-34);cx.quadraticCurveTo(0,-66,19,-34);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle='#fff';rr(-21,-38,42,9,4);cx.fill();cx.stroke();cx.beginPath();cx.arc(0,-58,7,0,7);cx.fill();cx.stroke();
+  // scarf
+  cx.fillStyle=tq;rr(-18,-8,36,8,4);cx.fill();cx.fillRect(10,-4,8,18);
+  // mitts on sled rope
+  cx.restore();
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

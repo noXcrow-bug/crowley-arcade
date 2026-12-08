@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../profiles.js" data-game="critter-cafe"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critter Café</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* Critter Café: division, Grades 1-6. Customers come in, the tray of treats has to be shared
+   equally, and the order ticket you pick is how many each friend gets. The dealing shows why
+   a wrong ticket doesn't work. Strawberry-cream café, cocoa ink, Chewy + Nunito. */
+:root{--mk-bg:#fff4ec;--mk-ink:#4a2c1f;--mk-card:#fff;--mk-soft:#ffe6d6;--mk-line:#4a2c1f;--mk-accent:#e8566c;--mk-gold:#ffd23f;--wall:#ffd9e2;--wall2:#ffc7d4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--mk-bg);color:var(--mk-ink);font:17px/1.4 "Nunito",system-ui,sans-serif;font-weight:700;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--mk-accent);outline-offset:2px}
+h1,h2,#mk-q,.tk b{font-family:"Chewy","Nunito",sans-serif;font-weight:400;letter-spacing:.02em}
+.wrap{max-width:820px;margin:0 auto;padding:0 12px}
+.top{background:var(--mk-accent);color:#fff;border-bottom:4px solid var(--mk-line)}
+.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:8px}
+.top h1{margin:0;font-size:34px;line-height:1}
+#mk-stage{opacity:.9;font-size:15px;margin-right:auto;flex:1 1 100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:flex;gap:6px;align-items:center;background:#fff;color:var(--mk-ink);border-radius:999px;padding:2px 12px;font-weight:900;font-size:19px}
+.tabs{display:flex;gap:6px}
+.tab{border:2px solid #fff8;background:transparent;color:#fff;border-radius:10px;padding:4px 12px;font-weight:900;min-height:42px}
+.tab[aria-selected=true]{background:#fff;color:var(--mk-ink)}
+.view{display:none;padding:12px 0 30px}.view.on{display:block}
+.qbar{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--mk-line);border-radius:18px;padding:6px 14px;margin-bottom:10px;box-shadow:0 4px 0 var(--mk-line)}
+#mk-q{font-size:clamp(30px,6vw,46px);flex:1;text-align:center;line-height:1.15}
+.qbar small{opacity:.6;white-space:nowrap}
+.say{border:3px solid var(--mk-line);background:var(--mk-soft);border-radius:12px;width:48px;height:48px;font-size:22px}
+#mk-vis{display:none}
+.cafe{position:relative;border:4px solid var(--mk-line);border-radius:22px;overflow:hidden;box-shadow:0 5px 0 var(--mk-line);background:repeating-linear-gradient(90deg,var(--wall) 0 28px,var(--wall2) 28px 56px);padding:14px 14px 0;min-height:330px;display:flex;flex-direction:column}
+.sign{align-self:center;background:#fff;border:3px solid var(--mk-line);border-radius:999px;padding:2px 18px;font-weight:900;margin-bottom:8px;text-align:center}
+.friends{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;flex:1;align-content:center}
+.fr{display:flex;flex-direction:column;align-items:center;width:88px;transition:transform .3s}
+.fr .face{font-size:44px;line-height:1;transition:transform .3s}
+.fr.happy .face{animation:hop .5s 2}
+.fr.sad .face{filter:grayscale(.6)}
+@keyframes hop{50%{transform:translateY(-14px)}}
+.plate{width:84px;min-height:46px;border-radius:50%/40%;background:#fff;border:3px solid var(--mk-line);display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:0;padding:4px;font-size:15px;line-height:1.05;margin-top:-6px}
+.plate .n{font-size:20px;font-weight:900}
+.more{align-self:center;font-weight:900;background:#fff;border:3px solid var(--mk-line);border-radius:14px;padding:6px 10px}
+.counter{margin:10px -14px 0;background:linear-gradient(#a8693f,#8a5330);border-top:5px solid #5e3519;padding:10px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:80px}
+.tray{background:#e9e9ef;border:3px solid var(--mk-line);border-radius:16px;padding:6px 10px;display:flex;flex-wrap:wrap;gap:1px;max-width:min(560px,100%);justify-content:center;font-size:20px;line-height:1.1;min-height:44px;align-items:center}
+.tray .n{font-weight:900;font-size:22px;padding:0 6px}
+.fly{position:fixed;z-index:30;font-size:22px;pointer-events:none;transition:left .32s ease-in,top .32s ease-in}
+.cat{font-size:36px}
+.msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;border:3px solid var(--mk-line);border-radius:999px;padding:2px 16px;font-weight:900;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.msg.on{opacity:1}
+.tickets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.tk{min-height:74px;border:3px dashed var(--mk-line);border-radius:10px;background:#fffbe6;box-shadow:0 4px 0 var(--mk-line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.tk b{font-size:clamp(22px,4.6vw,32px)}
+.tk span{font-size:13px;opacity:.7}
+.tk:disabled{opacity:.4;cursor:default}
+.tk.glow{animation:gl 1s infinite}
+@keyframes gl{50%{box-shadow:0 0 0 6px #ffe45c,0 4px 0 var(--mk-line)}}
+.help{font-size:14px;opacity:.7;text-align:center;margin:8px 0 0}
+h2{margin:0 0 10px;font-size:32px}
+@media(max-width:520px){.tickets{grid-template-columns:repeat(2,1fr)}.fr{width:70px}.fr .face{font-size:36px}.plate{width:68px}}
+</style>
+<script src="../mathkit.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Critter Café</h1>
+  <span id="mk-stage"></span>
+  <span class="pill" title="Tips">🪙 <span id="mk-coins">0</span></span>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-v="play">Serve</button>
+    <button class="tab" role="tab" data-v="grades">Grades</button>
+    <button class="tab" role="tab" data-v="shop">Shop</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="view" id="v-play">
+    <div class="qbar"><div id="mk-q" aria-live="polite"></div><small id="mk-prog"></small><button class="say" id="mk-say" aria-label="Read it to me">🔊</button></div>
+    <div id="mk-vis"></div>
+    <div class="cafe" id="cafe"><div class="msg" id="msg"></div>
+      <div class="sign" id="sign"></div>
+      <div class="friends" id="friends"></div>
+      <div class="counter"><div class="tray" id="tray" aria-label="Tray of treats"></div><span class="cat" title="Mochi the café cat">🐈</span></div>
+    </div>
+    <div class="tickets" id="tickets"></div>
+    <p class="help">Pick the ticket that shares the treats fairly: everyone gets the same. Keyboard: 1, 2, 3 or 4.</p>
+  </section>
+  <section class="view" id="v-grades"><h2>Pick your shift</h2><div id="mk-pick"></div></section>
+  <section class="view" id="v-shop"><h2>Café Shop</h2><div id="mk-shop"></div></section>
+</main>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const sw=(a,b)=>`<span style="display:inline-block;width:46px;height:46px;border-radius:10px;background:repeating-linear-gradient(90deg,${a} 0 10px,${b} 10px 20px);border:3px solid #4a2c1f"></span>`;
+const ITEMS=[
+ {id:'t_cookie',cat:'Treats',ic:'🍪',name:'Cookies',price:0,e:'🍪',w:'cookies'},
+ {id:'t_berry',cat:'Treats',ic:'🍓',name:'Strawberries',price:30,e:'🍓',w:'strawberries'},
+ {id:'t_cup',cat:'Treats',ic:'🧁',name:'Cupcakes',price:40,e:'🧁',w:'cupcakes'},
+ {id:'t_donut',cat:'Treats',ic:'🍩',name:'Donuts',price:50,e:'🍩',w:'donuts'},
+ {id:'t_dump',cat:'Treats',ic:'🥟',name:'Dumplings',price:70,e:'🥟',w:'dumplings'},
+ {id:'t_sushi',cat:'Treats',ic:'🍣',name:'Sushi',price:90,e:'🍣',w:'sushi pieces'},
+ {id:'t_tart',cat:'Treats',ic:'🥧',name:'Butter tarts',price:110,e:'🥧',w:'butter tarts'},
+ {id:'c_forest',cat:'Customers',ic:'🦊',name:'Forest friends',price:0,set:['🦊','🐻','🐰','🦝','🦉','🐿️','🦌','🐸']},
+ {id:'c_farm',cat:'Customers',ic:'🐷',name:'Farm friends',price:60,set:['🐷','🐮','🐔','🐑','🐴','🦆','🐐','🐶']},
+ {id:'c_sea',cat:'Customers',ic:'🐙',name:'Sea friends',price:80,set:['🐙','🐳','🐬','🦀','🐠','🦭','🐢','🦑']},
+ {id:'c_jungle',cat:'Customers',ic:'🐼',name:'Jungle friends',price:90,set:['🐼','🐯','🐵','🦁','🦒','🐘','🦜','🦛']},
+ {id:'c_magic',cat:'Customers',ic:'🦄',name:'Magic friends',price:160,set:['🦄','🐉','🧚','🦋','🐲','🧜','🪿','🐧']},
+ {id:'w_pink',cat:'Wallpaper',name:'Strawberry cream',price:0,a:'#ffd9e2',b:'#ffc7d4'},
+ {id:'w_mint',cat:'Wallpaper',name:'Mint',price:40,a:'#d6f5e6',b:'#c2ecd6'},
+ {id:'w_sky',cat:'Wallpaper',name:'Sky blue',price:40,a:'#d9ecff',b:'#c6e0fb'},
+ {id:'w_lemon',cat:'Wallpaper',name:'Lemon',price:50,a:'#fff3c2',b:'#ffe99a'},
+ {id:'w_grape',cat:'Wallpaper',name:'Grape',price:70,a:'#e8dcff',b:'#d8c6ff'}
+];
+ITEMS.forEach(i=>{if(!i.ic)i.ic=sw(i.a,i.b)});
+const eq=c=>MK.equipped(ITEMS,G.S,c);
+const MAXF=10,MAXDRAW=40;
+let locked=false;
+
+function msg(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.remove('on'),2600)}
+function deco(){const w=eq('Wallpaper');$('cafe').style.setProperty('--wall',w.a);$('cafe').style.setProperty('--wall2',w.b)}
+function num(x){return MK.fmt(x)}
+function isWhole(x){return Math.abs(x-Math.round(x))<1e-9}
+
+function setup(p){
+  deco();
+  const tr=eq('Treats'),cs=eq('Customers').set,d=p.d,t=p.t,dec=!isWhole(t);
+  const unit=dec?'L of juice':tr.w;
+  $('sign').textContent=dec?`${num(t)} L of juice for ${num(d)} cups`:`${num(t)} ${tr.w} for ${d} ${d===1?'friend':'friends'}`;
+  const shown=Math.min(d,MAXF);
+  $('friends').innerHTML=Array.from({length:shown},(_,i)=>`<div class="fr" id="f${i}"><span class="face">${dec?'🥤':cs[i%cs.length]}</span><div class="plate" id="p${i}"></div></div>`).join('')+(d>MAXF?`<div class="more">+ ${d-MAXF} more ${dec?'cups':'friends'}</div>`:'');
+  drawTray(t,tr.e,dec);
+  $('tickets').style.gridTemplateColumns=innerWidth>520?`repeat(${p.opts.length},1fr)`:'';
+  $('tickets').innerHTML=p.opts.map((o,i)=>`<button class="tk" data-i="${i}"><b>${o}</b><span>${dec?'L':''} each</span></button>`).join('');
+  locked=false;
+}
+function drawTray(n,e,dec){
+  $('tray').innerHTML=(!dec&&n<=MAXDRAW&&n>=0)?Array.from({length:n},()=>`<span>${e}</span>`).join('')+(n===0?'<span class="n">empty</span>':''):`<span>${dec?'🧃':e}</span><span class="n">${num(Math.max(0,n))}${dec?' L':''}</span>`;
+}
+function parse(s){const m=String(s).replace(/[\s ]/g,'').match(/^([\d.]+)(?:R(\d+))?$/);return m?{q:+m[1],r:m[2]?+m[2]:0}:{q:0,r:0}}
+
+function serve(i){
+  if(locked||G.view!=='play')return;locked=true;
+  const p=G.p,choice=p.opts[i],c=parse(choice).q,d=p.d,t=p.t,dec=!isWhole(t),tr=eq('Treats');
+  const r=G.check(choice);
+  const shown=Math.min(d,MAXF),need=+(c*d).toFixed(6),left=+(t-need).toFixed(6);
+  const small=!dec&&t<=MAXDRAW&&isWhole(c);
+  const finish=()=>{
+    if(r.ok){
+      const rem=parse(p.ans).r;
+      for(let k=0;k<shown;k++)$('f'+k).classList.add('happy');
+      msg(rem?`Fair share! Mochi the cat gets the ${rem} left over.`:r.bonus?'5 in a row! Big tips!':MK.pick(['Everyone got the same. Yum!','Fair and square!','Happy customers!','Perfect sharing!']));
+      if(rem)drawTray(0,tr.e,dec);
+      setTimeout(()=>G.next(),1500);
+    }else{
+      const btn=$('tickets').children[i];btn.disabled=true;
+      if(left<0){for(let k=0;k<shown;k++)if(k>=Math.floor(t/Math.max(c,1e-9)))$('f'+k).classList.add('sad');
+        msg(`${num(c)} each needs ${num(need)}${dec?' L':''}, but we only have ${num(t)}!`)}
+      else msg(`${num(left)}${dec?' L':''} still on the tray. Can everyone get more?`);
+      if(r.tries>=2){const k=p.opts.indexOf(p.ans);$('tickets').children[k].classList.add('glow')}
+      setTimeout(()=>{setup2(p);locked=false},1700);
+    }
+  };
+  if(small&&c*shown<=80){
+    // deal one at a time round the table
+    let given=0,k=0;const per=Array(shown).fill(0),stock=t;
+    const step=()=>{
+      if(given>=Math.min(need,stock)||per.every(x=>x>=c)){drawTray(Math.max(0,stock-given),tr.e,false);return finish()}
+      if(per[k]<c){const from=$('tray').getBoundingClientRect(),to=$('p'+k).getBoundingClientRect(),f=document.createElement('span');f.className='fly';f.textContent=tr.e;f.style.left=from.left+from.width/2+'px';f.style.top=from.top+'px';document.body.appendChild(f);
+        requestAnimationFrame(()=>{f.style.left=to.left+to.width/2-11+'px';f.style.top=to.top+6+'px'});
+        const kk=k;setTimeout(()=>{f.remove();$('p'+kk).insertAdjacentHTML('beforeend',`<span>${tr.e}</span>`)},330);
+        per[k]++;given++;drawTray(stock-given,tr.e,false)}
+      k=(k+1)%shown;setTimeout(step,c*d>24?70:140);
+    };
+    step();
+  }else{
+    for(let k=0;k<shown;k++)$('p'+k).innerHTML=`<span class="n">${choice.replace(/ R\d+/,'')}${dec?' L':''}</span>`;
+    drawTray(left,tr.e,dec);setTimeout(finish,700);
+  }
+}
+function setup2(p){const keep=[...$('tickets').children].map(b=>[b.disabled,b.classList.contains('glow')]);setup(p);[...$('tickets').children].forEach((b,i)=>{b.disabled=keep[i][0];if(keep[i][1])b.classList.add('glow')})}
+$('tickets').addEventListener('click',e=>{const b=e.target.closest('.tk');if(b&&!b.disabled)serve(+b.dataset.i)});
+addEventListener('keydown',e=>{if(G.view!=='play'||!$('mk-done').hidden)return;if(/^[1-4]$/.test(e.key)){const b=$('tickets').children[+e.key-1];if(b&&!b.disabled)serve(+e.key-1)}});
+
+const G=MK.game({op:'div',key:'crittercafe.v1',items:ITEMS,n:10,nOpts:g=>g<=1?3:4,doneTitle:'Café closed. Great shift!',
+  onQuestion(p){setup(p)},
+  onShop(){deco();if(G.p)setup2(G.p)}
+});
+})();
+</script>
+</body>
+</html>
