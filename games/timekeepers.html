@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timekeepers</title>
+<meta name="claude:search" content="Timekeepers is a two-in-one kids' history game. School Path follows the Ontario social studies curriculum chapter by chapter for Grades 1 to 6, and Explorer Mode visits world histories like feudal Japan, the Mali Empire, Polynesian wayfinders and Vikings. Kids answer quizzes, sort, order timelines and look through a Perspective Lens, earn coins and stars, and fill a night-museum of artifacts, guided by a fox archivist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a museum after closing time where kids are the curators
+   IDEA: a night museum with two great doors — School Path and Explorer wing
+   PICTURE: Pip the fox archivist with a lantern between two arched doorways
+   COLOUR and TYPE: deep museum indigo, lantern gold, teal for School, coral for Explorer; Fredoka + Nunito
+   LAYOUT: top bar with player and coins; one screen at a time: home, map, play, results, museum */
+:root{color-scheme:dark;--bg:#1b2140;--bg2:#252c52;--card:#2e3763;--ink:#f6f1e7;--mute:#b9bedb;--gold:#ffc94a;--teal:#2bb3a3;--coral:#ff7a59;--ok:#5fd38d;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#3a4486 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px) 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px max(4vw,14px);max-width:1100px;margin:0 auto}
+.brand{font-family:Fredoka;font-weight:700;font-size:24px;color:var(--gold);background:none;padding:0 4px;margin-right:auto}
+.chip{background:var(--card);padding:8px 14px;font-weight:800;display:inline-flex;align-items:center;gap:8px}
+.coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b8,var(--gold) 55%,#c9902a);display:inline-block}
+.panel{position:absolute;right:max(4vw,14px);top:64px;background:var(--bg2);border:2px solid #3d4680;border-radius:18px;padding:16px;width:min(320px,92vw);z-index:5;box-shadow:0 20px 50px #0008}
+.panel input{width:100%;font:16px Nunito;padding:10px 12px;border-radius:12px;border:2px solid #4a5390;background:var(--bg);color:var(--ink);margin-top:6px}
+.plist{display:grid;gap:8px;margin:10px 0}
+.plist button{background:var(--card);text-align:left;padding:10px 14px}
+.plist button.on{background:var(--gold);color:#2a2000;font-weight:800}
+</style>
+<header class="top" id="top"></header>
+<main class="wrap" id="app"></main>
+
+<style>
+.hero{display:grid;grid-template-columns:1fr minmax(160px,230px) 1fr;gap:clamp(12px,3vw,36px);align-items:end;margin-top:12px}
+.door{position:relative;border-radius:999px 999px 22px 22px;padding:56px 22px 26px;min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;box-shadow:inset 0 0 0 6px #ffffff22,0 18px 40px #0006;transition:transform .2s}
+.door:hover{transform:translateY(-6px)}
+.door.s{background:linear-gradient(180deg,#46d1c0,#1c8a7e 70%,#146a61)}
+.door.e{background:linear-gradient(180deg,#ffa184,#e85d3c 70%,#b9412a)}
+.door h2{font-size:clamp(28px,4vw,40px);color:#fff}
+.door p{margin:8px 0 14px;color:#fffbe9}
+.door .go{align-self:flex-start;background:#0003;padding:10px 18px;font-weight:800}
+.door .knob{position:absolute;right:22px;top:52%;width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.pip{width:100%;max-width:230px;margin:0 auto;display:block;filter:drop-shadow(0 18px 24px #0007)}
+.say{background:var(--card);border-radius:18px;padding:14px 18px;margin:22px auto 0;max-width:640px;text-align:center}
+.say b{color:var(--gold)}
+.mbtn{display:block;margin:20px auto 0;background:var(--gold);color:#2a2000;font-weight:800;padding:12px 26px;font-size:18px}
+@media(max-width:700px){.hero{grid-template-columns:1fr 1fr}.pipbox{grid-column:1/-1;order:-1}.pip{max-width:150px}.door{min-height:250px;padding-top:40px}}
+@media(max-width:420px){.hero{grid-template-columns:1fr}}
+</style>
+
+<style>
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 18px}
+.head h1{font-size:clamp(30px,5vw,46px);margin-right:auto}
+.back{background:var(--card);padding:8px 16px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.lv{background:var(--card);border-radius:20px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:6px;border-top:8px solid var(--c);transition:transform .15s}
+.lv:hover{transform:translateY(-3px)}
+.lv .big{font-family:Fredoka;font-size:15px;color:var(--c);font-weight:700}
+.lv h3{font-size:24px}
+.lv small{color:var(--mute);font-size:14px}
+.stars{color:var(--gold);letter-spacing:2px;font-size:20px}
+.stars i{color:#4a5390;font-style:normal}
+.lv .art{font-size:34px;line-height:1;margin-top:4px}
+</style>
+
+<style>
+.play{background:var(--bg2);border-radius:26px;padding:clamp(18px,4vw,36px);box-shadow:0 20px 50px #0005;border-top:10px solid var(--c)}
+.bar{height:12px;background:#0004;border-radius:9px;overflow:hidden;margin:6px 0 20px}
+.bar span{display:block;height:100%;background:var(--c);transition:width .3s}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--mute);font-weight:800;font-size:15px}
+.lens{display:inline-block;background:#ffc94a22;color:var(--gold);border:2px dashed var(--gold);border-radius:12px;padding:4px 12px;font-weight:800;font-size:14px;margin-bottom:10px}
+.q{font-family:Fredoka;font-size:clamp(22px,3.4vw,32px);font-weight:500;margin:0 0 18px}
+.speak{background:#ffffff14;padding:6px 14px;font-weight:800;font-size:15px;margin-bottom:12px}
+.opts{display:grid;gap:12px}
+.opt{background:var(--card);padding:14px 18px;text-align:left;font-size:19px;font-weight:700;border:3px solid transparent}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt.right{background:#1e5a3c;border-color:var(--ok)}
+.opt.wrong{background:#5a2330;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.srow .it{font-size:19px;font-weight:700}
+.bins{display:flex;gap:8px;flex-wrap:wrap}
+.bins button{background:#0003;padding:6px 14px;font-weight:800;font-size:15px;border:2px solid #ffffff22}
+.bins button.on{background:var(--c);color:#111;border-color:var(--c)}
+.srow.right{box-shadow:inset 0 0 0 3px var(--ok)}.srow.wrong{box-shadow:inset 0 0 0 3px var(--bad)}
+.ord{display:grid;gap:10px}
+.ord button{background:var(--card);text-align:left;padding:12px 16px;font-size:18px;font-weight:700;display:flex;gap:12px;align-items:center}
+.ord .n{width:32px;height:32px;border-radius:50%;background:#0004;display:grid;place-items:center;flex:none;font-family:Fredoka}
+.ord button.on .n{background:var(--c);color:#111}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.primary{background:var(--gold);color:#2a2000;font-weight:800;padding:10px 24px;font-size:18px}
+.primary:disabled{opacity:.4;cursor:default}
+.ghost{background:var(--card);padding:10px 18px;font-weight:800}
+.fb{margin-top:18px;border-radius:16px;padding:14px 18px;background:#0003;border-left:6px solid var(--ok)}
+.fb.no{border-color:var(--bad)}
+.fb b{font-family:Fredoka;font-size:21px}
+.fb p{margin:4px 0 0}
+.intro p{font-size:19px;max-width:62ch}
+.intro .pipmini{float:right;width:120px;margin:0 0 10px 14px}
+</style>
+
+<style>
+.result{text-align:center}
+.result .stars{font-size:54px}
+.result .art{font-size:90px;margin:10px 0}
+.result h2{font-size:clamp(30px,5vw,44px)}
+.result .acts{justify-content:center}
+.wing{margin:26px 0 10px;font-size:26px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.ped{background:linear-gradient(180deg,var(--card),#232a50);border-radius:18px;padding:16px 12px 12px;text-align:center;border-bottom:10px solid #151a33}
+.ped .a{font-size:52px;line-height:1.1;height:64px}
+.ped.lock .a{filter:grayscale(1) brightness(.3)}
+.ped b{display:block;font-family:Fredoka;font-weight:500;margin-top:6px}
+.ped small{color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:14px;text-align:center;margin-top:28px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <radialGradient id="glow"><stop offset="0" stop-color="#fff6c4"/><stop offset=".5" stop-color="#ffc94a"/><stop offset="1" stop-color="#ffc94a" stop-opacity="0"/></radialGradient>
+  <symbol id="pip" viewBox="0 0 200 240">
+   <circle cx="150" cy="168" r="46" fill="url(#glow)" opacity=".7"/>
+   <ellipse cx="100" cy="232" rx="60" ry="7" fill="#0005"/>
+   <path d="M150 190c22 4 34 18 30 34-12-6-26-8-34-18z" fill="#f08a3c"/><path d="M176 220c4-2 6-6 4-10-6 2-8 6-4 10z" fill="#fff"/>
+   <rect x="58" y="140" width="84" height="88" rx="34" fill="#2bb3a3"/>
+   <path d="M58 170h84v10H58z" fill="#1c8a7e"/>
+   <path d="M78 140l22 26 22-26z" fill="#ffe9d6"/>
+   <path d="M66 138c10 14 58 14 68 0l-4 14c-14 10-46 10-60 0z" fill="#ff7a59"/>
+   <path d="M120 150l10 40-12 2z" fill="#ff7a59"/>
+   <path d="M44 58 62 6l30 40z" fill="#f08a3c"/><path d="M156 58 138 6l-30 40z" fill="#f08a3c"/>
+   <path d="M56 48 63 20l16 22z" fill="#3a2418"/><path d="M144 48 137 20l-16 22z" fill="#3a2418"/>
+   <ellipse cx="100" cy="92" rx="62" ry="54" fill="#f08a3c"/>
+   <path d="M44 100c18 18 36 44 56 44s38-26 56-44c-8 30-30 50-56 50s-48-20-56-50z" fill="#fff3e6"/>
+   <ellipse cx="78" cy="96" rx="11" ry="14" fill="#241a33"/><ellipse cx="122" cy="96" rx="11" ry="14" fill="#241a33"/>
+   <circle cx="82" cy="91" r="4.5" fill="#fff"/><circle cx="126" cy="91" r="4.5" fill="#fff"/>
+   <circle cx="78" cy="96" r="19" fill="none" stroke="#ffc94a" stroke-width="4"/><circle cx="122" cy="96" r="19" fill="none" stroke="#ffc94a" stroke-width="4"/>
+   <path d="M97 96h6" stroke="#ffc94a" stroke-width="4"/>
+   <ellipse cx="100" cy="120" rx="7" ry="5" fill="#241a33"/>
+   <path d="M92 128q8 7 16 0" stroke="#241a33" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <ellipse cx="62" cy="118" rx="8" ry="5" fill="#ff9b85" opacity=".7"/><ellipse cx="138" cy="118" rx="8" ry="5" fill="#ff9b85" opacity=".7"/>
+   <path d="M150 140v12" stroke="#8a6a2a" stroke-width="3"/>
+   <rect x="138" y="152" width="24" height="32" rx="6" fill="#4a3b20"/><rect x="142" y="157" width="16" height="22" rx="4" fill="#ffe27a"/>
+   <circle cx="146" cy="196" r="11" fill="#f08a3c"/><circle cx="56" cy="196" r="11" fill="#f08a3c"/>
+  </symbol>
+ </defs>
+</svg>
+
+<script>
+{
+const SCHOOL=[
+{id:'g1',grade:1,title:'Then & Now',topic:'Our Changing Roles and Responsibilities',c:'#7fd6ff',art:['🕯️','Pioneer candle'],read:1,
+ intro:"Hi! I'm Pip. Long ago, life looked very different. Let's find out what has changed, and what your jobs are as you grow!",
+ qs:[
+ {t:'sort',q:'Was it used long ago, or do we use it today?',bins:['Long ago','Today'],items:[['🕯️ Candle',0],['💡 Light bulb',1],['🐎 Horse and wagon',0],['🚗 Car',1],['🪣 Bucket from a well',0],['🚰 Water tap',1]],f:'Long ago, people used candles for light, horses to travel, and carried water from wells.'},
+ {t:'order',q:'Put these in order, from first to last.',items:['Baby','Toddler','Kid at school','Grown-up'],f:'As we grow, we can do more, so our jobs change too!'},
+ {t:'mc',q:'Which job could a Grade 1 kid do at home?',a:['Set the table','Drive the car','Pay the bills'],f:'Kids help by doing jobs that fit their age, like setting the table or feeding a pet.'},
+ {t:'mc',q:'What is a responsibility?',a:['A job you are trusted to do','A toy you play with','A kind of snack'],f:'A responsibility is something people count on you to do.'},
+ {t:'mc',q:'Which community helper puts out fires?',a:['A firefighter','A baker','A librarian'],f:'Firefighters keep our community safe from fires.'},
+ {t:'mc',q:'Why do we have rules at school?',a:['To keep everyone safe and treated fairly','To make school boring','So nobody can play'],f:'Rules help everyone feel safe and be treated fairly.'},
+ {t:'mc',q:'Long before Windsor was a city, who lived on this land?',a:['First Nations peoples, like the Anishinaabe','Nobody at all','Astronauts'],f:'The Anishinaabe peoples of the Three Fires Confederacy, and the Wendat, lived here long before towns were built.'}
+ ]},
+{id:'g2',grade:2,title:'Traditions',topic:'Changing Family and Community Traditions',c:'#c49bff',art:['🏮','Festival lantern'],read:1,
+ intro:"Families and communities have special things they do again and again. These are traditions! Let's explore some.",
+ qs:[
+ {t:'mc',q:'What is a tradition?',a:['Something a family or community does again and again, often passed down','A brand new toy','A kind of weather'],f:'Traditions are passed from older family members to younger ones.'},
+ {t:'mc',q:'Who is a great person to ask about your family traditions?',a:['A grandparent','A stranger at the store','A goldfish'],f:'Grandparents and older relatives remember traditions from long ago.'},
+ {t:'mc',q:'What day is Canada Day?',a:['July 1','December 25','October 31'],f:'Canada Day on July 1 celebrates Canada becoming a country in 1867.'},
+ {t:'mc',q:'Diwali is often called the festival of…',a:['Lights','Snow','Pumpkins'],f:'At Diwali, families light small lamps called diyas.'},
+ {t:'mc',q:'At Lunar New Year, which colour is used for good luck?',a:['Red','Grey','Brown'],f:'Red envelopes and red decorations stand for good luck.'},
+ {t:'mc',q:'What is a powwow?',a:['A First Nations gathering with drumming, dancing and singing','A kind of sandwich','A race car'],f:'Powwows bring communities together to celebrate culture.'},
+ {t:'order',q:'Put this family timeline in order.',items:['Grandma is born','Mom or Dad is born','You are born','You start Grade 2'],f:'A timeline shows things in the order they happened.'}
+ ]},
+{id:'g3',grade:3,title:'Upper Canada',topic:'Communities in Canada, 1780–1850',c:'#6fe0a0',art:['🪓','Settler’s axe'],
+ intro:"It's the late 1700s. Thousands of newcomers are arriving in the land that will become Ontario, where First Nations already live. What will these communities be like?",
+ qs:[
+ {t:'mc',q:'Who were the Loyalists?',a:['People who stayed loyal to Britain and moved north after the American Revolution','Explorers looking for gold','Sailors from Spain'],f:'After 1783, many Loyalists settled in what became Ontario.'},
+ {t:'mc',q:'In 1791, the area that became Ontario was named…',a:['Upper Canada','New France','Lower Canada'],f:'Upper Canada was "upper" because it was up the St. Lawrence River.'},
+ {t:'mc',q:'After the American Revolution, Joseph Brant led many Haudenosaunee people to settle along the…',a:['Grand River','Fraser River','Red River'],f:'Six Nations of the Grand River is still there today.'},
+ {t:'mc',q:'Why did many early towns grow beside rivers?',a:['Rivers gave water, travel routes and power for mills','Rivers kept the snow away','People liked the sound'],f:'Water wheels turned mills that ground grain into flour.'},
+ {t:'lens',who:'a Haudenosaunee family',q:'Settlers are cutting down the forest near your home. What might you worry about?',a:['Losing the land and animals your family relies on','Having too many trees','Nothing would change'],f:'Settlement changed the land that First Nations used for hunting, fishing and farming.'},
+ {t:'mc',q:'In 1793, Upper Canada passed a law that…',a:['Stopped new enslaved people from being brought in','Made everyone a farmer','Built the first school bus'],f:'The Act to Limit Slavery was the first law in the British Empire to limit slavery.'},
+ {t:'order',q:'Put these events in order, oldest first.',items:['American Revolution ends (1783)','Upper Canada is created (1791)','War of 1812 begins','Rebellion in Upper Canada (1837)'],f:'Ordering events helps us see cause and consequence.'}
+ ]},
+{id:'g4',grade:4,title:'Early Societies',topic:'Early Societies to 1500 CE',c:'#ffd36e',art:['🏺','Clay jar'],
+ intro:"Thousands of years ago, people built the first cities and big societies. How did they live, farm and stay in charge?",
+ qs:[
+ {t:'mc',q:'Mesopotamia grew between which two rivers?',a:['The Tigris and Euphrates','The Nile and Amazon','The Thames and Seine'],f:"Mesopotamia means 'land between rivers'."},
+ {t:'mc',q:'Why did early societies often start near rivers?',a:['Water for farming, drinking and travel','Rivers were warmer','To hide from the sun'],f:'Good soil and water helped people grow enough food to build cities.'},
+ {t:'mc',q:'Ancient Egyptians built the great pyramids as…',a:['Tombs for pharaohs','Grain stores','Playgrounds'],f:'The pyramids at Giza are about 4,500 years old.'},
+ {t:'mc',q:'Writing pressed into clay tablets in Mesopotamia is called…',a:['Cuneiform','Emoji','Morse code'],f:'Cuneiform is one of the oldest kinds of writing.'},
+ {t:'mc',q:'The Haudenosaunee lived in long wooden homes called…',a:['Longhouses','Igloos','Castles'],f:'Several related families shared one longhouse.'},
+ {t:'mc',q:"The Haudenosaunee 'Three Sisters' crops are…",a:['Corn, beans and squash','Apples, pears and plums','Wheat, rice and oats'],f:'Planted together, the three crops help each other grow.'},
+ {t:'mc',q:'The Great Wall was built in…',a:['China','Egypt','Peru'],f:'It was built over many centuries to protect the north.'},
+ {t:'order',q:'Put these in order, oldest first.',items:['Pyramids of Giza built (about 2500 BCE)','Rome becomes an empire (27 BCE)','Vikings reach Newfoundland (about 1000 CE)'],f:'BCE dates count down toward year 1; CE dates count up.'}
+ ]},
+{id:'g5',grade:5,title:'Trade Routes',topic:'Indigenous Peoples and Europeans before 1713',c:'#ff9f6e',art:['🦫','Beaver pelt'],
+ intro:"It's the 1600s. French traders and First Nations meet along the rivers. Each side wants something, and each side sees things differently. Use your Perspective Lens!",
+ qs:[
+ {t:'mc',q:'The fur trade mostly traded which animal’s fur for European goods?',a:['Beaver','Polar bear','Rabbit'],f:'Beaver fur was made into felt hats that were popular in Europe.'},
+ {t:'mc',q:'Samuel de Champlain founded Quebec in…',a:['1608','1492','1867'],f:'Quebec became the centre of New France.'},
+ {t:'mc',q:'Why were the Wendat important partners to the French?',a:['They were skilled traders with big trade networks','They owned ships','They lived in France'],f:'The Wendat traded corn and goods with many nations.'},
+ {t:'lens',who:'a Wendat trader',q:'You are offered metal kettles and axes. Why might they be valuable to you?',a:['They last longer than clay pots and stone tools','They are shiny decorations only','You need them to drive a car'],f:'Trade goods changed daily life, and both sides gained something.'},
+ {t:'mc',q:'What happened when Europeans brought diseases like smallpox?',a:['Many Indigenous people died, because they had never been exposed to them','Nothing changed','Everyone got stronger'],f:'Disease was one of the most harmful results of contact.'},
+ {t:'mc',q:'Wampum belts were used to…',a:['Record agreements and important events','Hold up pants','Pay for groceries'],f:'Patterns of shell beads stood for promises between nations.'},
+ {t:'lens',who:'a French missionary',q:'Why did missionaries like the Jesuits travel to Wendat villages?',a:['To convert people to Christianity','To learn to drive','To sell beaver hats'],f:'Their goals often clashed with Wendat beliefs and ways of life.'},
+ {t:'mc',q:'The Great Peace of Montreal (1701) was…',a:['A peace treaty between France and about 40 First Nations','A hockey game','A new city'],f:'It ended years of war and was made in the Indigenous way, with speeches and wampum.'},
+ {t:'order',q:'Put these events in order, oldest first.',items:['Champlain founds Quebec (1608)','Two Row Wampum with the Dutch (1613)',"Hudson's Bay Company starts (1670)",'Great Peace of Montreal (1701)'],f:'The Two Row Wampum shows two vessels side by side: travelling together, not steering each other.'}
+ ]},
+{id:'g6',grade:6,title:'Community Detectives',topic:'Communities in Canada, Past and Present',c:'#ff7aa8',art:['🔍','Detective’s lens'],
+ intro:"Many communities built Canada, and each has a story. Some stories are proud, some are hard. A good detective listens to all of them.",
+ qs:[
+ {t:'mc',q:'In the 1880s, Chinese workers helped build…',a:['The Canadian Pacific Railway','The CN Tower','The pyramids'],f:'They did some of the most dangerous work in the mountains.'},
+ {t:'mc',q:'After the railway was done, Canada made Chinese newcomers pay a…',a:['Head tax','Parking fee','Toll for bridges'],f:'Canada apologized for the head tax in 2006.'},
+ {t:'mc',q:'In 1755, the British forced the Acadians from their homes. This is called…',a:['The Great Upheaval','The Gold Rush','The Great Peace'],f:'Some Acadians later returned; Acadian communities are still in the Maritimes.'},
+ {t:'mc',q:'The Underground Railroad was…',a:['A secret network helping enslaved people escape to freedom','A subway under Toronto','A toy train set'],f:'Many freedom seekers settled in Windsor, Amherstburg and Chatham.'},
+ {t:'mc',q:'Residential schools were…',a:['Schools that took Indigenous children from their families to erase their cultures','Fun summer camps','Schools on boats'],f:'Survivors’ stories are why Canada now marks September 30, the National Day for Truth and Reconciliation.'},
+ {t:'mc',q:'In 1939, the ship MS St. Louis carried Jewish refugees fleeing Nazi Germany. What did Canada do?',a:['Refused to let them in','Welcomed all of them','Sent them to Mexico'],f:'Many passengers later died in the Holocaust. Canada apologized in 2018.'},
+ {t:'mc',q:"Canada's Charter of Rights and Freedoms became law in…",a:['1982','1867','2001'],f:'The Charter protects the rights of everyone in Canada.'},
+ {t:'lens',who:'a historian',q:'Why is it important to learn many different communities’ stories?',a:['To understand everyone who helped build Canada','Because only one story matters','So we can skip history'],f:'Seeing many perspectives gives a truer picture of the past.'}
+ ]}
+];
+const EXPLORE=[
+{id:'jp',title:'Feudal Japan',topic:'Samurai, shoguns and castles',c:'#ff6b8a',art:['⛩️','Shrine gate'],
+ intro:"Welcome to Japan, hundreds of years ago! Castles rise above rice fields, and samurai serve powerful lords.",
+ qs:[
+ {t:'mc',q:'Samurai followed a code of honour called…',a:['Bushido','Karate','Origami'],f:'Bushido means "the way of the warrior".'},
+ {t:'mc',q:'The most powerful military ruler in feudal Japan was the…',a:['Shogun','Pharaoh','Viking'],f:'The emperor was honoured, but shoguns really ran the country.'},
+ {t:'mc',q:'In the Edo period, the city of Edo grew huge. Today it is called…',a:['Tokyo','Osaka','Beijing'],f:'Edo was renamed Tokyo, meaning "eastern capital", in 1868.'},
+ {t:'mc',q:'For about 200 years in the Edo period, Japan…',a:['Limited contact with most other countries','Moved to the moon','Had no rulers'],f:'Only a few traders, like the Dutch and Chinese, were allowed in.'},
+ {t:'mc',q:'Japanese castles like Himeji were built with…',a:['Stone bases and wooden towers','Ice blocks','Glass walls'],f:'Himeji Castle is nicknamed the White Heron.'}
+ ]},
+{id:'ml',title:'Mali Empire',topic:'Gold, salt and the libraries of Timbuktu',c:'#ffb347',art:['📜','Timbuktu manuscript'],
+ intro:"West Africa, the 1300s. Camel caravans cross the Sahara, and the city of Timbuktu is full of scholars.",
+ qs:[
+ {t:'mc',q:'Mansa Musa was the ruler of…',a:['The Mali Empire','Ancient Rome','The Inca'],f:'He is often called one of the richest people who ever lived.'},
+ {t:'mc',q:'Mali grew rich trading gold and…',a:['Salt','Plastic','Chocolate'],f:'In the desert, salt was so precious it was traded almost like gold.'},
+ {t:'mc',q:'Timbuktu was famous for…',a:['Scholars, books and libraries','Snowy mountains','Pirate ships'],f:'Many old Timbuktu manuscripts still survive today.'},
+ {t:'mc',q:'In 1324, Mansa Musa made a famous journey to…',a:['Mecca','Paris','Antarctica'],f:'He gave away so much gold that its price in Cairo dropped.'},
+ {t:'mc',q:'Storytellers who kept West African history alive by memory are called…',a:['Griots','Knights','Pharaohs'],f:'Griots tell history through songs and stories passed down for generations.'}
+ ]},
+{id:'po',title:'Polynesian Wayfinders',topic:'Crossing the Pacific by the stars',c:'#4fd1ff',art:['⭐','Star compass'],
+ intro:"No maps, no compass, just the ocean. Polynesian navigators crossed thousands of kilometres of Pacific. How?",
+ qs:[
+ {t:'mc',q:'Polynesian navigators crossed the Pacific in…',a:['Double-hulled voyaging canoes','Steamships','Hot air balloons'],f:'Two hulls joined together made the canoes steady in big waves.'},
+ {t:'mc',q:'To find their way without maps, wayfinders read…',a:['Stars, waves and birds','Road signs','Phones'],f:'They memorized where hundreds of stars rise and set.'},
+ {t:'mc',q:'Rapa Nui (Easter Island) is famous for giant stone statues called…',a:['Moai','Totems','Sphinxes'],f:'Nearly 1,000 moai were carved there.'},
+ {t:'mc',q:'The Māori are the Polynesian people of…',a:['Aotearoa New Zealand','Iceland','Brazil'],f:'Māori ancestors arrived by canoe hundreds of years ago.'},
+ {t:'mc',q:'Which of these places did Polynesian voyagers reach?',a:["Hawai'i, New Zealand and Rapa Nui",'Only one tiny island','Canada'],f:'These three points make the giant "Polynesian Triangle".'}
+ ]},
+{id:'vk',title:'The Vikings',topic:'Longships, runes and a landing in Canada',c:'#9fb4ff',art:['🪨','Rune stone'],
+ intro:"Over 1,000 years ago, sailors from the far north set out in longships. Some even reached Canada!",
+ qs:[
+ {t:'mc',q:'The Vikings came from…',a:['Scandinavia (Norway, Sweden, Denmark)','Egypt','Japan'],f:'Most Vikings were also farmers and traders, not just raiders.'},
+ {t:'mc',q:'Viking ships were called…',a:['Longships','Canoes','Submarines'],f:'Longships could sail on the ocean and also up shallow rivers.'},
+ {t:'mc',q:'Leif Erikson sailed to North America around…',a:['1000 CE','1492','1867'],f:'That was almost 500 years before Columbus.'},
+ {t:'mc',q:'The Viking site in Canada is at…',a:["L'Anse aux Meadows, Newfoundland",'Windsor, Ontario','Banff, Alberta'],f:'It is now a UNESCO World Heritage Site.'},
+ {t:'mc',q:'The Viking alphabet letters are called…',a:['Runes','Hieroglyphs','Emojis'],f:'Runes were carved into stone, wood and bone.'}
+ ]},
+{id:'ph',title:'Early Philippines',topic:'Barangays, baybayin and sea traders',c:'#ffd84d',art:['⛵','Balangay boat'],
+ intro:"Before Spanish ships arrived, the islands of the Philippines were full of trading towns and skilled sailors.",
+ qs:[
+ {t:'mc',q:'Early Filipino communities were called barangays, named after a…',a:['Boat (the balangay)','Mountain','Fruit'],f:'Families may have arrived together in one boat and settled as a community.'},
+ {t:'mc',q:'The leader of a barangay was called a…',a:['Datu','Shogun','Mayor'],f:'Datus led, judged and protected their communities.'},
+ {t:'mc',q:'The old Filipino writing system is called…',a:['Baybayin','Cuneiform','Runes'],f:'Baybayin is still used in art and on Philippine banknotes.'},
+ {t:'mc',q:'Early Philippine traders traded with…',a:['China and other Asian kingdoms','Only themselves','Canada'],f:'Porcelain, silk and gold moved between the islands and Asia.'},
+ {t:'mc',q:'In 1521, the chief Lapulapu defeated the explorer…',a:['Ferdinand Magellan','Leif Erikson','Champlain'],f:'The Battle of Mactan is remembered as a stand against foreign rule.'},
+ {t:'mc',q:'The Banaue Rice Terraces were carved into mountains by the…',a:['Ifugao people','Romans','Vikings'],f:'They are sometimes called the "stairway to the sky".'}
+ ]},
+{id:'wd',title:'Windsor & Amherstburg',topic:'History right in your own backyard',c:'#7cf0c0',art:['🏮','Freedom lantern'],
+ intro:"You don't have to go far to find history. Some of Canada's biggest stories happened right along the Detroit River!",
+ qs:[
+ {t:'mc',q:'Crossing the Detroit River to Windsor was a final step on the…',a:['Underground Railroad','Silk Road','Oregon Trail'],f:'Freedom seekers reached safety in Windsor, Sandwich and Amherstburg.'},
+ {t:'mc',q:'Fort Malden is in…',a:['Amherstburg','Toronto','Ottawa'],f:'You can still visit Fort Malden National Historic Site.'},
+ {t:'mc',q:'Fort Malden was an important base in the…',a:['War of 1812','Viking age','Gold Rush'],f:'British soldiers and First Nations allies gathered there.'},
+ {t:'mc',q:'Which Shawnee leader fought alongside the British in the War of 1812?',a:['Tecumseh','Mansa Musa','Lapulapu'],f:'The town of Tecumseh, next to Windsor, is named after him.'},
+ {t:'mc',q:'In 1749, French farmers started one of Ontario’s oldest European settlements, near…',a:['Windsor','Thunder Bay','Kingston'],f:'Some old French family names in Windsor go back to these farms.'},
+ {t:'mc',q:'In the 1920s, why did boats sneak across the Detroit River at night?',a:['Alcohol was banned in the U.S., so smugglers brought it over','To deliver pizza','To race each other'],f:'This time was called Prohibition, and Windsor was a busy smuggling spot.'}
+ ]},
+{id:'mc',title:'History of Machines',topic:'From the wheel to the excavator',c:'#c0c8d8',art:['⚙️','Brass gear'],
+ intro:"Every machine has a family tree. Let's dig up how people lifted, built and moved things through history!",
+ qs:[
+ {t:'mc',q:'The wheel was invented about…',a:['5,500 years ago','50 years ago','1 million years ago'],f:'Early wheels in Mesopotamia were used for pottery before carts.'},
+ {t:'mc',q:"Archimedes' screw was used to…",a:['Lift water','Cut hair','Play music'],f:'Some farms still use this 2,000-year-old idea today.'},
+ {t:'mc',q:'The Romans built buildings that still stand using…',a:['Concrete','Plastic','Glass'],f:'Rome’s Pantheon has a concrete dome nearly 1,900 years old.'},
+ {t:'mc',q:'The first steam engines were used to…',a:['Pump water out of mines','Fly planes','Run computers'],f:"Thomas Newcomen's engine worked in 1712."},
+ {t:'mc',q:'The first digging machines powered by steam were called…',a:['Steam shovels','Skateboards','Windmills'],f:'Steam shovels helped dig the Panama Canal. They are the great-grandparents of excavators!'},
+ {t:'mc',q:"Henry Ford's moving assembly line (1913) made cars…",a:['Faster and cheaper to build','Able to fly','Made of wood only'],f:'Ford also had a big car factory in Windsor.'}
+ ]}
+];
+const ALL={};SCHOOL.forEach(l=>ALL[l.id]={...l,mode:'s'});EXPLORE.forEach(l=>ALL[l.id]={...l,mode:'e'});
+
+const KEY='timekeepers.v1';
+const blank=n=>({name:n,coins:0,stars:{},arts:[]});
+let S={active:0,list:[blank('Explorer 1'),blank('Explorer 2')],voice:true};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.list)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const me=()=>S.list[S.active];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const say=t=>{if(!S.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,'?!:()-]/gu,''));u.rate=.92;speechSynthesis.speak(u)}catch(e){}};
+const starStr=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
+const pip=w=>`<svg class="${w}" viewBox="0 0 200 240" role="img" aria-label="Pip the fox archivist"><use href="#pip"/></svg>`;
+
+const app=document.getElementById('app'),top=document.getElementById('top');
+let V={view:'home'},panel=false;
+
+function drawTop(){
+ const p=me();
+ top.innerHTML=`<a href="../index.html" style="font-weight:800;color:var(--ink);background:var(--card);border-radius:999px;padding:9px 14px;text-decoration:none">← Arcade</a>
+ <button class="brand" data-go="home">Timekeepers</button>
+ <button class="chip" data-act="panel" aria-expanded="${panel}">${esc(p.name)} ▾</button>
+ <span class="chip" title="Coins"><span class="coin"></span>${p.coins}</span>
+ <button class="chip" data-go="museum">Museum ${p.arts.length}/${Object.keys(ALL).length}</button>
+ ${panel?`<div class="panel"><b>Who's playing?</b><div class="plist">${S.list.map((x,i)=>`<button data-pick="${i}" class="${i===S.active?'on':''}">${esc(x.name)} · ${x.arts.length} artifacts</button>`).join('')}</div>
+ <label>Rename this player<input id="rn" maxlength="20" value="${esc(p.name)}"></label>
+ <div class="acts"><button class="ghost" data-act="voice">Read aloud: ${S.voice?'On':'Off'}</button><button class="ghost" data-act="close">Done</button></div></div>`:''}`;
+}
+
+function home(){
+ const p=me(),sd=SCHOOL.filter(l=>p.stars[l.id]).length,ed=EXPLORE.filter(l=>p.stars[l.id]).length;
+ app.innerHTML=`<div class="hero">
+  <button class="door s" data-go="map" data-mode="s"><span class="knob"></span><h2>School Path</h2><p>Ontario social studies history, Grades 1 to 6.</p><span class="go">${sd}/${SCHOOL.length} chapters done</span></button>
+  <div class="pipbox">${pip('pip')}</div>
+  <button class="door e" data-go="map" data-mode="e"><span class="knob"></span><h2>Explorer Mode</h2><p>Travel to worlds school doesn't cover.</p><span class="go">${ed}/${EXPLORE.length} worlds visited</span></button>
+ </div>
+ <p class="say"><b>Pip:</b> Welcome back to the museum, ${esc(p.name)}! Every chapter you finish brings a new artifact home for our shelves.</p>
+ <button class="mbtn" data-go="museum">Visit your museum</button>`;
+}
+
+function map(mode){
+ const list=mode==='s'?SCHOOL:EXPLORE,p=me();
+ app.innerHTML=`<div class="head"><button class="back" data-go="home">← Doors</button><h1>${mode==='s'?'School Path':'Explorer Mode'}</h1></div>
+ <div class="grid">${list.map(l=>{const st=p.stars[l.id]||0,has=p.arts.includes(l.id);return `<button class="lv" style="--c:${l.c}" data-start="${l.id}">
+  <span class="big">${mode==='s'?'Grade '+l.grade:'World'}</span><h3>${esc(l.title)}</h3><small>${esc(l.topic)}</small>
+  <span class="stars">${starStr(st)}</span><span class="art" style="${has?'':'filter:grayscale(1) brightness(.35)'}">${l.art[0]}</span></button>`}).join('')}</div>
+ ${mode==='s'?'<p class="note">Chapters follow Strand A (Heritage and Identity) of Ontario\'s 2023 social studies curriculum.</p>':'<p class="note">Explorer worlds cover history outside the Ontario Grades 1–6 curriculum.</p>'}`;
+}
+
+function start(id){
+ const l=ALL[id];
+ V={view:'play',id,qi:-1,score:0,done:false,qs:l.qs.map(q=>({...q,opts:q.a?shuffle(q.a):null,disp:q.t==='order'?shuffle(q.items.map((x,i)=>i)):null,pick:[]}))};
+ render();if(l.read)say(l.intro);
+}
+
+function play(){
+ const l=ALL[V.id];
+ if(V.qi<0){app.innerHTML=`<div class="play intro" style="--c:${l.c}">${pip('pipmini')}<div class="meta"><span>${l.mode==='s'?'Grade '+l.grade:'Explorer world'}</span></div>
+  <h1 style="font-size:clamp(30px,5vw,44px);margin:6px 0 4px">${esc(l.title)}</h1><p style="color:var(--mute);margin:0 0 10px">${esc(l.topic)}</p>
+  <p><b style="color:var(--gold)">Pip:</b> ${esc(l.intro)}</p><div class="acts" style="clear:both"><button class="primary" data-act="next">Let's go!</button><button class="ghost" data-act="read">Read to me</button><button class="ghost" data-go="map" data-mode="${l.mode}">Back</button></div></div>`;return}
+ const q=V.qs[V.qi],n=V.qs.length,ans=V.done;
+ let body='';
+ if(q.t==='mc'||q.t==='lens'){
+  body=`<div class="opts">${q.opts.map((o,i)=>{let c='';if(ans){if(o===q.a[0])c='right';else if(i===q.chosen)c='wrong'}return `<button class="opt ${c}" data-opt="${i}" ${ans?'disabled':''}>${esc(o)}</button>`}).join('')}</div>`;
+ }else if(q.t==='sort'){
+  body=q.items.map((it,i)=>{const v=q.pick[i];let c='';if(ans)c=v===it[1]?'right':'wrong';return `<div class="srow ${c}"><span class="it">${esc(it[0])}</span><span class="bins">${q.bins.map((b,j)=>`<button class="${v===j?'on':''}" data-bin="${i}:${j}" ${ans?'disabled':''}>${esc(b)}</button>`).join('')}</span></div>`}).join('')+
+   (ans?'':`<div class="acts"><button class="primary" data-act="check" ${q.pick.filter(x=>x!=null).length===q.items.length?'':'disabled'}>Check</button></div>`);
+ }else if(q.t==='order'){
+  body=`<div class="ord">${(ans?q.items.map((x,i)=>i):q.disp).map(i=>{const k=q.pick.indexOf(i);const num=ans?i+1:(k>=0?k+1:'');return `<button class="${ans||k>=0?'on':''}" data-ord="${i}" ${ans?'disabled':''}><span class="n">${num}</span>${esc(q.items[i])}</button>`}).join('')}</div>`+
+   (ans?'':`<div class="acts"><button class="primary" data-act="check" ${q.pick.length===q.items.length?'':'disabled'}>Check</button><button class="ghost" data-act="reset">Start over</button></div>`);
+ }
+ const fb=ans?`<div class="fb ${q.ok?'':'no'}"><b>${q.ok?'Nice work! +10 coins':'Not quite.'}</b>${q.t==='order'&&!q.ok?'<p>The right order is shown above.</p>':''}${q.t==='sort'&&!q.ok?'<p>Red ones went in the other group.</p>':''}<p>${esc(q.f)}</p></div><div class="acts"><button class="primary" data-act="next">${V.qi+1<n?'Next':'See results'}</button></div>`:'';
+ app.innerHTML=`<div class="play" style="--c:${l.c}"><div class="meta"><span>${esc(l.title)}</span><span>Question ${V.qi+1} of ${n}</span></div>
+ <div class="bar"><span style="width:${(V.qi+(ans?1:0))/n*100}%"></span></div>
+ ${q.t==='lens'?`<span class="lens">Perspective Lens: you are ${esc(q.who)}</span>`:''}
+ <h2 class="q">${esc(q.q)}</h2><button class="speak" data-act="readq">Read it to me</button>${body}${fb}</div>`;
+}
+
+function finish(){
+ const l=ALL[V.id],p=me(),n=V.qs.length,pct=V.score/n,st=pct>=.9?3:pct>=.7?2:pct>=.5?1:0;
+ const first=st>0&&!p.arts.includes(l.id);
+ p.stars[l.id]=Math.max(p.stars[l.id]||0,st);if(first)p.arts.push(l.id);save();
+ V={view:'result',id:l.id,st,score:V.score,n,first};render();
+ say(st?`Great job! You got ${V.score} out of ${n}.`:`You got ${V.score} out of ${n}. Try again to earn an artifact!`);
+}
+function result(){
+ const l=ALL[V.id];
+ app.innerHTML=`<div class="play result" style="--c:${l.c}"><h2>${V.st?'Chapter complete!':'So close!'}</h2>
+ <div class="stars">${starStr(V.st)}</div><p>${V.score} of ${V.n} correct · +${V.score*10} coins</p>
+ ${V.first?`<div class="art">${l.art[0]}</div><p><b style="color:var(--gold)">New artifact:</b> ${esc(l.art[1])} is now in your museum!</p>`:V.st?`<div class="art">${l.art[0]}</div><p>Your ${esc(l.art[1])} is already on display. Go for 3 stars!</p>`:`<p>Get at least half right to bring home the ${esc(l.art[1])}.</p>`}
+ <div class="acts"><button class="primary" data-start="${l.id}">Play again</button><button class="ghost" data-go="map" data-mode="${l.mode}">More chapters</button><button class="ghost" data-go="museum">Museum</button></div></div>`;
+}
+
+function museum(){
+ const p=me(),wing=(t,list)=>`<h2 class="wing">${t}</h2><div class="shelf">${list.map(l=>{const has=p.arts.includes(l.id);return `<div class="ped ${has?'':'lock'}"><div class="a">${l.art[0]}</div><b>${has?esc(l.art[1]):'Still missing'}</b><small>${esc(l.title)}${has?' · '+starStr(p.stars[l.id]||0):''}</small></div>`}).join('')}</div>`;
+ app.innerHTML=`<div class="head"><button class="back" data-go="home">← Doors</button><h1>${esc(p.name)}'s Museum</h1></div>
+ <p class="say" style="margin:0 0 6px;text-align:left;max-width:none"><b>Pip:</b> ${p.arts.length?`You've collected ${p.arts.length} of ${Object.keys(ALL).length} artifacts. Keep going!`:'Our shelves are empty! Finish a chapter to bring home your first artifact.'}</p>
+ ${wing('School Path wing',SCHOOL)}${wing('Explorer wing',EXPLORE)}`;
+}
+
+function render(){drawTop();({home,museum,play,result,map:()=>map(V.mode)})[V.view]();}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.pick!=null){S.active=+d.pick;save();panel=false;if(V.view==='play'||V.view==='result')V={view:'home'};render();return}
+ if(d.go){panel=false;V={view:d.go,mode:d.mode||V.mode};try{speechSynthesis.cancel()}catch(x){}render();scrollTo(0,0);return}
+ if(d.start){panel=false;start(d.start);scrollTo(0,0);return}
+ const q=V.view==='play'&&V.qi>=0?V.qs[V.qi]:null;
+ if(d.opt!=null&&q&&!V.done){q.chosen=+d.opt;q.ok=q.opts[q.chosen]===q.a[0];grade(q);return}
+ if(d.bin&&q){const[i,j]=d.bin.split(':').map(Number);q.pick[i]=j;render();return}
+ if(d.ord!=null&&q){const i=+d.ord;if(!q.pick.includes(i))q.pick.push(i);render();return}
+ switch(d.act){
+  case 'panel':panel=!panel;drawTop();break;
+  case 'close':panel=false;drawTop();break;
+  case 'voice':S.voice=!S.voice;save();drawTop();break;
+  case 'read':say(ALL[V.id].intro);break;
+  case 'readq':if(q)say(q.q+'. '+(q.opts?q.opts.join('. '):(q.t==='sort'?q.items.map(x=>x[0]).join('. '):q.items.join('. '))));break;
+  case 'reset':if(q){q.pick=[];render()}break;
+  case 'check':if(q){q.ok=q.t==='sort'?q.items.every((it,i)=>q.pick[i]===it[1]):q.pick.every((v,i)=>v===i);grade(q)}break;
+  case 'next':if(V.qi+1>=V.qs.length)finish();else{V.qi++;V.done=false;render();const nq=V.qs[V.qi];if(ALL[V.id].read)say(nq.q)}break;
+ }
+});
+function grade(q){V.done=true;if(q.ok){V.score++;me().coins+=10;save()}render();say((q.ok?'Nice work! ':'Not quite. ')+q.f)}
+document.addEventListener('input',e=>{if(e.target.id==='rn'){me().name=e.target.value.trim()||'Explorer';save();const c=top.querySelector('[data-act=panel]');if(c)c.textContent=me().name+' ▾'}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel){panel=false;drawTop()}});
+render();
+}
+</script>
+</body>
+</html>
