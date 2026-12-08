@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Frontier Fort</title>
+<!DOCTYPE html><html lang="en"><head>
+<script src="../profiles.js" data-game="frontier-fort"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Frontier Fort</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap">
 <style>
 /*
@@ -228,7 +229,7 @@ const LANTERNS=[[12,13],[17,13],[23,13],[28,13],[20,8],[20,17],[20,22],[11,19],[
 
 /* skill tracking + adaptive level (0 = Grade 4 review, 2 = stretch) */
 const lvOf=sk=>S.lv[sk]||0;
-function record(sk,ok,txt){const st=S.stats[sk]||(S.stats[sk]={r:0,w:0,miss:[]});if(ok){st.r++;S.streak[sk]=Math.max(0,S.streak[sk]||0)+1;if(S.streak[sk]>=3){S.lv[sk]=Math.min(2,lvOf(sk)+1);S.streak[sk]=0}}else{st.w++;S.streak[sk]=Math.min(0,S.streak[sk]||0)-1;if(S.streak[sk]<=-2){S.lv[sk]=Math.max(0,lvOf(sk)-1);S.streak[sk]=0}if(txt){st.miss.unshift(txt);st.miss.length=Math.min(st.miss.length,6)}}save()}
+function record(sk,ok,txt){window.CA&&CA.answer(SKILLS[sk]||sk,ok,txt);const st=S.stats[sk]||(S.stats[sk]={r:0,w:0,miss:[]});if(ok){st.r++;S.streak[sk]=Math.max(0,S.streak[sk]||0)+1;if(S.streak[sk]>=3){S.lv[sk]=Math.min(2,lvOf(sk)+1);S.streak[sk]=0}}else{st.w++;S.streak[sk]=Math.min(0,S.streak[sk]||0)-1;if(S.streak[sk]<=-2){S.lv[sk]=Math.max(0,lvOf(sk)-1);S.streak[sk]=0}if(txt){st.miss.unshift(txt);st.miss.length=Math.min(st.miss.length,6)}}save()}
 
 /* ---------- question makers ---------- */
 function genPlot(sk){const lv=lvOf(sk),mx=[6,9,11][lv];let w,h;do{w=ri(2,mx);h=ri(2,Math.min(mx,10))}while(sk==='both'&&w===h);const A=w*h,Pm=2*(w+h);

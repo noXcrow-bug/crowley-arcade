@@ -6,6 +6,7 @@
 <title>Crowley Arcade</title>
 <meta name="description" content="Free browser games by Noah Crowley. No accounts, no downloads, just click and play.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23585f68'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23f2f4f6' font-family='Arial' font-weight='bold'>CA</text></svg>">
+<script src="profiles.js"></script>
 <style>
   :root{
     --ink:#1b1f24; --ink-soft:#4a525c; --steel-hi:#f3f5f7; --steel-mid:#c9ced4; --steel-lo:#8d949c;
@@ -78,6 +79,44 @@
   .card h2{font-size:15px;font-weight:800;color:#2c3238;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .pill{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(47,53,60,.12);color:#3a4149;border:1px solid rgba(47,53,60,.2)}
   @media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+  /* players */
+  .who{padding:30px 24px 28px;text-align:center;margin-bottom:28px}
+  .who h2{font-size:clamp(24px,4vw,34px);font-weight:900;color:#3c434b;text-shadow:0 1px 0 #fff}
+  .who .sub{color:var(--ink-soft);margin-top:6px;font-size:16px}
+  .players{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:22px}
+  .pl{font:inherit;width:132px;padding:14px 8px 12px;border-radius:14px;cursor:pointer;border:1px solid var(--edge);color:#2c3238;
+    background:linear-gradient(180deg,#f6f8fa,#cfd4da);box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(0,0,0,.25);transition:transform .15s}
+  .pl:hover{transform:translateY(-3px)}
+  .pl:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .pl .av{width:78px;height:78px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:42px;
+    box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 0 0 4px #fff,0 3px 8px rgba(0,0,0,.35)}
+  .pl b{display:block;font-size:17px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pl.add .av{background:repeating-linear-gradient(90deg,#e9ecef 0 2px,#dfe3e7 2px 4px);color:#6b737c;font-size:40px;font-weight:300}
+  .pl.last{border-color:var(--accent)}
+  .pbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:22px}
+  .pbar .me{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;color:#2c3238}
+  .pbar .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;box-shadow:0 0 0 3px #fff,0 2px 5px rgba(0,0,0,.35)}
+  .pbar small{display:block;font-weight:600;font-size:13px;color:var(--ink-soft)}
+  .btn{font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px;cursor:pointer;color:#2f353c;text-decoration:none;
+    border:1px solid var(--edge);background:linear-gradient(180deg,#eef1f4,#bfc5cc);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.3);display:inline-block}
+  .btn.hot{background:linear-gradient(180deg,#f0a24f,var(--accent-dk));color:#fff;border-color:#7d4410;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.3)}
+  .btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .parentlink{color:#c9ced4;font-size:14px;font-weight:700;text-decoration:none;border-bottom:1px dotted #8d949c}
+  .modal{position:fixed;inset:0;background:rgba(10,12,15,.6);display:grid;place-items:center;padding:16px;z-index:50}
+  .modal .box{width:min(460px,100%);padding:26px 22px 22px;max-height:94vh;overflow:auto}
+  .modal h3{font-size:22px;font-weight:900;color:#3c434b;margin-bottom:14px;text-align:center}
+  .modal label{display:block;font-weight:800;font-size:14px;color:#3a4149;margin:14px 0 6px}
+  .modal input[type=text]{font:inherit;font-size:18px;font-weight:700;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--edge);
+    background:#fbfcfd;box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
+  .modal input:focus{outline:3px solid var(--accent);outline-offset:1px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts button{font:inherit;width:44px;height:44px;border-radius:10px;cursor:pointer;font-size:24px;border:1px solid var(--edge);
+    background:#f3f5f7;display:grid;place-items:center}
+  .opts button.on{outline:3px solid var(--accent);outline-offset:1px;background:#fff}
+  .opts.col button{border-radius:50%;width:38px;height:38px}
+  .note{margin-top:14px;font-size:14px;color:#4a525c;background:rgba(217,130,43,.12);border:1px solid rgba(217,130,43,.4);border-radius:8px;padding:8px 10px}
+  .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
   footer{margin-top:34px;text-align:center;color:#b9c0c7;font-size:14px;line-height:1.6}
   footer b{color:#e8ebee}
   @media (max-width:520px){.wrap{padding:22px 12px 40px}header.metal{padding:28px 16px 22px}}
@@ -90,6 +129,15 @@
     <p class="tag">Free games in your browser. No accounts, no downloads, just click and play.</p>
     <div class="chips"><span class="chip">Best on a computer</span><span class="chip">Progress saves on this device</span><span class="chip">Testing build</span></div>
   </header>
+
+  <section class="who metal screw" id="who" hidden>
+    <h2>Who's playing?</h2>
+    <p class="sub" id="whoSub">Pick your player so your games save just for you.</p>
+    <div class="players" id="players"></div>
+  </section>
+
+  <div id="arcade" hidden>
+  <div class="pbar metal" id="pbar"></div>
 
   <nav class="kinds" aria-label="Game sections">
     <button class="on" data-k="learn">Learning games</button>
@@ -107,10 +155,12 @@
   </nav>
 
   <main class="grid" id="grid"></main>
+  </div>
 
   <footer>
     Made by <b>Noah Crowley</b> in Windsor, Ontario.<br>
-    Found a bug or have an idea? Tell Noah what game, what happened, and what you clicked.
+    Found a bug or have an idea? Tell Noah what game, what happened, and what you clicked.<br>
+    <a class="parentlink" href="parent.html">🔒 Parent area</a>
   </footer>
 </div>
 
@@ -182,6 +232,75 @@ document.querySelectorAll(".kinds button").forEach(b => b.addEventListener("clic
 }));
 addEventListener("hashchange", () => { kind = location.hash==="#fun" ? "fun" : "learn"; render(); });
 render();
+
+/* ---------- players ---------- */
+const EMOJI = ["🦊","🐻","🐼","🐯","🦁","🐸","🐵","🐰","🐶","🐱","🦄","🐲","🐙","🦖","🐧","🦉","🐢","🦈"];
+const COLORS = ["#d9822b","#2f7de1","#2fa36b","#c2416b","#7a5cd6","#d4a514","#1f9aa8","#c84b31"];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const params = new URLSearchParams(location.search);
+const want = (params.get("play")||"").match(/^[a-z0-9-]+$/) && CA.GAMES[params.get("play")] ? params.get("play") : null;
+function fmtMins(s){ const m = Math.round(s/60); return m < 60 ? m + " min" : Math.floor(m/60) + " h " + (m%60) + " min"; }
+function todaySecs(id){ const g = CA.stats(id).games, d = CA.day(); return Object.keys(g).reduce((a,k) => a + ((g[k].days||{})[d]||0), 0); }
+function showPlayers(){
+  const list = CA.list(), act = CA.active();
+  document.getElementById("who").hidden = !!act;
+  document.getElementById("arcade").hidden = !act;
+  if (act) {
+    const t = todaySecs(act.id);
+    document.getElementById("pbar").innerHTML = `
+      <div class="me"><span class="av" style="background:${esc(act.color)}">${esc(act.emoji)}</span>
+        <span>Hi, ${esc(act.name)}!<small>${t >= 60 ? "Played " + fmtMins(t) + " today" : "Your games save just for you"}</small></span></div>
+      <button class="btn" id="switch">Switch player</button>`;
+    document.getElementById("switch").onclick = () => { CA.clearActive(); showPlayers(); };
+    return;
+  }
+  const last = CA.lastId();
+  document.getElementById("whoSub").textContent = want
+    ? `Pick your player to play ${CA.GAMES[want].title}.`
+    : list.length ? "Pick your player so your games save just for you." : "Make a player to start. Each player's games save separately.";
+  document.getElementById("players").innerHTML = list.map(p => `
+    <button class="pl${p.id===last?" last":""}" data-id="${esc(p.id)}" aria-label="Play as ${esc(p.name)}">
+      <span class="av" style="background:${esc(p.color)}">${esc(p.emoji)}</span><b>${esc(p.name)}</b></button>`).join("") +
+    `<button class="pl add" id="addp" aria-label="Add a new player"><span class="av">+</span><b>New player</b></button>`;
+  document.querySelectorAll(".pl[data-id]").forEach(b => b.onclick = () => pickPlayer(b.dataset.id));
+  document.getElementById("addp").onclick = newPlayer;
+}
+function pickPlayer(id){
+  CA.setActive(id);
+  if (want) { location.href = "games/" + want + ".html"; return; }
+  showPlayers(); scrollTo(0,0);
+}
+function newPlayer(){
+  let emoji = EMOJI[CA.list().length % EMOJI.length], color = COLORS[CA.list().length % COLORS.length];
+  const first = !CA.list().length && CA.hasLegacy();
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<form class="box metal screw" role="dialog" aria-modal="true" aria-labelledby="npT">
+    <h3 id="npT">New player</h3>
+    <label for="npN">Name</label><input type="text" id="npN" maxlength="14" autocomplete="off" placeholder="Your name">
+    <label>Pick an animal</label><div class="opts" id="npE">${EMOJI.map(e => `<button type="button" data-e="${e}" aria-label="${e}">${e}</button>`).join("")}</div>
+    <label>Pick a colour</label><div class="opts col" id="npC">${COLORS.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("")}</div>
+    ${first ? `<p class="note">Games already played on this computer will be saved to this first player.</p>` : ""}
+    <div class="row"><button type="button" class="btn" id="npX">Cancel</button><button class="btn hot" id="npOk" disabled>Make player</button></div>
+  </form>`;
+  document.body.appendChild(m);
+  const n = m.querySelector("#npN"), ok = m.querySelector("#npOk");
+  const mark = () => {
+    m.querySelectorAll("[data-e]").forEach(b => b.classList.toggle("on", b.dataset.e === emoji));
+    m.querySelectorAll("[data-c]").forEach(b => b.classList.toggle("on", b.dataset.c === color));
+  };
+  mark(); n.focus();
+  n.oninput = () => ok.disabled = !n.value.trim();
+  m.querySelector("#npE").onclick = e => { const b = e.target.closest("[data-e]"); if (b) { emoji = b.dataset.e; mark(); } };
+  m.querySelector("#npC").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { color = b.dataset.c; mark(); } };
+  const close = () => m.remove();
+  m.querySelector("#npX").onclick = close;
+  m.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  m.querySelector("form").onsubmit = e => {
+    e.preventDefault(); const name = n.value.trim(); if (!name) return;
+    const p = CA.create({ name, emoji, color }); close(); pickPlayer(p.id);
+  };
+}
+showPlayers();
 </script>
 </body>
 </html>

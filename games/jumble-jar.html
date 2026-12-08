@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../profiles.js" data-game="jumble-jar"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jumble Jar</title>
@@ -487,7 +488,8 @@ function unplace(i){
 
 function check(){
   const guess = slots.map(id => tiles[id].ch).join("");
-  if (guess === cur.w){ win(); return; }
+  if (guess === cur.w){ if(!tries)window.CA&&CA.answer('Spelling · Grade '+me().grade,true,cur.w); win(); return; }
+  if(!tries)window.CA&&CA.answer('Spelling · Grade '+me().grade,false,cur.w);
   tries++; busy = true;
   const p = me();
   let saved = false;

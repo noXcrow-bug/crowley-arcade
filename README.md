@@ -2,8 +2,27 @@
 
 Free browser games by Noah Crowley. No accounts, no downloads.
 
-- `index.html` — the arcade home page
+- `index.html` — the arcade home page, with the "Who's playing?" player picker
+- `parent.html` — PIN-locked parent area: play time, accuracy by skill, game progress, manage players, backups
+- `profiles.js` — shared player-profile script loaded by every page
 - `games/` — one HTML file per game
 
-To add a game: drop its HTML file in `games/` and add an entry to the `games` list in `index.html`.
-To remove a game: delete its file and its entry.
+## Players
+
+Each player's saves are kept apart automatically. `profiles.js` adds the player's id to every
+localStorage key and IndexedDB name a game uses, so games need no special save code.
+It also counts active play time and records answers.
+
+## Adding a game
+
+1. Drop its HTML file in `games/`.
+2. Put this as the first line inside its `<head>` (use the file name without `.html`):
+   `<script src="../profiles.js" data-game="my-game"></script>`
+3. Add an entry to the `games` list in `index.html`.
+4. Add it to `GAMES` in `profiles.js` (title, learn/fun, subject, and its save keys).
+5. Optional, for the parent area's accuracy stats: where the game marks an answer right or
+   wrong, call `window.CA&&CA.answer('Skill name', true_or_false, 'the question')`.
+   Count only the first try at each question.
+6. Optional: add a progress reader to `ADAPT` in `parent.html` to show stars, levels and so on.
+
+To remove a game: delete its file and its entries.

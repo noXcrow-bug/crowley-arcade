@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decimal Depths</title>
+<!DOCTYPE html><html lang="en"><head>
+<script src="../profiles.js" data-game="decimal-depths"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decimal Depths</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap">
 <style>
 /*
@@ -241,7 +242,7 @@ const cap=()=>S.up.tank?15:10,lampR=()=>S.up.lamp?320:200,paintC=()=>(PAINTS.fin
 
 /* ---------- skill tracking and adaptive level (0 = Grade 4 review, 2 = stretch) ---------- */
 const lvOf=sk=>S.lv[sk]||0;
-function record(sk,ok,txt){const st=S.stats[sk]||(S.stats[sk]={r:0,w:0,miss:[]});if(ok){st.r++;S.streak[sk]=Math.max(0,S.streak[sk]||0)+1;if(S.streak[sk]>=3){S.lv[sk]=Math.min(2,lvOf(sk)+1);S.streak[sk]=0}}else{st.w++;S.streak[sk]=Math.min(0,S.streak[sk]||0)-1;if(S.streak[sk]<=-2){S.lv[sk]=Math.max(0,lvOf(sk)-1);S.streak[sk]=0}if(txt){st.miss.unshift(txt);st.miss.length=Math.min(st.miss.length,6)}}save()}
+function record(sk,ok,txt){window.CA&&CA.answer(SKILLS[sk]||sk,ok,txt);const st=S.stats[sk]||(S.stats[sk]={r:0,w:0,miss:[]});if(ok){st.r++;S.streak[sk]=Math.max(0,S.streak[sk]||0)+1;if(S.streak[sk]>=3){S.lv[sk]=Math.min(2,lvOf(sk)+1);S.streak[sk]=0}}else{st.w++;S.streak[sk]=Math.min(0,S.streak[sk]||0)-1;if(S.streak[sk]<=-2){S.lv[sk]=Math.max(0,lvOf(sk)-1);S.streak[sk]=0}if(txt){st.miss.unshift(txt);st.miss.length=Math.min(st.miss.length,6)}}save()}
 
 /* ---------- question makers ---------- */
 function genSonar(sk){const lv=lvOf(sk);let lo,step,n,mid;

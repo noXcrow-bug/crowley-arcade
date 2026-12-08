@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../profiles.js" data-game="word-den"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Word Den</title>
@@ -247,7 +248,7 @@ $('card').addEventListener('click',e=>{
   if(b.id==='uSay'){S.inv.say--;say(R.cur.w);b.textContent='🔊 Say it ×'+S.inv.say;b.disabled=!S.inv.say;save();return}
   if(!b.classList.contains('tile'))return;
   const o=R.opts[b.dataset.k];
-  if(o===R.cur){
+  if(o===R.cur){if(!R.miss)window.CA&&CA.answer('Reading · '+((LVS.find(x=>x[0]===S.level)||[0,'Level '+S.level])[1]),true,o.w);
     R.lock=true;b.classList.add('right');
     let g=5;if(S.dbl){g*=2;S.dbl--}
     S.streak++;if(S.streak>S.best)S.best=S.streak;
@@ -258,7 +259,7 @@ $('card').addEventListener('click',e=>{
     $('bubble').textContent=msg+' +'+g;$('petPlay').innerHTML=petHTML('happy');
     setTimeout(()=>{R.lock=false;nextWord()},1100);
   }else{
-    b.classList.add('wrong');R.miss++;
+    b.classList.add('wrong');R.miss++;if(R.miss===1)window.CA&&CA.answer('Reading · '+((LVS.find(x=>x[0]===S.level)||[0,'Level '+S.level])[1]),false,R.cur.w);
     if(R.miss===1){R.missed++;R.queue.push(R.cur)}
     if(S.inv.shield&&R.miss===1&&S.streak>0){S.inv.shield--;toast('🛡️ Shield saved your streak!')}else if(R.miss===1)S.streak=0;
     hud();save();

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../profiles.js" data-game="paw-studio"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paw Studio</title>
@@ -687,6 +688,7 @@ $('#lvAction').onclick=async()=>{
  if(lv.type==='order'){wrong=L.order.findIndex((v,i)=>v!==i);if(wrong>=0){const s=lv.s[L.order[wrong]];bl={t:wrong===0?`The movie opened with “${s}” But that’s not the topic sentence, so the audience had no idea what the movie was about!`:wrong===lv.s.length-1?'The ending isn’t at the end! The actors bowed… and then the story kept going.':`Scenes out of order! “${s}” happened at the wrong time, so the story got scrambled.`,b:[[lv.cast[0],'spin','Wait… what happens next?','🔀']]};tip=KIND.order.tip;bl.key='order|'+wrong}}
  else if(lv.type==='cut'){if(L.cut!==lv.bad){wrong=lv.bad;bl=L.cut<0?{...lv.bl.none,key:'none'}:{t:`You snipped “${lv.s[L.cut]}” But that one belonged! Now there’s a hole in the story.`,b:[[lv.cast[0],'shrug','I forgot my line!','🕳️']],key:'cut|'+L.cut};tip=KIND.cut.tip}}
  else{wrong=L.slots.findIndex((s,i)=>L.vals[i]!==s.ans);if(wrong>=0){const s=L.slots[wrong],key=wrong+'|'+L.vals[wrong];bl={...((lv.bl&&lv.bl[key])||gen(s.k,L.vals[wrong],lv)),key};tip=KIND[s.k].tip}}
+ window.CA&&CA.answer(lv.type==='order'?'Paragraph order':lv.type==='cut'?'Staying on topic':'Punctuation & grammar',wrong<0,lv.id);
  if(wrong<0){
   await play(st,lv.ok);if(!st.isConnected)return;
   const first=!S.done[lv.id],gain=first?10:2;S.done[lv.id]=1;S.coins+=gain;save();coins();sfx('win');
@@ -803,6 +805,7 @@ document.addEventListener('click',e=>{
  const side=c.dataset.side,k=c.dataset.k,t=$('#pTip');
  if(!P.sel||P.sel.side===side){P.sel={side,k};sfx('pop');pRender();return}
  const first=P.sel.k;P.sel=null;
+ window.CA&&CA.answer('Punctuation marks',first===k,MARKS[k]&&MARKS[k].n);
  if(first===k){
   P.done.push(k);sfx('coin');pMomo('happy');const M=MARKS[k];
   t.className='tipline good';t.textContent=`Yes! That’s the ${M.n.toLowerCase()}. ${M.d}`;pRender();

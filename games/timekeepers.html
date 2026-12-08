@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../profiles.js" data-game="timekeepers"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Timekeepers</title>
@@ -525,7 +526,7 @@ document.addEventListener('click',e=>{
   case 'next':if(V.qi+1>=V.qs.length)finish();else{V.qi++;V.done=false;render();const nq=V.qs[V.qi];if(ALL[V.id].read)say(nq.q)}break;
  }
 });
-function grade(q){V.done=true;if(q.ok){V.score++;me().coins+=10;save()}render();say((q.ok?'Nice work! ':'Not quite. ')+q.f)}
+function grade(q){V.done=true;window.CA&&CA.answer((ALL[V.id]&&ALL[V.id].title)||'History',!!q.ok,q.q);if(q.ok){V.score++;me().coins+=10;save()}render();say((q.ok?'Nice work! ':'Not quite. ')+q.f)}
 document.addEventListener('input',e=>{if(e.target.id==='rn'){me().name=e.target.value.trim()||'Explorer';save();const c=top.querySelector('[data-act=panel]');if(c)c.textContent=me().name+' ▾'}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel){panel=false;drawTop()}});
 render();

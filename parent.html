@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Parent area · Crowley Arcade</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23585f68'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23f2f4f6' font-family='Arial' font-weight='bold'>CA</text></svg>">
+<script src="profiles.js"></script>
+<style>
+  :root{
+    --ink:#1b1f24; --ink-soft:#4a525c; --steel-hi:#f3f5f7; --steel-mid:#c9ced4; --edge:#6b737c;
+    --accent:#d9822b; --accent-dk:#a95f17;
+    --surface-1:#ffffff; --text-primary:#191919; --text-secondary:#5c636b; --grid:#e3e6ea;
+    --series-1:#257de0; --series-2:#f47230; --bar:#6b7682;
+    --good:#1f7a35; --warn:#a86500; --bad:#b3261e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:#2b3036}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);min-height:100vh;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 4px),
+      linear-gradient(180deg,#2a2f35 0%,#3b4148 45%,#2b3036 100%)}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+  .metal{background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,rgba(0,0,0,.05) 1px 2px,rgba(255,255,255,0) 2px 3px),
+      linear-gradient(180deg,var(--steel-hi) 0%,var(--steel-mid) 55%,#b4bac1 100%);
+    border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(0,0,0,.12),0 10px 24px rgba(0,0,0,.35);
+    border-radius:14px;position:relative}
+  .screw::before,.screw::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;top:10px;
+    background:radial-gradient(circle at 35% 35%,#fff,#9aa1a9 60%,#5d646c);box-shadow:0 1px 1px rgba(0,0,0,.4)}
+  .screw::before{left:10px}.screw::after{right:10px}
+  h1{font-size:clamp(26px,4.5vw,40px);letter-spacing:.05em;text-transform:uppercase;font-weight:900;color:#3c434b;text-shadow:0 1px 0 #fff,0 -1px 0 rgba(0,0,0,.25)}
+  h1 span{color:var(--accent);text-shadow:0 1px 0 #ffe3c4,0 -1px 0 rgba(0,0,0,.3)}
+  header.metal{padding:24px 26px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  header .tag{color:var(--ink-soft);font-size:15px;margin-top:4px}
+  .btn{font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px;cursor:pointer;color:#2f353c;text-decoration:none;
+    border:1px solid var(--edge);background:linear-gradient(180deg,#eef1f4,#bfc5cc);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.3);display:inline-block}
+  .btn.hot{background:linear-gradient(180deg,#f0a24f,var(--accent-dk));color:#fff;border-color:#7d4410;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.3)}
+  .btn.danger{background:linear-gradient(180deg,#e0685f,#a8281f);color:#fff;border-color:#6d1711}
+  .btn.sm{font-size:13px;padding:6px 11px}
+  .btn:focus-visible,.tabs button:focus-visible,.seg button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .hbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs{display:flex;gap:0;margin:0 0 18px;border-radius:14px;padding:5px;flex-wrap:wrap;
+    background:linear-gradient(180deg,#1f2328,#2f353c);box-shadow:inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.12)}
+  .tabs button{font:inherit;font-weight:800;font-size:15px;padding:10px 18px;border:0;border-radius:10px;cursor:pointer;color:#c9ced4;background:none;display:flex;align-items:center;gap:8px}
+  .tabs button.on{color:#2f353c;background:linear-gradient(180deg,var(--steel-hi),var(--steel-mid));box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.4)}
+  .dot{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:14px;box-shadow:0 0 0 2px #fff}
+  .panel{padding:20px 20px 18px;margin-bottom:18px}
+  .panel h2{font-size:19px;font-weight:900;color:#2c3238;margin-bottom:4px}
+  .panel .sub{color:var(--ink-soft);font-size:14px;margin-bottom:14px}
+  .plate{position:relative;background:var(--surface-1);border:1px solid #aeb5bd;border-radius:10px;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);padding:14px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .kpi{padding:14px 16px}
+  .kpi .l{font-size:13px;font-weight:700;color:var(--text-secondary)}
+  .kpi .v{white-space:nowrap;font-size:24px;font-weight:800;color:var(--text-primary);margin-top:2px;font-variant-numeric:tabular-nums}
+  .kpi .n{font-size:12px;color:var(--text-secondary);margin-top:2px}
+  .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .kid{padding:18px}
+  .kid .top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .kid .top .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:28px;box-shadow:0 0 0 3px #fff,0 2px 6px rgba(0,0,0,.35)}
+  .kid .top b{font-size:20px;color:#2c3238;display:block}
+  .kid .top small{color:var(--ink-soft);font-size:13px}
+  .mini{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+  .mini div{background:var(--surface-1);border:1px solid #aeb5bd;border-radius:8px;padding:8px 10px}
+  .mini span{display:block;font-size:12px;font-weight:700;color:var(--text-secondary)}
+  .mini b{font-size:19px;color:var(--text-primary);font-variant-numeric:tabular-nums}
+  .kid .line{font-size:14px;color:#2c3238;margin:6px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:860px){.grid2{grid-template-columns:1fr}}
+  .chart{position:relative}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart text{font-family:inherit;fill:var(--text-secondary);font-size:14px}
+  .legend{display:flex;gap:16px;font-size:13px;color:var(--text-primary);margin:0 0 8px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .tip{position:absolute;pointer-events:none;background:#1f2328;color:#f3f5f7;font-size:13px;line-height:1.4;padding:7px 10px;border-radius:8px;
+    box-shadow:0 4px 12px rgba(0,0,0,.35);white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));opacity:0;transition:opacity .1s;z-index:5}
+  .tip b{color:#fff}
+  .seg{display:inline-flex;border:1px solid var(--edge);border-radius:9px;overflow:hidden;margin-bottom:12px}
+  .seg button{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border:0;background:#e9ecef;color:#3a4149;cursor:pointer}
+  .seg button+button{border-left:1px solid var(--edge)}
+  .seg button.on{background:#2f353c;color:#fff}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-secondary);padding:6px 8px;border-bottom:1px solid var(--grid)}
+  td{padding:8px;border-bottom:1px solid var(--grid);color:var(--text-primary);vertical-align:middle}
+  td.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .acc{display:flex;align-items:center;gap:8px;min-width:150px}
+  .acc .track{flex:1;height:8px;border-radius:4px;background:#eceef1;overflow:hidden}
+  .acc .fill{height:100%;border-radius:0 4px 4px 0;background:var(--bar)}
+  .acc b{width:40px;text-align:right;font-variant-numeric:tabular-nums}
+  .st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;white-space:nowrap}
+  .st.bad{color:var(--bad);background:#fbe9e7}.st.warn{color:var(--warn);background:#fff3e0}.st.good{color:var(--good);background:#e6f4ea}.st.none{color:var(--text-secondary);background:#eef0f2}
+  .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .gcard{background:var(--surface-1);border:1px solid #aeb5bd;border-radius:10px;padding:12px 14px}
+  .gcard h3{font-size:16px;color:#2c3238;margin-bottom:2px}
+  .gcard .meta{font-size:12px;color:var(--text-secondary);margin-bottom:8px}
+  .gcard dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px}
+  .gcard dt{color:var(--text-secondary)}.gcard dd{color:var(--text-primary);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+  .gcard .facts{margin-top:8px;font-size:13px;color:var(--text-primary)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .chip{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:#eef0f2;border:1px solid #d5d9de;font-variant-numeric:tabular-nums}
+  .misses li{list-style:none;padding:7px 0;border-bottom:1px solid var(--grid);font-size:14px;display:flex;gap:10px;flex-wrap:wrap}
+  .misses time{color:var(--text-secondary);font-size:12px;min-width:92px}
+  .misses .g{color:var(--text-secondary);font-size:12px}
+  .empty{color:var(--text-secondary);font-size:14px;padding:6px 0}
+  .muted{color:var(--ink-soft);font-size:13px}
+  .banner{padding:12px 16px;margin-bottom:16px;border-radius:10px;background:#fff3e0;border:1px solid #e3a24c;color:#5a3600;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  /* gate */
+  .gate{max-width:420px;margin:40px auto 0;padding:30px 24px;text-align:center}
+  .gate h2{font-size:24px;font-weight:900;color:#3c434b}
+  .gate p{color:var(--ink-soft);margin:8px 0 16px;font-size:15px}
+  .gate input,.mg input[type=text],.mg input[type=password],.mg select{font:inherit;font-size:16px;font-weight:700;padding:10px 12px;border-radius:10px;border:1px solid var(--edge);background:#fbfcfd;box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
+  .gate input{width:100%;font-size:26px;letter-spacing:.4em;text-align:center;margin-bottom:10px}
+  .gate input:focus,.mg input:focus,.mg select:focus{outline:3px solid var(--accent);outline-offset:1px}
+  .err{color:var(--bad);font-weight:700;font-size:14px;min-height:20px;margin:4px 0 8px}
+  .link{background:none;border:0;font:inherit;color:#3a4149;text-decoration:underline;cursor:pointer;font-size:14px;margin-top:14px}
+  /* manage */
+  .mg .prow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #a9b0b8}
+  .mg .prow:last-child{border-bottom:0}
+  .mg .prow .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;box-shadow:0 0 0 2px #fff}
+  .mg input[type=text]{width:150px}
+  .mg select{font-size:15px;padding:8px}
+  .mg .grow{flex:1}
+  .mg .stack{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--text-secondary);margin-top:8px}
+  footer{margin-top:24px;text-align:center;color:#b9c0c7;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R = CA.raw, G = CA.GAMES;
+const app = $('#app');
+const PARENT = 'ca.parent';
+const LOCK_MIN = 20;
+
+/* ---------- PIN ---------- */
+async function hash(pin, salt){
+  const txt = salt + ':' + pin;
+  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+  catch(e){ let h = 2166136261; for (const ch of txt) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return 'f' + h.toString(16); }
+}
+const pdata = () => R.json(PARENT, {}) || {};
+function unlocked(){ try { return +sessionStorage.getItem('ca.parent.until') > Date.now(); } catch(e){ return false; } }
+function keepOpen(){ try { sessionStorage.setItem('ca.parent.until', Date.now() + LOCK_MIN*60000); } catch(e){} }
+function lock(){ try { sessionStorage.removeItem('ca.parent.until'); } catch(e){} gate(); }
+['pointerdown','keydown'].forEach(ev => addEventListener(ev, () => { if (unlocked()) keepOpen(); }, {capture:true}));
+setInterval(() => { if (!unlocked() && !$('.gate')) gate(); }, 15000);
+
+function gate(){
+  const p = pdata(), setup = !p.pin;
+  app.innerHTML = `<form class="gate metal screw" autocomplete="off">
+    <h2>${setup ? 'Set up the parent area' : '🔒 Parent area'}</h2>
+    <p>${setup ? 'Choose a PIN of 4 to 8 numbers. Kids need it to get in here, so keep it to yourself.' : 'Enter your parent PIN.'}</p>
+    <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" id="pin1" aria-label="${setup ? 'New PIN' : 'PIN'}" placeholder="••••">
+    ${setup ? '<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" id="pin2" aria-label="Type the PIN again" placeholder="again">' : ''}
+    <div class="err" id="err" role="alert"></div>
+    <div class="hbtns" style="justify-content:center"><a class="btn" href="index.html">Back to arcade</a><button class="btn hot">${setup ? 'Save PIN' : 'Unlock'}</button></div>
+    ${setup ? '' : '<button type="button" class="link" id="forgot">Forgot the PIN?</button>'}
+  </form>`;
+  const f = $('.gate'), err = $('#err'); $('#pin1').focus();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const a = $('#pin1').value.trim();
+    if (!/^\d{4,8}$/.test(a)) { err.textContent = 'Use 4 to 8 numbers.'; return; }
+    if (setup) {
+      if (a !== $('#pin2').value.trim()) { err.textContent = "Those PINs don't match."; return; }
+      const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      const d = pdata(); d.salt = salt; d.pin = await hash(a, salt); R.put(PARENT, d);
+      keepOpen(); dash(); return;
+    }
+    if (await hash(a, p.salt) === p.pin) { keepOpen(); dash(); }
+    else { err.textContent = 'Wrong PIN.'; $('#pin1').value = ''; $('#pin1').focus(); }
+  };
+  const fg = $('#forgot');
+  if (fg) fg.onclick = () => {
+    const w = prompt('To clear the PIN, type RESET in capital letters.\n\nThe next time anyone opens the parent area, it will show when the PIN was reset.');
+    if (w !== 'RESET') return;
+    const d = pdata(); delete d.pin; delete d.salt; (d.resets = d.resets || []).push(Date.now()); d.unseenReset = true; R.put(PARENT, d); gate();
+  };
+}
+
+/* ---------- numbers ---------- */
+const DAY = 86400000;
+function dayKey(offset){ return CA.day(new Date(Date.now() - offset*DAY)); }
+const lastDays = n => Array.from({length:n}, (_, i) => dayKey(n-1-i));
+function mins(s){ return Math.round((s||0)/60); }
+function fmtTime(s){ const m = mins(s); if (m < 60) return m + ' min'; return Math.floor(m/60) + ' h ' + (m%60 ? (m%60) + ' min' : ''); }
+function ago(t){
+  if (!t) return 'never';
+  const d = Date.now() - t, m = Math.round(d/60000);
+  if (m < 2) return 'just now'; if (m < 60) return m + ' min ago';
+  const h = Math.round(m/60); if (h < 24) return h + ' h ago';
+  const dd = Math.round(h/24); if (dd < 14) return dd + (dd === 1 ? ' day ago' : ' days ago');
+  return new Date(t).toLocaleDateString(undefined, {month:'short', day:'numeric'});
+}
+const pct = (r, w) => r + w ? Math.round(r / (r + w) * 100) : null;
+const shortDay = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined, {weekday:'short'}).slice(0,2) + ' ' + d; };
+const longDay = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined, {weekday:'long', month:'short', day:'numeric'}); };
+
+function summary(id){
+  const st = CA.stats(id).games, d7 = lastDays(7), d14 = lastDays(14), today = CA.day();
+  const o = { today:0, week:0, all:0, days14:0, r7:0, w7:0, rAll:0, wAll:0, last:0, perDay:{}, gameWeek:{}, misses:[], skills:[] };
+  d14.forEach(k => o.perDay[k] = {learn:0, fun:0, r:0, w:0});
+  Object.keys(st).forEach(gid => {
+    const g = st[gid], kind = (G[gid] || {}).kind || 'learn';
+    o.all += g.secs || 0; o.last = Math.max(o.last, g.last || 0);
+    Object.keys(g.days || {}).forEach(k => {
+      const s = g.days[k];
+      if (k === today) o.today += s;
+      if (d7.includes(k)) { o.week += s; o.gameWeek[gid] = (o.gameWeek[gid] || 0) + s; }
+      if (o.perDay[k]) o.perDay[k][kind] += s;
+    });
+    Object.keys(g.ad || {}).forEach(k => {
+      const a = g.ad[k];
+      if (d7.includes(k)) { o.r7 += a.r; o.w7 += a.w; }
+      if (o.perDay[k]) { o.perDay[k].r += a.r; o.perDay[k].w += a.w; }
+    });
+    Object.keys(g.ans || {}).forEach(sk => {
+      const a = g.ans[sk]; o.rAll += a.r; o.wAll += a.w;
+      o.skills.push({gid, skill:sk, all:a, d:a.d || {}});
+    });
+    (g.miss || []).forEach(m => o.misses.push(Object.assign({gid}, m)));
+  });
+  o.days14 = d14.filter(k => o.perDay[k].learn + o.perDay[k].fun >= 60).length;
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const k = dayKey(i), s = Object.values(st).reduce((a, g) => a + ((g.days || {})[k] || 0), 0);
+    if (s >= 60) streak++; else if (i > 0) break;
+  }
+  o.streak = streak;
+  o.misses.sort((a, b) => b.t - a.t);
+  return o;
+}
+function skillRange(sk, range){
+  if (range === 'all') return {r: sk.all.r, w: sk.all.w};
+  const days = lastDays(range === '7' ? 7 : 30); let r = 0, w = 0;
+  days.forEach(k => { const x = sk.d[k]; if (x) { r += x[0]; w += x[1]; } });
+  return {r, w};
+}
+function status(p, n){
+  if (n < 8) return {c:'none', t:'Too few answers', i:'·'};
+  if (p < 70) return {c:'bad', t:'Needs practice', i:'⚠'};
+  if (p < 85) return {c:'warn', t:'Getting there', i:'◐'};
+  return {c:'good', t:'Strong', i:'✓'};
+}
+
+/* ---------- per-game progress from each game's own save ---------- */
+const sum = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0);
+const cnt = o => Object.keys(o || {}).length;
+const dollars = c => '$' + ((c || 0) / 100).toFixed(2);
+const ADAPT = {
+  'times-trails': s => mazes(s, '×'), 'sum-speedway': s => mazes(s, '+'),
+  'decimal-depths': s => ({rows:[['Mission stars', sum(s.missions)], ['Creatures logged', cnt(s.log)], ['Money', dollars(s.money)], ['Beat the game', s.won ? 'Yes' : 'Not yet']]}),
+  'frontier-fort': s => ({rows:[['Job stars', sum(s.jobs)], ['Fish caught', cnt(s.fish)], ['Money', dollars(s.money)], ['Harvest Festival', s.won ? 'Done' : 'Not yet']]}),
+  'sky-couriers': s => ({rows:[['Delivery stars', sum(s.jobs)], ['Gold rings', s.rings || 0], ['Money', dollars(s.money)], ['Beat the game', s.won ? 'Yes' : 'Not yet']]}),
+  'runewright': s => ({rows:(s.slots || []).filter(Boolean).map(p => [p.name + (p.track === 'y' ? ' (Gr 1–2)' : ' (Gr 5–6)'),
+      `${p.xp || 0} XP · ${cnt(p.bosses)} bosses · ${p.asked ? Math.round((p.right||0)/p.asked*100) + '% right' : 'no spells yet'}`])}),
+  'postcard-rover': s => { const p = s.p || {}; return {rows:[['Junior stamps', cnt((p.junior||{}).st)], ['Explorer stamps', cnt((p.explorer||{}).st)], ['World Tour stamps', cnt(s.world)], ['World Tour', s.worldOpen ? 'Unlocked' : 'Locked']]}; },
+  'timekeepers': s => ({rows:(s.list || []).filter(x => x && (sum(x.stars) || x.coins)).map(x => [x.name, `${sum(x.stars)} stars · ${cnt(x.stars)} lessons · ${(x.arts||[]).length} museum pieces`])}),
+  'paw-studio': s => ({rows:[['Scenes finished', cnt(s.done)], ['Bloopers saved', (s.reel || []).length], ['Onigiri coins', s.coins || 0], ['Prop Room shelves', cnt(s.props)]]}),
+  'jumble-jar': s => ({rows:(s.players || []).map(p => [p.name, `Grade ${p.grade} · ${p.coins} coins`])}),
+  'word-den': s => ({rows:[['Level', s.level], ['Rounds finished', s.rounds || 0], ['Words read first try', cnt(s.learned)], ['Best streak', s.best || 0]]}),
+  'gear-jammer': s => ({rows:(s.profiles || []).filter(p => cnt(p.stars)).map(p => [p.name, `${sum(p.stars)} stars · ${Object.values(p.stars).filter(v => v > 0).length} lessons passed`])}),
+  'mochi-life': s => ({rows:[['Gems', s.gems || 0], ['Items collected', (s.owned || []).length], ['Characters made', (s.cast || []).length]]}),
+  'pawprint': s => ({rows:[['Dogs', (s.kennel || []).length]].concat((s.kennel || []).slice(0, 6).map(d => [d.name || 'Puppy', String(d.breed || '').replace(/[-_]/g, ' ')]))})
+};
+function mazes(s, op){
+  const top = Object.entries(s.misses || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  return {rows:[['Level stars', sum(s.stars)], ['Levels cleared', Object.values(s.stars || {}).filter(v => v > 0).length]],
+    facts: top.length ? {title:'Trickiest facts (misses, all time)', list: top.map(([k, n]) => [String(k), n])} : null};
+}
+function progress(id, gid){
+  const g = G[gid]; let s = null;
+  for (const k of g.save) { const v = CA.readSave(id, k); if (v && typeof v === 'object') { s = v; break; } }
+  if (!s || !ADAPT[gid]) return null;
+  try { return ADAPT[gid](s); } catch(e) { return null; }
+}
+
+/* ---------- charts (plain SVG) ---------- */
+function tipFor(box){
+  if (!box.querySelector('.tip')) box.insertAdjacentHTML('beforeend', '<div class="tip" role="tooltip"></div>');
+  return box.querySelector('.tip');
+}
+function bindTips(box){
+  const t = tipFor(box);
+  box.querySelectorAll('[data-tip]').forEach(el => {
+    const show = () => { t.innerHTML = el.getAttribute('data-tip'); const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+      t.style.left = Math.min(Math.max(r.left + r.width/2 - b.left, 70), b.width - 70) + 'px'; t.style.top = (r.top - b.top + 6) + 'px'; t.style.opacity = 1; };
+    el.addEventListener('mouseenter', show); el.addEventListener('focus', show);
+    el.addEventListener('mouseleave', () => t.style.opacity = 0); el.addEventListener('blur', () => t.style.opacity = 0);
+  });
+}
+function niceMax(v){ if (v <= 5) return 5; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m*p >= v) return m*p; return v; }
+/* stacked bars: learning + fun minutes per day */
+function dayBars(perDay){
+  const keys = Object.keys(perDay), W = 640, H = 230, L = 40, B = 28, T = 10, n = keys.length;
+  const vals = keys.map(k => [mins(perDay[k].learn), mins(perDay[k].fun)]);
+  const max = niceMax(Math.max(1, ...vals.map(v => v[0] + v[1])));
+  const pw = W - L - 4, bw = Math.min(30, pw / n * .62), y = v => T + (H - T - B) * (1 - v / max);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = max * i / 4, yy = y(v);
+    g += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="${i ? 'var(--grid)' : '#9aa1a9'}" stroke-width="1"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end">${Math.round(v)}</text>`; }
+  keys.forEach((k, i) => {
+    const cx = L + pw * (i + .5) / n, x = cx - bw/2, [a, b] = vals[i];
+    const ya = y(a), yb = y(a + b), base = y(0);
+    if (a > 0) g += `<path d="${roundTop(x, ya, bw, base - ya, b > 0 ? 0 : 4)}" fill="var(--series-1)"/>`;
+    if (b > 0) g += `<path d="${roundTop(x, yb, bw, Math.max(0, ya - yb - (a > 0 ? 2 : 0)), 4)}" fill="var(--series-2)"/>`;
+    if (i % (n > 10 ? 2 : 1) === (n - 1) % (n > 10 ? 2 : 1)) g += `<text x="${cx}" y="${H - 8}" text-anchor="middle">${shortDay(k)}</text>`;
+    g += `<rect x="${cx - pw/n/2}" y="${T}" width="${pw/n}" height="${H - T - B}" fill="transparent" tabindex="0" data-tip="<b>${longDay(k)}</b><br>Learning: ${a} min<br>Just for fun: ${b} min"/>`;
+  });
+  return `<div class="legend"><span><i style="background:var(--series-1)"></i>Learning games</span><span><i style="background:var(--series-2)"></i>Just for fun</span></div>
+    <div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Minutes played per day, last ${n} days">${g}</svg></div>
+    <details><summary>See the numbers</summary><table><thead><tr><th>Day</th><th class="num">Learning</th><th class="num">Just for fun</th></tr></thead><tbody>
+    ${keys.map((k, i) => `<tr><td>${longDay(k)}</td><td class="num">${vals[i][0]} min</td><td class="num">${vals[i][1]} min</td></tr>`).join('')}</tbody></table></details>`;
+}
+function roundTop(x, y, w, h, r){
+  if (h <= 0) return ''; r = Math.min(r, h, w/2);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+/* accuracy per day line */
+function accLine(perDay){
+  const keys = Object.keys(perDay), W = 640, H = 210, L = 46, B = 28, T = 12, n = keys.length, pw = W - L - 10;
+  const x = i => L + pw * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - v / 100);
+  let g = '';
+  [0, 50, 70, 85, 100].forEach(v => g += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? 'var(--grid)' : '#9aa1a9'}" stroke-dasharray="${v === 70 || v === 85 ? '3 4' : ''}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`);
+  const pts = keys.map((k, i) => { const d = perDay[k], p = pct(d.r, d.w); return p == null ? null : {i, p, k, n: d.r + d.w}; });
+  let path = '', open = false;
+  pts.forEach(p => { if (!p) { open = false; return; } path += (open ? 'L' : 'M') + x(p.i) + ',' + y(p.p); open = true; });
+  g += `<path d="${path}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach(p => { if (p) g += `<circle cx="${x(p.i)}" cy="${y(p.p)}" r="4.5" fill="var(--series-1)" stroke="#fff" stroke-width="2"/>
+      <circle cx="${x(p.i)}" cy="${y(p.p)}" r="14" fill="transparent" tabindex="0" data-tip="<b>${longDay(p.k)}</b><br>${p.p}% right · ${p.n} answers"/>`; });
+  keys.forEach((k, i) => { if (i % (n > 10 ? 2 : 1) === (n - 1) % (n > 10 ? 2 : 1)) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${shortDay(k)}</text>`; });
+  const any = pts.some(Boolean);
+  return any ? `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of answers right per day">${g}</svg></div>
+    <p class="muted" style="margin-top:6px">Dashed lines mark 70% and 85%. Days with no answered questions are left blank.</p>`
+    : '<p class="empty">No answered questions in the last 14 days yet.</p>';
+}
+/* horizontal bars: time per game */
+function gameBars(rows){
+  if (!rows.length) return '<p class="empty">Nothing played yet.</p>';
+  const max = Math.max(...rows.map(r => r.all), 1);
+  return `<table><tbody>${rows.map(r => `<tr><td style="width:38%">${esc(G[r.gid].title)}<div class="muted">${esc(G[r.gid].subject)}</div></td>
+    <td><div class="acc" data-tip="<b>${esc(G[r.gid].title)}</b><br>All time: ${fmtTime(r.all)}<br>Last 7 days: ${fmtTime(r.week)}" tabindex="0">
+      <span class="track" style="height:10px"><span class="fill" style="display:block;width:${Math.max(2, r.all/max*100)}%"></span></span></div></td>
+    <td class="num">${fmtTime(r.all)}<div class="muted">${r.week >= 60 ? fmtTime(r.week) + ' this week' : '—'}</div></td></tr>`).join('')}</tbody></table>`;
+}
+function spark(perDay){
+  const keys = Object.keys(perDay), W = 280, H = 48, n = keys.length;
+  const v = keys.map(k => mins(perDay[k].learn + perDay[k].fun)), max = niceMax(Math.max(1, ...v)), bw = W / n * .66;
+  return `<svg viewBox="0 0 ${W} ${H + 2}" role="img" aria-label="Minutes per day, last 14 days" style="display:block;width:100%;height:auto">
+    <line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#9aa1a9"/>${v.map((m, i) => { const h = m / max * (H - 4); const x = W * (i + .5) / n - bw/2;
+    return `${h > 0 ? `<path d="${roundTop(x, H - h, bw, h, 3)}" fill="var(--bar)"/>` : ''}<rect x="${W*i/n}" y="0" width="${W/n}" height="${H}" fill="transparent" tabindex="0" data-tip="<b>${longDay(keys[i])}</b><br>${m} min"/>`; }).join('')}</svg>`;
+}
+
+/* ---------- dashboard ---------- */
+let view = 'overview', range = '7';
+function dash(){
+  if (!unlocked()) return gate();
+  const list = CA.list(), p = pdata();
+  if (view !== 'overview' && view !== 'manage' && !CA.get(view)) view = 'overview';
+  const tabs = [['overview', 'Overview', '']].concat(list.map(k => [k.id, esc(k.name), `<span class="dot" style="background:${esc(k.color)}">${esc(k.emoji)}</span>`]), [['manage', 'Manage', '<span aria-hidden="true">⚙️</span>']]);
+  app.innerHTML = `
+    <header class="metal screw"><div><h1>Parent <span>area</span></h1><p class="tag">Crowley Arcade · play time and progress on this computer</p></div>
+      <div class="hbtns"><a class="btn" href="index.html">Back to arcade</a><button class="btn" id="lockb">🔒 Lock</button></div></header>
+    ${p.unseenReset ? `<div class="banner"><span>⚠ The parent PIN was reset on ${new Date(p.resets[p.resets.length-1]).toLocaleString()}. If that wasn't you, someone else got into the parent area.</span><button class="btn sm" id="seen">OK</button></div>` : ''}
+    <nav class="tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${view === t[0]}" class="${view === t[0] ? 'on' : ''}" data-v="${t[0]}">${t[2]}${t[1]}</button>`).join('')}</nav>
+    <div id="view"></div>
+    <footer>Everything here stays in this browser on this computer. Accuracy counts the first try at each question. Play time only counts while a kid is actually using the game.</footer>`;
+  $('#lockb').onclick = lock;
+  const seen = $('#seen'); if (seen) seen.onclick = () => { const d = pdata(); d.unseenReset = false; R.put(PARENT, d); dash(); };
+  app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { view = b.dataset.v; dash(); scrollTo(0, 0); });
+  const v = $('#view');
+  if (view === 'overview') overview(v, list);
+  else if (view === 'manage') manage(v, list);
+  else kidView(v, CA.get(view));
+  v.querySelectorAll('.plate').forEach(bindTips);
+}
+
+function overview(v, list){
+  if (!list.length) { v.innerHTML = `<section class="panel metal"><h2>No players yet</h2><p class="sub">Go back to the arcade and make a player for each kid. Their progress shows up here once they start playing.</p><a class="btn hot" href="index.html">Go to the arcade</a></section>`; return; }
+  v.innerHTML = `<div class="kids">${list.map(k => {
+    const s = summary(k.id), acc = pct(s.r7, s.w7);
+    const topG = Object.entries(s.gameWeek).sort((a, b) => b[1] - a[1])[0];
+    const weak = s.skills.map(sk => Object.assign(skillRange(sk, '30'), sk)).filter(x => x.r + x.w >= 8 && pct(x.r, x.w) < 70).sort((a, b) => pct(a.r, a.w) - pct(b.r, b.w))[0];
+    return `<section class="kid metal screw">
+      <div class="top"><span class="av" style="background:${esc(k.color)}">${esc(k.emoji)}</span><div><b>${esc(k.name)}</b><small>Last played ${ago(s.last)}</small></div></div>
+      <div class="mini"><div><span>Today</span><b>${fmtTime(s.today)}</b></div><div><span>Last 7 days</span><b>${fmtTime(s.week)}</b></div>
+        <div><span>Right, last 7 days</span><b>${acc == null ? '—' : acc + '%'}</b></div><div><span>Days in a row</span><b>${s.streak}</b></div></div>
+      <div class="plate" style="padding:8px 10px">${spark(s.perDay)}</div>
+      <p class="line"><b>Most played this week:</b> ${topG ? esc(G[topG[0]].title) + ' (' + fmtTime(topG[1]) + ')' : '—'}</p>
+      <p class="line"><b>Needs practice:</b> ${weak ? esc(weak.skill) + ' in ' + esc(G[weak.gid].title) + ' (' + pct(weak.r, weak.w) + '%)' : 'nothing flagged'}</p>
+      <button class="btn sm" data-go="${esc(k.id)}" style="margin-top:6px">See ${esc(k.name)}'s details</button>
+    </section>`; }).join('')}</div>`;
+  v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { view = b.dataset.go; dash(); scrollTo(0, 0); });
+}
+
+function kidView(v, k){
+  const s = summary(k.id), avg = s.week / 7;
+  const acc7 = pct(s.r7, s.w7), accAll = pct(s.rAll, s.wAll);
+  const st = CA.stats(k.id).games;
+  const played = Object.keys(G).filter(gid => st[gid] || progress(k.id, gid));
+  const gRows = played.map(gid => ({gid, all: (st[gid] || {}).secs || 0, week: s.gameWeek[gid] || 0})).filter(r => r.all >= 30).sort((a, b) => b.all - a.all);
+  v.innerHTML = `
+    <div class="kpis">
+      ${kpi('Today', fmtTime(s.today))}${kpi('Last 7 days', fmtTime(s.week), 'about ' + fmtTime(avg) + ' a day')}
+      ${kpi('Days played', s.days14 + ' of 14', s.streak + ' days in a row')}
+      ${kpi('Right, last 7 days', acc7 == null ? '—' : acc7 + '%', (s.r7 + s.w7) + ' answers')}
+      ${kpi('Right, all time', accAll == null ? '—' : accAll + '%', (s.rAll + s.wAll) + ' answers')}
+      ${kpi('Total play time', fmtTime(s.all), 'last played ' + ago(s.last))}
+    </div>
+    <div class="grid2">
+      <section class="panel metal"><h2>Play time per day</h2><p class="sub">Minutes, last 14 days</p><div class="plate">${dayBars(s.perDay)}</div></section>
+      <section class="panel metal"><h2>Questions answered right</h2><p class="sub">Share of first tries that were right, last 14 days</p><div class="plate">${accLine(s.perDay)}</div></section>
+    </div>
+    <section class="panel metal"><h2>Skills</h2><p class="sub">How ${esc(k.name)} is doing in each skill, weakest first. A skill needs at least 8 answers before it's rated.</p>
+      <div class="seg" role="group" aria-label="Time range">${[['7','Last 7 days'],['30','Last 30 days'],['all','All time']].map(r => `<button data-r="${r[0]}" class="${range === r[0] ? 'on' : ''}" aria-pressed="${range === r[0]}">${r[1]}</button>`).join('')}</div>
+      <div class="plate" id="skills"></div></section>
+    <div class="grid2">
+      <section class="panel metal"><h2>Time by game</h2><p class="sub">All time, with the last 7 days underneath</p><div class="plate">${gameBars(gRows)}</div></section>
+      <section class="panel metal"><h2>Recent misses</h2><p class="sub">The last questions ${esc(k.name)} got wrong on the first try</p><div class="plate">${
+        s.misses.length ? `<ul class="misses">${s.misses.slice(0, 15).map(m => `<li><time>${ago(m.t)}</time><span><b>${esc(m.s)}</b>${m.d ? ': ' + esc(m.d) : ''} <span class="g">· ${esc(G[m.gid] ? G[m.gid].title : m.gid)}</span></span></li>`).join('')}</ul>` : '<p class="empty">No misses recorded yet.</p>'}</div></section>
+    </div>
+    <section class="panel metal"><h2>Game progress</h2><p class="sub">What each game has saved for ${esc(k.name)}</p>
+      <div class="games">${played.map(gid => gameCard(k.id, gid, st[gid])).join('') || '<p class="empty">No games played yet.</p>'}</div>
+      ${Object.keys(G).length > played.length ? `<p class="muted" style="margin-top:12px"><b>Not played yet:</b> ${Object.keys(G).filter(g => !played.includes(g)).map(g => esc(G[g].title)).join(', ')}</p>` : ''}
+    </section>`;
+  drawSkills(s);
+  v.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { range = b.dataset.r; v.querySelectorAll('[data-r]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); drawSkills(s); });
+}
+function kpi(l, val, n){ return `<div class="kpi metal"><div class="l">${l}</div><div class="v">${val}</div>${n ? `<div class="n">${n}</div>` : ''}</div>`; }
+function drawSkills(s){
+  const rows = s.skills.map(sk => { const x = skillRange(sk, range); return Object.assign({}, sk, x, {p: pct(x.r, x.w), n: x.r + x.w}); }).filter(x => x.n > 0);
+  rows.sort((a, b) => (a.n >= 8 ? 0 : 1) - (b.n >= 8 ? 0 : 1) || a.p - b.p);
+  $('#skills').innerHTML = rows.length ? `<table><thead><tr><th>Skill</th><th>Game</th><th class="num">Answers</th><th>Right</th><th></th></tr></thead><tbody>${rows.map(r => {
+    const t = status(r.p, r.n);
+    return `<tr><td><b>${esc(r.skill)}</b></td><td>${esc(G[r.gid] ? G[r.gid].title : r.gid)}</td><td class="num">${r.n}</td>
+      <td><div class="acc"><span class="track"><span class="fill" style="display:block;width:${r.p}%"></span></span><b>${r.p}%</b></div></td>
+      <td><span class="st ${t.c}"><span aria-hidden="true">${t.i}</span>${t.t}</span></td></tr>`; }).join('')}</tbody></table>`
+    : `<p class="empty">No questions answered ${range === 'all' ? 'yet' : 'in this time range'}. Skills show up after a few learning games.</p>`;
+}
+function gameCard(id, gid, g){
+  g = g || {}; const p = progress(id, gid), acc = Object.values(g.ans || {}).reduce((a, x) => [a[0] + x.r, a[1] + x.w], [0, 0]);
+  const rows = [['Play time', fmtTime(g.secs || 0)], ['Times played', g.sessions || 0], ['Last played', ago(g.last)]];
+  if (acc[0] + acc[1]) rows.push(['Right first try', pct(acc[0], acc[1]) + '% of ' + (acc[0] + acc[1])]);
+  if (p) rows.push(...p.rows);
+  return `<div class="gcard"><h3>${esc(G[gid].title)}</h3><div class="meta">${esc(G[gid].subject)}</div>
+    <dl>${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+    ${p && p.facts ? `<div class="facts"><b>${esc(p.facts.title)}</b><div class="chips">${p.facts.list.map(f => `<span class="chip">${esc(f[0])} · ${f[1]}</span>`).join('')}</div></div>` : ''}</div>`;
+}
+
+/* ---------- manage ---------- */
+const EMOJI = ["🦊","🐻","🐼","🐯","🦁","🐸","🐵","🐰","🐶","🐱","🦄","🐲","🐙","🦖","🐧","🦉","🐢","🦈"];
+const COLORS = [["#d9822b","Orange"],["#2f7de1","Blue"],["#2fa36b","Green"],["#c2416b","Pink"],["#7a5cd6","Purple"],["#d4a514","Gold"],["#1f9aa8","Teal"],["#c84b31","Red"]];
+function manage(v, list){
+  v.innerHTML = `
+    <section class="panel metal mg"><h2>Players</h2><p class="sub">Rename players, change their look, clear one game's progress, or remove a player.</p>
+      ${list.length ? list.map(k => `<div class="prow" data-id="${esc(k.id)}">
+        <span class="av" style="background:${esc(k.color)}">${esc(k.emoji)}</span>
+        <input type="text" maxlength="14" value="${esc(k.name)}" aria-label="Name" data-f="name">
+        <select data-f="emoji" aria-label="Animal">${EMOJI.map(e => `<option${e === k.emoji ? ' selected' : ''}>${e}</option>`).join('')}</select>
+        <select data-f="color" aria-label="Colour">${COLORS.map(c => `<option value="${c[0]}"${c[0] === k.color ? ' selected' : ''}>${c[1]}</option>`).join('')}</select>
+        <button class="btn sm hot" data-a="save">Save</button><span class="grow"></span>
+        <select data-f="game" aria-label="Game to clear">${Object.keys(G).map(g => `<option value="${g}">${esc(G[g].title)}</option>`).join('')}</select>
+        <button class="btn sm" data-a="reset">Clear game</button>
+        <button class="btn sm danger" data-a="del">Remove player</button>
+      </div>`).join('') : '<p class="empty">No players yet. Make them on the arcade home page.</p>'}
+    </section>
+    <section class="panel metal mg"><h2>Parent PIN</h2><p class="sub">Change the PIN that opens this area.</p>
+      <form class="stack" id="pinf" autocomplete="off">
+        <input type="password" inputmode="numeric" maxlength="8" id="pOld" placeholder="Current PIN" aria-label="Current PIN">
+        <input type="password" inputmode="numeric" maxlength="8" id="pNew" placeholder="New PIN" aria-label="New PIN">
+        <button class="btn hot">Change PIN</button><span class="err" id="pinmsg" role="status" style="margin:0"></span></form>
+    </section>
+    <section class="panel metal mg"><h2>Backup</h2><p class="sub">Saves live only in this browser. Clearing browser data wipes them, so download a backup now and then. Pawprint photos aren't included.</p>
+      <div class="stack"><button class="btn" id="exp">Download backup</button>
+        <label class="btn" for="imp" tabindex="0">Restore from backup…</label><input type="file" id="imp" accept=".json,application/json" class="sr">
+        <span class="muted" id="bmsg" role="status"></span></div>
+    </section>`;
+  v.querySelectorAll('.prow').forEach(row => {
+    const id = row.dataset.id, f = n => row.querySelector(`[data-f="${n}"]`), k = CA.get(id);
+    row.querySelector('[data-a="save"]').onclick = () => { const name = f('name').value.trim(); if (!name) return f('name').focus(); CA.update(id, {name, emoji: f('emoji').value, color: f('color').value}); dash(); };
+    row.querySelector('[data-a="reset"]').onclick = () => { const g = f('game').value;
+      if (confirm(`Clear all of ${k.name}'s progress and stats in ${G[g].title}? This can't be undone.`)) { CA.resetGame(id, g); alert(`${G[g].title} was cleared for ${k.name}.`); } };
+    row.querySelector('[data-a="del"]').onclick = () => {
+      const w = prompt(`This removes ${k.name} and all of their saved games and stats. It can't be undone.\n\nType ${k.name} to confirm.`);
+      if (w != null && w.trim().toLowerCase() === k.name.toLowerCase()) { CA.remove(id); dash(); } };
+  });
+  $('#pinf').onsubmit = async e => {
+    e.preventDefault(); const d = pdata(), m = $('#pinmsg');
+    if (await hash($('#pOld').value.trim(), d.salt) !== d.pin) { m.textContent = 'Current PIN is wrong.'; return; }
+    const n = $('#pNew').value.trim(); if (!/^\d{4,8}$/.test(n)) { m.textContent = 'Use 4 to 8 numbers.'; return; }
+    d.salt = Math.random().toString(36).slice(2) + Date.now().toString(36); d.pin = await hash(n, d.salt); R.put(PARENT, d);
+    m.style.color = 'var(--good)'; m.textContent = 'PIN changed.'; e.target.reset();
+  };
+  $('#exp').onclick = () => {
+    const out = {}; R.keys().filter(k => k && k.indexOf('ca.') === 0 && k !== PARENT).forEach(k => out[k] = R.get(k));
+    const blob = new Blob([JSON.stringify({app:'crowley-arcade', v:1, at:new Date().toISOString(), data:out})], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'crowley-arcade-backup-' + CA.day() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    $('#bmsg').textContent = 'Backup downloaded.';
+  };
+  $('#imp').onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    file.text().then(t => {
+      const j = JSON.parse(t); if (!j || j.app !== 'crowley-arcade' || !j.data) throw 0;
+      if (!confirm('Restore this backup? It replaces the players and saves on this computer with the ones in the file.')) return;
+      R.keys().filter(k => k && k.indexOf('ca.') === 0 && k !== PARENT).forEach(k => R.del(k));
+      Object.keys(j.data).forEach(k => { if (k.indexOf('ca.') === 0 && k !== PARENT) R.set(k, j.data[k]); });
+      CA.clearActive(); dash();
+    }).catch(() => { $('#bmsg').textContent = "That file isn't a Crowley Arcade backup."; });
+  };
+}
+
+unlocked() ? dash() : gate();
+})();
+</script>
+</body>
+</html>

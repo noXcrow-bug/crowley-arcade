@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../profiles.js" data-game="postcard-rover"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Postcard Rover</title>
@@ -239,12 +240,12 @@ function park(){
  if(busy||!target)return;audio();
  const k=hit(pos[0],pos[1]);
  if(!k){honk();toast('Splash! That is water. Drive onto land.');return}
- if(k===target){
+ if(k===target){if(!misses)window.CA&&CA.answer(S.view==='world'?'World geography':'Canada geography',true,nameOf(k));
   busy=true;chime();
   if(S.view==='world')S.world[k]=1;else P().st[k]=Math.max(P().st[k]||0,P().tier);
   save();toast(`Stamped: ${nameOf(k)}!`,true);render();stamps();
   setTimeout(()=>{busy=false;next()},1300);return}
- misses++;honk();
+ misses++;if(misses===1)window.CA&&CA.answer(S.view==='world'?'World geography':'Canada geography',false,nameOf(target));honk();
  const nm=k==='Caspian'?'the Caspian Sea, a giant lake':nameOf(k);
  const h=`That's ${nm}. Head ${wind(pos,centerOf(target))}!`;
  toast(h);$('hint').textContent=h;

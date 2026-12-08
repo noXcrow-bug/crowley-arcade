@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../profiles.js" data-game="runewright"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Runewright</title>
@@ -436,7 +437,7 @@ const QO={
   const big=sel.reduce((m,p)=>p[0]/p[1]>m[0]/m[1]?p:m);const q=choiceQ('Which fraction is the biggest?',fr(...big),sel.filter(p=>p!==big).map(p=>fr(...p)),true);return q}};
 function genQ(topic){const t=stat(topic).tier;const q=(P.track==='y'?QY:QO)[topic](t);q.topic=topic;return q}
 function regionTopic(rid,boss){const tr=TRACK[P.track],i=REGIONS[rid].i;if(i>=4||boss)return pick(tr.slice(0,Math.min(4,i+1)));return tr[i]}
-function record(topic,ok){const s=stat(topic);s.a++;P.asked=(P.asked||0)+1;
+function record(topic,ok){window.CA&&CA.answer(TOPN[topic]||topic,ok);const s=stat(topic);s.a++;P.asked=(P.asked||0)+1;
  if(ok){s.c++;s.s++;s.m=0;P.right=(P.right||0)+1;P.streak=(P.streak||0)+1;if(s.s>=6&&s.tier<3){s.tier++;s.s=0;say(`Your ${TOPN[topic].toLowerCase()} incantations grow stronger! Harder runes ahead.`,'p')}}
  else{s.m++;s.s=0;P.streak=0;if(s.m>=2&&s.tier>0){s.tier--;s.m=0;say(`The runes settle down a little. Let's practise ${TOPN[topic].toLowerCase()} a bit more.`,'b')}}}
 
