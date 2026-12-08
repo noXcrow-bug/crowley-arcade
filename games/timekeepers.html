@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Timekeepers</title>
-<meta name="claude:search" content="Timekeepers is a two-in-one kids' history game. School Path follows the Ontario social studies curriculum chapter by chapter for Grades 1 to 6, and Explorer Mode visits world histories like feudal Japan, the Mali Empire, Polynesian wayfinders and Vikings. Kids answer quizzes, sort, order timelines and look through a Perspective Lens, earn coins and stars, and fill a night-museum of artifacts, guided by a fox archivist.">
+<meta name="claude:search" content="Timekeepers is a two-in-one kids' history game. School Path follows the Ontario social studies curriculum chapter by chapter for Grades 1 to 6, and Explorer Mode visits world histories like feudal Japan, the Mali Empire, Polynesian wayfinders and Vikings. Each round picks a random mix from a large question bank. Kids answer quizzes, sort, order timelines and look through a Perspective Lens, earn coins and stars, and fill a night-museum of artifacts, guided by a fox archivist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -295,6 +295,114 @@ const EXPLORE=[
  {t:'mc',q:"Henry Ford's moving assembly line (1913) made cars…",a:['Faster and cheaper to build','Able to fly','Made of wood only'],f:'Ford also had a big car factory in Windsor.'}
  ]}
 ];
+const EXTRA={
+g1:[
+ {t:'sort',q:'Is this a job at home or at school?',bins:['At home','At school'],items:[['🛏️ Make your bed',0],['✋ Raise your hand to talk',1],['🐶 Feed the pet',0],['🚶 Line up for recess',1],['🪥 Brush your teeth',0],['📚 Put away the library book',1]],f:'We have responsibilities in different places: at home, at school and in the community.'},
+ {t:'mc',q:'Long ago, how did most kids get to school?',a:['They walked or rode in a wagon','They flew in a plane','They took a rocket'],f:'Many children walked a long way to a one-room schoolhouse.'},
+ {t:'mc',q:'Which is a way you can help your community?',a:['Pick up litter','Leave toys in the street','Pick the neighbour’s flowers'],f:'Small jobs like picking up litter make the whole community nicer.'},
+ {t:'mc',q:'Who helps you get better when you are sick?',a:['A doctor or nurse','A mail carrier','A bus driver'],f:'Doctors and nurses are community helpers who keep us healthy.'},
+ {t:'mc',q:'How can you take care of the land and water?',a:['Don’t litter, and turn off the tap','Leave the water running','Throw garbage in the river'],f:'Many First Nations teach that we must care for the land and water for the future.'},
+ {t:'mc',q:'As you grow older, you get more responsibilities. Which could an older kid do?',a:['Make their own lunch','Drive to work','Fly a plane'],f:'Every year you grow, you can be trusted with a bit more.'},
+ {t:'mc',q:'What does a map show?',a:['Where places are','What time it is','How tall you are'],f:'Maps help us find places in our community.'}
+],
+g2:[
+ {t:'mc',q:'Hanukkah is the Jewish festival of lights. How many nights does it last?',a:['Eight','Two','Twenty'],f:'Families light one more candle on the menorah each night.'},
+ {t:'mc',q:'Eid al-Fitr is celebrated at the end of…',a:['Ramadan','Summer holidays','Halloween'],f:'During Ramadan, many Muslims fast from sunrise to sunset.'},
+ {t:'mc',q:'At Christmas, many families decorate a…',a:['Tree','Car tire','Bathtub'],f:'Some families also share special foods and songs.'},
+ {t:'mc',q:'In which month is Thanksgiving in Canada?',a:['October','March','July'],f:'Canadian Thanksgiving is on the second Monday of October.'},
+ {t:'mc',q:'On Remembrance Day, November 11, many people wear a…',a:['Poppy','Party hat','Sunflower'],f:'The poppy helps us remember people who served in wars.'},
+ {t:'mc',q:'What is a family heirloom?',a:['A special old object passed down in a family','A new video game','A kind of plant'],f:'An heirloom could be a quilt, a ring, a recipe or a photo.'},
+ {t:'mc',q:'Why might a tradition change over time?',a:['Families move, mix cultures and try new things','Traditions never change','Because of the weather only'],f:'Traditions grow and change, just like families do.'},
+ {t:'mc',q:'Many Indigenous peoples pass on history and teachings through…',a:['Stories shared by Elders','Text messages only','Comic books only'],f:'Oral storytelling has kept history alive for thousands of years.'},
+ {t:'order',q:'Put these holidays in order through the year, starting in January.',items:['New Year’s Day','Canada Day','Thanksgiving','Remembrance Day'],f:'A calendar is a kind of timeline for one year.'}
+],
+g3:[
+ {t:'mc',q:'York, the capital of Upper Canada, is now called…',a:['Toronto','Ottawa','Windsor'],f:'York was renamed Toronto in 1834.'},
+ {t:'mc',q:'Who was the first Lieutenant Governor of Upper Canada?',a:['John Graves Simcoe','Samuel de Champlain','John A. Macdonald'],f:'Simcoe planned roads like Yonge Street.'},
+ {t:'mc',q:'Pioneer families made their own candles and soap from…',a:['Animal fat','Plastic','Sand'],f:'Candles made from animal fat were called tallow candles.'},
+ {t:'mc',q:'In pioneer times, a “bee” was…',a:['Neighbours working together, like raising a barn','A pet insect','A spelling test only'],f:'Bees made big jobs fast, and ended with food and dancing.'},
+ {t:'mc',q:'Many pioneer children learned in…',a:['One-room schoolhouses','Huge high schools','Online classes'],f:'Kids of all ages shared one room and one teacher.'},
+ {t:'lens',who:'a Loyalist family arriving in 1784',q:'What would be your first big job?',a:['Clear land and build a shelter before winter','Go shopping at the mall','Take a vacation'],f:'Early settlers often lived in a rough shelter until a log house was built.'},
+ {t:'mc',q:'Laura Secord is famous for…',a:['Walking about 30 km to warn British troops of an attack in 1813','Inventing the telephone','Sailing to Japan'],f:'Her warning helped win the Battle of Beaver Dams.'},
+ {t:'mc',q:'Lower Canada later became the province of…',a:['Quebec','Ontario','Manitoba'],f:'Lower Canada was further down the St. Lawrence River.'},
+ {t:'mc',q:'Black settlers built communities in Upper Canada like…',a:['The Elgin Settlement at Buxton','Vancouver','Iqaluit'],f:'Buxton, near Chatham, was founded in 1849 and is still there today.'}
+],
+g4:[
+ {t:'mc',q:'Ancient Egyptian picture-writing is called…',a:['Hieroglyphics','Runes','Baybayin'],f:'Some hieroglyphs stood for sounds, others for whole words.'},
+ {t:'lens',who:'a farmer in ancient Egypt',q:'The Nile floods your fields every summer. Why are you happy?',a:['The flood leaves rich soil for crops','You like swimming','It washes your house away'],f:'Without the yearly flood, Egypt would have been mostly desert.'},
+ {t:'mc',q:'Ancient Greece is famous for starting the…',a:['Olympic Games','Internet','Hockey league'],f:'The first Olympics were held in 776 BCE.'},
+ {t:'mc',q:'Ancient Romans carried water to cities using…',a:['Aqueducts','Pipelines made of plastic','Trucks'],f:'Aqueducts used a gentle slope so water flowed downhill.'},
+ {t:'mc',q:'The Haudenosaunee Confederacy joined nations together under the…',a:['Great Law of Peace','Roman Senate','Magna Carta'],f:'The Great Law set out how nations would make decisions together.'},
+ {t:'mc',q:'The Maya of Central America were known for…',a:['Calendars, pyramids and writing','Ice castles','Steam trains'],f:'Maya astronomers tracked the sun, moon and Venus.'},
+ {t:'mc',q:'Which invention came from ancient China?',a:['Paper','The smartphone','The airplane'],f:'Paper was made in China about 2,000 years ago.'},
+ {t:'mc',q:'Castles in medieval Europe were built mainly for…',a:['Defence','Shopping','Sports'],f:'Thick walls, towers and moats kept attackers out.'}
+],
+g5:[
+ {t:'mc',q:'Jacques Cartier first sailed to the Gulf of St. Lawrence in…',a:['1534','1812','1982'],f:'The word “Canada” comes from kanata, a Haudenosaunee word for village.'},
+ {t:'mc',q:'In the fur trade, Europeans traded furs for…',a:['Metal tools, kettles, cloth and beads','Phones','Cars'],f:'First Nations traders chose goods carefully and bargained hard.'},
+ {t:'mc',q:'Coureurs des bois were…',a:['French traders who travelled into the woods to trade','Kings of France','Fishing boats'],f:'The name means “runners of the woods”.'},
+ {t:'mc',q:'Before 1713, the Haudenosaunee Confederacy was made up of…',a:['Five nations','Fifty cities','One family'],f:'The Mohawk, Oneida, Onondaga, Cayuga and Seneca. The Tuscarora joined in 1722.'},
+ {t:'mc',q:'The Wendat homeland, Wendake, was near…',a:['Georgian Bay','The Rocky Mountains','Hudson Bay'],f:'Wendat villages grew large fields of corn, beans and squash.'},
+ {t:'mc',q:'Sainte-Marie among the Hurons (1639) was…',a:['A French Jesuit mission','A fur hat factory','A pirate ship'],f:'A rebuilt version stands today near Midland, Ontario.'},
+ {t:'lens',who:'a Haudenosaunee leader',q:'French traders are trading guns to your rivals, the Wendat. What might you do?',a:['Make your own trade alliance, like with the Dutch','Do nothing at all','Move to Europe'],f:'Trade alliances shaped the wars between nations in the 1600s.'},
+ {t:'mc',q:'Europeans in North America often relied on First Nations for…',a:['Knowledge of the land, canoes, food and winter survival','Electricity','Nothing'],f:'Without this knowledge, many early settlers would not have survived.'},
+ {t:'mc',q:'Port-Royal (1605) was an early French settlement in what is now…',a:['Nova Scotia','British Columbia','Florida'],f:'It was part of Acadia, near the Mi’kmaq.'},
+ {t:'mc',q:'At Hudson’s Bay Company forts, furs were mostly brought in by…',a:['Cree and other First Nations traders','Robots','French kings'],f:'Traders travelled by canoe to the forts on Hudson Bay.'}
+],
+g6:[
+ {t:'mc',q:'Pier 21 in Halifax was…',a:['Where about a million immigrants arrived in Canada','A pizza shop','A hockey arena'],f:'It is now the Canadian Museum of Immigration.'},
+ {t:'mc',q:'The Métis are…',a:['A distinct Indigenous people with their own culture and language, Michif','A type of boat','A sports team'],f:'Métis communities grew from First Nations and European families in the fur trade.'},
+ {t:'mc',q:'Louis Riel was a leader of the…',a:['Métis','Vikings','Samurai'],f:'He is honoured as a founder of Manitoba.'},
+ {t:'mc',q:'During World War II, many Japanese Canadians were…',a:['Forced from their West Coast homes into camps','Given free houses','Made generals'],f:'Canada apologized and offered redress in 1988.'},
+ {t:'mc',q:'Africville was a Black community in…',a:['Halifax, Nova Scotia','Windsor, Ontario','Calgary, Alberta'],f:'The city tore it down in the 1960s and apologized in 2010.'},
+ {t:'mc',q:'Viola Desmond stood up against segregation in 1946. Her picture is on Canada’s…',a:['$10 bill','$100 coin','Flag'],f:'She refused to leave the whites-only section of a movie theatre.'},
+ {t:'mc',q:'Nunavut became a territory in…',a:['1999','1867','1608'],f:'Its name means “our land” in Inuktitut.'},
+ {t:'mc',q:'Many Ukrainian settlers in the 1890s and 1900s came to farm the…',a:['Prairies','Arctic','Ocean'],f:'Their churches with onion-shaped domes still dot the Prairies.'},
+ {t:'lens',who:'a newcomer arriving in Canada today',q:'What might help you feel welcome?',a:['Friendly neighbours, language help and community groups','Being ignored','Nobody speaking to you'],f:'Communities are stronger when newcomers feel they belong.'}
+],
+jp:[
+ {t:'mc',q:'Samurai carried a curved sword called a…',a:['Katana','Tomahawk','Rapier'],f:'A samurai’s sword was seen as part of his soul.'},
+ {t:'mc',q:'Ninja were known as…',a:['Spies and secret agents','Farmers only','Royal cooks'],f:'Real ninja mostly gathered information, not fought.'},
+ {t:'mc',q:'A haiku is a short Japanese poem with…',a:['Three lines','Ten pages','No words'],f:'The lines often have 5, 7 and 5 syllables.'},
+ {t:'mc',q:'Traditional Japanese clothing is called a…',a:['Kimono','Kilt','Poncho'],f:'Kimono means “thing to wear”.'}
+],
+ml:[
+ {t:'mc',q:'The Mali Empire was founded by…',a:['Sundiata Keita','Julius Caesar','Leif Erikson'],f:'Griots still sing the Epic of Sundiata today.'},
+ {t:'mc',q:'The Great Mosque of Djenné is built from…',a:['Mud brick','Glass','Ice'],f:'Each year the whole town helps re-plaster it with fresh mud.'},
+ {t:'mc',q:'Trade caravans crossed the Sahara using…',a:['Camels','Elephants','Trucks'],f:'Camels can go many days without water.'},
+ {t:'mc',q:'Mali’s gold came from…',a:['Gold fields in West Africa','The moon','Canada'],f:'Mali controlled the gold trade between West Africa and the Mediterranean.'}
+],
+po:[
+ {t:'mc',q:'What did voyagers bring on their canoes to new islands?',a:['Plants and animals like taro, coconuts, pigs and chickens','Cars','Nothing at all'],f:'They carried everything needed to start a new home.'},
+ {t:'mc',q:'In 1976, the voyaging canoe Hōkūle‘a sailed from Hawai‘i to Tahiti using…',a:['Only stars, waves and wind, no instruments','GPS','A motor'],f:'The trip proved ancient wayfinding really worked.'},
+ {t:'mc',q:'The Māori war dance with chanting is called the…',a:['Haka','Hula','Polka'],f:'New Zealand’s rugby team performs a haka before games.'}
+],
+vk:[
+ {t:'mc',q:'Two famous Viking gods were…',a:['Odin and Thor','Zeus and Apollo','Ra and Osiris'],f:'Thursday is named after Thor.'},
+ {t:'mc',q:'The Vikings called the land they found in North America…',a:['Vinland','Iceland','Narnia'],f:'Vinland may mean “land of wine” or “land of meadows”.'},
+ {t:'mc',q:'Viking families lived in long wooden houses called…',a:['Longhouses','Igloos','Pyramids'],f:'Animals sometimes lived at one end to share the warmth.'},
+ {t:'mc',q:'Viking meetings where laws were made were called…',a:['Things','Parties','Olympics'],f:'Iceland’s Althing, started in 930, is one of the oldest parliaments.'}
+],
+ph:[
+ {t:'mc',q:'A traditional Filipino house on stilts made of bamboo and palm leaves is a…',a:['Bahay kubo','Longhouse','Castle'],f:'Stilts kept homes cool and safe from floods.'},
+ {t:'mc',q:'The Laguna Copperplate Inscription, from 900 CE, is…',a:['The oldest known written document found in the Philippines','A treasure map','A cookbook'],f:'It records that a debt was paid off.'},
+ {t:'mc',q:'Spain named the islands after…',a:['King Philip II','A volcano','A ship captain’s dog'],f:'That is where the name Philippines comes from.'},
+ {t:'mc',q:'Before the Spanish took it in 1571, Manila was ruled by…',a:['Rajah Sulayman','A shogun','A pharaoh'],f:'Manila was already a busy trading town on the bay.'}
+],
+wd:[
+ {t:'mc',q:'The Ambassador Bridge between Windsor and Detroit opened in…',a:['1929','1749','2010'],f:'When it opened, it was the longest suspension bridge in the world.'},
+ {t:'mc',q:'The Detroit–Windsor Tunnel opened in…',a:['1930','1812','1999'],f:'It runs under the Detroit River.'},
+ {t:'mc',q:'Tecumseh died at the Battle of the Thames in…',a:['1813','1608','1867'],f:'The battle was near Moraviantown, east of Chatham.'},
+ {t:'mc',q:'Windsor is often called Canada’s…',a:['Automotive Capital','Ski Capital','Fishing Capital'],f:'Ford, Chrysler and other carmakers built factories there.'}
+],
+mc:[
+ {t:'mc',q:'Who built the printing press that spread books across Europe around 1440?',a:['Johannes Gutenberg','Henry Ford','Thomas Edison'],f:'Before then, books were copied by hand.'},
+ {t:'mc',q:'Ancient Egyptians probably moved giant stones using…',a:['Ramps, sledges and levers','Cranes with engines','Helicopters'],f:'Wetting the sand in front of a sledge made it slide easier.'},
+ {t:'mc',q:'Roman cranes were powered by…',a:['People walking inside a big treadwheel','Electricity','Gasoline'],f:'Walking in the wheel turned a rope that lifted heavy stones.'},
+ {t:'mc',q:'The Wright brothers flew the first powered airplane in…',a:['1903','1803','1953'],f:'The first flight lasted just 12 seconds.'},
+ {t:'mc',q:'Early farm tractors replaced…',a:['Horses and oxen','Rain','Seeds'],f:'One tractor could do the work of many horses.'}
+]};
+[...SCHOOL,...EXPLORE].forEach(l=>{if(EXTRA[l.id])l.qs.push(...EXTRA[l.id])});
 const ALL={};SCHOOL.forEach(l=>ALL[l.id]={...l,mode:'s'});EXPLORE.forEach(l=>ALL[l.id]={...l,mode:'e'});
 
 const KEY='timekeepers.v1';
@@ -339,14 +447,14 @@ function map(mode){
  const list=mode==='s'?SCHOOL:EXPLORE,p=me();
  app.innerHTML=`<div class="head"><button class="back" data-go="home">← Doors</button><h1>${mode==='s'?'School Path':'Explorer Mode'}</h1></div>
  <div class="grid">${list.map(l=>{const st=p.stars[l.id]||0,has=p.arts.includes(l.id);return `<button class="lv" style="--c:${l.c}" data-start="${l.id}">
-  <span class="big">${mode==='s'?'Grade '+l.grade:'World'}</span><h3>${esc(l.title)}</h3><small>${esc(l.topic)}</small>
+  <span class="big">${mode==='s'?'Grade '+l.grade:'World'}</span><h3>${esc(l.title)}</h3><small>${esc(l.topic)}</small><small>${l.qs.length} questions · ${l.read?7:8} per round</small>
   <span class="stars">${starStr(st)}</span><span class="art" style="${has?'':'filter:grayscale(1) brightness(.35)'}">${l.art[0]}</span></button>`}).join('')}</div>
  ${mode==='s'?'<p class="note">Chapters follow Strand A (Heritage and Identity) of Ontario\'s 2023 social studies curriculum.</p>':'<p class="note">Explorer worlds cover history outside the Ontario Grades 1–6 curriculum.</p>'}`;
 }
 
 function start(id){
  const l=ALL[id];
- V={view:'play',id,qi:-1,score:0,done:false,qs:l.qs.map(q=>({...q,opts:q.a?shuffle(q.a):null,disp:q.t==='order'?shuffle(q.items.map((x,i)=>i)):null,pick:[]}))};
+ V={view:'play',id,qi:-1,score:0,done:false,qs:shuffle(l.qs).slice(0,l.read?7:8).map(q=>({...q,opts:q.a?shuffle(q.a):null,disp:q.t==='order'?shuffle(q.items.map((x,i)=>i)):null,pick:[]}))};
  render();if(l.read)say(l.intro);
 }
 
