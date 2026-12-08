@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Timekeepers</title>
-<meta name="claude:search" content="Timekeepers is a two-in-one kids' history game. School Path follows the Ontario social studies curriculum chapter by chapter for Grades 1 to 6, and Explorer Mode visits world histories like feudal Japan, the Mali Empire, Polynesian wayfinders and Vikings. Each round picks a random mix from a large question bank. Kids answer quizzes, sort, order timelines and look through a Perspective Lens, earn coins and stars, and fill a night-museum of artifacts, guided by a fox archivist.">
+<meta name="claude:search" content="Timekeepers is a two-in-one kids' history game. School Path follows the Ontario social studies curriculum chapter by chapter for Grades 1 to 6, and Explorer Mode visits world histories like feudal Japan, the Mali Empire, Polynesian wayfinders and Vikings. Each round picks a random mix from a large question bank. Kids answer quizzes, sort, order timelines and look through a Perspective Lens, earn stars and artifacts for a night museum, and spend coins on hints, outfits for Pip the fox archivist, museum décor and bonus worlds like Ancient Egypt, Knights and Castles and the Silk Road.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -124,6 +124,43 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .note{color:var(--mute);font-size:14px;text-align:center;margin-top:28px}
 </style>
 
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tabs button{background:var(--card);padding:8px 16px;font-weight:800}
+.tabs button.on{background:var(--gold);color:#2a2000}
+.shopwrap{display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:22px;align-items:start}
+.preview{background:var(--bg2);border-radius:22px;padding:16px;text-align:center;position:sticky;top:12px}
+.preview .pip{max-width:200px}
+.cat{font-size:20px;margin:18px 0 10px}.cat:first-child{margin-top:0}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.item{background:var(--card);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:center}
+.item.on{box-shadow:inset 0 0 0 3px var(--gold)}
+.item .sw{height:70px;border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.item .sw svg{height:70px;width:auto}
+.item b{font-family:Fredoka;font-weight:500;line-height:1.15}
+.item small{color:var(--mute);font-size:13px;line-height:1.3}
+.item button{margin-top:auto;font-weight:800;padding:6px 10px;background:#0003}
+.item button.buy{background:var(--gold);color:#2a2000}
+.item button:disabled{opacity:.45;cursor:default}
+.dot{width:46px;height:46px;border-radius:50%;box-shadow:inset 0 -6px 0 #0003}
+.hint{background:#ffc94a22;color:var(--gold);padding:6px 14px;font-weight:800;font-size:15px;margin:0 0 12px 8px}
+.hint:disabled{opacity:.4;cursor:default}
+.opt.gone{opacity:.25;text-decoration:line-through}
+.room{position:relative;border-radius:24px;padding:18px clamp(12px,3vw,26px) 70px;overflow:hidden;margin-top:6px}
+.room .lt{position:absolute;inset:0;pointer-events:none}
+.room .fl{position:absolute;left:0;right:0;bottom:0;height:56px}
+.room>*:not(.lt):not(.fl){position:relative}
+.room .wing{margin-top:12px}
+.ped.k-wood{background:linear-gradient(180deg,#8a5a2b,#5e3b18);border-bottom-color:#3a2210}
+.ped.k-marble{background:linear-gradient(180deg,#f3f0ea,#cfc9be);color:#2a2a33;border-bottom-color:#a9a397}.ped.k-marble small{color:#555}
+.ped.k-glass{background:#ffffff14;border:2px solid #ffffff55;border-bottom-width:10px}
+.ped.k-gold{background:linear-gradient(180deg,#ffe08a,#c9902a);color:#2a2000;border-bottom-color:#8a5e10}.ped.k-gold small{color:#4a3500}
+.plq{display:block;margin:8px auto 0;background:linear-gradient(180deg,#e8c46a,#b08a35);color:#2a2000;font-size:12px;font-weight:800;border-radius:6px;padding:3px 8px;max-width:95%}
+.lock-w{opacity:.85}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--gold);color:#2a2000;font-weight:800;padding:12px 20px;border-radius:14px;box-shadow:0 10px 30px #0007;z-index:9;display:none;max-width:90vw;text-align:center}
+@media(max-width:640px){.shopwrap{grid-template-columns:1fr}.preview{position:static}.preview .pip{max-width:140px}}
+</style>
+<div id="toast" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs>
   <radialGradient id="glow"><stop offset="0" stop-color="#fff6c4"/><stop offset=".5" stop-color="#ffc94a"/><stop offset="1" stop-color="#ffc94a" stop-opacity="0"/></radialGradient>
@@ -404,19 +441,99 @@ mc:[
  {t:'mc',q:'Early farm tractors replaced…',a:['Horses and oxen','Rain','Seeds'],f:'One tractor could do the work of many horses.'}
 ]};
 [...SCHOOL,...EXPLORE].forEach(l=>{if(EXTRA[l.id])l.qs.push(...EXTRA[l.id])});
-const ALL={};SCHOOL.forEach(l=>ALL[l.id]={...l,mode:'s'});EXPLORE.forEach(l=>ALL[l.id]={...l,mode:'e'});
+const BONUS=[
+{id:'eg',title:'Ancient Egypt',topic:'Pharaohs, mummies and the Nile',c:'#f2c14e',art:['⚱️','Canopic jar'],price:300,
+ intro:"Welcome to the banks of the Nile! Pharaohs rule, scribes write on papyrus, and the pyramids rise over the desert.",
+ qs:[
+ {t:'mc',q:'Egyptian kings were called…',a:['Pharaohs','Shoguns','Datus'],f:'Pharaohs were seen as god-kings.'},
+ {t:'mc',q:'Egyptians preserved bodies for the afterlife by making…',a:['Mummies','Statues of ice','Paintings only'],f:'Making a mummy took about 70 days.'},
+ {t:'mc',q:'Egyptians wrote on paper made from a river plant called…',a:['Papyrus','Bamboo','Maple'],f:'Our word “paper” comes from “papyrus”.'},
+ {t:'mc',q:'In 1922, Howard Carter found the tomb of the boy king…',a:['Tutankhamun','Mansa Musa','Julius Caesar'],f:'It was full of treasure, including a golden mask.'},
+ {t:'mc',q:'The Great Sphinx has a human head and the body of a…',a:['Lion','Horse','Eagle'],f:'It guards the pyramids at Giza.'},
+ {t:'mc',q:'The Rosetta Stone helped experts learn to…',a:['Read hieroglyphs','Build pyramids','Sail ships'],f:'It had the same message in three scripts, so it worked like a key.'},
+ {t:'mc',q:'The Egyptian sun god was…',a:['Ra','Thor','Odin'],f:'Egyptians believed Ra sailed across the sky each day.'},
+ {t:'mc',q:'Cleopatra was the last ruler of Egypt before it was taken over by…',a:['Rome','China','Mali'],f:'Egypt became part of the Roman Empire in 30 BCE.'},
+ {t:'mc',q:'Most pyramids were built on the west side of the Nile because…',a:['The sun sets in the west, linked to the land of the dead','It was colder there','There was more snow'],f:'East, where the sun rises, stood for life.'}
+ ]},
+{id:'kn',title:'Knights & Castles',topic:'Medieval Europe',c:'#a3b8d6',art:['🛡️','Knight’s shield'],price:300,
+ intro:"It's the Middle Ages in Europe. Lords live in stone castles, and knights train for years to earn their title.",
+ qs:[
+ {t:'mc',q:'Before becoming a knight, a young man served a knight as a…',a:['Squire','Pharaoh','Shogun'],f:'Boys started as pages around age 7, then became squires around 14.'},
+ {t:'mc',q:'The water-filled ditch around a castle is called a…',a:['Moat','Pool','Canal'],f:'Moats made it hard to reach or dig under the walls.'},
+ {t:'mc',q:'The strongest central tower of a castle is called the…',a:['Keep','Attic','Garage'],f:'If enemies broke in, people retreated to the keep.'},
+ {t:'mc',q:'A heavy gate that drops down to block a castle entrance is a…',a:['Portcullis','Drawer','Trapdoor'],f:'It was made of wood and iron in a grid.'},
+ {t:'mc',q:'Knights on horseback competed with long lances in…',a:['Jousts','Hockey games','Rodeos'],f:'Jousts were part of big festivals called tournaments.'},
+ {t:'mc',q:'Lords gave land to knights in return for loyalty. This system is called…',a:['Feudalism','Democracy','Recycling'],f:'Peasants farmed the land and got protection in return.'},
+ {t:'mc',q:'Armour made of thousands of linked metal rings is called…',a:['Chain mail','Bubble wrap','Plate glass'],f:'Later knights wore solid plate armour.'},
+ {t:'mc',q:'A coat of arms helped people…',a:['Recognize a knight hidden in armour','Stay warm','Tell the time'],f:'Each family had its own colours and symbols.'},
+ {t:'mc',q:'The Black Death, a terrible plague, swept across Europe in the…',a:['1300s','1900s','100s'],f:'It killed about a third of Europe’s people.'}
+ ]},
+{id:'sr',title:'The Silk Road',topic:'Trade routes from China to Europe',c:'#e08ad6',art:['🐪','Caravan camel'],price:300,
+ intro:"Join a camel caravan! For centuries, traders carried silk, spices and ideas across deserts and mountains.",
+ qs:[
+ {t:'mc',q:'The Silk Road connected China with…',a:['Central Asia, the Middle East and Europe','Canada','Australia'],f:'It was a web of routes, not one single road.'},
+ {t:'mc',q:'Silk is a cloth made from…',a:['Silkworm cocoons','Cotton plants','Sheep wool'],f:'China kept the secret of silk-making for centuries.'},
+ {t:'mc',q:'Marco Polo travelled from Venice all the way to…',a:['China','Iceland','Peru'],f:'He served at the court of the Mongol ruler Kublai Khan.'},
+ {t:'mc',q:'In the 1200s, much of the Silk Road was controlled by the…',a:['Mongol Empire','Roman Empire','Inca Empire'],f:'Mongol rule made the routes safer for traders.'},
+ {t:'mc',q:'Inns where caravans rested in the desert were called…',a:['Caravanserais','Castles','Igloos'],f:'They were spaced about a day’s travel apart.'},
+ {t:'mc',q:'Which Chinese invention travelled west along the trade routes?',a:['Paper','The airplane','The telephone'],f:'Paper-making reached Samarkand and then Baghdad.'},
+ {t:'mc',q:'Besides goods, the Silk Road also spread…',a:['Ideas, religions and inventions','Only sand','Nothing at all'],f:'Buddhism travelled from India to China along these routes.'},
+ {t:'mc',q:'Bactrian camels, used on the Silk Road, have…',a:['Two humps','No humps','Six legs'],f:'They handle both freezing cold and desert heat.'},
+ {t:'mc',q:'A famous Silk Road city in Uzbekistan is…',a:['Samarkand','Windsor','Timbuktu'],f:'Its blue-tiled buildings still stand today.'}
+ ]}];
+const HINT=15;
+const HATS={
+'h-top':'<rect x="74" y="2" width="52" height="38" rx="4" fill="#222"/><rect x="74" y="28" width="52" height="7" fill="#c8463a"/><ellipse cx="100" cy="42" rx="40" ry="7" fill="#222"/>',
+'h-beret':'<ellipse cx="94" cy="40" rx="44" ry="13" fill="#c8463a"/><circle cx="94" cy="26" r="5" fill="#c8463a"/>',
+'h-pith':'<path d="M58 44a42 34 0 0 1 84 0z" fill="#e8d9b0"/><rect x="58" y="36" width="84" height="6" fill="#8a6a2a"/><ellipse cx="100" cy="45" rx="54" ry="8" fill="#d8c79a"/>',
+'h-crown':'<path d="M68 46 64 12l18 16 18-22 18 22 18-16-4 34z" fill="#ffc94a" stroke="#c9902a" stroke-width="3"/><circle cx="100" cy="32" r="5" fill="#ff6b6b"/>',
+'h-toque':'<path d="M60 46q0-38 40-38t40 38z" fill="#c8463a"/><path d="M134 18q24 4 26 26" stroke="#c8463a" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="160" cy="48" r="7" fill="#f6f1e7"/><rect x="58" y="40" width="84" height="10" rx="4" fill="#f6f1e7"/>',
+'h-kabuto':'<path d="M52 56q0-46 48-46t48 46z" fill="#3a2a2a"/><path d="M44 56q56 14 112 0l-6 12q-50 12-100 0z" fill="#8a2a2a"/><path d="M100 24 78 4M100 24l22-20" stroke="#ffc94a" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="26" r="7" fill="#ffc94a"/>',
+'h-viking':'<path d="M56 52q0-44 44-44t44 44z" fill="#9aa3ad"/><path d="M100 8v44" stroke="#6b737c" stroke-width="6"/><rect x="54" y="46" width="92" height="9" rx="3" fill="#6b737c"/><rect x="96" y="52" width="8" height="30" rx="3" fill="#6b737c"/>',
+'h-nemes':'<path d="M58 52 44 124l18-4 6-60z" fill="#3b6fd6"/><path d="M142 52l14 72-18-4-6-60z" fill="#3b6fd6"/><path d="M56 58q0-48 44-48t44 48z" fill="#3b6fd6"/><g stroke="#ffc94a" stroke-width="5"><path d="M58 50h84M60 36h80M50 80h12M138 80h12M48 100h12M140 100h12"/></g><path d="M92 18q8-8 16 0l-4 12h-8z" fill="#ffc94a"/>',
+'h-bonnet':'<path d="M44 70q0-62 56-62t56 62l-12 4q-4-48-44-48t-44 48z" fill="#f0e6d0"/><path d="M58 66q-4 40 10 52M142 66q4 40-10 52" stroke="#c49bff" stroke-width="5" fill="none"/>',
+'h-helm':'<path d="M50 60q0-52 50-52t50 52z" fill="#b8c0cc"/><rect x="50" y="54" width="100" height="10" rx="3" fill="#8a929e"/><path d="M100 8q30-10 34 18" stroke="#c8463a" stroke-width="9" fill="none" stroke-linecap="round"/>'
+};
+const SHOP=[
+ {id:'h-top',cat:'hat',n:'Top hat',p:80},{id:'h-beret',cat:'hat',n:'Painter’s beret',p:60},{id:'h-pith',cat:'hat',n:'Explorer’s helmet',p:120},
+ {id:'h-bonnet',cat:'hat',n:'Pioneer bonnet',p:100,d:'Upper Canada, 1800s'},{id:'h-toque',cat:'hat',n:'Voyageur toque',p:100,d:'Fur trade canoe crews'},
+ {id:'h-kabuto',cat:'hat',n:'Samurai kabuto',p:200,d:'Feudal Japan'},{id:'h-viking',cat:'hat',n:'Viking helmet',p:200,d:'No horns: real Vikings never wore them!'},
+ {id:'h-helm',cat:'hat',n:'Knight’s helm',p:200,d:'Medieval Europe'},{id:'h-nemes',cat:'hat',n:'Pharaoh’s headdress',p:250,d:'Ancient Egypt'},{id:'h-crown',cat:'hat',n:'Golden crown',p:300},
+ {id:'s-gold',cat:'scarf',n:'Gold scarf',p:40,c:'#ffc94a'},{id:'s-purple',cat:'scarf',n:'Purple scarf',p:40,c:'#9b6bff'},{id:'s-green',cat:'scarf',n:'Green scarf',p:40,c:'#5fd38d'},{id:'s-blue',cat:'scarf',n:'Blue scarf',p:40,c:'#4fa3ff'},{id:'s-pink',cat:'scarf',n:'Pink scarf',p:40,c:'#ff7aa8'},
+ {id:'c-red',cat:'coat',n:'Red coat',p:80,c:'#c8463a'},{id:'c-navy',cat:'coat',n:'Navy coat',p:80,c:'#2b3a7a'},{id:'c-purple',cat:'coat',n:'Royal robe',p:120,c:'#6b4aa8'},{id:'c-brown',cat:'coat',n:'Leather jacket',p:100,c:'#7a4a22'},
+ {id:'l-blue',cat:'lantern',n:'Moon lantern',p:60,c:'#7fd6ff'},{id:'l-green',cat:'lantern',n:'Firefly lantern',p:60,c:'#7cf0c0'},{id:'l-pink',cat:'lantern',n:'Blossom lantern',p:60,c:'#ff9ec8'},{id:'l-purple',cat:'lantern',n:'Star lantern',p:80,c:'#c49bff'},
+ {id:'w-green',cat:'wall',n:'Forest walls',p:100,c:'#1f4a3a'},{id:'w-red',cat:'wall',n:'Royal red walls',p:100,c:'#5a1f2b'},{id:'w-teal',cat:'wall',n:'Ocean walls',p:100,c:'#12424f'},{id:'w-purple',cat:'wall',n:'Twilight walls',p:100,c:'#3b2552'},
+ {id:'f-marble',cat:'floor',n:'Checkered marble',p:150,bg:'repeating-conic-gradient(#e9e6df 0 25%,#2b2b33 0 50%) 0 0/40px 40px'},{id:'f-carpet',cat:'floor',n:'Red carpet',p:120,bg:'linear-gradient(90deg,#3a1a1f,#8a1f2b 18%,#a8283a 50%,#8a1f2b 82%,#3a1a1f)'},{id:'f-rug',cat:'floor',n:'Blue rug',p:120,bg:'radial-gradient(ellipse at center,#2f5fd0 0 40%,#ffc94a 41% 43%,#1d3f9a 44% 62%,#4a321c 63%)'},
+ {id:'li-spot',cat:'light',n:'Spotlights',p:150,bg:'radial-gradient(90px 300px at 15% 0,#fff4 ,transparent 70%),radial-gradient(90px 300px at 50% 0,#fff4,transparent 70%),radial-gradient(90px 300px at 85% 0,#fff4,transparent 70%)'},
+ {id:'li-stars',cat:'light',n:'Starry ceiling',p:200,bg:'radial-gradient(2px 2px at 8% 12%,#fff,transparent),radial-gradient(2px 2px at 22% 6%,#fff,transparent),radial-gradient(2px 2px at 38% 16%,#fff,transparent),radial-gradient(3px 3px at 55% 8%,#ffe9a8,transparent),radial-gradient(2px 2px at 71% 14%,#fff,transparent),radial-gradient(2px 2px at 86% 5%,#fff,transparent),radial-gradient(2px 2px at 94% 20%,#fff,transparent),radial-gradient(2px 2px at 30% 24%,#fff,transparent),radial-gradient(2px 2px at 63% 26%,#fff,transparent)'},
+ {id:'li-aurora',cat:'light',n:'Northern lights',p:250,bg:'linear-gradient(170deg,#5fd38d55,#4fa3ff40 22%,#c49bff30 38%,transparent 55%)'},
+ {id:'k-wood',cat:'case',n:'Wooden cases',p:100,bg:'linear-gradient(180deg,#8a5a2b,#5e3b18)'},{id:'k-marble',cat:'case',n:'Marble columns',p:150,bg:'linear-gradient(180deg,#f3f0ea,#cfc9be)'},{id:'k-glass',cat:'case',n:'Glass cases',p:200,bg:'linear-gradient(135deg,#ffffff30,#ffffff08)'},{id:'k-gold',cat:'case',n:'Gold pedestals',p:300,bg:'linear-gradient(180deg,#ffe08a,#c9902a)'},
+ {id:'p-brass',cat:'plaque',n:'Brass plaques',p:120,bg:'linear-gradient(180deg,#e8c46a,#b08a35)',d:'Each artifact gets a plaque saying what it teaches'}
+];
+const SHOPI={};SHOP.forEach(x=>SHOPI[x.id]=x);BONUS.forEach(b=>SHOPI['w-'+b.id]={id:'w-'+b.id,cat:'world',n:b.title,p:b.price,world:b.id});
+const CATS={hat:'Hats',scarf:'Scarves',coat:'Coats',lantern:'Lanterns',wall:'Walls',floor:'Floors',light:'Lighting',case:'Display cases',plaque:'Plaques'};
+const ALL={};BONUS.forEach(l=>ALL[l.id]={...l,mode:'e',bonus:1});SCHOOL.forEach(l=>ALL[l.id]={...l,mode:'s'});EXPLORE.forEach(l=>ALL[l.id]={...l,mode:'e'});
 
 const KEY='timekeepers.v1';
-const blank=n=>({name:n,coins:0,stars:{},arts:[]});
+const blank=n=>({name:n,coins:0,stars:{},arts:[],owned:[],wear:{}});
 let S={active:0,list:[blank('Explorer 1'),blank('Explorer 2')],voice:true};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.list)S=Object.assign(S,s)}catch(e){}
+S.list.forEach(p=>{p.owned=p.owned||[];p.wear=Object.assign({hat:'',scarf:'',coat:'',lantern:'',wall:'',floor:'',light:'',case:'',plaque:''},p.wear||{})});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const me=()=>S.list[S.active];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const say=t=>{if(!S.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,'?!:()-]/gu,''));u.rate=.92;speechSynthesis.speak(u)}catch(e){}};
 const starStr=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
-const pip=w=>`<svg class="${w}" viewBox="0 0 200 240" role="img" aria-label="Pip the fox archivist"><use href="#pip"/></svg>`;
+const col=id=>id&&SHOPI[id]?SHOPI[id].c:'';
+const pip=(cls,W)=>{W=W||me().wear;let s='<use href="#pip"/>';
+ if(W.coat)s+=`<rect x="58" y="140" width="84" height="88" rx="34" fill="${col(W.coat)}"/><path d="M58 170h84v10H58z" fill="#0003"/><path d="M78 140l22 26 22-26z" fill="#ffe9d6"/>`;
+ if(W.scarf||W.coat){const c=col(W.scarf)||'#ff7a59';s+=`<path d="M66 138c10 14 58 14 68 0l-4 14c-14 10-46 10-60 0z" fill="${c}"/><path d="M120 150l10 40-12 2z" fill="${c}"/>`}
+ if(W.lantern||W.coat){const c=col(W.lantern)||'#ffe27a';s+=`<circle cx="150" cy="168" r="40" fill="${c}" opacity=".18"/><path d="M150 140v12" stroke="#8a6a2a" stroke-width="3"/><rect x="138" y="152" width="24" height="32" rx="6" fill="#4a3b20"/><rect x="142" y="157" width="16" height="22" rx="4" fill="${c}"/>`}
+ if(W.coat)s+='<circle cx="146" cy="196" r="11" fill="#f08a3c"/><circle cx="56" cy="196" r="11" fill="#f08a3c"/>';
+ if(W.hat&&HATS[W.hat])s+=HATS[W.hat];
+ return `<svg class="${cls}" viewBox="0 0 200 240" role="img" aria-label="Pip the fox archivist">${s}</svg>`};
+let toastT;const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2600)};
 
 const app=document.getElementById('app'),top=document.getElementById('top');
 let V={view:'home'},panel=false;
@@ -426,7 +543,7 @@ function drawTop(){
  top.innerHTML=`<a href="../index.html" style="font-weight:800;color:var(--ink);background:var(--card);border-radius:999px;padding:9px 14px;text-decoration:none">← Arcade</a>
  <button class="brand" data-go="home">Timekeepers</button>
  <button class="chip" data-act="panel" aria-expanded="${panel}">${esc(p.name)} ▾</button>
- <span class="chip" title="Coins"><span class="coin"></span>${p.coins}</span>
+ <button class="chip" data-go="shop" title="Coins: spend them in the shop"><span class="coin"></span>${p.coins} · Shop</button>
  <button class="chip" data-go="museum">Museum ${p.arts.length}/${Object.keys(ALL).length}</button>
  ${panel?`<div class="panel"><b>Who's playing?</b><div class="plist">${S.list.map((x,i)=>`<button data-pick="${i}" class="${i===S.active?'on':''}">${esc(x.name)} · ${x.arts.length} artifacts</button>`).join('')}</div>
  <label>Rename this player<input id="rn" maxlength="20" value="${esc(p.name)}"></label>
@@ -441,7 +558,7 @@ function home(){
   <button class="door e" data-go="map" data-mode="e"><span class="knob"></span><h2>Explorer Mode</h2><p>Travel to worlds school doesn't cover.</p><span class="go">${ed}/${EXPLORE.length} worlds visited</span></button>
  </div>
  <p class="say"><b>Pip:</b> Welcome back to the museum, ${esc(p.name)}! Every chapter you finish brings a new artifact home for our shelves.</p>
- <button class="mbtn" data-go="museum">Visit your museum</button>`;
+ <div class="acts" style="justify-content:center"><button class="mbtn" style="margin:0" data-go="museum">Visit your museum</button><button class="mbtn" style="margin:0;background:var(--teal);color:#062320" data-go="shop">Coin shop · ${p.coins}</button></div>`;
 }
 
 function map(mode){
@@ -450,6 +567,7 @@ function map(mode){
  <div class="grid">${list.map(l=>{const st=p.stars[l.id]||0,has=p.arts.includes(l.id);return `<button class="lv" style="--c:${l.c}" data-start="${l.id}">
   <span class="big">${mode==='s'?'Grade '+l.grade:'World'}</span><h3>${esc(l.title)}</h3><small>${esc(l.topic)}</small><small>${l.qs.length} questions · ${l.read?7:8} per round</small>
   <span class="stars">${starStr(st)}</span><span class="art" style="${has?'':'filter:grayscale(1) brightness(.35)'}">${l.art[0]}</span></button>`}).join('')}</div>
+ ${mode==='e'?`<h2 class="wing">Bonus worlds</h2><div class="grid">${BONUS.map(l=>{const open=p.owned.includes('w-'+l.id),st=p.stars[l.id]||0,has=p.arts.includes(l.id);return open?`<button class="lv" style="--c:${l.c}" data-start="${l.id}"><span class="big">Bonus world</span><h3>${esc(l.title)}</h3><small>${esc(l.topic)}</small><small>${l.qs.length} questions · 8 per round</small><span class="stars">${starStr(st)}</span><span class="art" style="${has?'':'filter:grayscale(1) brightness(.35)'}">${l.art[0]}</span></button>`:`<button class="lv lock-w" style="--c:${l.c}" data-buy="w-${l.id}"><span class="big">Locked</span><h3>${esc(l.title)}</h3><small>${esc(l.topic)}</small><span class="chip" style="align-self:flex-start;margin-top:6px"><span class="coin"></span>Unlock for ${l.price}</span><span class="art" style="filter:grayscale(1) brightness(.35)">${l.art[0]}</span></button>`}).join('')}</div>`:''}
  ${mode==='s'?'<p class="note">Chapters follow Strand A (Heritage and Identity) of Ontario\'s 2023 social studies curriculum.</p>':'<p class="note">Explorer worlds cover history outside the Ontario Grades 1–6 curriculum.</p>'}`;
 }
 
@@ -467,9 +585,9 @@ function play(){
  const q=V.qs[V.qi],n=V.qs.length,ans=V.done;
  let body='';
  if(q.t==='mc'||q.t==='lens'){
-  body=`<div class="opts">${q.opts.map((o,i)=>{let c='';if(ans){if(o===q.a[0])c='right';else if(i===q.chosen)c='wrong'}return `<button class="opt ${c}" data-opt="${i}" ${ans?'disabled':''}>${esc(o)}</button>`}).join('')}</div>`;
+  body=`<div class="opts">${q.opts.map((o,i)=>{let c='';if(ans){if(o===q.a[0])c='right';else if(i===q.chosen)c='wrong'}const g=!ans&&q.hide&&q.hide.includes(i);return `<button class="opt ${c} ${g?'gone':''}" data-opt="${i}" ${ans||g?'disabled':''}>${esc(o)}</button>`}).join('')}</div>`;
  }else if(q.t==='sort'){
-  body=q.items.map((it,i)=>{const v=q.pick[i];let c='';if(ans)c=v===it[1]?'right':'wrong';return `<div class="srow ${c}"><span class="it">${esc(it[0])}</span><span class="bins">${q.bins.map((b,j)=>`<button class="${v===j?'on':''}" data-bin="${i}:${j}" ${ans?'disabled':''}>${esc(b)}</button>`).join('')}</span></div>`}).join('')+
+  body=q.items.map((it,i)=>{const v=q.pick[i];let c='';if(ans)c=v===it[1]?'right':'wrong';return `<div class="srow ${c}"><span class="it">${esc(it[0])}</span><span class="bins">${q.bins.map((b,j)=>`<button class="${v===j?'on':''}" data-bin="${i}:${j}" ${ans||(q.lock&&q.lock.includes(i))?'disabled':''}>${esc(b)}</button>`).join('')}</span></div>`}).join('')+
    (ans?'':`<div class="acts"><button class="primary" data-act="check" ${q.pick.filter(x=>x!=null).length===q.items.length?'':'disabled'}>Check</button></div>`);
  }else if(q.t==='order'){
   body=`<div class="ord">${(ans?q.items.map((x,i)=>i):q.disp).map(i=>{const k=q.pick.indexOf(i);const num=ans?i+1:(k>=0?k+1:'');return `<button class="${ans||k>=0?'on':''}" data-ord="${i}" ${ans?'disabled':''}><span class="n">${num}</span>${esc(q.items[i])}</button>`}).join('')}</div>`+
@@ -479,7 +597,7 @@ function play(){
  app.innerHTML=`<div class="play" style="--c:${l.c}"><div class="meta"><span>${esc(l.title)}</span><span>Question ${V.qi+1} of ${n}</span></div>
  <div class="bar"><span style="width:${(V.qi+(ans?1:0))/n*100}%"></span></div>
  ${q.t==='lens'?`<span class="lens">Perspective Lens: you are ${esc(q.who)}</span>`:''}
- <h2 class="q">${esc(q.q)}</h2><button class="speak" data-act="readq">Read it to me</button>${body}${fb}</div>`;
+ <h2 class="q">${esc(q.q)}</h2><button class="speak" data-act="readq">Read it to me</button>${ans?'':`<button class="hint" data-act="hint" ${me().coins<HINT?'disabled':''}>Hint · ${HINT} coins</button>`}${body}${fb}</div>`;
 }
 
 function finish(){
@@ -498,22 +616,55 @@ function result(){
 }
 
 function museum(){
- const p=me(),wing=(t,list)=>`<h2 class="wing">${t}</h2><div class="shelf">${list.map(l=>{const has=p.arts.includes(l.id);return `<div class="ped ${has?'':'lock'}"><div class="a">${l.art[0]}</div><b>${has?esc(l.art[1]):'Still missing'}</b><small>${esc(l.title)}${has?' · '+starStr(p.stars[l.id]||0):''}</small></div>`}).join('')}</div>`;
+ const p=me(),W=p.wear,k=W.case||'',plq=W.plaque==='p-brass';
+ const wing=(t,list)=>`<h2 class="wing">${t}</h2><div class="shelf">${list.map(l=>{const has=p.arts.includes(l.id),lockedW=BONUS.includes(l)&&!p.owned.includes('w-'+l.id);return `<div class="ped ${k} ${has?'':'lock'}"><div class="a">${l.art[0]}</div><b>${has?esc(l.art[1]):lockedW?'Unlock in the shop':'Still missing'}</b><small>${esc(l.title)}${has?' · '+starStr(p.stars[l.id]||0):''}</small>${has&&plq?`<span class="plq">${esc(l.topic)}</span>`:''}</div>`}).join('')}</div>`;
+ const wall=col(W.wall)||'#252c52',floor=W.floor?SHOPI[W.floor].bg:'repeating-linear-gradient(90deg,#5a3b22 0 60px,#4e321c 60px 62px)',light=W.light?SHOPI[W.light].bg:'radial-gradient(600px 220px at 50% 0,#ffc94a30,transparent 70%)';
  app.innerHTML=`<div class="head"><button class="back" data-go="home">← Doors</button><h1>${esc(p.name)}'s Museum</h1></div>
  <p class="say" style="margin:0 0 6px;text-align:left;max-width:none"><b>Pip:</b> ${p.arts.length?`You've collected ${p.arts.length} of ${Object.keys(ALL).length} artifacts. Keep going!`:'Our shelves are empty! Finish a chapter to bring home your first artifact.'}</p>
- ${wing('School Path wing',SCHOOL)}${wing('Explorer wing',EXPLORE)}`;
+ <div class="room" style="background:${wall}"><div class="lt" style="background:${light}"></div><div class="fl" style="background:${floor}"></div>
+ ${wing('School Path wing',SCHOOL)}${wing('Explorer wing',EXPLORE)}${wing('Bonus wing',BONUS)}</div>
+ <div class="acts" style="justify-content:center"><button class="primary" data-go="shop" data-tab="museum">Decorate the museum</button></div>`;
 }
 
-function render(){drawTop();({home,museum,play,result,map:()=>map(V.mode)})[V.view]();}
+function shop(){
+ const p=me(),tab=V.tab||'pip';
+ const sw=x=>x.cat==='hat'?pip('',Object.assign({},p.wear,{hat:x.id})):x.cat==='world'?`<span style="font-size:44px">${ALL[x.world].art[0]}</span>`:x.c&&(x.cat==='scarf'||x.cat==='coat'||x.cat==='lantern')?`<span class="dot" style="background:${x.c}"></span>`:'';
+ const card=x=>{const own=x.cat==='world'?p.owned.includes(x.id):p.owned.includes(x.id),on=x.cat!=='world'&&p.wear[x.cat]===x.id;
+  const btn=x.cat==='world'?(own?`<button data-go="map" data-mode="e">Unlocked · Play</button>`:`<button class="buy" data-buy="${x.id}" ${p.coins<x.p?'disabled':''}>Unlock · ${x.p}</button>`)
+   :own?`<button data-wear="${x.id}">${on?(x.cat==='plaque'?'Hide':'Take off'):(x.cat==='hat'||x.cat==='scarf'||x.cat==='coat'||x.cat==='lantern'?'Wear':'Use')}</button>`:`<button class="buy" data-buy="${x.id}" ${p.coins<x.p?'disabled':''}>Buy · ${x.p}</button>`;
+  const bg=x.bg?`background:${x.bg}`:x.cat==='wall'?`background:${x.c}`:'background:#0003';
+  return `<div class="item ${on?'on':''}"><div class="sw" style="${bg}">${sw(x)}</div><b>${esc(x.n)}</b>${x.d?`<small>${esc(x.d)}</small>`:x.cat==='world'?`<small>${esc(ALL[x.world].topic)}</small>`:''}${btn}</div>`};
+ const group=cats=>cats.map(c=>`<h3 class="cat">${CATS[c]||c}</h3><div class="items">${SHOP.filter(x=>x.cat===c).map(card).join('')}</div>`).join('');
+ let body='';
+ if(tab==='pip')body=group(['hat','scarf','coat','lantern']);
+ else if(tab==='museum')body=group(['wall','floor','light','case','plaque']);
+ else if(tab==='worlds')body=`<h3 class="cat">Bonus Explorer worlds</h3><div class="items">${BONUS.map(b=>card(SHOPI['w-'+b.id])).join('')}</div><p class="note" style="text-align:left">Each bonus world has its own questions and an artifact for the Bonus wing.</p>`;
+ else body=`<h3 class="cat">How hints work</h3><div class="say" style="text-align:left;margin:0;max-width:62ch"><p style="margin:0 0 8px">Stuck on a question? Tap <b>Hint · ${HINT} coins</b> under the question.</p><p style="margin:0 0 8px">Multiple choice: one wrong answer gets crossed out. You can use another hint to cross out more.</p><p style="margin:0 0 8px">Sorting: one item gets put in the right group for you.</p><p style="margin:0">Ordering: the next item gets placed in the right spot.</p></div>`;
+ app.innerHTML=`<div class="head"><button class="back" data-go="home">← Doors</button><h1>Coin Shop</h1></div>
+ <div class="tabs">${[['pip','Pip’s wardrobe'],['museum','Museum décor'],['worlds','Bonus worlds'],['hints','Hints']].map(([k,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${t}</button>`).join('')}</div>
+ <div class="shopwrap"><div class="preview">${pip('pip')}<p style="margin:8px 0 0"><span class="chip"><span class="coin"></span>${p.coins} coins</span></p><p style="color:var(--mute);font-size:14px;margin:8px 0 0">Earn 10 coins for every right answer.</p></div><div>${body}</div></div>`;
+}
+function buy(id){const x=SHOPI[id],p=me();if(!x||p.owned.includes(id))return;
+ if(p.coins<x.p){toast(`You need ${x.p-p.coins} more coins. Keep playing!`);return}
+ p.coins-=x.p;p.owned.push(id);if(x.cat!=='world')p.wear[x.cat]=id;save();toast(x.cat==='world'?`${x.n} unlocked!`:`You got the ${x.n}!`);render()}
+function hint(q){const p=me();if(p.coins<HINT)return;let done=false;
+ if(q.t==='mc'||q.t==='lens'){q.hide=q.hide||[];const w=q.opts.map((o,i)=>i).filter(i=>q.opts[i]!==q.a[0]&&!q.hide.includes(i));if(w.length>1){q.hide.push(w[Math.random()*w.length|0]);done=true}else toast('Only one wrong answer left. You can do it!')}
+ else if(q.t==='sort'){q.lock=q.lock||[];const i=q.items.findIndex((it,i)=>!q.lock.includes(i)&&q.pick[i]!==it[1]);const j=i<0?q.items.findIndex((it,i)=>!q.lock.includes(i)):i;if(j>=0&&q.lock.length<q.items.length-1){q.pick[j]=q.items[j][1];q.lock.push(j);done=true}else toast('Nothing left to hint here!')}
+ else if(q.t==='order'){let k=0;while(k<q.pick.length&&q.pick[k]===k)k++;if(k<q.items.length-1){q.pick=q.pick.slice(0,k);q.pick.push(k);done=true}else toast('Nothing left to hint here!')}
+ if(done){p.coins-=HINT;save();render()}}
+function render(){drawTop();({home,museum,play,result,shop,map:()=>map(V.mode)})[V.view]();}
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.pick!=null){S.active=+d.pick;save();panel=false;if(V.view==='play'||V.view==='result')V={view:'home'};render();return}
- if(d.go){panel=false;V={view:d.go,mode:d.mode||V.mode};try{speechSynthesis.cancel()}catch(x){}render();scrollTo(0,0);return}
+ if(d.buy){panel=false;buy(d.buy);return}
+ if(d.wear){const x=SHOPI[d.wear],w=me().wear;w[x.cat]=w[x.cat]===x.id?'':x.id;save();render();return}
+ if(d.tab&&!d.go){V.tab=d.tab;render();return}
+ if(d.go){panel=false;V={view:d.go,mode:d.mode||V.mode,tab:d.tab};try{speechSynthesis.cancel()}catch(x){}render();scrollTo(0,0);return}
  if(d.start){panel=false;start(d.start);scrollTo(0,0);return}
  const q=V.view==='play'&&V.qi>=0?V.qs[V.qi]:null;
  if(d.opt!=null&&q&&!V.done){q.chosen=+d.opt;q.ok=q.opts[q.chosen]===q.a[0];grade(q);return}
- if(d.bin&&q){const[i,j]=d.bin.split(':').map(Number);q.pick[i]=j;render();return}
+ if(d.bin&&q){const[i,j]=d.bin.split(':').map(Number);if(q.lock&&q.lock.includes(i))return;q.pick[i]=j;render();return}
  if(d.ord!=null&&q){const i=+d.ord;if(!q.pick.includes(i))q.pick.push(i);render();return}
  switch(d.act){
   case 'panel':panel=!panel;drawTop();break;
@@ -522,6 +673,7 @@ document.addEventListener('click',e=>{
   case 'read':say(ALL[V.id].intro);break;
   case 'readq':if(q)say(q.q+'. '+(q.opts?q.opts.join('. '):(q.t==='sort'?q.items.map(x=>x[0]).join('. '):q.items.join('. '))));break;
   case 'reset':if(q){q.pick=[];render()}break;
+  case 'hint':if(q&&!V.done)hint(q);break;
   case 'check':if(q){q.ok=q.t==='sort'?q.items.every((it,i)=>q.pick[i]===it[1]):q.pick.every((v,i)=>v===i);grade(q)}break;
   case 'next':if(V.qi+1>=V.qs.length)finish();else{V.qi++;V.done=false;render();const nq=V.qs[V.qi];if(ALL[V.id].read)say(nq.q)}break;
  }
