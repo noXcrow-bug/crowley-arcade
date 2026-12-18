@@ -267,6 +267,7 @@ const ADAPT = {
   'maple-run': s => arith(s, 'add'), 'lily-leap': s => arith(s, 'sub'), 'slime-patrol': s => arith(s, 'mul'), 'critter-cafe': s => arith(s, 'div'),
   'word-den': s => ({rows:[['Level', s.lvName || s.level], ['Rounds finished', s.rounds || 0], ['Words read first try', cnt(s.learned)], ['Best streak', s.best || 0]]}),
   'gear-jammer': s => ({rows:(s.profiles || []).filter(p => cnt(p.stars)).map(p => [p.name, `${sum(p.stars)} stars · ${Object.values(p.stars).filter(v => v > 0).length} lessons passed`])}),
+  'nitro-united': s => ({rows:[['Matches played', (s.rec || {}).m || 0], ['Wins', (s.rec || {}).w || 0], ['Goals', (s.rec || {}).g || 0], ['Saves', (s.rec || {}).sv || 0], ['Holiday Cups', s.cups || 0]]}),
   'mochi-life': s => ({rows:[['Gems', s.gems || 0], ['Items collected', (s.owned || []).length], ['Characters made', (s.cast || []).length]]}),
   'pawprint': s => ({rows:[['Dogs', (s.kennel || []).length]].concat((s.kennel || []).slice(0, 6).map(d => [d.name || 'Puppy', String(d.breed || '').replace(/[-_]/g, ' ')]))})
 };

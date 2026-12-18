@@ -56,6 +56,8 @@
                         save: ['wordden'] },
     'gear-jammer':    { title: 'Gear Jammer Truck School', kind: 'learn', subject: 'Driving',
                         save: ['gearjammer.v1'] },
+    'nitro-united':   { title: 'Nitro United',   kind: 'fun', subject: 'Just for fun',
+                        save: ['nitro-united.v1'] },
     'mochi-life':     { title: 'Mochi Life',     kind: 'fun', subject: 'Just for fun',
                         save: ['mochiLife'] },
     'pawprint':       { title: 'Pawprint',       kind: 'fun', subject: 'Just for fun',
