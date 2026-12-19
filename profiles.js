@@ -58,6 +58,8 @@
                         save: ['gearjammer.v1'] },
     'caravan-kings':  { title: 'Caravan Kings',  kind: 'fun', subject: 'Just for fun',
                         save: ['caravan-kings.v1'] },
+    'reef-riot':      { title: 'Reef Riot',      kind: 'fun', subject: 'Just for fun',
+                        save: ['reef-riot.v1'] },
     'ironvale':       { title: 'Ironvale',       kind: 'fun', subject: 'Just for fun',
                         save: ['ironvale-save-v2', 'ironvale-save-v1'] },
     'hungry-corners': { title: 'Hungry Corners', kind: 'fun', subject: 'Just for fun',
