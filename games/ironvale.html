@@ -1900,6 +1900,11 @@ function renderPanel() {
         return `<div class="rc${hung ? '' : ' no'}"><img src="${iconFor(180 + i)}" alt=""><div><b class="rn">${esc(b.n)}</b><small>${boon[i]}</small></div>${hung ? '<span class="fg">Hung</span>' : `<button class="bb" data-act="hang" data-t="${i}" ${have ? '' : 'disabled'}>${have ? 'Hang it' : 'Not won'}</button>`}</div>`; }).join('')}</div>`;
     }
   }
+  else if (panel === 'chest') {
+    const v = pnData, ids = Object.keys(v.stock).map(Number).sort((a, b) => a - b); T.textContent = 'Chest';
+    Bd.innerHTML = `<p class="hint">Click to move a whole stack; Shift-click moves one. A chest inside a village is part of the village storehouse instead.</p><div class="cols"><section><h3>Thy satchel</h3><div class="grid">${satchelHTML('dep')}</div></section>
+      <section><h3>Chest</h3><div class="grid">${ids.length ? ids.map(id => `<button class="it" data-act="wd" data-id="${id}"><img src="${iconFor(id)}" alt=""><b>${v.stock[id]}</b><span>${esc(nameOf(id))}</span></button>`).join('') : '<p>Empty</p>'}</div></section></div>`;
+  }
   else if (panel === 'market') {
     const v = pnData, half = festival(); T.textContent = `${v.name} market · ${purse} coin`;
     const sell = Object.keys(inv).map(Number).filter(id => VAL[id] > 0).sort((a, b) => a - b);
@@ -1999,6 +2004,7 @@ let vmItem = null, vmId = -2, vmParts = {}, vmLook = -1, hand = null, lastTitle 
 let cp = 0, curPl = null;
 const players = [];
 const K = {};
+let chests = {};
 let locked = false, wasLocked = false, lockFailed = false, saved = null, p2Saved = null, growT = 1, clockLbl = '';
 const held = () => hotbar[sel];
 const NAMES_P = ['Aldric', 'Elowen'];
@@ -2155,7 +2161,8 @@ function useDown() {
     const b = h.id;
     if (b === 77) { summonAt(h.x, h.y, h.z); return; }
     if (b === 78) { const r = runestones.find(q => q.x === h.x && q.z === h.z); if (r) { const l = lairs[r.lair]; l.found = true; const ang = Math.atan2(l.x - h.x, -(l.z - h.z)) * 180 / Math.PI; const dirs = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west']; msg(`The runes glow: "${BOSSES[l.k].n} dwells to the ${dirs[Math.round(((ang + 360) % 360) / 45) % 8]}. Bring ${Object.entries(BOSSES[l.k].offer).map(([i, c]) => c + ' ' + nameOf(+i)).join(', ')}."`); sfx('level'); } return; }
-    if (b === 49 || b === 48 || b === 33) { const v = villageAt(h.x + .5, h.z + .5); if (v) { openPanel('village', v); return; } }
+    if (b === 33) { const v = villageAt(h.x + .5, h.z + .5); if (v) openPanel('village', v, 'Storehouse'); else { const k = vkey(h.x, h.y, h.z); if (!chests[k]) chests[k] = {}; openPanel('chest', { name: 'Chest', stock: chests[k] }); } return; }
+    if (b === 49 || b === 48) { const v = villageAt(h.x + .5, h.z + .5); if (v) { openPanel('village', v); return; } }
     if (b === 44) { const v = villageAt(h.x + .5, h.z + .5); if (v && villagers.some(q => q.vid === v.id && q.role === 'merchant')) { openPanel('market', v); return; } msg('No merchant tends this stall yet.'); return; }
     if (b === 32 && !(it && it.k === 'bp')) { spawnPt.set(h.x + .5, h.y + 1, h.z + .5); if (isNight) { if (mobs.some(m => m.kind !== 'dummy' && nearestPl(m.pos) < 16)) msg('Thou canst not rest with foes nearby.'); else { tDay = .999; msg('The knights sleep until dawn.'); } } else msg('Thou wilt rise here after falling.'); return; }
   }
@@ -2191,6 +2198,7 @@ function breakBlock(h) {
   if (B.ripe) { if (B.crop === 'w') { add(107, 1 + (Math.random() < .5 ? 1 : 0)); add(115, 1 + (Math.random() < .5 ? 1 : 0)); drop = null; } else if (B.crop === 'c') { drop = 108; n = 2 + (Math.random() < .5 ? 1 : 0); } else { drop = 109; n = 2; } }
   if (B.seed && Math.random() < .15) add(115, 1);
   if (B.leaf && Math.random() < (id === 7 ? .1 : .06)) add(24, 1);
+  if (id === 33) { const k = vkey(h.x, h.y, h.z), c = chests[k]; if (c) { for (const [cid, n] of Object.entries(c)) add(+cid, n); delete chests[k]; } }
   if (id === 53) { const bw = barrows.find(q => q.x === h.x && q.z === h.z); if (bw) bw.cleared = true; add(103, 1); add(10, 2); add(160, 2); add(100, 2); msg('The barrow heart shatters. The dead here sleep again.'); sfx('fanfare'); drop = null; }
   if (drop != null) { add(drop, n); if (!split()) msg(`+${n} ${nameOf(drop)}`); }
   puff(h.x + .5, h.y + .5, h.z + .5, avgCol[B.t[1]], 7); sfx('break');
@@ -2208,7 +2216,7 @@ function makeSave() {
     lairs: lairs.map(l => [l.found ? 1 : 0, l.beaten ? 1 : 0]), barrows: barrows.map(b => b.cleared ? 1 : 0), bpSel,
     villages: villages.map(v => ({ id: v.id, name: v.name, x: v.x, y: v.y, z: v.z, r: v.r, stock: v.stock, tier: v.tier, happy: v.happy, food: v.food, trophies: v.trophies, blue: v.blue, orders: v.orders, lowDays: v.lowDays })),
     folk: villagers.map(q => ({ id: q.id, name: q.name, role: q.role, job: q.job, home: q.home, vid: q.vid, pos: [q.pos.x, q.pos.y, q.pos.z], skin: q.skin, hair: q.hair })),
-    animals: animals.map(a => ({ type: a.type, pos: [a.pos.x, a.pos.y, a.pos.z], pen: a.pen ? [a.pen.x, a.pen.y, a.pen.z] : null })), loose: looseBlue };
+    chests, animals: animals.map(a => ({ type: a.type, pos: [a.pos.x, a.pos.y, a.pos.z], pen: a.pen ? [a.pen.x, a.pen.y, a.pen.z] : null })), loose: looseBlue };
 }
 function save() { if (!started) return; try { localStorage.setItem(SKEY, JSON.stringify(makeSave())); } catch (e) { } }
 function loadLocal() { try { const s = JSON.parse(localStorage.getItem(SKEY)); return s && s.v === 2 ? s : null; } catch (e) { return null; } }
@@ -2548,7 +2556,7 @@ function startWorld(d, two) {
     for (const q of d.folk || []) { const v = villages.find(o => o.id === q.vid); if (v) makeVillager(v, q); }
     nextVid = Math.max(1, ...villagers.map(q => q.id)) + 1;
     for (const a of d.animals || []) { const b = spawnAnimal(a.type, a.pos[0], a.pos[1], a.pos[2]); if (a.pen) b.pen = new THREE.Vector3(a.pen[0], a.pen[1], a.pen[2]); }
-    looseBlue = d.loose || [];
+    looseBlue = d.loose || []; chests = d.chests || {};
     villages.forEach(scanVillage);
   } else {
     p1.inv = { 110: 1, 130: 1, 120: 1, 105: 16, 122: 1, 6: 16, 51: 6, 150: 6, 123: 1, 49: 1, 32: 1, 115: 8 }; p1.hotbar = [110, 130, 120, 122, 6, 51, 49, 32, 123]; p1.P.pos.copy(p1.spawnPt);
