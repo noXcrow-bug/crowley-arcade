@@ -35,9 +35,11 @@ svg.i{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
 #title .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:max(7vh,30px) 20px 20px;text-align:center;overflow:auto}
 #title h1{font-size:clamp(58px,15vw,124px);color:#fff;text-shadow:0 4px 0 var(--madder),0 8px 0 var(--ink);line-height:.8}
 #title .in>p{color:var(--ink);font-size:21px;font-weight:700;max-width:24em;background:var(--wool);padding:6px 14px;border-radius:8px}
-#title .modes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:620px}
-#title .modes .btn{flex:1 1 230px;text-align:left;padding:14px 16px}
-#title .modes small{display:block;font-size:16px;font-weight:500;margin-top:5px;line-height:1.25}
+#title .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:760px}
+#title .modes .btn{display:grid;grid-template-columns:1fr auto;align-content:start;align-items:baseline;gap:4px 8px;text-align:left;padding:12px 16px}
+#title .modes b{font:800 30px/1 var(--disp)}#title .modes small{grid-column:1/3;font-size:16px;font-weight:500;line-height:1.25}
+#title .modes [data-mode=easy]{background:#7fd0a0;box-shadow:0 4px 0 #2f7d52}#title .modes [data-mode=hard]{background:var(--madder);color:#fff;box-shadow:0 4px 0 #7d1729}
+@media(max-width:700px){#title .modes{grid-template-columns:1fr}}
 .link{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:12px 16px;text-decoration:none;font-weight:700;display:inline-block}
 
 /* town */
@@ -134,8 +136,9 @@ input[type=range]{width:100%;height:36px;accent-color:var(--madder);margin:0;tou
   <h1>Caravan<br>Kings</h1><p>One donkey. One small bag of coins. One very smug Baron.</p>
   <button class="btn red" id="bCont" hidden>Keep going</button>
   <div class="modes">
-    <button class="btn" data-mode="small">Small numbers<small>Prices mostly under 25, gentler roads</small></button>
-    <button class="btn" data-mode="big">Big numbers<small>The full market, with faster bandits</small></button>
+    <button class="btn" data-mode="easy"><b>Easy</b><span>Ages 5 to 7</span><small>Small numbers, slow roads, sleepy bandits</small></button>
+    <button class="btn" data-mode="medium"><b>Medium</b><span>Ages 8 to 10</span><small>Bigger numbers and bandits who mean it</small></button>
+    <button class="btn" data-mode="hard"><b>Hard</b><span>Ages 11 and up</span><small>Fast roads, bandit gangs, stingy merchants</small></button>
   </div>
   <a class="link" href="../index.html#fun">Back to arcade</a></div></div>
 <div id="town" class="screen" hidden>
@@ -176,19 +179,24 @@ const NEWS=[['mill','silk',1.6,'A royal wedding! Every guest wants silk.'],['mil
  ['salt','wool',1.5,'Freezing fog. Sailors want warm wool.'],['salt','cheese',1.6,'A ship’s crew wants cheese for a long voyage.'],['salt','gem',1.4,'A foreign prince is shopping for gems.'],['salt','silk',.65,'Three silk ships arrived on the same tide.'],['salt','fish',1.5,'Storms. The fishing boats came home empty.'],
  ['peak','cheese',1.6,'Cheese-rolling contest! They need a LOT of cheese.'],['peak','fish',1.5,'The miners are sick of turnips. Bring fish.'],['peak','wool',1.6,'Snow came early. Wool blankets wanted.'],['peak','iron',.65,'New iron seam found. The yard is overflowing.'],['peak','gem',.7,'Lucky strike! Gems by the bucket.']];
 
+// Difficulty. road: spd = speed, gap = space between hazards, spill = cargo lost per bump. bandits: gang = how many on a road of
+// danger 1 and 2, bhp = hits to beat, aim = seconds of warning, max = throws. market: cut = what shops pay, mk = price movement, pat = extra patience, ord = order pay
+const LV={easy:{n:'Easy',spd:205,ramp:.1,gap:1.3,len:6000,spill:.08,rob:.15,gang:[[],[.6],[.5]],bhp:1,line:.9,aim:1.25,max:2,cut:1,mk:1,pat:1,ord:1.3},
+ medium:{n:'Medium',spd:238,ramp:.18,gap:1.08,len:7200,spill:.08,rob:.15,gang:[[],[.6],[.22,.68]],bhp:2,line:.6,aim:.95,max:3,cut:.92,mk:1,pat:0,ord:1.3},
+ hard:{n:'Hard',spd:285,ramp:.25,gap:.95,len:8600,spill:.12,rob:.2,gang:[[],[.22,.68],[.14,.5,.74]],bhp:3,line:.45,aim:.68,max:4,cut:.89,mk:1.12,pat:-1,ord:1.22}};
 /* ============ 2. ECONOMY ============ */
 let S=null;
-const sm=()=>S.mode==='small',c2=a=>a[sm()?1:0],base=g=>sm()?G[g].s:G[g].b;
-function newGame(mode){S={v:1,mode,coins:mode==='small'?15:50,day:1,at:'mill',cargo:{},w:0,up:{wheels:0,sling:0,dog:0},mk:{},news:[],orders:[],seen:{},paid:0,rank:0,been:{mill:1},hag:{},trips:0,st:{sold:0,hag:0,ban:0,ord:0,best:0}};
+const lv=()=>LV[S.mode],sm=()=>S.mode==='easy',c2=a=>a[sm()?1:0],base=g=>sm()?G[g].s:G[g].b;
+function newGame(mode){S={v:1,mode,coins:mode==='easy'?15:50,day:1,at:'mill',cargo:{},w:0,up:{wheels:0,sling:0,dog:0},mk:{},news:[],orders:[],seen:{},paid:0,rank:0,been:{mill:1},hag:{},trips:0,st:{sold:0,hag:0,ban:0,ord:0,best:0}};
  for(const t in T){S.mk[t]={};for(const g of GK)S.mk[t][g]={p:0,d:0}}
  S.orders.push({t:'peak',g:'cheese',n:4,pay:Math.round(4*base('cheese')*1.45*1.25),by:7});
  look()}
-const K=g=>G[g].k*[1,.72,.5,.36][S.w];
+const K=g=>G[g].k*[1,.72,.5,.36][S.w]*lv().mk;
 const evt=(t,g)=>{const e=S.news.find(e=>e.t===t&&e.g===g);return e?e.m:1};
 const raw=(t,g)=>base(g)*T[t].m[g]*(1+S.mk[t][g].d)*evt(t,g)*Math.exp(-S.mk[t][g].p);
 const buyP=(t,g)=>Math.max(2,Math.round(raw(t,g)));
 // shops always pay less than they charge, so money is only made by travelling
-function sellP(t,g){const b=buyP(t,g);let s=Math.max(1,Math.min(sm()?b:Math.floor(raw(t,g)*.92),b-1));if(S.hag[g]&&S.hag[g].u)s=Math.min(s,Math.floor(S.hag[g].u));return Math.max(1,s)}
+function sellP(t,g){const b=buyP(t,g);let s=Math.max(1,Math.min(sm()?b:Math.floor(raw(t,g)*lv().cut),b-1));if(S.hag[g]&&S.hag[g].u)s=Math.min(s,Math.floor(S.hag[g].u));return Math.max(1,s)}
 function quote(g,n,sell){const m=S.mk[S.at][g],keep=m.p,o={tot:0,first:0,last:0};
  for(let i=0;i<n;i++){const p=sell?sellP(S.at,g):buyP(S.at,g);if(!i)o.first=p;o.last=p;o.tot+=p;m.p+=sell?K(g):-K(g)}m.p=keep;return o}
 const used=()=>GK.reduce((s,g)=>s+(S.cargo[g]?S.cargo[g].n*G[g].sp:0),0),cap=()=>W[S.w].cap,room=()=>cap()-used(),has=g=>S.cargo[g]?S.cargo[g].n:0,avg=g=>S.cargo[g].c/S.cargo[g].n;
@@ -205,13 +213,13 @@ function nextDay(){S.day++;
  if(S.day>2&&S.news.length<2&&Math.random()<.45){const e=pick(NEWS);if(!S.news.some(x=>x.t===e[0]))S.news.push({t:e[0],g:e[1],m:e[2],x:e[3],end:S.day+ri(4,6),nw:1})}
  S.orders=S.orders.filter(o=>o.by>=S.day);
  if(S.orders.length<3&&Math.random()<.5){const t=pick(Object.keys(T)),g=pick(GK.filter(g=>!T[t].makes.includes(g)&&(base(g)*3<worth())));
-  if(g&&!S.orders.some(o=>o.t===t)){const mx=Math.max(3,Math.floor(cap()*.4/G[g].sp)),n=clamp(Math.floor(worth()*.5/base(g)),2,ri(Math.ceil(mx/2),mx));S.orders.push({t,g,n,pay:Math.round(n*base(g)*T[t].m[g]*1.3),by:S.day+ri(5,8),nw:1})}}
+  if(g&&!S.orders.some(o=>o.t===t)){const mx=Math.max(3,Math.floor(cap()*.4/G[g].sp)),n=clamp(Math.floor(worth()*.5/base(g)),2,ri(Math.ceil(mx/2),mx));S.orders.push({t,g,n,pay:Math.round(n*base(g)*T[t].m[g]*lv().ord),by:S.day+ri(5,8),nw:1})}}
  let rot=0;if(has('fish')){rot=Math.round(has('fish')*.13+rnd(-.2,.3));rot=clamp(rot,0,has('fish'));if(rot)take('fish',rot)}return rot}
 
 /* ============ 3. SAVE ============ */
 const KEY='caravan-kings.v1';
 function save(){try{S.worth=worth();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1?s:null}catch(e){return null}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||s.v!==1)return null;s.mode={small:'easy',big:'medium'}[s.mode]||s.mode;return LV[s.mode]?s:null}catch(e){return null}}
 
 /* ============ 4. SOUND ============ */
 let AC=null,mute=false,tune=null;try{mute=localStorage.getItem('caravan-kings.mute')==='1'}catch(e){}
@@ -339,7 +347,7 @@ function wire(){const p=$('#panel'),on=(s,f)=>p.querySelectorAll(s).forEach(b=>b
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;sfx.tap();render();$('#panel').scrollTop=0});
 function after(){save();render();rankUp()}
 function rankUp(){const w=worth();let r=0;while(r<RV.length&&w>=(sm()?RV[r][2]:RV[r][1]))r++;if(r<=S.rank)return;S.rank=r;save();sfx.win();const v=RV[r-1];
- if(r===RV.length)modal(`<h2>Long live the Caravan King!</h2><p>You just out-traded <b>Baron Grasp</b>, starting from one donkey. He has gone to lie down.</p><div class="facts"><div><span>Days on the road</span><b>${S.day}</b></div><div><span>Goods sold</span><b>${S.st.sold}</b></div><div><span>Best single deal</span><b>+${S.st.best}</b></div><div><span>Haggles won</span><b>${S.st.hag}</b></div><div><span>Bandits bonked</span><b>${S.st.ban}</b></div></div><div class="btns"><button class="btn red" id="ok">Keep trading</button></div>`,close);
+ if(r===RV.length)modal(`<h2>Long live the Caravan King!</h2><p>You just out-traded <b>Baron Grasp</b>, starting from one donkey${S.mode==='hard'?', on Hard':''}. He has gone to lie down.${S.mode==='hard'?'':` Fancy doing it again on ${S.mode==='easy'?'Medium':'Hard'}?`}</p><div class="facts"><div><span>Days on the road</span><b>${S.day}</b></div><div><span>Goods sold</span><b>${S.st.sold}</b></div><div><span>Best single deal</span><b>+${S.st.best}</b></div><div><span>Haggles won</span><b>${S.st.hag}</b></div><div><span>Bandits bonked</span><b>${S.st.ban}</b></div></div><div class="btns"><button class="btn red" id="ok">Keep trading</button></div>`,close);
  else modal(`<h2>You are a ${v[3]} now</h2><p>You are richer than <b>${v[0]}</b>. Next in your way: <b>${RV[r][0]}</b>, with ${sm()?RV[r][2]:RV[r][1]}.</p><div class="btns"><button class="btn red" id="ok">On we go</button></div>`,close);
  M$('#ok').onclick=close}
 
@@ -361,11 +369,11 @@ function trade(g,sell){ac();const mx=sell?has(g):maxBuy(g);sfx.tap();
  M$('#go').onclick=()=>{const q=quote(g,n,sell);done(g,n,q.tot,sell)};if(canH)M$('#hg').onclick=()=>haggle(g,n,sell,quote(g,n,sell).tot);up()}
 function done(g,n,tot,sell){close();if(sell){const pr=doSell(g,n,tot);sfx.sell();toast(pr>0?`Sold for ${tot}. That’s ${pr} more than you paid!`:pr<0?`Sold for ${tot}. You lost ${-pr} on that one.`:`Sold for ${tot}. You broke even.`)}else{doBuy(g,n,tot);sfx.buy();toast(`Loaded ${pl(n,g)} for ${tot}.`)}after()}
 // Haggle over the whole bundle. The merchant has a secret limit; hints, face and patience let you work it out.
-function haggle(g,n,sell,list){const w=T[S.at].who,p=WHO[w],r=rnd(p.r[0],p.r[1]),lim=sell?Math.floor(list*(1+r)):Math.ceil(list*(1-r));let ask=list,pat=p.pat,say=pick(p.hi),off=sell?Math.round(list*1.15):Math.round(list*.85),called=false;
+function haggle(g,n,sell,list){const w=T[S.at].who,p=WHO[w],r=rnd(p.r[0],p.r[1]),lim=sell?Math.floor(list*(1+r)):Math.ceil(list*(1-r));const full=p.pat+lv().pat;let ask=list,pat=full,say=pick(p.hi),off=sell?Math.round(list*1.15):Math.round(list*.85),called=false;
  if(sell&&off===list)off++;if(!sell&&off===list)off--;S.hag[g]=Object.assign(S.hag[g]||{u:0},{no:1});save();
  const lo=sell?list:Math.max(1,Math.floor(list*.5)),hi=sell?Math.ceil(list*1.5):list;
  const deal=t=>{if(sell?t>list:t<list)S.st.hag++;done(g,n,t,sell)};
- const draw=()=>{modal(`<h2>Haggling with ${p.n}</h2><div class="mer">${face(w,pat/p.pat)}<div class="say">${say}</div></div><div class="pat" aria-label="Patience ${pat} of ${p.pat}">Patience ${[...Array(p.pat)].map((_,i)=>ic.heart(i<pat)).join('')}</div>
+ const draw=()=>{modal(`<h2>Haggling with ${p.n}</h2><div class="mer">${face(w,pat/full)}<div class="say">${say}</div></div><div class="pat" aria-label="Patience ${pat} of ${full}">Patience ${[...Array(full)].map((_,i)=>ic.heart(i<pat)).join('')}</div>
   <div class="facts"><div><span>${pl(n,g)}, ${sell?p.n+' pays':p.n+' wants'}</span><b>${ic.coin} ${ask}</b></div>${sell?`<div><span>You paid</span><b>${Math.round(avg(g)*n)}</b></div>`:''}</div>
   <div class="qty"><button id="mi" aria-label="Lower">−</button><output id="n">${off}</output><button id="pl" aria-label="Higher">+</button></div><input type="range" id="rg" min="${lo}" max="${hi}" value="${off}" aria-label="Your offer">
   <div class="btns"><button class="btn red" id="of" autofocus></button><div class="btns two" style="margin:0"><button class="btn" id="tk">Take ${ask}</button><button class="btn plain" id="wk">Walk away</button></div></div>`,()=>walk());
@@ -376,7 +384,7 @@ function haggle(g,n,sell,list){const w=T[S.at].who,p=WHO[w],r=rnd(p.r[0],p.r[1])
   const rude=sell?off>list*(2-p.rude):off<list*p.rude;pat-=rude?2:1;if(pat<=0){sfx.lose();modal(`<h2>${p.n} is cross</h2><div class="mer">${face(w,0)}<div class="say">${p.out}</div></div><div class="btns two"><button class="btn" id="ok">${sell?'Sell':'Buy'} for ${list}</button><button class="btn plain" id="no">Leave it</button></div>`,()=>{close();after()});M$('#ok').onclick=()=>done(g,n,list,sell);M$('#no').onclick=()=>{close();after()};return}
   sfx.bonk();const q=bad/list;say=pick(rude?p.mad:q<.05?p.near:q<.14?p.mid:p.far);if(!rude){const a=ask+(lim-ask)*p.give;ask=sell?Math.max(ask,Math.floor(a)):Math.min(ask,Math.ceil(a))}say+=' '+(sell?`I’ll pay ${ask}.`:`Call it ${ask}.`);draw()};
  // walking away is a real tactic: once, the merchant may call you back with a better price
- const walk=()=>{if(!called&&pat<p.pat&&ask!==lim&&Math.random()<.45){called=true;const a=ask+(lim-ask)*.7;ask=sell?Math.floor(a):Math.ceil(a);say=`Wait! Come back! ${ask}, and that’s me being kind.`;sfx.warn();draw();return}close();after()};
+ const walk=()=>{if(!called&&pat<full&&ask!==lim&&Math.random()<.45){called=true;const a=ask+(lim-ask)*.7;ask=sell?Math.floor(a):Math.ceil(a);say=`Wait! Come back! ${ask}, and that’s me being kind.`;sfx.warn();draw();return}close();after()};
  draw()}
 
 /* ============ 8. MAP ============ */
@@ -395,8 +403,8 @@ function map(){const ot=Object.keys(T).filter(t=>t!==S.at);if(!ot.includes(dest)
 
 /* ============ 9. THE ROAD ============ */
 let Q=null;const LH=48,rcv=$('#road canvas');
-function depart(i){ac();const r=R[i],to=r.a===S.at?r.b:r.a;save();const young=sm(),first=S.trips===0;
- Q={r,to,bio:BIO[r.bio],bn:r.bio,t:0,x:0,len:(young?6000:7400)*(first?.8:1),lane:1,ly:1,hp:3+S.up.wheels,mhp:3+S.up.wheels,inv:0,shake:0,cool:0,ob:[],st:[],fx:[],ban:null,bans:first?[]:r.bad===2?(young?[.5]:[.22,.68]):r.bad===1?[.6]:[],dog:S.up.dog,coins:0,lost:{},got:{},bounty:0,next:600,ev:!first&&Math.random()<.7?rnd(.4,.5):0,paused:false,stop:0,end:0,sp:0,first,wreck:false,hold:0};
+function depart(i){ac();const r=R[i],to=r.a===S.at?r.b:r.a;save();const V=lv(),first=S.trips===0;
+ Q={r,to,bio:BIO[r.bio],bn:r.bio,t:0,x:0,len:V.len*(first?.8:1),lane:1,ly:1,hp:3+S.up.wheels,mhp:3+S.up.wheels,inv:0,shake:0,cool:0,ob:[],st:[],fx:[],ban:null,bans:first?[]:[...V.gang[r.bad]],dog:S.up.dog,coins:0,lost:{},got:{},bounty:0,next:600,ev:!first&&Math.random()<.7?(V.gang[r.bad].length>2?.36:rnd(.4,.5)):0,paused:false,stop:0,end:0,sp:0,first,wreck:false,hold:0};
  if(Q.ev&&Q.bans.length===1&&Q.ev>.35)Q.ev=.3;
  show('road');fast=true;hud();call(first?'Change lanes to dodge!':'To '+T[to].n+'!',first?3200:1600)}
 function call(m,ms){const c=$('#call');c.textContent=m;c.classList.add('on');clearTimeout(call.t);call.t=setTimeout(()=>c.classList.remove('on'),ms||1500)}
@@ -408,9 +416,9 @@ const rv=()=>Math.max(1,Math.round((sm()?.5:1)*(1+worth()/700)));
 function puff(x,y,n,cols,v){for(let i=0;i<n;i++)Q.fx.push({x,y,vx:rnd(-v,v),vy:rnd(-v*1.3,-20),t:rnd(.4,.8),c:pick(cols),r:rnd(2,6)})}
 function txt(x,y,s,c){Q.fx.push({x,y,vx:-20,vy:-46,t:1.2,s,c:c||'#fff',g:0})}
 function spill(q){const k=GK.filter(g=>has(g)&&S.cargo[g].n>0);if(!k.length)return;const g=k.reduce((a,b)=>has(b)*G[b].sp>has(a)*G[a].sp?b:a),n=Math.max(1,Math.round(has(g)*q));take(g,n);Q.lost[g]=(Q.lost[g]||0)+n;txt(Q.cx-60,-70,'−'+pl(n,g),'#ffd5d5');for(let i=0;i<Math.min(n,5);i++)Q.fx.push({x:Q.cx-80,y:-40,vx:rnd(-160,-40),vy:rnd(-220,-90),t:1.1,img:g})}
-function hurt(){if(Q.inv>0)return;Q.hp--;Q.inv=1.5;Q.shake=.35;sfx.hit();puff(Q.cx,-10,12,['#fff','#e7c188','#8f6a45'],150);spill(.08);hud();
+function hurt(){if(Q.inv>0)return;Q.hp--;Q.inv=1.5;Q.shake=.35;sfx.hit();puff(Q.cx,-10,12,['#fff','#e7c188','#8f6a45'],150);spill(lv().spill);hud();
  if(Q.hp<=0){Q.wreck=true;Q.end=.01;for(const g of GK)if(has(g)){const n=Math.ceil(has(g)*.2);take(g,n);Q.lost[g]=(Q.lost[g]||0)+n}call('Wagon wreck!',2500);sfx.lose()}}
-function spawn(){const X=Q.x+Q.vw+60,y=sm(),o=(k,l,dx)=>Q.ob.push({k,l,x:X+(dx||0)}),L3=[0,1,2].sort(()=>Math.random()-.5),busy=!!Q.ban,p=Math.random();let gap=rnd(330,450)*(y?1.3:1);
+function spawn(){const X=Q.x+Q.vw+60,y=sm(),o=(k,l,dx)=>Q.ob.push({k,l,x:X+(dx||0)}),L3=[0,1,2].sort(()=>Math.random()-.5),busy=!!Q.ban,p=Math.random();let gap=rnd(330,450)*lv().gap;
  if(Q.first&&Q.x<1500){o(p<.5?'rock':'hole',Q.lane);o('coin',L3.find(l=>l!==Q.lane),0);o('coin',L3.find(l=>l!==Q.lane),42);gap=560}
  else if(busy){p<.5?o('rock',L3[0]):p<.8?o('coin',L3[0]):o('barrel',L3[0]);gap*=1.25}
  else if(p<.2)o('rock',L3[0]);
@@ -420,17 +428,17 @@ function spawn(){const X=Q.x+Q.vw+60,y=sm(),o=(k,l,dx)=>Q.ob.push({k,l,x:X+(dx||
  else if(p<.86&&Q.x>1400){Q.ob.push({k:'river',l:ri(0,2),x:X+190});gap+=330}
  else{o('hole',L3[0]);for(let i=0;i<3;i++)o('coin',L3[1],90+i*44);o('rock',L3[0],230);gap+=160}
  Q.next=Q.x+gap}
-function road(dt){const q=Q;q.t+=dt;const y=sm();q.cool-=dt;q.inv-=dt;q.shake-=dt;
+function road(dt){const q=Q,V=lv();q.t+=dt;const y=sm();q.cool-=dt;q.inv-=dt;q.shake-=dt;
  for(const f of q.fx){f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.g!==0)f.vy+=520*dt}q.fx=q.fx.filter(f=>f.t>0);
  q.ly+=(q.lane-q.ly)*Math.min(1,dt*15);
- const pr=q.x/q.len,tg=(y?205:250)*(1+pr*(y?.1:.22))*clamp(q.vw/760,.84,1.12);q.sp+=((q.end||q.stop?0:tg)-q.sp)*Math.min(1,dt*(q.wreck?7:3));q.x+=q.sp*dt;
+ const pr=q.x/q.len,tg=V.spd*(1+pr*V.ramp)*clamp(q.vw/760,.84,1.12);q.sp+=((q.end||q.stop?0:tg)-q.sp)*Math.min(1,dt*(q.wreck?7:3));q.x+=q.sp*dt;
  if(q.end){if(!q.wreck)q.x+=90*dt;q.end+=dt;if(q.end>(q.wreck?1.700:1.4)&&!q.doneAll){q.doneAll=1;arrive()}return}
  if(q.stop)return meetStep();
  if(q.x>=q.len){q.end=.01;sfx.win();return}
  $('#hud .pg i').style.width=Math.min(100,pr*100)+'%';
  if(q.x+q.vw<q.len-120&&q.x>q.next-q.vw*0&&!(q.ev&&pr>q.ev-.07&&pr<q.ev))spawn();
  if(q.ev&&pr>q.ev&&!q.ban){q.ev=0;q.stop=1;q.who={x:q.x+q.vw*.5+q.cx};return}
- if(q.bans.length&&pr>q.bans[0]){q.bans.shift();q.ban={x:q.vw+120,tx:q.vw-78,l:q.lane,ly:q.lane,hp:y?1:2,n:0,s:'in',t:0,max:y?2:3};call('Bandit!',1100);sfx.warn()}
+ if(q.bans.length&&pr>q.bans[0]){q.bans.shift();q.ban={x:q.vw+120,tx:q.vw-78,l:q.lane,ly:q.lane,hp:V.bhp,n:0,s:'in',t:0,max:V.max};call('Bandit!',1100);sfx.warn()}
  // obstacles: the donkey's chest is at cx, the wagon trails behind
  for(const o of q.ob){const sx=o.x-q.x;if(o.k==='river'){if(!o.hit&&sx<q.cx+18&&sx>q.cx-60&&Math.abs(q.ly-o.l)>.45){o.hit=1;puff(q.cx,0,18,['#bfe6ea','#3fa5c4','#fff'],190);call('Splash!',900);hurt()}continue}
   if(o.dead||Math.abs(q.ly-o.l)>.48)continue;
@@ -438,13 +446,13 @@ function road(dt){const q=Q;q.t+=dt;const y=sm();q.cool-=dt;q.inv-=dt;q.shake-=d
   else if(sx<q.cx+16&&sx>q.cx-34&&q.inv<=0){o.dead=o.k!=='hole';hurt();if(q.end)return}}
  q.ob=q.ob.filter(o=>!o.dead&&o.x-q.x>-260);
  for(const s of q.st){s.x+=620*dt;for(const o of q.ob){if(o.dead||o.l!==s.l||o.k==='coin'||o.k==='hole'||o.k==='river')continue;const sx=o.x-q.x;if(s.x>sx-16&&s.x<sx+34){s.dead=1;if(o.k==='barrel'){o.dead=1;sfx.bonk();const v=rv()*4;q.coins+=v;S.coins+=v;txt(sx,-50,'+'+v,'#ffe27a');puff(sx,(o.l-q.ly)*LH-16,12,['#a65a32','#c98a4d','#f4b02a'],160);hud()}else sfx.tap();break}}
-  const b=q.ban;if(!s.dead&&b&&b.s!=='out'&&Math.abs(b.ly-s.l)<.5&&s.x>b.x-30&&s.x<b.x+34){s.dead=1;b.hp--;sfx.bonk();puff(b.x,(b.ly-q.ly)*LH-50,9,['#fff','#f4b02a'],150);if(b.hp<=0){const v=rv()*(y?8:12);q.coins+=v;S.coins+=v;q.bounty++;S.st.ban++;txt(b.x-30,-80,'Bounty +'+v,'#ffe27a');call('Bonk!',900);b.s='out';b.ko=1;b.t=0;hud()}}if(s.x>q.vw+30)s.dead=1}
- q.st=q.st.filter(s=>!s.dead);if(q.ban)bandit(q.ban,dt,y)}
-function bandit(b,dt,y){const q=Q;b.t+=dt;b.ly+=(b.l-b.ly)*Math.min(1,dt*7);
+  const b=q.ban;if(!s.dead&&b&&b.s!=='out'&&Math.abs(b.ly-s.l)<.5&&s.x>b.x-30&&s.x<b.x+34){s.dead=1;b.hp--;sfx.bonk();puff(b.x,(b.ly-q.ly)*LH-50,9,['#fff','#f4b02a'],150);if(b.hp<=0){const v=rv()*(5+V.bhp*3);q.coins+=v;S.coins+=v;q.bounty++;S.st.ban++;txt(b.x-30,-80,'Bounty +'+v,'#ffe27a');call('Bonk!',900);b.s='out';b.ko=1;b.t=0;hud()}}if(s.x>q.vw+30)s.dead=1}
+ q.st=q.st.filter(s=>!s.dead);if(q.ban)bandit(q.ban,dt,V)}
+function bandit(b,dt,V){const q=Q;b.t+=dt;b.ly+=(b.l-b.ly)*Math.min(1,dt*7);
  if(b.s==='in'){b.x+=(b.tx-b.x)*Math.min(1,dt*3);if(b.t>1.1){b.s='line';b.t=0;b.l=q.lane}}
- else if(b.s==='line'){if(b.t>(y?.9:.55)){if(q.dog&&b.n===0){q.dog=0;sfx.bark();call('Good dog!',1300);b.s='out';b.t=0;return}b.s='aim';b.t=0;sfx.warn()}}
- else if(b.s==='aim'){if(b.t>(y?1.25:.8)){b.s='throw';b.t=0;b.rx=b.x-20;b.rl=b.l;sfx.shot()}}
- else if(b.s==='throw'){b.rx-=640*dt;if(!b.got&&b.rx<q.cx+24&&b.rx>q.cx-70&&Math.abs(q.ly-b.rl)<.5&&q.inv<=0){b.got=1;sfx.lose();if(used())spill(.15);else{const v=Math.min(S.coins,Math.ceil(S.coins*.08));S.coins-=v;q.coins-=v;txt(q.cx,-70,'−'+v+' coins','#ffd5d5');hud()}call('Robbed!',1200);b.s='out';b.t=0}
+ else if(b.s==='line'){if(b.t>V.line){if(q.dog&&b.n===0){q.dog=0;sfx.bark();call('Good dog!',1300);b.s='out';b.t=0;return}b.s='aim';b.t=0;sfx.warn()}}
+ else if(b.s==='aim'){if(b.t>V.aim){b.s='throw';b.t=0;b.rx=b.x-20;b.rl=b.l;sfx.shot()}}
+ else if(b.s==='throw'){b.rx-=640*dt;if(!b.got&&b.rx<q.cx+24&&b.rx>q.cx-70&&Math.abs(q.ly-b.rl)<.5&&q.inv<=0){b.got=1;sfx.lose();if(used())spill(V.rob);else{const v=Math.min(S.coins,Math.ceil(S.coins*.08));S.coins-=v;q.coins-=v;txt(q.cx,-70,'−'+v+' coins','#ffd5d5');hud()}call('Robbed!',1200);b.s='out';b.t=0}
   else if(b.rx<-40){b.n++;b.t=0;if(b.n>=b.max){b.s='out';call('Got away!',1000)}else{b.s='line';b.l=Math.random()<.7?q.lane:ri(0,2)}}}
  else if(b.s==='out'){b.x+=(b.ko?-260:330)*dt;if(b.x>q.vw+140||b.x<-140)q.ban=null}}
 // strangers: never a right answer, only a better or worse deal
@@ -499,7 +507,7 @@ addEventListener('keydown',e=>{const k=e.key;if(!$('#modal').hidden){if(k==='Esc
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&scr==='road')pause()});
 
 /* ============ 10. START ============ */
-function title(){show('title');fast=false;close();const s=load();$('#bCont').hidden=!s;if(s)$('#bCont').textContent=`Keep going (day ${s.day}, ${s.coins} coins)`}
+function title(){show('title');fast=false;close();const s=load();$('#bCont').hidden=!s;if(s)$('#bCont').textContent=`Keep going (${LV[s.mode].n}, day ${s.day}, ${s.coins} coins)`}
 $('#bCont').onclick=()=>{S=load();ac();music(true);tab='market';town();rankUp()};
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const go=()=>{close();newGame(b.dataset.mode);ac();music(true);tab='market';town();
   modal(`<div class="hd"><svg class="g" viewBox="0 0 48 48">${ic.donk.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><h2>I’m Biscuit</h2></div><p>I’m your donkey. Here’s the whole business: <b>buy things where they’re cheap, sell them where they’re not.</b> Try not to steer me into rocks.</p><p style="margin-top:8px">Get richer than <b>Baron Grasp</b> and they’ll crown you Caravan King. I’d like a hat too.</p><div class="btns"><button class="btn red" id="ok" autofocus>Let’s trade</button></div>`,close);M$('#ok').onclick=close};
