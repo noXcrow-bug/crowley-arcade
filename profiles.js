@@ -56,6 +56,8 @@
                         save: ['wordden'] },
     'gear-jammer':    { title: 'Gear Jammer Truck School', kind: 'learn', subject: 'Driving',
                         save: ['gearjammer.v1'] },
+    'ironvale':       { title: 'Ironvale',       kind: 'fun', subject: 'Just for fun',
+                        save: ['ironvale-save-v2', 'ironvale-save-v1'] },
     'hungry-corners': { title: 'Hungry Corners', kind: 'fun', subject: 'Just for fun',
                         save: ['hungry-corners.v1'] },
     'nitro-united':   { title: 'Nitro United',   kind: 'fun', subject: 'Just for fun',
