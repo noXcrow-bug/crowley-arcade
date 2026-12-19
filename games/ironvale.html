@@ -83,6 +83,7 @@ body.split .compass{width:90%}body.split .vhud{font-size:17px}body.split .raidb{
      <b>Right click / F</b><span>Use: build, eat, plant, ride, trade, talk</span>
      <b>1–9 / wheel</b><span>Choose from thy belt</span>
      <b>C · V · N · G</b><span>Crafting · Village · Map · Guide</span>
+     <b>B · R</b><span>Blueprint book · change blueprint (while holding the book)</span>
      <b>Q · M</b><span>Dismount · Music</span>
      <b>Gamepad</b><span>Sticks move and look · A jump · RT strike · LT use · LB/RB belt · Y craft · Back village · B dismount · Start pause</span>
      <b>Knight 2 keys</b><span>If no gamepad: arrows move · , . turn · PgUp PgDn look · / jump · Enter strike · Right Shift use · [ ] belt · \ craft · ' dismount</span>
@@ -998,36 +999,116 @@ function drum(t, k) {
   else if (k === 's') nz(t, 'bandpass', 1800, .12, .45, musicGain);
   else if (k === 'h') nz(t, 'highpass', 7000, .04, .22, musicGain);
 }
-const CH = { Dm: ['D3', 'F3', 'A3'], C: ['C3', 'E3', 'G3'], F: ['F3', 'A3', 'C4'], G: ['G2', 'B2', 'D3'], Am: ['A2', 'C3', 'E3'], E: ['E2', 'G#2', 'B2'], D: ['D3', 'F#3', 'A3'], Em: ['E2', 'G2', 'B2'] };
+const CH = { Dm: ['D3', 'F3', 'A3'], C: ['C3', 'E3', 'G3'], F: ['F3', 'A3', 'C4'], G: ['G2', 'B2', 'D3'], Am: ['A2', 'C3', 'E3'], E: ['E2', 'G#2', 'B2'], D: ['D3', 'F#3', 'A3'], Em: ['E2', 'G2', 'B2'],
+  B: ['B2', 'D#3', 'F#3'], A: ['A2', 'C#3', 'E3'], 'F#m': ['F#2', 'A2', 'C#3'], Cm: ['C3', 'D#3', 'G3'], Ab: ['G#2', 'C3', 'D#3'], Fm: ['F2', 'G#2', 'C3'] };
+const L = s => s.trim().split(/\s+/);
+/* All tracks are original compositions. Format: lead tokens per step (8th notes); '-' holds, '.' rests. spb = steps per bar. */
 const SONGS = {
-  day: { bpm: 150, spb: 8, lead: 'A4 - D5 - E5 F5 E5 D5 C5 - A4 - G4 A4 C5 - D5 - F5 - G5 A5 G5 F5 E5 - C5 - D5 - - - A5 - G5 F5 E5 - D5 - C5 D5 E5 - A4 - - - D5 E5 F5 G5 A5 - C6 - B5 A5 G5 E5 D5 - - -'.split(' '),
+  title: { bpm: 120, spb: 8, lead: L(`C5 - G4 - C5 - E5 - D5 - - C5 B4 - G4 - A4 - C5 - F5 - E5 D5 E5 - - - - - - - F5 - E5 - D5 - C5 - B4 - C5 - D5 - G4 - A4 - B4 - C5 - D5 B4 C5 - - - - - - -`),
+    chords: ['C', 'G', 'F', 'C', 'F', 'G', 'F', 'C'], bass: [0, null, 7, null, 12, null, 7, null], drums: 'k...s...', arp: true, lw: 'p25', lv: .09 },
+  day: { bpm: 150, spb: 8, lead: L('A4 - D5 - E5 F5 E5 D5 C5 - A4 - G4 A4 C5 - D5 - F5 - G5 A5 G5 F5 E5 - C5 - D5 - - - A5 - G5 F5 E5 - D5 - C5 D5 E5 - A4 - - - D5 E5 F5 G5 A5 - C6 - B5 A5 G5 E5 D5 - - -'),
     chords: ['Dm', 'C', 'Dm', 'C', 'F', 'Am', 'Dm', 'G'], bass: [0, null, 7, null, 12, null, 7, null], drums: 'k.h.s.hh', arp: true, lw: 'p25', lv: .09 },
-  night: { bpm: 92, spb: 8, lead: 'A4 - - - C5 - B4 - A4 - - - E4 - - - F4 - - - G4 - A4 - E4 - - - - - - - A4 - C5 - D5 - E5 - D5 - C5 - B4 - G4 - A4 - - - G4 - F4 - E4 - - - - - - -'.split(' '),
+  // "Lantern Hill": a calm pentatonic town tune with a lilting, temple-town feel
+  lantern: { bpm: 104, spb: 8, lead: L(`B4 - A4 - G4 A4 B4 - D5 - - B4 A4 - - - G4 - A4 B4 A4 - G4 E4 D4 - - - E4 - - -
+      G4 - A4 - B4 - D5 - E5 - D5 B4 A4 - - - B4 - A4 G4 E4 - G4 A4 G4 - - - - - - -
+      E5 - - D5 B4 - D5 - E5 - G5 - E5 D5 B4 - A4 - B4 D5 B4 - A4 G4 A4 - - - B4 - - -
+      D5 - B4 - A4 - G4 - A4 - B4 A4 G4 - E4 - D4 - E4 G4 A4 - B4 A4 G4 - - - - - - -`),
+    chords: ['G', 'Em', 'C', 'D', 'G', 'Em', 'C', 'G', 'Em', 'C', 'D', 'D', 'G', 'Am', 'D', 'G'], bass: [0, null, null, 7, null, null, 12, null], drums: 'k...h.h.', arp: true, lw: 'p125', lv: .1, kot: 1 },
+  // "Shepherd's Road"
+  meadow2: { bpm: 132, spb: 8, lead: L(`G4 B4 D5 - B4 - G4 - A4 - C5 - E5 D5 C5 - B4 D5 G5 - F#5 - E5 D5 C5 - A4 - D5 - - -
+      G4 B4 D5 - E5 - D5 B4 C5 - E5 - G5 F#5 E5 C5 D5 - B4 - A4 G4 A4 - G4 - - - D4 - - -`),
+    chords: ['G', 'C', 'G', 'D', 'G', 'C', 'D', 'G'], bass: [0, null, 7, null, 0, null, 7, null], drums: 'k.h.s.h.', arp: true, lw: 'p25', lv: .085 },
+  night: { bpm: 92, spb: 8, lead: L('A4 - - - C5 - B4 - A4 - - - E4 - - - F4 - - - G4 - A4 - E4 - - - - - - - A4 - C5 - D5 - E5 - D5 - C5 - B4 - G4 - A4 - - - G4 - F4 - E4 - - - - - - -'),
     chords: ['Am', 'Am', 'F', 'E', 'Am', 'G', 'F', 'E'], bass: [0, null, null, null, 7, null, null, null], drums: 'k.......', arp: false, lw: 'p50', lv: .07, slow: 1 },
-  tavern: { bpm: 200, spb: 6, lead: 'D5 B4 G4 D5 B4 G4 E5 C5 A4 E5 C5 A4 D5 B4 G4 B4 D5 G5 F#5 D5 A4 D5 - - G5 F#5 E5 D5 C5 B4 C5 B4 A4 G4 A4 B4 A4 B4 C5 D5 E5 F#5 G5 - D5 G4 - -'.split(' '),
+  // "Moonlit Watch"
+  night2: { bpm: 84, spb: 8, lead: L(`E5 - - - D5 - B4 - A4 - - - G4 - - - A4 - B4 - D5 - - - E4 - - - - - - -
+      G4 - - - A4 - B4 - D5 - E5 - D5 - B4 - A4 - - - G4 - E4 - D4 - - - - - - -`),
+    chords: ['Em', 'C', 'G', 'D', 'Em', 'C', 'D', 'Em'], bass: [0, null, null, null, 7, null, null, null], drums: '....h...', arp: true, lw: 'p125', lv: .08, slow: 1, kot: 1 },
+  // "Under the Pines"
+  darkwood: { bpm: 98, spb: 8, lead: L(`E4 - - - G4 - F#4 - E4 - - - B3 - - - C4 - - - D4 - E4 - B3 - - - - - - -
+      E4 - G4 - B4 - A4 - G4 - F#4 - E4 - D4 - C4 - E4 - B3 - D4 - E4 - - - - - - -`),
+    chords: ['Em', 'Em', 'C', 'B', 'Em', 'Em', 'C', 'B'], bass: [0, null, null, 0, 7, null, null, 7], drums: 'k...k.h.', arp: false, lw: 'p50', lv: .08 },
+  // "Bogwater"
+  fen: { bpm: 76, spb: 8, lead: L(`D4 - - - F4 - E4 - D4 - - - - - A3 - C4 - - - D4 - - - A3 - - - - - - -
+      F4 - - - G4 - A4 - G4 - F4 - E4 - D4 - C4 - - - E4 - - - D4 - - - - - - -`),
+    chords: ['Dm', 'Dm', 'C', 'Am', 'F', 'C', 'Am', 'Dm'], bass: [0, null, null, null, 0, null, 7, null], drums: '......h.', arp: true, lw: 'p50', lv: .075, slow: 1, wob: 1 },
+  // "Hoarfrost"
+  frost: { bpm: 92, spb: 8, lead: L(`E5 - - A5 - - E5 - B5 - A5 - - - - - F#5 - - E5 - - C#5 - E5 - - - - - - -
+      A5 - - B5 - - C#6 - E6 - - C#6 - B5 A5 - F#5 - E5 - C#5 - B4 - A4 - - - - - - -`),
+    chords: ['A', 'E', 'F#m', 'E', 'A', 'D', 'E', 'A'], bass: [0, null, null, null, 7, null, null, null], drums: '....h...', arp: true, lw: 'p125', lv: .08, slow: 1, kot: 1 },
+  // "Cinder March"
+  ember: { bpm: 148, spb: 8, lead: L(`C4 C4 D#4 C4 G4 - F4 D#4 D4 - D#4 D4 C4 - G3 - C4 C4 D#4 C4 G4 - G#4 - G4 - F4 - D#4 - D4 -
+      C5 - B4 - G#4 - G4 - F4 - G4 - G#4 - G4 F4 D#4 - D4 - C4 - B3 - C4 - - - G3 - - -`),
+    chords: ['Cm', 'G', 'Cm', 'G', 'Ab', 'Fm', 'G', 'Cm'], bass: [0, 0, 12, 0, 0, 0, 12, 7], drums: 'kks.kks.', arp: true, lw: 'p25', lv: .08 },
+  // "Deep Hollow"
+  cave: { bpm: 64, spb: 8, lead: L(`A3 - - - - - - . . . . . E4 - - - D4 - - - C4 - - - B3 - - - - - - .
+      . . A3 - - - . . F4 - - - E4 - - - D4 - - - B3 - - - A3 - - - - - - -`),
+    chords: ['Am', 'Am', 'Dm', 'E', 'Am', 'F', 'Dm', 'E'], bass: [0, null, null, null, null, null, null, null], drums: '........', arp: false, lw: 'tri', lv: .12, slow: 1 },
+  tavern: { bpm: 200, spb: 6, lead: L('D5 B4 G4 D5 B4 G4 E5 C5 A4 E5 C5 A4 D5 B4 G4 B4 D5 G5 F#5 D5 A4 D5 - - G5 F#5 E5 D5 C5 B4 C5 B4 A4 G4 A4 B4 A4 B4 C5 D5 E5 F#5 G5 - D5 G4 - -'),
     chords: ['G', 'C', 'G', 'D', 'G', 'Am', 'D', 'G'], bass: [0, null, 7, 12, null, 7], drums: 'k.hs.h', arp: false, lw: 'p25', lv: .085 },
-  raid: { bpm: 168, spb: 8, lead: 'A4 A4 C5 A4 D5 A4 E5 D5 C5 C5 E5 C5 F5 E5 D5 C5 A4 A4 C5 A4 D5 A4 E5 G5 F5 E5 D5 C5 B4 - G#4 - A5 - E5 - C5 - A4 - F5 - C5 - A4 - F4 - G5 - D5 - B4 - G4 - E5 - G#4 - B4 - E5 -'.split(' '),
+  // "Market Day"
+  festival: { bpm: 176, spb: 6, lead: L(`G4 A4 B4 D5 B4 G4 A4 B4 C5 E5 C5 A4 B4 C5 D5 G5 D5 B4 C5 B4 A4 D5 - - G4 A4 B4 D5 B4 G4 E5 D5 C5 B4 C5 E5 D5 B4 A4 F#4 A4 D5 G4 - - G5 - -`),
+    chords: ['G', 'C', 'G', 'D', 'G', 'C', 'D', 'G'], bass: [0, null, 12, 7, null, 12], drums: 'kshksh', arp: true, lw: 'p25', lv: .085 },
+  raid: { bpm: 168, spb: 8, lead: L('A4 A4 C5 A4 D5 A4 E5 D5 C5 C5 E5 C5 F5 E5 D5 C5 A4 A4 C5 A4 D5 A4 E5 G5 F5 E5 D5 C5 B4 - G#4 - A5 - E5 - C5 - A4 - F5 - C5 - A4 - F4 - G5 - D5 - B4 - G4 - E5 - G#4 - B4 - E5 -'),
     chords: ['Am', 'F', 'Am', 'E', 'Am', 'F', 'G', 'E'], bass: [0, 0, 12, 0, 7, 0, 12, 0], drums: 'kks.k.sh', arp: true, lw: 'p25', lv: .085 },
-  boss: { bpm: 184, spb: 8, lead: 'E5 - E5 D5 E5 - G5 - F#5 - E5 - D5 - B4 - E5 - E5 D5 E5 - A5 - G5 F#5 E5 D5 B4 - - - C5 - C5 B4 C5 - E5 - D5 - C5 - B4 - G4 - A4 B4 C5 D5 E5 F#5 G5 A5 B5 - - - B4 - - -'.split(' '),
-    chords: ['Em', 'Em', 'Em', 'Em', 'C', 'C', 'D', 'E'], bass: [0, 12, 0, 12, 0, 12, 7, 12], drums: 'kskskssk', arp: true, lw: 'p25', lv: .09 }
+  boss: { bpm: 184, spb: 8, lead: L('E5 - E5 D5 E5 - G5 - F#5 - E5 - D5 - B4 - E5 - E5 D5 E5 - A5 - G5 F#5 E5 D5 B4 - - - C5 - C5 B4 C5 - E5 - D5 - C5 - B4 - G4 - A4 B4 C5 D5 E5 F#5 G5 A5 B5 - - - B4 - - -'),
+    chords: ['Em', 'Em', 'Em', 'Em', 'C', 'C', 'D', 'E'], bass: [0, 12, 0, 12, 0, 12, 7, 12], drums: 'kskskssk', arp: true, lw: 'p25', lv: .09 },
+  // "Wrath of the Deep" (later bosses)
+  boss2: { bpm: 176, spb: 8, lead: L(`D5 D5 A4 D5 F5 E5 D5 C5 A4 - G4 A4 F4 - E4 - D5 D5 A4 D5 F5 G5 A5 G5 F5 - E5 - C#5 - A4 -
+      D6 - C6 - A5 - F5 - G5 - F5 - E5 - D5 - E5 F5 G5 A5 G5 F5 E5 C#5 D5 - - - A4 - - -`),
+    chords: ['Dm', 'Dm', 'Dm', 'A', 'Dm', 'C', 'A', 'Dm'], bass: [0, 12, 0, 12, 0, 12, 0, 12], drums: 'kskskksk', arp: true, lw: 'p25', lv: .09 }
 };
-let nextT = 0, song = SONGS.day, sbar = -1, stepN = 0, barStep = 0;
+/* playlists: what plays where; tracks rotate after a few minutes */
+const PLAYLISTS = { title: ['title'], meadow: ['day', 'lantern', 'meadow2'], village: ['lantern', 'meadow2'], night: ['night', 'night2'], darkwood: ['darkwood', 'night2'],
+  fen: ['fen'], frost: ['frost'], ember: ['ember'], cave: ['cave'], tavern: ['tavern', 'festival'], festival: ['festival', 'tavern'], raid: ['raid'], boss: ['boss'], boss2: ['boss2'] };
+const ROTATE = 150, plIdx = {};
+let nextT = 0, song = SONGS.title, sbar = -1, barStep = 0, songT = 0, curList = 'title', duckUntil = 0;
 function sched() {
   if (!AC) return;
   if (!musicOn || AC.state !== 'running') { nextT = AC.currentTime + .05; return; }
   if (nextT < AC.currentTime) nextT = AC.currentTime + .02;
-  while (nextT < AC.currentTime + .15) { playStep(nextT); nextT += 60 / song.bpm / 2; }
+  musicGain.gain.value = AC.currentTime < duckUntil ? .06 : .3;
+  while (nextT < AC.currentTime + .15) { const d = 60 / song.bpm / 2; playStep(nextT); nextT += d; songT += d; }
+}
+function pickSong() {
+  const key = PLAYLISTS[musicMode] ? musicMode : 'meadow', list = PLAYLISTS[key];
+  if (key !== curList) { curList = key; songT = 0; return SONGS[list[(plIdx[key] || 0) % list.length]]; }
+  if (songT > ROTATE && list.length > 1) { plIdx[key] = ((plIdx[key] || 0) + 1) % list.length; songT = 0; return SONGS[list[plIdx[key]]]; }
+  return song;
 }
 function playStep(t) {
-  if (barStep === 0) { const want = SONGS[musicMode] || SONGS.day; if (want !== song) { song = want; sbar = 0; } else sbar++; }
-  const s = song, i = barStep, b = ((sbar % 8) + 8) % 8, spb = 60 / s.bpm / 2, li = b * s.spb + i, tk = s.lead[li];
-  if (tk && tk !== '-' && tk !== '.') { let dur = 1; while (s.lead[li + dur] === '-') dur++; tone(t, fq(midi(tk)), dur * spb * .92, s.lv, s.lw === 'p25' ? pulse25 : pulse50); }
-  const ch = CH[s.chords[b]], root = midi(ch[0]) - 12, bo = s.bass[i];
+  const s0 = song, bars0 = s0.lead.length / s0.spb;
+  if (barStep === 0) { const want = (sbar + 1) % bars0 === 0 || curList !== musicMode ? pickSong() : song; if (want !== song) { song = want; sbar = 0; } else sbar++; }
+  const s = song, bars = s.lead.length / s.spb, i = barStep, b = ((sbar % bars) + bars) % bars, spb = 60 / s.bpm / 2, li = b * s.spb + i, tk = s.lead[li];
+  if (tk && tk !== '-' && tk !== '.') { let dur = 1; while (s.lead[li + dur] === '-') dur++;
+    const w = s.lw === 'p25' ? pulse25 : s.lw === 'p125' ? pulse125 : s.lw === 'tri' ? 'triangle' : pulse50, f = fq(midi(tk));
+    if (s.kot) { tone(t, f, Math.min(dur * spb * .95, .9), s.lv, w); tone(t, f * 2, .08, s.lv * .35, 'triangle'); }
+    else if (s.wob) { const o = AC.createOscillator(), g = AC.createGain(), lfo = AC.createOscillator(), lg = AC.createGain(); o.setPeriodicWave(w); o.frequency.value = f; lfo.frequency.value = 5; lg.gain.value = f * .02; lfo.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(s.lv, t + .02); g.gain.linearRampToValueAtTime(0, t + dur * spb * .95); o.connect(g); g.connect(musicGain); o.start(t); lfo.start(t); o.stop(t + dur * spb); lfo.stop(t + dur * spb); }
+    else tone(t, f, dur * spb * .92, s.lv, w); }
+  const ch = CH[s.chords[b % s.chords.length]], root = midi(ch[0]) - 12, bo = s.bass[i];
   if (bo != null) tone(t, fq(root + bo), spb * (s.slow ? 3.6 : .9), .22, 'triangle');
-  if (s.arp) tone(t, fq(midi(ch[i % 3]) + 12), spb * .5, .035, pulse125);
+  if (s.arp) tone(t, fq(midi(ch[i % 3]) + (s.kot ? 24 : 12)), spb * (s.kot ? .9 : .5), s.kot ? .03 : .035, pulse125);
   const dk = s.drums[i]; if (dk && dk !== '.') drum(t, dk);
   barStep = (barStep + 1) % s.spb;
 }
+/* short jingles over the music, which ducks while they play */
+const JINGLES = {
+  dawn: [['G4', 1], ['C5', 1], ['E5', 1], ['G5', 3]],
+  found: [['C5', 1], ['E5', 1], ['G5', 1], ['C6', 2], ['G5', 1], ['C6', 4]],
+  victory: [['G4', 1], ['G4', 1], ['G4', 1], ['C5', 3], ['A#4', 3], ['C5', 2], ['A#4', 1], ['C5', 6]],
+  tier: [['E5', 1], ['G5', 1], ['B5', 1], ['E6', 4]],
+  fall: [['E5', 2], ['D#5', 2], ['D5', 2], ['C#5', 6]],
+  boss: [['E4', 1], ['G4', 1], ['A#4', 1], ['E5', 4]],
+  raid: [['A3', 2], ['A3', 1], ['C4', 1], ['E4', 4]],
+  win: [['C5', 1], ['E5', 1], ['G5', 1], ['C6', 2], ['B5', 1], ['C6', 1], ['D6', 2], ['E6', 6]]
+};
+function jingle(k) {
+  if (!AC || !musicOn) { sfx('level'); return; }
+  const J = JINGLES[k], st = .13; let t = AC.currentTime + .03;
+  for (const [n, d] of J) { tone(t, fq(midi(n)), d * st * .95, .16, pulse25, sfxGain); tone(t, fq(midi(n)) / 2, d * st * .95, .1, 'triangle', sfxGain); t += d * st; }
+  duckUntil = t + .3;
+}
+function startTitleMusic() { initAudio(); if (AC && AC.state !== 'running') AC.resume(); musicMode = 'title'; }
 function sfx(k, vol) {
   if (!AC) return; const t = AC.currentTime, v = vol == null ? 1 : vol; if (v <= 0.02) return;
   switch (k) {
@@ -1359,7 +1440,7 @@ const stockHas = (v, id, n) => (v.stock[id] || 0) >= n;
 function foundVillage(x, y, z) {
   if (villages.some(v => Math.hypot(v.x - x, v.z - z) < 56)) { msg('Too close to another village. Raise it further away.'); return null; }
   const v = { id: Date.now() % 1e7 + villages.length, name: VNAMES[villages.length % VNAMES.length], x, y, z, r: 24, stock: { 107: 6, 6: 8 }, tier: 0, happy: 60, food: 1, safeHit: 0, trophies: [], blue: [], orders: [], scan: null, settleT: 8, lowDays: 0, coinT: 0 };
-  villages.push(v); scanVillage(v); msg(`Thou raisest a banner. ${v.name} is founded!`); sfx('fanfare'); return v;
+  villages.push(v); scanVillage(v); msg(`Thou raisest a banner. ${v.name} is founded!`); jingle('found'); return v;
 }
 function disband(v) { msg(`${v.name} is abandoned. Its folk wander away.`); for (const vl of villagers.filter(q => q.vid === v.id)) removeVillager(vl); villages.splice(villages.indexOf(v), 1); }
 
@@ -1392,7 +1473,7 @@ function scanVillage(v) {
   if (t >= 2 && pop >= 12 && s.tavern && v.trophies.includes(0)) t = 3;
   if (t >= 3 && pop >= 20 && s.walls >= 120 && v.trophies.includes(1)) t = 4;
   if (t >= 4 && s.castle >= 300 && v.trophies.includes(2)) t = 5;
-  if (t > v.tier && v.tier > 0) { msg(`${v.name} grows into a ${TIERS[t]}!`); sfx('level'); }
+  if (t > v.tier && v.tier > 0) { msg(`${v.name} grows into a ${TIERS[t]}!`); jingle('tier'); }
   v.tier = t;
   // job assignment: drop jobs whose workplace vanished, then fill free ones
   const folk = villagers.filter(q => q.vid === v.id);
@@ -1603,15 +1684,28 @@ const BPS = [
   { n: 'Keep', d: 'A great castle-stone keep: two floors, a hall and battlements.', make() { const L = []; bpWalls(L, 9, 9, 8, 12, 12); bpBox(L, -4, 4, 4, 4, 0, 8, 6); bpBox(L, -4, 4, 8, 8, 0, 8, 12); for (let i = -4; i <= 4; i += 2) { L.push([i, 9, 0, 12], [i, 9, 8, 12], [-4, 9, i + 4, 12], [4, 9, i + 4, 12]); } bpSet(L, 0, 0, 0, 31); bpSet(L, 0, 1, 0, 31); for (let y = 0; y <= 4; y++) bpSet(L, 3, y, 7, 56); bpSet(L, 3, 4, 7, 56); for (const z of [3, 5]) { bpSet(L, -4, 2, z, 26); bpSet(L, 4, 2, z, 26); bpSet(L, -4, 6, z, 26); bpSet(L, 4, 6, z, 26); } L.push([0, 0, 6, 48], [-2, 0, 2, 14], [2, 0, 2, 14], [0, 5, 6, 74], [-2, 5, 3, 14], [2, 5, 3, 14]); return L; } }
 ];
 let bpSel = 0;
-function placeBlueprint(k, ox, oy, oz, yawA) {
-  const v = villageAt(ox, oz); const fx = Math.round(-Math.sin(yawA)), fz = Math.round(-Math.cos(yawA));
-  let ffx = fx, ffz = fz; if (Math.abs(-Math.sin(yawA)) > Math.abs(-Math.cos(yawA))) { ffx = Math.sign(-Math.sin(yawA)); ffz = 0; } else { ffx = 0; ffz = Math.sign(-Math.cos(yawA)); }
+const bpCache = {};
+function bpBlocks(k, ox, oy, oz, yawA) {
+  let ffx, ffz; if (Math.abs(Math.sin(yawA)) > Math.abs(Math.cos(yawA))) { ffx = Math.sign(-Math.sin(yawA)); ffz = 0; } else { ffx = 0; ffz = Math.sign(-Math.cos(yawA)); }
   const rx = -ffz, rz = ffx; // right vector
-  const blocks = BPS[k].make().map(([x, y, z, id]) => [ox + x * rx + z * ffx, oy + y, oz + x * rz + z * ffz, id]).filter(b => b[1] > 0 && b[1] < H && b[0] >= 0 && b[2] >= 0 && b[0] < W && b[2] < D);
+  const base = bpCache[k] || (bpCache[k] = BPS[k].make());
+  return base.map(([x, y, z, id]) => [ox + x * rx + z * ffx, oy + y, oz + x * rz + z * ffz, id]).filter(b => b[1] > 0 && b[1] < H && b[0] >= 0 && b[2] >= 0 && b[0] < W && b[2] < D);
+}
+function allBlueprints() { return villages.flatMap(v => v.blue.map(bp => [bp, v])).concat(looseBlue.map(bp => [bp, null])); }
+function blueprintAt(x, y, z) { // the blueprint whose footprint contains this block (or the block just above it)
+  for (const [bp, v] of allBlueprints()) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (const b of bp.blocks) { x0 = Math.min(x0, b[0]); x1 = Math.max(x1, b[0]); y0 = Math.min(y0, b[1]); y1 = Math.max(y1, b[1]); z0 = Math.min(z0, b[2]); z1 = Math.max(z1, b[2]); }
+    if (x >= x0 && x <= x1 && z >= z0 && z <= z1 && y >= y0 - 2 && y <= y1 + 1) return [bp, v]; }
+  return null;
+}
+function removeBlueprint(bp) { for (const v of villages) v.blue = v.blue.filter(q => q !== bp); looseBlue = looseBlue.filter(q => q !== bp); ghostDirty = true; }
+function placeBlueprint(k, ox, oy, oz, yawA) {
+  const v = villageAt(ox, oz);
+  const blocks = bpBlocks(k, ox, oy, oz, yawA);
   if (!blocks.length || oy < 1) { msg('A blueprint cannot go there.'); return; }
   const bp = { n: BPS[k].n, blocks, vid: v ? v.id : null };
   if (v) v.blue.push(bp); else looseBlue.push(bp);
-  ghostDirty = true; msg(`Blueprint placed: ${BPS[k].n}.${v ? (villagers.some(q => q.vid === v.id && q.role === 'mason') ? ' The mason will build it.' : ' A mason can build it, or build it thyself.') : ' Build it thyself, or raise a village here.'}`);
+  ghostDirty = true; sfx('place'); msg(`Blueprint placed: ${BPS[k].n}.${v ? (villagers.some(q => q.vid === v.id && q.role === 'mason') ? ' The mason will build it.' : ' A mason can build it, or fill in the ghost blocks thyself.') : ' Fill in the ghost blocks thyself, or raise a village here so a mason can.'} Left-click it with the book to remove it.`);
 }
 let looseBlue = [], ghostDirty = true;
 function pending(bp) { return bp.blocks.filter(([x, y, z, id]) => get(x, y, z) !== id); }
@@ -1637,6 +1731,14 @@ function masonWork(vl, v, job, dt) {
 }
 const ghostMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1.002, 1.002, 1.002), new THREE.MeshBasicMaterial({ color: 0x9ad0ff, transparent: true, opacity: .22, depthWrite: false }), 4000);
 ghostMesh.count = 0; ghostMesh.frustumCulled = false; scene.add(ghostMesh);
+const previewMesh = [0, 1].map(i => { const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1.004, 1.004, 1.004), new THREE.MeshBasicMaterial({ color: 0x7dff8a, transparent: true, opacity: .32, depthWrite: false }), 600); m.count = 0; m.frustumCulled = false; m.layers.set(10 + i); scene.add(m); m.userData.key = ''; return m; });
+function updatePreview(i, show, k, ox, oy, oz, yawA) {
+  const m = previewMesh[i]; if (!show) { m.count = 0; m.userData.key = ''; return; }
+  const card = Math.abs(Math.sin(yawA)) > Math.abs(Math.cos(yawA)) ? (Math.sin(yawA) > 0 ? 1 : 3) : (Math.cos(yawA) > 0 ? 0 : 2), key = [k, ox, oy, oz, card].join(',');
+  if (key === m.userData.key) return; m.userData.key = key;
+  const m4 = new THREE.Matrix4(); let n = 0; for (const [x, y, z, id] of bpBlocks(k, ox, oy, oz, yawA)) { if (!id || n >= 600) continue; m4.makeTranslation(x + .5, y + .5, z + .5); m.setMatrixAt(n++, m4); }
+  m.count = n; m.instanceMatrix.needsUpdate = true;
+}
 function updateGhosts() {
   const m4 = new THREE.Matrix4(); let n = 0;
   const all = villages.flatMap(v => v.blue).concat(looseBlue);
@@ -1709,6 +1811,7 @@ const HUD = [{}, {}];
 const hx = id => (typeof curPl !== 'undefined' && curPl ? curPl.hud : HUD[0])[id];
 function msg(t) { const d = document.createElement('div'); d.textContent = t; $('log').appendChild(d); while ($('log').children.length > 6) $('log').firstChild.remove(); setTimeout(() => d.remove(), 6000); }
 function pop(t) { hx('pop').textContent = t; popT = .7; }
+function showNameText(t) { const e = hx('iname'); e.textContent = t; e.style.opacity = 1; clearTimeout(e._t); e._t = setTimeout(() => e.style.opacity = 0, 2400); }
 function showName(id) { const e = hx('iname'); e.textContent = id == null ? '' : nameOf(id); e.style.opacity = 1; clearTimeout(e._t); e._t = setTimeout(() => e.style.opacity = 0, 1400); }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1788,8 +1891,8 @@ function renderPanel() {
       Bd.innerHTML = smith ? `<p class="hint">${esc(smith.name)} the smith forges orders from the storehouse's stock, one every few moments. Queue: ${v.orders.length ? v.orders.map(o => esc(nameOf(o.o))).join(', ') : 'empty'}.</p><div class="rlist">${list.map(([r, i]) => recipeRow(r, i, stOk(r.st) && Object.entries(r.i).every(([id, c]) => stockHas(v, +id, c)), 'Order', 'order', id => v.stock[id] || 0)).join('')}</div>` : '<p>No blacksmith works here yet. Place an anvil under a roof beside a forge, inside the village, and a settler will take the job once the village is a Hamlet.</p>';
     }
     else if (pnTab === 'Blueprints') {
-      Bd.innerHTML = `<p class="hint">Choose a blueprint, then hold the Blueprint book and right-click the ground. The front faces thee. A mason builds it from the storehouse.</p><div class="rlist">${BPS.map((b, i) => `<div class="rc"><span class="bpn">${i + 1}</span><div><b class="rn">${b.n}</b><small>${esc(b.d)} ${b.make().filter(q => q[3]).length} blocks.</small></div><button class="bb" data-act="bp" data-i="${i}">${bpSel === i ? 'Chosen' : 'Choose'}</button></div>`).join('')}</div>
-        ${v.blue.length ? `<h3>Being built</h3><ul>${v.blue.map((bp, i) => `<li>${esc(bp.n)} — ${pending(bp).length} blocks to go <button class="bb sm" data-act="bpx" data-i="${i}">Cancel</button></li>`).join('')}</ul>` : ''}`;
+      Bd.innerHTML = bpGuideHTML() + `<div class="rlist">${BPS.map((b, i) => `<div class="rc"><span class="bpn">${i + 1}</span><div><b class="rn">${b.n}</b><small>${esc(b.d)} ${b.make().filter(q => q[3]).length} blocks.</small></div><button class="bb" data-act="bp" data-i="${i}">${bpSel === i ? 'Chosen' : 'Choose'}</button></div>`).join('')}</div>
+        ${bpListHTML()}`;
     }
     else if (pnTab === 'Trophies') {
       const boon = ['Farmers reap an extra crop at each harvest', 'Guards strike far harder', 'Knocked-down folk recover faster', 'The tithe is a quarter larger', 'Settlers arrive twice as fast'];
@@ -1803,6 +1906,10 @@ function renderPanel() {
     Bd.innerHTML = `<div class="cols"><section><h3>Sell</h3><p class="hint">Click to sell one. Shift-click sells the whole stack.</p><div class="grid">${sell.length ? sell.map(id => `<button class="it" data-act="sell" data-id="${id}"><img src="${iconFor(id)}" alt=""><b>${inv[id]}</b><span>${esc(nameOf(id))} · ${VAL[id]}c</span></button>`).join('') : '<p>Nothing the merchant wants.</p>'}</div></section>
       <section><h3>Buy${half ? ' · market day, half price!' : ''}</h3><div class="rlist">${BUY.map((b, i) => { const c = half ? Math.ceil(b.c / 2) : b.c; return `<div class="rc${purse >= c ? '' : ' no'}"><img src="${iconFor(b.id)}" alt=""><div><b class="rn">${typeof b.id === 'string' ? b.id[0].toUpperCase() + b.id.slice(1) : esc(nameOf(b.id))}${b.n > 1 ? ' ×' + b.n : ''}</b><small>${c} coin</small></div><button class="bb" data-act="buy" data-i="${i}" ${purse >= c ? '' : 'disabled'}>Buy</button></div>`; }).join('')}</div></section></div>`;
   }
+  else if (panel === 'blueprints') {
+    T.textContent = 'Blueprint book';
+    Bd.innerHTML = bpGuideHTML() + `<div class="rlist">${BPS.map((b, i) => `<div class="rc"><span class="bpn">${i + 1}</span><div><b class="rn">${b.n}</b><small>${esc(b.d)} ${b.make().filter(q => q[3]).length} blocks.</small></div><button class="bb" data-act="bp" data-i="${i}">${bpSel === i ? 'Chosen' : 'Choose'}</button></div>`).join('')}</div>${bpListHTML()}`;
+  }
   else if (panel === 'map') {
     T.textContent = 'Map of Ironvale';
     Bd.innerHTML = `<div class="mapwrap"><canvas id="mapc" width="256" height="256"></canvas></div><p class="hint">Sir Aldric is the white arrow, Dame Elowen the pink one. Gold: villages. Red: boss lairs that a runestone or a fallen boss has revealed. Blue: runestones.</p>`;
@@ -1815,9 +1922,12 @@ function renderPanel() {
       <h3>Growing it</h3><p>Camp → Hamlet (5 folk, storehouse) → Village (12 folk, tavern, Grimhorn's trophy) → Town (20 folk, stone walls, the Wight's trophy) → Castle town (300 castle stone, the Wyrm's trophy). Keep the storehouse fed: villagers eat at dawn, and happy villages pay a tithe and attract settlers.</p>
       <h3>Bosses</h3><p>Read the runestone by the old tower. It marks Grimhorn's standing stones. Bring each boss its offering at its summoning stone. Every boss drops a key to the next metal: antler pick → iron (Darkwood) · Wight's crown → blast forge and steel from bog iron (Fenmarsh) · Wyrm scale → wyrmhide cloak against the Frostpeaks' cold, and moonsilver · Drake heart → heartfire forge and sunsteel, and the drakescale ward against the Emberwaste's heat. Last stands the Ember King.</p>
       <h3>Survival</h3><p>Eat to keep thy hunger up; a full belly heals. Right-click a bed to sleep through the night and set where thou risest. Sheep give wool, cows give milk, chickens give eggs: right-click them. Ride a horse by right-clicking it; Q to dismount. Hold wheat to lead animals.</p>
-      <h3>Keys</h3><p>WASD move · Space jump/swim/climb · Shift run · Left click strike/mine · Right click or F use · 1–9 belt · C crafting · V village · N map · G this guide · M music · Q dismount</p></div>`;
+      <h3>Blueprints</h3><p>Hold the Blueprint book: a green ghost shows the building. R changes which one, right-click places it, left-click a placed blueprint tears it up. Press B for the full list.</p><h3>Keys</h3><p>WASD move · Space jump/swim/climb · Shift run · Left click strike/mine · Right click or F use · 1–9 belt · C crafting · V village · N map · G this guide · B blueprints · M music · Q dismount</p></div>`;
   }
 }
+function bpGuideHTML() { return `<p class="hint"><b style="color:var(--gold);font-weight:400">How blueprints work:</b> hold the Blueprint book (it is on thy belt). A green ghost shows where the chosen building will go; it faces thee. Press <b>R</b> to change which building, then <b>right-click</b> to place it. Placed blueprints show as pale blue ghost blocks: a mason villager builds them from the storehouse, or thou canst fill them in by placing the same blocks. To get rid of one, hold the book and <b>left-click</b> it, or use Remove below.</p>`; }
+function bpListHTML() { const all = allBlueprints(); if (!all.length) return '<p class="hint">No blueprints placed yet.</p>';
+  return `<h3>Placed blueprints</h3><ul>${all.map(([bp, v], i) => { const b0 = bp.blocks[0] || [0, 0, 0], d = Math.round(Math.hypot(b0[0] - P.pos.x, b0[2] - P.pos.z)); return `<li>${esc(bp.n)} · ${v ? esc(v.name) : 'outside any village'} · ${d} blocks away · ${pending(bp).length} blocks to go <button class="bb sm" data-act="bpx" data-i="${i}">Remove</button></li>`; }).join('')}</ul><p><button class="bb sm" data-act="bpxall">Remove all blueprints</button></p>`; }
 function drawMap(c) {
   const g = c.getContext('2d'); if (mapImg) g.putImageData(mapImg, 0, 0);
   const dot = (x, z, col, r) => { g.fillStyle = '#000'; g.fillRect(x - r - 1, z - r - 1, r * 2 + 2, r * 2 + 2); g.fillStyle = col; g.fillRect(x - r, z - r, r * 2, r * 2); };
@@ -1851,7 +1961,8 @@ $('panel').addEventListener('click', e => {
   if (a === 'depmat') { for (const id of Object.keys(inv).map(Number)) if ([4, 5, 58, 79, 9, 10, 11, 61, 66, 71, 100, 2, 8, 109, 55].includes(id)) { stockAdd(v, id, inv[id]); take(id, inv[id]); } renderPanel(); return; }
   if (a === 'order') { const r = RC[+b.dataset.i]; for (const [id, c] of Object.entries(r.i)) stockAdd(v, +id, -c); v.orders.push({ o: r.o, n: r.n }); msg(`Ordered: ${nameOf(r.o)}.`); sfx('craft'); renderPanel(); return; }
   if (a === 'bp') { bpSel = +b.dataset.i; if (!inv[123]) add(123, 1); const j = hotbar.indexOf(123); if (j >= 0) sel = j; renderHot(); msg(`Blueprint chosen: ${BPS[bpSel].n}. Right-click the ground with the book.`); renderPanel(); return; }
-  if (a === 'bpx') { v.blue.splice(+b.dataset.i, 1); ghostDirty = true; renderPanel(); return; }
+  if (a === 'bpx') { const e = allBlueprints()[+b.dataset.i]; if (e) removeBlueprint(e[0]); renderPanel(); return; }
+  if (a === 'bpxall') { for (const [bp] of allBlueprints()) removeBlueprint(bp); msg('All blueprints torn up.'); renderPanel(); return; }
   if (a === 'hang' && b.dataset.t) { const t = +b.dataset.t; if (inv[180 + t] > 0) { take(180 + t, 1); v.trophies.push(t); sfx('fanfare'); msg(`${BOSSES[t].n}'s trophy now hangs in ${v.name}.`); scanVillage(v); updateTitle(); } renderPanel(); return; }
   if (a === 'sell') { const id = +b.dataset.id, n = sh ? inv[id] : 1; take(id, n); purse += VAL[id] * n; sfx('coin'); renderHot(); renderPanel(); return; }
   if (a === 'buy') { const it = BUY[+b.dataset.i], c = festival() ? Math.ceil(it.c / 2) : it.c; if (purse < c) return; purse -= c; sfx('coin');
@@ -1996,12 +2107,12 @@ function hurtPlayer(n, fx, fz, kind, pl) {
   if (!raw) { P.vel.x += fx * 7; P.vel.z += fz * 7; if (!P.riding) P.vel.y = Math.max(P.vel.y, 4.5); }
   if (kind === 'ice') P.slowT = 2; sfx('hurt'); hurtT = .35; renderHP(); if (hp <= 0) die();
 }
-function die() { dead = true; deadT = 4; drawing = false; mouseL = false; if (P.riding) P.riding = null; hx('dead').hidden = false; if (split()) msg(`${titleName()} has fallen!`); }
+function die() { jingle('fall'); dead = true; deadT = 4; drawing = false; mouseL = false; if (P.riding) P.riding = null; hx('dead').hidden = false; if (split()) msg(`${titleName()} has fallen!`); }
 function respawn() { dead = false; hp = 20; hunger = Math.max(hunger, 12); renderHP(); P.pos.copy(spawnPt); P.vel.set(0, 0, 0); hx('dead').hidden = true; for (const m of mobs.slice()) if (m.E && m.E.boss == null && !m.raid && m.pos.distanceTo(spawnPt) < 16) removeMob(m); }
 
 /* ---------- bosses ---------- */
 function bossDefeated(m) {
-  const k = m.E.boss, l = lairs[k]; l.beaten = true; sfx('fanfare');
+  const k = m.E.boss, l = lairs[k]; l.beaten = true; jingle(k === 4 ? 'win' : 'victory');
   for (const pl of players) withPlayer(pl, () => { for (const [id, n] of BOSSES[k].drop) add(id, n); });
   msg(`${BOSSES[k].n} is slain!`); msg(`Its spoils open ${BOSSES[k].unlock}.${split() ? ' Each knight claims a share.' : ''}`);
   if (k === 0) msg('Craft the antler pick from the antler and two planks.');
@@ -2017,7 +2128,7 @@ function summonAt(x, y, z) {
   const need = Object.entries(B.offer);
   if (!need.every(([id, c]) => (inv[id] || 0) >= c)) { msg(`The stone hungers for ${need.map(([id, c]) => c + ' ' + nameOf(+id)).join(' and ')}.`); sfx('deny'); return; }
   for (const [id, c] of need) take(+id, c);
-  l.found = true; msg(`Thou offerest ${need.map(([id, c]) => c + ' ' + nameOf(+id)).join(' and ')}... ${B.n} awakens!`);
+  l.found = true; jingle('boss'); msg(`Thou offerest ${need.map(([id, c]) => c + ' ' + nameOf(+id)).join(' and ')}... ${B.n} awakens!`);
   const a = Math.random() * 6.28, bx = x + .5 + Math.cos(a) * 4, bz = z + .5 + Math.sin(a) * 4, by = topY(bx, bz);
   const b = spawnMob('b' + l.k, bx, by > 0 ? by : y + 1, bz, { lair: { x: x + .5, y: y, z: z + .5 } });
   if (split()) { b.hp = b.maxhp = Math.round(b.maxhp * 1.5); }
@@ -2053,7 +2164,7 @@ function useDown() {
   if (it && it.k === 'arm') { const old = armour; armour = id; take(id, 1); if (old) add(old, 1); msg(`${titleName()} dons the ${it.n}.`); sfx('clang'); renderPortrait(); return; }
   if (it && it.k === 'hoe') { if (h && (h.id === 1 || h.id === 2 || h.id === 57) && !get(h.x, h.y + 1, h.z)) { setBlock(h.x, h.y, h.z, 16); swing(true); sfx('place'); } return; }
   if (it && it.plant) { if (h && h.id === 16 && !get(h.x, h.y + 1, h.z)) { setBlock(h.x, h.y + 1, h.z, it.plant); take(id, 1); sfx('place'); } else msg('Plant it on tilled soil. Till grass with a hoe.'); return; }
-  if (it && it.k === 'bp') { if (h && h.n) placeBlueprint(bpSel, h.x + h.n[0], h.y + h.n[1], h.z + h.n[2], yaw); else openPanel('village', villageAt(P.pos.x, P.pos.z) || null, 'Blueprints'); return; }
+  if (it && it.k === 'bp') { if (h && h.n) placeBlueprint(bpSel, h.x + h.n[0], h.y + h.n[1], h.z + h.n[2], yaw); else openPanel('blueprints'); return; }
   if (it && it.k === 'bow') { if (!(inv[105] > 0)) { msg('No arrows left'); sfx('deny'); return; } drawing = true; drawT = 0; return; }
   if (it && it.k === 'xbow') { if (xLoaded) { shoot('bolt', 1); xLoaded = false; sfx('xbow'); swingT = .5; if (inv[106] > 0) xReload = 1.3; } else if (xReload <= 0) { if (inv[106] > 0) xReload = 1.3; else { msg('No bolts left'); sfx('deny'); } } return; }
   if (id < 100) placeBlock(id);
@@ -2148,13 +2259,13 @@ window.addEventListener('mouseup', e => { if (!started || panel) return; if (e.b
 $('view').addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('mousemove', e => { if (state !== 'play' || panel) return; if (locked || lockFailed) { yaw -= e.movementX * .0024; pitch = clamp(pitch - e.movementY * .0024, -1.55, 1.55); } });
 $('view').addEventListener('wheel', e => { if (state === 'play' && !panel) { e.preventDefault(); selectSlot(sel + (e.deltaY > 0 ? 1 : -1)); } }, { passive: false });
-const P2KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Comma', 'Period', 'PageUp', 'PageDown', 'Slash', 'Enter', 'NumpadEnter', 'ShiftRight', 'BracketLeft', 'BracketRight', 'Backslash', 'Quote'];
+const P2KEYS = ['Semicolon', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Comma', 'Period', 'PageUp', 'PageDown', 'Slash', 'Enter', 'NumpadEnter', 'ShiftRight', 'BracketLeft', 'BracketRight', 'Backslash', 'Quote'];
 const p2kb = () => split() && !padFor(1);
 window.addEventListener('keydown', e => {
   if (state === 'title' || state === 'loading') return;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Slash', 'Quote'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyM') { toggleMusic(); return; }
-  if (panel) { if (e.code === 'Escape' || (e.code === 'KeyC' && panel === 'craft') || (e.code === 'KeyV' && panel === 'village') || (e.code === 'KeyN' && panel === 'map') || (e.code === 'KeyG' && panel === 'guide') || (e.code === 'Backslash' && panel === 'craft')) closePanel(); return; }
+  if (panel) { if (e.code === 'Escape' || (e.code === 'KeyC' && panel === 'craft') || (e.code === 'KeyV' && panel === 'village') || (e.code === 'KeyN' && panel === 'map') || (e.code === 'KeyG' && panel === 'guide') || (e.code === 'KeyB' && panel === 'blueprints') || (e.code === 'Backslash' && panel === 'craft')) closePanel(); return; }
   if (state !== 'play') return;
   if (p2kb() && P2KEYS.includes(e.code)) {
     K[e.code] = true; const o = players[1]; if (e.repeat) return;
@@ -2162,7 +2273,8 @@ window.addEventListener('keydown', e => {
       if (e.code === 'ShiftRight') { o.useHeld = true; useDown(); }
       else if (e.code === 'BracketLeft') selectSlot(sel - 1); else if (e.code === 'BracketRight') selectSlot(sel + 1);
       else if (e.code === 'Backslash') openPanel('craft');
-      else if (e.code === 'Quote' && P.riding) { P.riding.pos.x += 1; P.riding = null; } });
+      else if (e.code === 'Quote' && P.riding) { P.riding.pos.x += 1; P.riding = null; }
+      else if (e.code === 'Semicolon' && IT[held()] && IT[held()].k === 'bp') cycleBp(1); });
     if (panel && panelPl === o && curPl !== o) { storePl(curPl); loadPl(o); }
     return;
   }
@@ -2171,6 +2283,8 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyV') { const v = villageAt(P.pos.x, P.pos.z, 12); if (v) openPanel('village', v); else msg('Thou art not in a village. Place a Village banner to found one.'); return; }
   if (e.code === 'KeyN') { openPanel('map'); return; }
   if (e.code === 'KeyG') { openPanel('guide'); return; }
+  if (e.code === 'KeyB') { openPanel('blueprints'); return; }
+  if (e.code === 'KeyR' && IT[held()] && IT[held()].k === 'bp') { cycleBp(1); return; }
   if (e.code === 'KeyQ') { if (P.riding) { P.riding.pos.x += 1; P.riding = null; msg('Thou dismountest.'); } return; }
   if (/^Digit[1-9]$/.test(e.code)) { selectSlot(+e.code.slice(5) - 1); return; }
   if (e.code === 'KeyF' && !e.repeat) useDown();
@@ -2191,6 +2305,7 @@ document.addEventListener('click', e => {
   openPanel(b.dataset.b === 'craft' ? 'craft' : 'map');
 });
 $('bGuide').onclick = () => { if (started) { if (state !== 'play') setPause(false); openPanel('guide'); } };
+function cycleBp(d) { bpSel = (bpSel + d + BPS.length) % BPS.length; showNameText(`${BPS[bpSel].n} — ${BPS[bpSel].d}`); sfx('craft'); }
 function toggleMusic() { initAudio(); musicOn = !musicOn; HUD.forEach(h => h.mus.textContent = 'Music: ' + (musicOn ? 'on' : 'off')); if (musicGain) musicGain.gain.value = musicOn ? .3 : 0; }
 $('bWin').onclick = () => { $('win').hidden = true; };
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
@@ -2226,6 +2341,7 @@ function readInput(o) {
       if (edge(1) && P.riding) { P.riding.pos.x += 1; P.riding = null; }
       if (edge(3)) { openPanel('craft'); return null; }
       if (edge(8)) { const v = villageAt(P.pos.x, P.pos.z, 12); if (v) openPanel('village', v); else openPanel('map'); return null; }
+      if ((edge(14) || edge(15)) && IT[held()] && IT[held()].k === 'bp') cycleBp(edge(14) ? -1 : 1);
       if (edge(12)) { openPanel('map'); return null; }
       if (edge(13)) { openPanel('guide'); return null; }
     }
@@ -2299,6 +2415,12 @@ function playerUpdate(dt, inp) {
   // melee / mine
   mouseL = !!inp.strike;
   const id = held(), it = id >= 100 ? IT[id] : null; atkCd -= dt;
+  const book = it && it.k === 'bp' && !dead;
+  updatePreview(cp, book && curHit && curHit.n && !lookEnt, bpSel, curHit ? curHit.x + (curHit.n ? curHit.n[0] : 0) : 0, curHit ? curHit.y + (curHit.n ? curHit.n[1] : 0) : 0, curHit ? curHit.z + (curHit.n ? curHit.n[2] : 0) : 0, yaw);
+  if (book) { const over = curHit && blueprintAt(curHit.x, curHit.y, curHit.z);
+    hx('look').textContent = over ? `${over[0].n} blueprint · left-click to remove it` : `Blueprint: ${BPS[bpSel].n} · ${cp === 1 && !padFor(1) ? '; key' : cp === 1 ? 'D-pad' : 'R'} to change · right-click to place`;
+    if (mouseL && atkCd <= 0) { atkCd = .4; if (over) { removeBlueprint(over[0]); msg(`The ${over[0].n} blueprint is torn up.`); sfx('deny'); } }
+    mouseL = false; }
   if (mouseL && !dead) {
     const mob = meleeTarget(dirV, curHit ? curHit.t : 99);
     if (mob) { if (atkCd <= 0) { swing(); damageMob(mob, it && it.dmg ? it.dmg : 1, dirV, 'p', curPl); atkCd = it && it.cd ? it.cd : .4; } mineT = 0; mineTgt = null; }
@@ -2336,14 +2458,17 @@ function playerUpdate(dt, inp) {
 function worldUpdate(dt) {
   time += dt;
   const prevT = tDay; tDay += dt / DAYLEN;
-  if (tDay >= 1) { tDay -= 1; dayN++; msg(`Dawn of day ${dayN}.`); endRaidAtDawn(); villageDawn(); save(); }
+  if (tDay >= 1) { tDay -= 1; dayN++; msg(`Dawn of day ${dayN}.`); jingle('dawn'); endRaidAtDawn(); villageDawn(); save(); }
   if (prevT < .47 && tDay >= .47) maybeRaid();
   updateProjs(dt); updateMobs(dt); updateAnimals(dt); updateVillages(dt); updateParts(dt);
   growT -= dt; if (growT <= 0) { growT = 1; for (const i of Array.from(crops)) if (Math.random() < 1 / 45) { const x = i % W, z = ((i / W) | 0) % D, y = (i / (W * D)) | 0, b = world[i]; setBlock(x, y, z, b === 17 ? 18 : b === 18 ? 19 : b === 20 ? 21 : 23); }
     for (const i of Array.from(saps)) if (Math.random() < 1 / 150) { const x = i % W, z = ((i / W) | 0) % D, y = (i / (W * D)) | 0; let ok = true; for (let k = 1; k < 7; k++) if (get(x, y + k, z)) ok = false; if (ok) { world[i] = 0; saps.delete(i); const bb = biomeAt(x, z); if (bb === 1 || bb === 3) pine(x, y - 1, z, seed); else tree(x, y - 1, z, seed); for (let yy = y; yy < y + 9; yy++) for (let dz_ = -2; dz_ <= 2; dz_++) for (let dx = -2; dx <= 2; dx++) { const j = idx(clamp(x + dx, 0, W - 1), Math.min(H - 1, yy), clamp(z + dz_, 0, D - 1)); mods.set(j, world[j]); } relight(x, y + 3, z); markAround(x, z); } } }
   const boss = mobs.find(m => m.E && m.E.boss != null), near = p => nearestPl(p);
   const bard = villagers.some(q => q.act === 'play' && near(q.pos) < 18), inVil = players.some(pl => villageAt(pl.P.pos.x, pl.P.pos.z));
-  musicMode = boss && near(boss.pos) < 50 ? 'boss' : raid.active && players.some(pl => Math.hypot(raid.vil.x - pl.P.pos.x, raid.vil.z - pl.P.pos.z) < raid.vil.r + 30) ? 'raid' : (bard || (festival() && inVil && !isNight)) ? 'tavern' : isNight ? 'night' : 'day';
+  const p0 = players[0].P.pos, bioM = biomeAt(p0.x, p0.z), Lm = lightAt(p0.x, p0.y + 1.6, p0.z), ty = topY(p0.x, p0.z), under = Lm[0] < 5 && ty > 0 && p0.y < ty - 3, vil0 = villageAt(p0.x, p0.z);
+  const raidNear = raid.active && players.some(pl => Math.hypot(raid.vil.x - pl.P.pos.x, raid.vil.z - pl.P.pos.z) < raid.vil.r + 30);
+  musicMode = boss && near(boss.pos) < 50 ? (boss.E.boss >= 2 ? 'boss2' : 'boss') : raidNear ? 'raid' : (festival() && inVil && !isNight) ? 'festival' : bard ? 'tavern' : under ? 'cave'
+    : (vil0 && !isNight) ? 'village' : bioM === 0 ? (isNight ? 'night' : 'meadow') : ['meadow', 'darkwood', 'fen', 'frost', 'ember'][bioM];
   saveT -= dt; if (saveT <= 0) { saveT = 20; save(); }
 }
 let saveT = 20;
@@ -2426,7 +2551,7 @@ function startWorld(d, two) {
     looseBlue = d.loose || [];
     villages.forEach(scanVillage);
   } else {
-    p1.inv = { 110: 1, 130: 1, 120: 1, 105: 16, 122: 1, 6: 16, 51: 6, 150: 6, 123: 1, 49: 1, 32: 1, 115: 8 }; p1.hotbar = [110, 130, 120, 122, 6, 51, 49, 32, 150]; p1.P.pos.copy(p1.spawnPt);
+    p1.inv = { 110: 1, 130: 1, 120: 1, 105: 16, 122: 1, 6: 16, 51: 6, 150: 6, 123: 1, 49: 1, 32: 1, 115: 8 }; p1.hotbar = [110, 130, 120, 122, 6, 51, 49, 32, 123]; p1.P.pos.copy(p1.spawnPt);
     tDay = .04; dayN = 1; purse = 10;
     const R = rng(seed + 5); let tries = 0;
     for (const [type, n] of [['sheep', 5], ['cow', 3], ['chicken', 5], ['horse', 3]]) for (let i = 0; i < n && tries < 400; tries++) { const a = R() * 6.283, r = 14 + R() * 26, x = SX + Math.cos(a) * r, z = SZ + Math.sin(a) * r, y = topY(x, z); if (y < 0 || biomeAt(x, z) !== 0) continue; spawnAnimal(type, x, y, z); i++; }
@@ -2469,6 +2594,8 @@ function begin(fresh, two) {
   $('title').hidden = true; $('loading').hidden = false; $('loadT').textContent = 'Forging the world…';
   setTimeout(() => { startWorld(fresh ? null : saved, two); state = 'loading'; $('loadT').textContent = 'Raising the land…'; }, 50);
 }
+$('title').addEventListener('pointerdown', () => { if (!started) startTitleMusic(); });
+window.addEventListener('keydown', () => { if (!started && state === 'title') startTitleMusic(); });
 $('bGo').onclick = () => begin(false, false);
 $('bGo2').onclick = () => begin(false, true);
 $('bNew').onclick = () => begin(true, false);
