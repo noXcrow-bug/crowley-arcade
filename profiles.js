@@ -56,6 +56,8 @@
                         save: ['wordden'] },
     'gear-jammer':    { title: 'Gear Jammer Truck School', kind: 'learn', subject: 'Driving',
                         save: ['gearjammer.v1'] },
+    'foxhole':        { title: 'Foxhole',        kind: 'fun', subject: 'Just for fun',
+                        save: ['foxhole.v1', 'foxhole.settings'] },
     'caravan-kings':  { title: 'Caravan Kings',  kind: 'fun', subject: 'Just for fun',
                         save: ['caravan-kings.v1'] },
     'reef-riot':      { title: 'Reef Riot',      kind: 'fun', subject: 'Just for fun',

@@ -10,6 +10,9 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   stages in `STAGES` there and all four games follow.
 - `games/` — one HTML file per game
 
+  (Foxhole is the exception: `foxhole.html` is its page and `games/foxhole/` holds the Godot build,
+  made by `tools/make_web.sh` in the Foxhole project. It's World 1 only.)
+
 ## Players
 
 Each player's saves are kept apart automatically. `profiles.js` adds the player's id to every
