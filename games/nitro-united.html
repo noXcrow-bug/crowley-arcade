@@ -3,7 +3,7 @@
 <head>
 <script src="../profiles.js" data-game="nitro-united"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Nitro United</title>
 <meta name="claude:search" content="Nitro United is a 3D rocket-car soccer game played in the browser with a steering wheel and pedals, Xbox controllers or the keyboard, alone or two players in splitscreen. Teams of cars boost, flip and drive up the walls of a glowing arena to knock a giant ball into the goal. Landed tricks fill a style bar that buys a slow-motion super strike worth two goals. Includes AI teammates, a practice mode, a cup, a snowy Christmas arena and a wheel setup wizard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,7 +49,7 @@ button.on{background:linear-gradient(#5cb8ff,#1c74d8);color:#021226;border-color
     <button class="go" data-mode="practice"><span class="r">Practice</span><small>No clock, full style bar</small></button>
   </div>
   <div class="opts" id="opts"></div>
-  <div class="row"><button id="bWheel">Set up wheel</button><button id="bCtl">Controls</button><button id="bSet">Settings</button><button id="bHome" hidden>Back to the Arcade</button></div>
+  <div class="row"><button id="bWheel">Set up wheel</button><button id="bCtl">Controls</button><button id="bSet">Settings</button><button id="bFull" hidden>Full screen</button><button id="bHome" hidden>Back to the Arcade</button></div>
   <div id="devs"></div>
 </section>
 
@@ -83,6 +83,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}th,td
 <tr><td>Boost</td><td>Left paddle</td><td>RB</td><td>Left Shift</td><td>Right Shift</td></tr>
 <tr><td>Powerslide</td><td>Clutch</td><td>X or LB</td><td>X</td><td>/</td></tr>
 <tr><td>Super strike</td><td>A button</td><td>B</td><td>F</td><td>. (period)</td></tr>
+<tr><td>Touch screen</td><td colspan="4">Left thumb: steer (pull down to brake or reverse, and to tip the nose up in the air). Right thumb: Jump, Boost and Slide. The car drives forward by itself. The Super button lights up when the style bar is full.</td></tr>
 <tr><td>Camera</td><td>Y button</td><td>Y</td><td>C</td><td>, (comma)</td></tr></table>
 <p><b>In the air:</b> turn to barrel roll, hold the brake to lift the nose or backflip, powerslide and turn to spin flat. Jump again for a front flip, or turn and jump for a side flip. Land on your wheels to bank the style points.</p>
 <p><b>Ceiling shot:</b> boost up a wall and onto the ceiling. The wheels let go after about a second, or as soon as you lift off the gas. You keep your flip while you fall, so use it to smash the ball for 40 style points.</p>
@@ -131,6 +132,37 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}th,td
   <div id="bar"><span class="a" id="sA">0</span><span class="c" id="clk">3:00</span><span class="b" id="sB">0</span></div>
   <div id="big"></div><div id="rep" hidden>Replay<small>Jump to skip</small></div><button id="pbtn">Menu</button>
 </div>
+<style>
+#touch{position:fixed;inset:0;z-index:1;touch-action:none;display:none;-webkit-touch-callout:none}
+body.touch #touch{display:block}body.menu #touch{display:none}
+.tz{position:absolute;top:0;bottom:0}
+.stk{position:absolute;width:130px;height:130px;margin:-65px;border-radius:50%;border:3px solid #ffffff55;background:#0a102866;display:none;pointer-events:none}
+.stk b{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:linear-gradient(#e9eef8,#8f9ab0);box-shadow:0 3px 10px #000a}
+.stk.home{display:block;opacity:.35}
+.tb{position:absolute;display:grid;place-items:center;border-radius:50%;font:400 15px "Russo One",Impact,sans-serif;color:#fff;text-shadow:0 1px 3px #000;border:3px solid #ffffff70;background:#10182ec0;box-shadow:0 4px 12px #0008}
+.tb.on{filter:brightness(1.6);transform:scale(.94)}
+.tb.j{width:92px;height:92px;background:linear-gradient(#3fa5ffcc,#1760c4cc)}
+.tb.b{width:78px;height:78px;background:linear-gradient(#ffb35ccc,#e0600acc)}
+.tb.s{width:58px;height:58px;font-size:12px}
+.tb.su{width:74px;height:74px;font-size:13px;opacity:.35}
+.tb.su.ready{opacity:1;background:linear-gradient(#ffe37a,#f0a800);color:#2a1a00;text-shadow:none;border-color:#fff;animation:glow .7s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 26px #ffd24a}}
+body.touch .gauge{right:auto;bottom:auto;left:10px;top:8px;width:92px;height:92px}
+body.touch .sty{right:auto;bottom:auto;left:12px;top:104px;width:min(180px,24vw);text-align:left}body.touch .sty .r{font-size:15px}body.touch .tag{display:none}
+body.touch .two .gauge,body.touch.two .gauge{width:72px;height:72px}
+body.touch.two .sty{left:10px;top:84px;width:min(150px,18vw)}body.touch.side .v.rt .gauge{left:auto;right:10px}body.touch.side .v.rt .sty{left:auto;right:10px;text-align:right}
+body.touch .pops{top:34%}
+.v.lt{left:0;width:50%;top:0;bottom:0}.v.rt{left:50%;width:50%;top:0;bottom:0}
+#seam.vert{left:50%;right:auto;top:0;bottom:0;width:6px;height:auto;margin:0 0 0 -3px}
+body.side #bar{top:8px;transform:translateX(-50%) scale(.72);transform-origin:top}
+body.side #big{top:30%}
+body.side #pbtn{top:auto;bottom:8px;right:auto;left:50%;transform:translateX(-50%)}
+#rot{position:fixed;inset:0;z-index:30;display:none;place-content:center;text-align:center;padding:24px;background:#0b1030f2;font:400 28px "Russo One",Impact,sans-serif}
+#rot small{display:block;font:600 17px "Chakra Petch",sans-serif;margin-top:10px}
+@media (max-height:520px){#title{gap:8px;padding:10px 18px}#title h1{font-size:46px}#title p{display:none}.modes button{min-height:58px;padding:6px 12px}.modes .r{font-size:17px}.modes small{font-size:12px}.opts button{min-height:40px;padding:4px 10px}.card{padding:14px 18px}.card h2{font-size:24px}#garage h2{font-size:26px}.pick{padding:8px 12px}.pick h3{font-size:22px}.pick p{font-size:14px;margin:0 0 6px}}
+</style>
+<div id="touch"></div>
+<div id="rot">Turn your device sideways<small>Nitro United plays in landscape.</small></div>
 <div id="toast" hidden></div>
 <div id="load">Nitro United<small id="loadS">Warming up the arena…</small></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -794,9 +826,10 @@ const QUAL=[{pr:.7,sh:0},{pr:1,sh:1024},{pr:1.5,sh:2048}];let qi=2,qAuto=true;
 function setQ(i){qi=i;const q=QUAL[i];renderer.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));sun.castShadow=q.sh>0;if(q.sh&&sun.shadow.mapSize.x!==q.sh){sun.shadow.mapSize.set(q.sh,q.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}resize()}
 function resize(){renderer.setSize(innerWidth,innerHeight)}
 addEventListener('resize',resize);
-function draw(list){                                           // list of cameras, one or two, stacked
-  const w=innerWidth,h=innerHeight,n=list.length;renderer.setScissorTest(n>1);renderer.shadowMap.needsUpdate=true;
-  list.forEach((c,i)=>{const vh=h/n,y=h-vh*(i+1);renderer.setViewport(0,y,w,vh);renderer.setScissor(0,y,w,vh);const a=w/vh;if(Math.abs(c.aspect-a)>.001){c.aspect=a}c.zoom=n>1?1.25:1;c.updateProjectionMatrix();pMat.uniforms.k.value=vh*renderer.getPixelRatio()*.9;const own=cars.find(k=>k.human>=0&&views[k.human].cam===c),was=own&&own.tag.visible;if(own)own.tag.visible=false;renderer.render(scene,c);if(own)own.tag.visible=was});
+let sideBySide=false;                                          // touch splitscreen: players side by side instead of stacked
+function draw(list){                                           // list of cameras, one or two
+  const w=innerWidth,h=innerHeight,n=list.length,sb=sideBySide&&n>1;renderer.setScissorTest(n>1);renderer.shadowMap.needsUpdate=true;
+  list.forEach((c,i)=>{const vw=sb?w/2:w,vx=sb?vw*i:0,vh=sb?h:h/n,y=sb?0:h-vh*(i+1);renderer.setViewport(vx,y,vw,vh);renderer.setScissor(vx,y,vw,vh);const a=vw/vh;if(Math.abs(c.aspect-a)>.001){c.aspect=a}c.zoom=n>1&&!sb?1.25:1;c.updateProjectionMatrix();pMat.uniforms.k.value=vh*renderer.getPixelRatio()*.9;const own=cars.find(k=>k.human>=0&&views[k.human].cam===c),was=own&&own.tag.visible;if(own)own.tag.visible=false;renderer.render(scene,c);if(own)own.tag.visible=was});
 }
 setTheme('dome');
 /* ============================================================
@@ -851,6 +884,7 @@ function inputs(dt){
   pads=assignPads();const out=[0,1].map(p=>{const o=blankIn();o.cam=o.pause=false;
     const k=readKeys(KEYS[p]);if(OP.players===1&&p===0)mix(k,readKeys(KEYS[1]));
     kst[p]=lerp(kst[p],k.steer,1-Math.exp(-(k.steer?9:16)*dt));k.steer=Math.abs(kst[p])<.02?0:kst[p];mix(o,k);
+    if(touchOn)mix(o,touchIn(p));
     for(const g of pads[p])mix(o,readPad(g));return o});
   return out;
 }
@@ -885,8 +919,8 @@ function hudTick(dt){
   const two=OP.players===2;document.body.classList.toggle('two',two);$('seam').hidden=!two;
   $('sA').textContent=G.score[0];$('sB').textContent=G.score[1];const c=Math.max(0,Math.ceil(G.clock));$('clk').textContent=G.mode==='practice'?'Free':(G.overtime?'+':'')+Math.floor(c/60)+':'+String(c%60).padStart(2,'0');$('clk').classList.toggle('hot',!G.overtime&&c<=20&&G.mode!=='practice');
   if(bigT>0){bigT-=dt;if(bigT<=0)$('big').textContent=''}
-  const S=G.strike,rep=G.state==='replay';$('rep').hidden=!rep;$('seam').hidden=!two||rep;$('hud').classList.toggle('rp',rep);
-  hudV.forEach((h,i)=>{h.e.className='v '+(two?(i?'dn':'up'):'one');const car=cars.find(c=>c.human===i);h.e.hidden=!car||(i===1&&!two);if(!car)return;
+  const S=G.strike,rep=G.state==='replay';$('rep').hidden=!rep;$('seam').hidden=!two||rep;$('seam').classList.toggle('vert',sideBySide);$('hud').classList.toggle('rp',rep);
+  hudV.forEach((h,i)=>{h.e.className='v '+(two?(sideBySide?(i?'rt':'lt'):(i?'dn':'up')):'one');const car=cars.find(c=>c.human===i);h.e.hidden=!car||(i===1&&!two);if(!car)return;
     const show=!rep;h.sty.style.display=h.e.querySelector('.gauge').style.display=show?'':'none';
     h.sb.style.width=car.style+'%';const full=car.style>=100||car.charged>0;h.sty.classList.toggle('full',full);h.sl.textContent=car.charged>0?'Hit the ball! '+Math.ceil(car.charged):full?'Press Super!':'Style';
     if(car.charged>0)h.sb.style.width=car.charged*10+'%';
@@ -946,7 +980,7 @@ function setTeams(){
   buildMeshes();
 }
 function startMatch(){
-  G.demo=false;G.run=true;paused=false;G.score=[0,0];G.len=OP.len;G.clock=OP.len;G.overtime=false;G.level=G.mode==='cup'?CUP[cup].l:OP.level;setTheme(OP.theme);setTeams();
+  buildTouch();G.demo=false;G.run=true;paused=false;G.score=[0,0];G.len=OP.len;G.clock=OP.len;G.overtime=false;G.level=G.mode==='cup'?CUP[cup].l:OP.level;setTheme(OP.theme);setTeams();
   views.forEach((v,i)=>{v.init=true;v.look.set(0,0,0);v.ball=camBall(i)});show(null);kickoff();if(G.mode==='cup')big('Game '+(cup+1)+' of 3','against the '+CUP[cup].n,2.6);REC.b=[];
 }
 const camBall=i=>OP.cam[i]==='auto'?OP.help[i]!==0:OP.cam[i]==='ball';
@@ -976,7 +1010,7 @@ function afterReplay(){REC.play=null;big('','',.01);if(G.overtime){G.goal=null;f
 /* ---------- screens ---------- */
 let screen_='title',backTo='title',sel=null;
 const SCR=['title','garage','pause','settings','wz','controls','over'];
-function show(s){screen_=s;SCR.forEach(i=>$(i).hidden=i!==s);$('hud').hidden=!(G.run||G.state==='over')||s==='over'||s==='title'||s==='garage';if(s==='title')drawOpts();if(s==='garage')drawPicks();
+function show(s){screen_=s;document.body.classList.toggle('menu',!!s);SCR.forEach(i=>$(i).hidden=i!==s);$('hud').hidden=!(G.run||G.state==='over')||s==='over'||s==='title'||s==='garage';if(s==='title')drawOpts();if(s==='garage')drawPicks();
   garageOn(s==='garage');document.querySelectorAll('button.f').forEach(b=>b.classList.remove('f'));sel=null;if(s){const b=$(s).querySelector('button.go');if(b){sel=b;b.focus({preventScroll:true})}}else if(document.activeElement)document.activeElement.blur()}
 const ACT=()=>[...$(screen_).querySelectorAll('button')].filter(b=>b.offsetParent);
 function nav(d){if(!screen_)return;const L=ACT();if(!L.length)return;if(document.activeElement&&L.includes(document.activeElement))sel=document.activeElement;
@@ -994,7 +1028,7 @@ function padNav(dt){
 const LV=['Easy','Normal','Hard','Expert'];
 const OPTS=[['Players',()=>OP.players===1?'1 player':'2 players',()=>OP.players=3-OP.players],['Two-player teams',()=>OP.versus?'Versus':'Same team',()=>OP.versus=!OP.versus,()=>OP.players===2],['Team size',()=>OP.size+' on '+OP.size,()=>OP.size=OP.size%3+1],['Robot skill',()=>LV[OP.level],()=>OP.level=(OP.level+1)%4],['Match length',()=>OP.len/60+' minutes',()=>OP.len=OP.len===180?300:OP.len===300?120:180],['Arena',()=>THEME[OP.theme].name,()=>{OP.theme=OP.theme==='dome'?'winter':'dome';setTheme(OP.theme)}]];
 function drawOpts(){const i=document.activeElement&&document.activeElement.dataset.o;$('opts').innerHTML=OPTS.map((o,k)=>o[3]&&!o[3]()?'':`<button data-o="${k}"><small>${o[0]}</small>${o[1]()}</button>`).join('');if(i!=null){const b=$('opts').querySelector(`[data-o="${i}"]`);if(b){b.focus();sel=b;b.classList.add('f')}}devLine()}
-$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;OPTS[b.dataset.o][2]();b.focus();saveOP();drawOpts()};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;OPTS[b.dataset.o][2]();b.focus();saveOP();drawOpts();buildTouch()};
 function devLine(){const L=padList(),w=L.find(isWheel),p=L.filter(g=>!isWheel(g)).length;$('devs').textContent=(w?(WH?'Wheel ready. ':'Wheel found: choose Set up wheel first. '):'No wheel found yet: plug it in and press one of its buttons. ')+(p?p+' controller'+(p>1?'s':'')+' ready.':'The keyboard works too.')+(OP.cups?' Holiday Cups won: '+OP.cups+'.':'')}
 addEventListener('gamepadconnected',e=>{devLine();toast(isWheel(e.gamepad)?(WH?'Wheel connected':'Wheel found. Choose Set up wheel.'):'Controller connected')});addEventListener('gamepaddisconnected',e=>{devLine();toast('Controller unplugged');if(G.run&&!screen_)pauseKey()});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{G.next=b.dataset.mode;if(G.next==='cup')cup=0;$('gGo').textContent=G.next==='practice'?'Start practice':G.next==='cup'?'Start the cup':'Start match';show('garage')});
@@ -1009,7 +1043,7 @@ function pauseKey(){if(!G.run)return;if(screen_==='pause'){paused=false;show(nul
 $('pbtn').onclick=pauseKey;$('pGo').onclick=pauseKey;$('pRe').onclick=startMatch;
 const quit=()=>{paused=false;startDemo();show('title')};$('pQuit').onclick=quit;$('eQuit').onclick=quit;$('eGo').onclick=startMatch;$('eCar').onclick=()=>{G.next=G.mode;startDemo();show('garage')};
 const sub=(s)=>()=>{backTo=screen_;show(s)};$('bSet').onclick=$('pSet').onclick=()=>{backTo=screen_;drawSet();show('settings')};$('bCtl').onclick=$('pCtl').onclick=sub('controls');$('cBack').onclick=$('sBack').onclick=()=>show(backTo);
-const SETS=[['Sound',()=>OP.sound?'On':'Off',()=>OP.sound=!OP.sound],['Picture quality',()=>({auto:'Automatic',0:'Fast',1:'Medium',2:'Best'})[OP.q],()=>{OP.q=OP.q==='auto'?2:OP.q===0?'auto':OP.q-1;qAuto=OP.q==='auto';setQ(qAuto?2:OP.q)}],
+const SETS=[['Touch controls',()=>({auto:'Automatic',on:'On',off:'Off'})[OP.touch||'auto'],()=>{OP.touch={auto:'on',on:'off',off:'auto'}[OP.touch||'auto'];touchMode()}],['Sound',()=>OP.sound?'On':'Off',()=>OP.sound=!OP.sound],['Picture quality',()=>({auto:'Automatic',0:'Fast',1:'Medium',2:'Best'})[OP.q],()=>{OP.q=OP.q==='auto'?2:OP.q===0?'auto':OP.q-1;qAuto=OP.q==='auto';setQ(qAuto?2:OP.q)}],
  ['Player 1 camera',()=>({auto:'Automatic',car:'Follow car',ball:'Follow ball'})[OP.cam[0]],()=>cyc(0)],['Player 2 camera',()=>({auto:'Automatic',car:'Follow car',ball:'Follow ball'})[OP.cam[1]],()=>cyc(1)],['Swap controllers between players',()=>OP.swap?'Swapped':'Normal',()=>OP.swap=!OP.swap]];
 const cyc=i=>{OP.cam[i]={auto:'car',car:'ball',ball:'auto'}[OP.cam[i]];views[i].ball=camBall(i)};
 function drawSet(){$('setRows').innerHTML=SETS.map((s,i)=>`<span>${s[0]}</span><button data-s="${i}">${s[1]()}</button>`).join('')+`<label for="sens">Wheel sensitivity</label><input id="sens" type="range" min=".5" max="2.5" step=".1" value="${OP.sens}">`;$('sens').oninput=e=>{OP.sens=+e.target.value;saveOP()}}
@@ -1074,12 +1108,54 @@ function tick(dt,raw=dt){
       else if(G.strike&&!(G.strike.phase==='fly'&&G.strike.s>.97))strikeCam(v,G.strike,now);
       else followCam(v,c,paused?.0001:dt);list.push(v.cam)}
     draw(list);if(!$('hud').hidden)hudTick(dt)}
+  touchHud();
   soundTick(dt);
   // automatic quality: step down when the picture is choppy for a few seconds
   if(qAuto&&!document.hidden&&raw<.2&&now>4){fr=lerp(fr||raw,raw,.03);if(fr>.0225){slow+=raw;if(slow>2.5&&qi>0){setQ(qi-1);slow=0;fr=.016;now+=0}}else slow=Math.max(0,slow-raw)}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.run&&!screen_)pauseKey()});
-qAuto=OP.q==='auto';setQ(qAuto?2:OP.q);setTheme(OP.theme);startDemo();show('title');
+/* ---------- touch screen ---------- */
+const coarse=matchMedia('(pointer:coarse)');let touchOn=false;
+const TS=[0,1].map(()=>({sx:0,sy:0,id:null,ox:0,oy:0,btn:{}}));
+function touchMode(){touchOn=OP.touch==='on'||(OP.touch!=='off'&&coarse.matches);document.body.classList.toggle('touch',touchOn);$('bFull').hidden=!touchOn||!document.documentElement.requestFullscreen;buildTouch()}
+function buildTouch(){
+  const two=touchOn&&OP.players===2;sideBySide=two;document.body.classList.toggle('side',two);
+  $('touch').innerHTML=[0,1].slice(0,two?2:1).map(p=>`<div class="tz" data-p="${p}" style="left:${two?p*50:0}%;width:${two?50:100}%">
+   <div class="stk"><b></b></div>
+   <div class="tb su" data-k="super" style="right:${two?150:200}px;bottom:${two?150:178}px">Super</div>
+   <div class="tb s" data-k="cam" style="right:${two?14:20}px;bottom:${two?232:250}px">Cam</div>
+   <div class="tb s" data-k="slide" style="right:${two?118:150}px;bottom:${two?18:20}px">Slide</div>
+   <div class="tb b" data-k="boost" style="right:${two?102:132}px;bottom:${two?84:100}px">Boost</div>
+   <div class="tb j" data-k="jump" style="right:${two?10:22}px;bottom:${two?110:118}px">Jump</div></div>`).join('');
+  document.querySelectorAll('#touch .tz').forEach(z=>{const s=z.querySelector('.stk');s.classList.add('home');s.style.left='90px';s.style.top='calc(100% - 100px)'});
+}
+const tzOf=e=>{const z=e.target.closest&&e.target.closest('.tz');return z?+z.dataset.p:-1};
+$('touch').addEventListener('pointerdown',e=>{const p=tzOf(e);if(p<0)return;e.preventDefault();audioOn();const T=TS[p],b=e.target.closest('.tb');
+  if(b){T.btn[e.pointerId]=b.dataset.k;b.classList.add('on');return}
+  const z=e.target.closest('.tz'),r=z.getBoundingClientRect();if(e.clientX-r.left>r.width*.55||T.id!==null)return;
+  T.id=e.pointerId;T.ox=e.clientX;T.oy=e.clientY;T.sx=T.sy=0;const s=z.querySelector('.stk');s.classList.remove('home');s.style.left=e.clientX-r.left+'px';s.style.top=e.clientY-r.top+'px';s.firstElementChild.style.transform=''});
+addEventListener('pointermove',e=>{for(const[p,T]of TS.entries())if(T.id===e.pointerId){const dx=e.clientX-T.ox,dy=e.clientY-T.oy,l=Math.hypot(dx,dy),m=Math.min(l,55)/(l||1);T.sx=clamp(dx/55,-1,1);T.sy=clamp(dy/55,-1,1);
+  const k=document.querySelector(`#touch .tz[data-p="${p}"] .stk b`);if(k)k.style.transform=`translate(${dx*m}px,${dy*m}px)`}});
+const tUp=e=>{for(const[p,T]of TS.entries()){if(T.id===e.pointerId){T.id=null;T.sx=T.sy=0;const z=document.querySelector(`#touch .tz[data-p="${p}"]`);if(z){const s=z.querySelector('.stk');s.classList.add('home');s.style.left='90px';s.style.top='calc(100% - 100px)';s.firstElementChild.style.transform=''}}
+  const k=T.btn[e.pointerId];if(k){delete T.btn[e.pointerId];const z=document.querySelector(`#touch .tz[data-p="${p}"] [data-k="${k}"]`);if(z&&!Object.values(T.btn).includes(k))z.classList.remove('on')}}};
+addEventListener('pointerup',tUp);addEventListener('pointercancel',tUp);
+$('touch').addEventListener('contextmenu',e=>e.preventDefault());
+function touchIn(p){
+  const T=TS[p],o=blankIn(),held=k=>Object.values(T.btn).includes(k),c=cars.find(c=>c.human===p),S=G.strike;
+  const sx=Math.abs(T.sx)<.1?0:T.sx,sy=Math.abs(T.sy)<.18?0:T.sy;
+  o.steer=sign(sx)*Math.min(1,Math.abs(sx)*1.1);o.pitch=sy;
+  const air=c&&!c.ground;o.brake=!air&&sy>.55?1:0;o.gas=o.brake?0:1;                                            // the car drives itself forward
+  o.jump=held('jump');o.boost=held('boost');o.slide=held('slide');o.cam=held('cam');o.super=held('super');
+  if(S&&S.phase==='save'&&S.def===c&&held('super'))o.brake=1;    // on a touch screen the Super button also makes the save
+  return o}
+function touchHud(){if(!touchOn)return;
+  for(const z of document.querySelectorAll('#touch .tz')){const p=+z.dataset.p,c=cars.find(c=>c.human===p),S=G.strike,b=z.querySelector('[data-k="super"]');
+    const save=S&&S.phase==='save'&&S.def===c,ready=!!c&&(c.style>=100||c.charged>0||(S&&S.phase==='time'&&S.car===c)||save);b.classList.toggle('ready',ready);b.textContent=save?'Save!':c&&c.charged>0?'Hit it':'Super'}
+  const rot=G.run&&innerHeight>innerWidth*1.05;$('rot').style.display=rot?'grid':'none';if(rot&&!screen_&&!paused)pauseKey()}
+coarse.addEventListener&&coarse.addEventListener('change',touchMode);
+$('bFull').onclick=()=>{const d=document.documentElement;try{const r=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'});r&&r.then&&r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>toast('Full screen is not allowed here'))}catch(e){toast('Full screen is not allowed here')}};
+touchMode();if(touchOn&&OP.q==='auto'&&Math.min(screen.width,screen.height)<600)qi=1;
+qAuto=OP.q==='auto';setQ(qAuto?(touchOn?qi:2):OP.q);setTheme(OP.theme);startDemo();show('title');
 window.__nu={G,ball,OP,views,tick,startMatch,finish,startStrike,step,show,THREE,get cars(){return cars},get WH(){return WH},get qi(){return qi},wz,renderer};
 /* redraw lettering on the pitch once the display font has arrived */
 if(document.fonts&&document.fonts.load)document.fonts.load('40px "Russo One"').then(()=>{for(const k in THEME)if(THEME[k].pt){THEME[k].pt=pitchTex(THEME[k])}pitchMat.map=theme.pt;pitchMat.needsUpdate=true}).catch(()=>{});
