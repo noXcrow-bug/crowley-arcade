@@ -72,6 +72,8 @@
                         save: [] },
     'invasion-run':   { title: 'Invasion Run',   kind: 'fun', subject: 'Mature',
                         save: [] },
+    'whiteout-station': { title: 'Whiteout Station', kind: 'fun', subject: 'Mature',
+                        save: ['whiteout-station.v1'] },
     'mochi-life':     { title: 'Mochi Life',     kind: 'fun', subject: 'Just for fun',
                         save: ['mochiLife'] },
     'pawprint':       { title: 'Pawprint',       kind: 'fun', subject: 'Just for fun',

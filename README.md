@@ -15,6 +15,9 @@ Free browser games by Noah Crowley. No accounts, no downloads.
 - **Mature tab** (`index.html#mature`) is locked with a parent password and holds the violent games:
   Drop Zone (`games/drop-zone/`, Godot 4.3) and Invasion Run (`games/invasion-run/`, Godot 4.4.1).
   Both are Godot "Web" exports with threads off, gzipped into `.bin` files the page unpacks.
+  Whiteout Station (`games/whiteout-station.html`, code in `games/whiteout-station/`) is plain JavaScript with
+  three.js: gun numbers and models are in `guns.js`, sounds in `sound.js`, the rest in `game.js`. Bump the
+  `?v=` numbers in its page when those files change.
   Their pages send anyone who hasn't unlocked the tab back to it. The unlock lasts until the browser closes.
 
 ## Players
