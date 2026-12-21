@@ -27,11 +27,11 @@ h1,h2,h3{font-family:'Press Start 2P',monospace;font-weight:400}
 </head>
 <body>
 <style>
-#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#app{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column}
 #view{position:relative;flex:1;overflow:hidden;background:#000;cursor:crosshair}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cv{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
 body.retro #cv{image-rendering:pixelated}
-.vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,#0000004a)}
+.vign{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,#0000004a)}
 body.retro .vign{display:none}
 .mini{position:absolute;top:8px;right:8px;width:120px;height:120px;border:3px solid;border-color:#a8a39b #26231f #26231f #a8a39b;background:#000;image-rendering:pixelated;box-shadow:0 0 0 2px #000}
 .minil{position:absolute;top:136px;right:8px;font-size:17px;text-shadow:2px 2px 0 #000;color:#e8e0c8;white-space:nowrap}
@@ -62,7 +62,7 @@ body.split .next{width:min(260px,40%)}body.split .next small{display:none}
 .jl{max-height:none!important;overflow:visible!important;margin-bottom:6px}
 .opts{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}
 .opts select{background:#2a2724;border:2px solid #1a1816;font-size:19px;min-height:34px;padding:0 6px}
-.hud{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hud{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden}
 .hud[hidden]{display:none}
 body.split #hud0{right:50%}body.split #hud1{left:50%;border-left:3px solid #000}
 .cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;mix-blend-mode:difference}
@@ -72,7 +72,7 @@ body.split #hud0{right:50%}body.split #hud1{left:50%;border-left:3px solid #000}
 .pop{position:absolute;left:calc(50% + 18px);top:calc(50% - 36px);font:16px 'Press Start 2P',monospace;color:#ff5a44;text-shadow:2px 2px 0 #000;opacity:0}
 #log{position:absolute;left:10px;bottom:10px;display:grid;gap:2px;pointer-events:none;font-size:21px;text-shadow:2px 2px 0 #000;max-width:min(640px,70%);z-index:2}
 .iname{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:26px;color:var(--gold);text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .3s}
-.hurtov{position:absolute;inset:0;background:radial-gradient(transparent 35%,#c0000099);opacity:0;transition:opacity .3s}
+.hurtov{position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(transparent 35%,#c0000099);opacity:0;transition:opacity .3s}
 .compass{position:absolute;top:6px;left:50%;width:min(520px,calc(100% - 300px));transform:translateX(-50%);height:26px;border:2px solid #000;background:#00000066;overflow:hidden}
 .compass span{position:absolute;top:2px;transform:translateX(-50%);white-space:nowrap;font-size:18px;text-shadow:1px 1px 0 #000}
 .compass .cd{color:#fff;font-family:'Press Start 2P';font-size:11px;top:6px}.compass .ch{color:#9ad0ff}.compass .cv{color:var(--gold)}.compass .cb{color:#ff6a50}
@@ -82,8 +82,8 @@ body.split #hud0{right:50%}body.split #hud1{left:50%;border-left:3px solid #000}
 .boss{position:absolute;top:88px;left:50%;transform:translateX(-50%);width:min(560px,86%);display:none;text-align:center}
 .bossN{font:12px 'Press Start 2P',monospace;color:#ffd0a0;text-shadow:2px 2px 0 #000}
 .boss i{display:block;height:12px;border:2px solid #000;background:#300;margin-top:4px}.bossF{display:block;height:100%;background:linear-gradient(#ff6a40,#b02010);width:100%}
-.deadov{position:absolute;inset:0;display:grid;place-items:center;background:#300a}.deadov[hidden]{display:none}
-.ov{position:absolute;inset:0;display:grid;place-items:center;background:#000000b0;z-index:5;padding:12px}
+.deadov{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:#300a}.deadov[hidden]{display:none}
+.ov{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:#000000b0;z-index:5;padding:12px}
 .ov[hidden]{display:none}
 .win{padding:16px 20px;max-width:min(980px,96vw);max-height:100%;overflow:auto}
 .win h2{font-size:16px;color:var(--gold);text-shadow:3px 3px 0 #000;margin:0}
@@ -214,9 +214,9 @@ body.split .compass{width:calc(100% - 240px)}body.split .vhud{font-size:17px}bod
 </div>
 
 <style>
-#title{position:fixed;inset:0;z-index:20;background:#0b0f2e;overflow:auto}
+#title{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:#0b0f2e;overflow:auto}
 #title[hidden]{display:none}
-#tc{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated}
+#tc{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated}
 .tbox{position:relative;max-width:680px;margin:5vh auto 0;padding:0 16px 24px;text-align:center}
 #title h1{font-size:clamp(30px,8vw,70px);color:var(--gold);margin:0;text-shadow:4px 4px 0 #7a3e10,8px 8px 0 #000;letter-spacing:2px}
 .sub{font-size:25px;color:#eae4ff;text-shadow:2px 2px 0 #000;margin:12px 0 20px}

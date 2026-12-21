@@ -11,15 +11,24 @@
   try { LS = window.localStorage; } catch (e) {}
   var SP = window.Storage && Storage.prototype;
   var rawGet = SP && SP.getItem, rawSet = SP && SP.setItem, rawDel = SP && SP.removeItem;
-  function get(k) { try { return rawGet.call(LS, k); } catch (e) { return null; } }
-  function set(k, v) { try { rawSet.call(LS, k, v); return true; } catch (e) { return false; } }
-  function del(k) { try { rawDel.call(LS, k); } catch (e) {} }
+  /* Some tablets (kids' modes, blocked cookies, old private tabs) refuse to save anything.
+     Then players live in memory for this visit so the arcade still opens. A device that
+     already has players is left alone: a full disk must not hide them. */
+  var MEM = null;
+  try { rawSet.call(LS, 'ca.probe', '1'); rawDel.call(LS, 'ca.probe'); }
+  catch (e) {
+    var had = null; try { had = rawGet.call(LS, 'ca.profiles'); } catch (e2) {}
+    if (!had) { MEM = {}; LS = null; }
+  }
+  function get(k) { if (MEM) return k in MEM ? MEM[k] : null; try { return rawGet.call(LS, k); } catch (e) { return null; } }
+  function set(k, v) { if (MEM) { MEM[k] = String(v); return true; } try { rawSet.call(LS, k, v); return true; } catch (e) { return false; } }
+  function del(k) { if (MEM) { delete MEM[k]; return; } try { rawDel.call(LS, k); } catch (e) {} }
   function json(k, d) { try { var v = JSON.parse(get(k)); return v == null ? d : v; } catch (e) { return d; } }
   function put(k, v) { return set(k, JSON.stringify(v)); }
-  function allKeys() { var out = []; try { for (var i = 0; i < LS.length; i++) out.push(LS.key(i)); } catch (e) {} return out; }
+  function allKeys() { if (MEM) return Object.keys(MEM); var out = []; try { for (var i = 0; i < LS.length; i++) out.push(LS.key(i)); } catch (e) {} return out; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function day(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function ss(k, v) { if (MEM) { if (v === undefined) return get(k); if (v === null) del(k); else set(k, v); return; } try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
 
   /* Every game on the site. kind: learn or fun. When you add a game, add it here
      and give its page the profiles script tag (see README). */
@@ -112,6 +121,7 @@
 
   var CA = window.CA = {
     GAMES: GAMES,
+    noSave: !!MEM,   /* true when this browser won't let the site save */
     day: day,
     raw: { get: get, set: set, del: del, json: json, put: put, keys: allKeys },
     list: function () { return data().list; },

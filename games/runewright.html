@@ -30,7 +30,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* title */
 #title{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px;position:relative;overflow:hidden}
-#tbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tbg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
 .logo{position:relative;font-size:clamp(46px,11vw,92px);font-weight:700;color:var(--gold);letter-spacing:2px;line-height:1;margin:10px 0 4px;text-shadow:3px 3px 0 #6a3a08,6px 6px 0 #000,0 0 30px rgba(255,180,40,.35)}
 .tag{position:relative;color:#d8c49a;margin:0 0 22px;text-align:center;max-width:36em}
 .slots{position:relative;display:grid;gap:14px;width:min(760px,100%);grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
@@ -53,8 +53,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #game{max-width:1240px;margin:0 auto;padding:10px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"bar bar" "view side" "chat side"}
 .bar{grid-area:bar;display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:8px;flex-wrap:wrap}
 .orb{position:relative;width:54px;height:54px;flex:none}
-.orb svg{position:absolute;inset:0}
-.orb span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:19px;text-shadow:1px 1px 0 #000}
+.orb svg{position:absolute;top:0;right:0;bottom:0;left:0}
+.orb span{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font-weight:700;font-size:19px;text-shadow:1px 1px 0 #000}
 .orb small{position:absolute;left:0;right:0;bottom:-3px;text-align:center;font-size:11px;color:#e8d8b0}
 .reg{flex:1;line-height:1.15}
 .reg b{display:block;color:var(--gold);font-size:22px;text-shadow:2px 2px 0 #000}
@@ -113,7 +113,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .chat .g{color:#0b5d0b}.chat .r{color:#9b1010}.chat .b{color:#0d2f9e}.chat .p{color:#6a1a8a}.chat .o{color:#a04800}
 
 /* modal */
-.modal{position:fixed;inset:0;background:rgba(10,6,2,.62);display:flex;align-items:center;justify-content:center;z-index:20;padding:10px}
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(10,6,2,.62);display:flex;align-items:center;justify-content:center;z-index:20;padding:10px}
 .card{width:min(480px,100%);max-height:96vh;overflow:auto;background:radial-gradient(ellipse at 50% 40%,#f6eac6,#e4cf98);color:var(--ink);border:4px solid #5a3d1c;border-radius:12px;box-shadow:0 0 0 3px #c9a45a,0 20px 50px rgba(0,0,0,.7);padding:14px 16px}
 .qh{display:flex;align-items:center;gap:10px}
 .qh img{width:52px;height:52px;flex:none}

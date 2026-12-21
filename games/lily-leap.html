@@ -34,10 +34,10 @@ button:focus-visible{outline:4px solid var(--mk-accent);outline-offset:2px}
 .pond{position:absolute;left:0;top:0;width:760px;height:430px;transform-origin:0 0;background:radial-gradient(circle at 30% 30%,#5fd0c2,#2a9db0 60%,#1f7f98)}
 .ripple{position:absolute;border:3px solid #ffffff55;border-radius:50%;animation:rip 3s linear infinite}
 @keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
-.layer{position:absolute;inset:0;transition:transform .7s cubic-bezier(.5,0,.3,1)}
+.layer{position:absolute;top:0;right:0;bottom:0;left:0;transition:transform .7s cubic-bezier(.5,0,.3,1)}
 .pad{position:absolute;width:150px;height:96px;margin:-48px 0 0 -75px;border:0;background:none;padding:0;transition:transform .5s,opacity .5s}
-.pad svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.pad .num{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:30px;color:#fff;text-shadow:0 2px 0 #14403a,0 0 6px #14403a;pointer-events:none}
+.pad svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;overflow:visible}
+.pad .num{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font-weight:800;font-size:30px;color:#fff;text-shadow:0 2px 0 #14403a,0 0 6px #14403a;pointer-events:none}
 .pad .num.s{font-size:22px}
 .pad.choice:hover{transform:scale(1.06)}
 .pad.sink{transform:translateY(30px) rotate(14deg) scale(.6);opacity:0}

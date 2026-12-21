@@ -15,7 +15,7 @@ LAYOUT: a fixed 16:9 game stage scaled to the window, letterboxed on dark.
 html,body{margin:0;height:100%;background:#0d1526;overflow:hidden}
 body{font:18px/1.4 "Andika","Trebuchet MS",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
 #stage{position:fixed;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#8FD3F4;border-radius:6px}
-#cv{position:absolute;inset:0;width:1280px;height:720px;touch-action:none}
+#cv{position:absolute;top:0;right:0;bottom:0;left:0;width:1280px;height:720px;touch-action:none}
 h1,h2,h3{font-family:"Fredoka","Trebuchet MS",sans-serif;font-weight:600;margin:0;line-height:1.05}
 button{font:inherit;color:inherit;cursor:pointer}
 .btn{font-family:"Fredoka",sans-serif;font-weight:600;font-size:24px;background:var(--pen);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:10px 22px;box-shadow:0 6px 0 var(--ink);transition:transform .12s,box-shadow .12s;min-height:52px}
@@ -27,8 +27,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn[disabled]{opacity:.5;cursor:default}
 .nav:focus{outline:none}
 .nav:focus-visible{outline:5px solid #fff;outline-offset:4px}
-#modals{position:absolute;inset:0;pointer-events:none}
-.modal{position:absolute;inset:0;pointer-events:auto;display:grid;place-items:center;background:#10203a88;animation:fadein .2s}
+#modals{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
+.modal{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:auto;display:grid;place-items:center;background:#10203a88;animation:fadein .2s}
 .modal.screen{background:none}
 .card{background:#fffdf6;border:4px solid var(--ink);border-radius:28px;box-shadow:0 10px 0 #1e222a66;padding:28px 34px;display:grid;gap:14px;justify-items:center;text-align:center;max-width:780px}
 .card h2{font-size:44px}

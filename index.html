@@ -79,7 +79,7 @@
   .card.screw::before{left:6px}.card.screw::after{right:6px}
   .art{flex:1;min-height:70px;margin:16px 10px 0;border-radius:8px;position:relative;
     box-shadow:inset 0 2px 8px rgba(0,0,0,.45);border:1px solid rgba(0,0,0,.35);overflow:hidden}
-  .art svg{position:absolute;inset:0;width:100%;height:100%}
+  .art svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
   .go{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
     color:#fff;font-size:13px;border:1px solid #7d4410;opacity:0;transform:scale(.8);transition:.15s;
     background:linear-gradient(180deg,#f0a24f,var(--accent-dk));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.4)}
@@ -115,7 +115,7 @@
   .btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   .btn[disabled]{opacity:.5;cursor:not-allowed}
   .parentlink{color:#c9ced4;font-size:14px;font-weight:700;text-decoration:none;border-bottom:1px dotted #8d949c}
-  .modal{position:fixed;inset:0;background:rgba(10,12,15,.6);display:grid;place-items:center;padding:16px;z-index:50}
+  .modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(10,12,15,.6);display:grid;place-items:center;padding:16px;z-index:50}
   .modal .box{width:min(460px,100%);padding:26px 22px 22px;max-height:94vh;overflow:auto}
   .modal h3{font-size:22px;font-weight:900;color:#3c434b;margin-bottom:14px;text-align:center}
   .modal label{display:block;font-weight:800;font-size:14px;color:#3a4149;margin:14px 0 6px}
@@ -393,7 +393,7 @@ function showPlayers(){
     const t = todaySecs(act.id);
     document.getElementById("pbar").innerHTML = `
       <div class="me"><span class="av" style="background:${esc(act.color)}">${esc(act.emoji)}</span>
-        <span>Hi, ${esc(act.name)}!<small>${t >= 60 ? "Played " + fmtMins(t) + " today" : "Your games save just for you"}</small></span></div>
+        <span>Hi, ${esc(act.name)}!<small>${t >= 60 ? "Played " + fmtMins(t) + " today" : CA.noSave ? "This browser is blocking saves" : "Your games save just for you"}</small></span></div>
       <button class="btn" id="switch">Switch player</button>`;
     document.getElementById("switch").onclick = () => { CA.clearActive(); showPlayers(); };
     return;
@@ -402,6 +402,7 @@ function showPlayers(){
   document.getElementById("whoSub").textContent = want
     ? `Pick your player to play ${CA.GAMES[want].title}.`
     : list.length ? "Pick your player so your games save just for you." : "Make a player to start. Each player's games save separately.";
+  if (CA.noSave) document.getElementById("whoSub").textContent = "This browser is blocking saves. You can still play, but progress may not be kept.";
   document.getElementById("players").innerHTML = list.map(p => `
     <button class="pl${p.id===last?" last":""}" data-id="${esc(p.id)}" aria-label="Play as ${esc(p.name)}">
       <span class="av" style="background:${esc(p.color)}">${esc(p.emoji)}</span><b>${esc(p.name)}</b></button>`).join("") +

@@ -13,8 +13,8 @@ try { if (sessionStorage.getItem('ca-mature') !== '1') location.replace('../inde
 :root{color-scheme:dark;--ground:#14171b;--line:#4a5260;--hot:#ff8a3c;--ink:#eef1f5;--quiet:#9aa5b4}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);font:600 16px/1.4 "Segoe UI",system-ui,Arial,sans-serif;-webkit-user-select:none;user-select:none}
-#canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;background:#000}
-#load{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:radial-gradient(circle at 50% 35%,#2a3240,#0e1115 70%)}
+#canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;outline:none;background:#000}
+#load{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:radial-gradient(circle at 50% 35%,#2a3240,#0e1115 70%)}
 #load[hidden]{display:none}
 #load h1{margin:0;font-size:clamp(44px,10vw,88px);line-height:1;letter-spacing:.06em;text-transform:uppercase;font-style:italic}
 #load p{margin:0;max-width:48ch;color:var(--quiet);font-weight:500}
