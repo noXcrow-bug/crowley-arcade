@@ -30,6 +30,7 @@ It also counts active play time and records answers.
    `<script src="../profiles.js" data-game="my-game"></script>`
 3. Add an entry to the `games` list in `index.html`.
 4. Add it to `GAMES` in `profiles.js` (title, learn/fun, subject, and its save keys).
+5. Add it to `PLAY` in `index.html`: what it runs on and how many can play (shown on its card).
 5. Optional, for the parent area's accuracy stats: where the game marks an answer right or
    wrong, call `window.CA&&CA.answer('Skill name', true_or_false, 'the question')`.
    Count only the first try at each question.
