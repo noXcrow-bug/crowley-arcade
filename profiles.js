@@ -63,7 +63,7 @@
     'reef-riot':      { title: 'Reef Riot',      kind: 'fun', subject: 'Just for fun',
                         save: ['reef-riot.v1'] },
     'ironvale':       { title: 'Ironvale',       kind: 'fun', subject: 'Just for fun',
-                        save: ['ironvale-save-v3', 'ironvale-save-v2', 'ironvale-save-v1', 'ironvale-gfx'] },
+                        save: ['ironvale-save-v3', 'ironvale-save-v2', 'ironvale-save-v1', 'ironvale-gfx', 'ironvale-hint'] },
     'hungry-corners': { title: 'Hungry Corners', kind: 'fun', subject: 'Just for fun',
                         save: ['hungry-corners.v1'] },
     'nitro-united':   { title: 'Nitro United',   kind: 'fun', subject: 'Just for fun',

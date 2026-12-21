@@ -37,6 +37,13 @@ body.retro .vign{display:none}
 .minil{position:absolute;top:136px;right:8px;font-size:17px;text-shadow:2px 2px 0 #000;color:#e8e0c8;white-space:nowrap}
 body.split .mini{width:92px;height:92px}body.split .minil{top:106px;font-size:15px}
 .compass .cw{color:#d8a0ff}.compass .cx{color:#ff5040;font-family:'Press Start 2P';font-size:12px;top:5px}
+.next{position:absolute;top:8px;left:8px;width:min(330px,34%);background:#1c1a17d8;border:3px solid;border-color:#a8a39b #26231f #26231f #a8a39b;padding:6px 10px 8px;pointer-events:none}
+.next b{display:block;font:10px 'Press Start 2P';color:var(--gold);margin-bottom:5px}.next span{display:block;font-size:19px;line-height:1.15;color:#f2ead6}.next small{display:block;font-size:15px;line-height:1.2;color:#bdb4a0;margin-top:3px}
+body.split .next{width:min(260px,40%)}body.split .next small{display:none}
+.gnext{background:#2a2520;border:2px solid #6a5a30;padding:8px 12px;margin:0 0 12px;font-size:19px}.gnext b{color:var(--gold);font-weight:400}.gnext span{color:#c8bea8}
+.gt{border-collapse:collapse;margin:0 0 12px;font-size:17px;width:100%}.gt th{text-align:left;color:var(--gold);font-weight:400;border-bottom:2px solid #4a4540;padding:4px 8px}.gt td{border-bottom:1px solid #3a3632;padding:5px 8px;vertical-align:top}.gt small{color:#a8a090}
+.gi{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;margin:1px 4px 1px 0}.gi img{width:22px;height:22px;image-rendering:pixelated}
+.gk{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:18px}.gk b{color:var(--gold);font-weight:400}
 .jk{font:14px 'Press Start 2P';text-align:center;color:#8a857d}.jk.ok{color:var(--gold)}.jk.cl{color:#8ad070}
 .jl{max-height:none!important;overflow:visible!important;margin-bottom:6px}
 .opts{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}
@@ -76,6 +83,7 @@ body.split .compass{width:calc(100% - 240px)}body.split .vhud{font-size:17px}bod
   <canvas id="cv"></canvas><div class="vign"></div>
   <div class="hud" id="hud0">
    <canvas class="mini" data-h="mini" width="120" height="120"></canvas><div class="minil" data-h="minil"></div>
+   <div class="next" data-h="next" hidden><b>Next step</b><span data-h="nextT"></span><small data-h="nextD"></small></div>
    <div class="cross"></div><div class="look" data-h="look"></div><div class="mine" data-h="mine"><i></i></div><div class="pop" data-h="pop"></div>
    <div class="compass" data-h="compass"></div><div class="vhud" data-h="vhud"></div><div class="raidb" data-h="raidb"></div><div class="status" data-h="status"></div>
    <div class="boss" data-h="boss"><div class="bossN" data-h="bossN"></div><i><b class="bossF" data-h="bossF"></b></i></div>
@@ -214,7 +222,7 @@ body.split .compass{width:calc(100% - 240px)}body.split .vhud{font-size:17px}bod
    <b>Left click</b><span>Strike · hold to mine</span>
    <b>Right click / F</b><span>Build, eat, plant, ride, talk</span>
    <b>C · V · N · G</b><span>Craft · Village · Map · Guide</span>
-   <b>J · P</b><span>Journal · Waypoint</span>
+   <b>J · P · H</b><span>Journal · Waypoint · Hint</span>
   </div>
   <p class="note" id="tnote"></p>
  </div>
@@ -349,6 +357,7 @@ B(95, 'Green wool', 118, { hd: .5, deco: 1 });
 B(96, 'Yellow wool', 119, { hd: .5, deco: 1 });
 B(97, 'Crystal lamp', 120, { hd: .8, lt: 15, gl: 1, deco: 1 });
 B(98, 'Deepstone', 121, { hd: 2.8, pk: 1, tier: 1, dr: 4 });
+B(99, 'Well', [122, 123, 4], { hd: 2.2, pk: 1, tier: 1, deco: 1 });
 const NBL = BL.length;
 
 /* ---------- items ---------- */
@@ -382,6 +391,7 @@ const IT = {
   186: { n: 'Fishing rod', k: 'rod' }, 187: { n: 'Raw fish', food: 1 }, 188: { n: 'Cooked fish', food: 6 }, 189: { n: 'Fish pie', food: 11 },
   191: { n: 'Crystal shard' }, 192: { n: 'Gem' }, 193: { n: 'Mushroom stew', food: 8 }, 194: { n: 'Homestone', k: 'home' }, 195: { n: 'Treasure map', k: 'tmap' },
   196: { n: 'Old boot' }, 197: { n: 'Golden salmon', food: 4 },
+  198: { n: "Mason's chisel", k: 'chisel' }, 199: { n: 'Wooden bucket', k: 'bucket' }, 200: { n: 'Bucket of water', k: 'wbucket' },
   180: { n: 'Grimhorn trophy', trophy: 0 }, 181: { n: 'Wight trophy', trophy: 1 }, 182: { n: 'Wyrm trophy', trophy: 2 }, 183: { n: 'Drake trophy', trophy: 3 }, 184: { n: 'Ember King trophy', trophy: 4 }
 };
 const isBlock = id => id < 100;
@@ -400,7 +410,7 @@ const RC = [
   // tools
   { o: 104, n: 1, i: { 109: 2 }, c: 'Tools' }, { o: 104, n: 1, i: { 7: 3 }, c: 'Tools' }, { o: 104, n: 1, i: { 59: 3 }, c: 'Tools' },
   { o: 122, n: 1, i: { 6: 2, 4: 1 }, c: 'Tools' }, { o: 123, n: 1, i: { 6: 1, 104: 1 }, c: 'Tools' },
-  { o: 130, n: 1, i: { 6: 2, 4: 3 }, c: 'Tools' }, { o: 186, n: 1, i: { 6: 2, 104: 2 }, c: 'Tools' }, { o: 194, n: 1, i: { 4: 4, 100: 1 }, c: 'Tools' }, { o: 134, n: 1, i: { 170: 1, 6: 2 }, c: 'Tools' },
+  { o: 130, n: 1, i: { 6: 2, 4: 3 }, c: 'Tools' }, { o: 186, n: 1, i: { 6: 2, 104: 2 }, c: 'Tools' }, { o: 194, n: 1, i: { 4: 4, 100: 1 }, c: 'Tools' }, { o: 198, n: 1, i: { 4: 2, 6: 1 }, c: 'Tools' }, { o: 199, n: 1, i: { 6: 3, 104: 1 }, c: 'Tools' }, { o: 134, n: 1, i: { 170: 1, 6: 2 }, c: 'Tools' },
   { o: 131, n: 1, i: { 101: 3, 6: 2 }, c: 'Tools', st: 13 }, { o: 132, n: 1, i: { 102: 3, 6: 2 }, c: 'Tools', st: 75 },
   { o: 133, n: 1, i: { 164: 3, 6: 2 }, c: 'Tools', st: 75 },
   // smelting
@@ -422,7 +432,7 @@ const RC = [
   { o: 175, n: 1, i: { 172: 1, 153: 3, 55: 2 }, c: 'Armour' }, { o: 176, n: 1, i: { 173: 1, 164: 2 }, c: 'Armour', st: 75 },
   // village
   { o: 49, n: 1, i: { 6: 2, 104: 2 }, c: 'Village' }, { o: 32, n: 1, i: { 6: 3, 55: 3 }, c: 'Village' }, { o: 32, n: 1, i: { 6: 3, 36: 1 }, c: 'Village' },
-  { o: 33, n: 1, i: { 6: 8 }, c: 'Village' }, { o: 48, n: 1, i: { 6: 4, 104: 1 }, c: 'Village' }, { o: 36, n: 1, i: { 107: 6 }, c: 'Village' },
+  { o: 33, n: 1, i: { 6: 8 }, c: 'Village' }, { o: 48, n: 1, i: { 6: 4, 104: 1 }, c: 'Village' }, { o: 36, n: 1, i: { 107: 6 }, c: 'Village' }, { o: 99, n: 1, i: { 4: 8, 6: 2, 200: 1 }, c: 'Village' },
   { o: 37, n: 1, i: { 5: 2 }, c: 'Village' }, { o: 38, n: 1, i: { 6: 4, 4: 2 }, c: 'Village' }, { o: 41, n: 1, i: { 6: 4, 4: 4 }, c: 'Village' },
   { o: 40, n: 1, i: { 6: 4, 107: 2 }, c: 'Village' }, { o: 34, n: 1, i: { 4: 8, 100: 1 }, c: 'Village' },
   { o: 35, n: 1, i: { 101: 5 }, c: 'Village', st: 13 }, { o: 39, n: 1, i: { 6: 4, 104: 2 }, c: 'Village' },
@@ -483,7 +493,7 @@ const QUOTES = { farmer: 'The wheat grows well, my lord.', woodcutter: 'Plenty o
 
 /* ---------- bosses ---------- */
 const BOSSES = [
-  { n: 'Grimhorn, the Stag King', short: 'Grimhorn', biome: 0, offer: { 107: 5 }, hp: 140, drop: [[170, 1], [180, 1]], unlock: 'the antler pick, which can mine iron ore' },
+  { n: 'Grimhorn, the Stag King', short: 'Grimhorn', biome: 0, offer: { 107: 5 }, hp: 140, drop: [[170, 1], [180, 1]], unlock: 'the antler pick, which mines iron, gold and gems' },
   { n: 'The Barrow Wight', short: 'Wight', biome: 1, offer: { 160: 3 }, hp: 260, drop: [[171, 1], [181, 1]], unlock: 'the blast forge, which smelts bog iron into steel' },
   { n: 'Morghast, the Bog Wyrm', short: 'Morghast', biome: 2, offer: { 161: 5 }, hp: 380, drop: [[172, 1], [182, 1], [153, 4]], unlock: 'the wyrmhide cloak, which keeps out the cold' },
   { n: 'Hrimfang, the Frost Drake', short: 'Hrimfang', biome: 3, offer: { 162: 3 }, hp: 520, drop: [[173, 2], [183, 1]], unlock: 'the heartfire forge and the drakescale ward' },
@@ -632,8 +642,10 @@ const avgCol = [];
   T(116, woolT([180, 44, 44])); T(117, woolT([48, 74, 176])); T(118, woolT([66, 136, 56])); T(119, woolT([226, 186, 50]));
   T(120, (x, y, r) => { if (x < 2 || x > 13 || y < 2 || y > 13) return [60, 50, 70]; const d = Math.hypot(x - 7.5, y - 7.5); return d < 2.5 ? [255, 250, 255] : d < 4.5 ? [220, 170, 255] : nz([150, 100, 220], r, .1); });
   T(121, (x, y, r) => r() < .07 ? [48, 50, 60] : pick(r, [[74, 76, 88], [68, 70, 82], [82, 84, 96], [62, 64, 76]]));
+  T(122, (x, y, r) => { const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); return d > 5.5 ? (r() < .1 ? [96, 96, 100] : pick(r, [[134, 134, 138], [120, 120, 126], [146, 146, 150]])) : d > 4.5 ? [70, 70, 76] : pick(r, [[46, 92, 168], [52, 102, 180], [40, 84, 156]]); });
+  T(123, (x, y, r) => { if (y < 2) return [120, 84, 50]; const brick = ((y >> 2) + (x >> 2)) % 2; return ((y & 3) === 0 || (x & 3) === (y & 4 ? 2 : 0)) ? [78, 78, 82] : nz(brick ? [130, 130, 136] : [118, 118, 124], r); });
   ax.putImageData(img, 0, 0);
-  for (let n = 0; n < 122; n++) { let R = 0, G = 0, Bc = 0, c = 0; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const p = ((Math.floor(n / 16) * 16 + y) * 256 + (n % 16) * 16 + x) * 4; if (d[p + 3] < 100) continue; R += d[p]; G += d[p + 1]; Bc += d[p + 2]; c++; } c = c || 1; avgCol[n] = (Math.round(R / c) << 16) | (Math.round(G / c) << 8) | Math.round(Bc / c); }
+  for (let n = 0; n < 124; n++) { let R = 0, G = 0, Bc = 0, c = 0; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const p = ((Math.floor(n / 16) * 16 + y) * 256 + (n % 16) * 16 + x) * 4; if (d[p + 3] < 100) continue; R += d[p]; G += d[p + 1]; Bc += d[p + 2]; c++; } c = c || 1; avgCol[n] = (Math.round(R / c) << 16) | (Math.round(G / c) << 8) | Math.round(Bc / c); }
 })();
 function tileUV(n, u, v) { const e = .02; return [((n % 16) + e + u * (1 - 2 * e)) / 16, 1 - (Math.floor(n / 16) + 1) / 8 + (e + v * (1 - 2 * e)) / 8]; }
 
@@ -727,6 +739,8 @@ function drawItem(g, id) {
   if (id === 193) { R(3, 8, 10, 5, '#8a6a4a'); R(2, 7, 12, 2, '#a88a6a'); R(4, 7, 8, 1, '#c8a070'); R(5, 6, 2, 1, '#60e0d0'); R(9, 6, 2, 1, '#60e0d0'); return; }
   if (id === 194) { R(4, 4, 8, 9, '#6a6a76'); R(3, 6, 10, 6, '#6a6a76'); R(5, 5, 6, 6, '#8a8a96'); L(6, 7, 8, 5, '#9ad0ff'); L(8, 5, 10, 7, '#9ad0ff'); R(7, 8, 2, 3, '#9ad0ff'); return; }
   if (id === 195) { R(2, 3, 12, 10, '#e8d8a8'); R(2, 3, 12, 1, '#b89a60'); R(2, 12, 12, 1, '#b89a60'); L(4, 10, 7, 7, '#a07040'); L(7, 7, 9, 9, '#a07040'); L(10, 5, 12, 7, '#c82020'); L(12, 5, 10, 7, '#c82020'); return; }
+  if (id === 198) { L(3, 13, 9, 7, '#7a5230'); L(4, 13, 10, 7, '#5a3a1e'); R(9, 3, 3, 6, '#9aa0aa'); R(10, 2, 1, 1, '#d8dce4'); R(9, 3, 1, 5, '#c8ccd4'); return; }
+  if (id === 199 || id === 200) { R(4, 5, 9, 9, '#8a5a30'); R(3, 5, 11, 2, '#a87040'); R(4, 9, 9, 1, '#5a3a1e'); L(4, 5, 8, 1, '#3a2414'); L(8, 1, 12, 5, '#3a2414'); if (id === 200) R(4, 5, 9, 2, '#4a8ae0'); return; }
   if (id === 196) { R(5, 2, 5, 9, '#6a4a2a'); R(5, 9, 9, 4, '#6a4a2a'); R(5, 12, 9, 1, '#3a2614'); R(6, 3, 3, 1, '#8a6a4a'); return; }
   if (IT[id].trophy != null) { R(3, 3, 10, 10, '#6a4a2a'); R(4, 4, 8, 8, '#8a6a3a'); R(6, 6, 4, 4, ['#e8dcc0', '#7a8a9a', '#4a7a3a', '#a0d0ff', '#ffc040'][IT[id].trophy]); return; }
   R(4, 4, 8, 8, '#888');
@@ -1141,6 +1155,21 @@ function markDirty(cx, cz) { if (cx >= 0 && cz >= 0 && cx < NC && cz < NC) dirty
 function markAround(x, z) { const cx = x >> 4, cz = z >> 4, lx = x & 15, lz = z & 15; markDirty(cx, cz);
   const ex = lx === 0 ? -1 : lx === 15 ? 1 : 0, ez = lz === 0 ? -1 : lz === 15 ? 1 : 0; if (ex) markDirty(cx + ex, cz); if (ez) markDirty(cx, cz + ez); if (ex && ez) markDirty(cx + ex, cz + ez); }
 function lsamp(x, y, z) { if (y >= H) return 15 * 16; if (y < 0 || x < 0 || z < 0 || x >= W || z >= D) return -1; const i = (y * D + z) * W + x, b = world[i]; if (b && OPQ[b]) return -1; return sky[i] * 16 + blk[i]; }
+// which box axis drives each face's u and v, so part-faces get the matching part of the texture
+FACES.forEach(F => { for (const [w, key] of [[0, 'ua'], [1, 'va']]) for (const a of F.ax) { if (F.c.every((c, k) => c[a] === UVS[k][w])) F[key] = [a, 0]; else if (F.c.every((c, k) => c[a] === 1 - UVS[k][w])) F[key] = [a, 1]; } });
+function shapedMesh(T, x, y, z, Bk, s) {
+  let L = 0; for (const F of FACES) { const v = lsamp(x + F.d[0], y + F.d[1], z + F.d[2]); if (v > L) L = v; }
+  const sk = (L >> 4) / 15, bl = (L & 15) / 15;
+  for (const q of SHAPES[s]) for (const F of FACES) {
+    const lo = [q[0], q[1], q[2]], hi = [q[3], q[4], q[5]], ax = F.d[0] ? 0 : F.d[1] ? 1 : 2, pos = F.d[ax] > 0;
+    if ((pos ? hi[ax] : lo[ax]) === (pos ? 1 : 0)) { const nb = get(x + F.d[0], y + F.d[1], z + F.d[2]); if (nb && OPQ[nb] && !shapedAt(x + F.d[0], y + F.d[1], z + F.d[2])) continue; }
+    const base = T.p.length / 3, tn = Bk.t[F.t];
+    for (let k = 0; k < 4; k++) { const c = F.c[k], p = [0, 1, 2].map(a => c[a] ? hi[a] : lo[a]); T.p.push(x + p[0], y + p[1], z + p[2]);
+      const u = F.ua[1] ? 1 - p[F.ua[0]] : p[F.ua[0]], v = F.va[1] ? 1 - p[F.va[0]] : p[F.va[0]], uv = tileUV(tn, u, v); T.u.push(uv[0], uv[1]);
+      const sh = F.s * (k === 0 || k === 3 ? .92 : 1); T.c.push(sk * sh, bl * sh, sh); }
+    T.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+}
 function buildChunk(cx, cz) {
   const A = { p: [], u: [], c: [], i: [] }, Cu = { p: [], u: [], c: [], i: [] }, Wa = { p: [], u: [], c: [], i: [] };
   const o1 = [0, 0, 0], o2 = [0, 0, 0];
@@ -1153,11 +1182,12 @@ function buildChunk(cx, cz) {
       continue;
     }
     const isW = WAT[id], isC = CUT[id], T = isW ? Wa : isC ? Cu : A, gl = GLW[id];
+    if (shape.size && shape.has((y * D + z) * W + x)) { shapedMesh(T, x, y, z, Bk, shape.get((y * D + z) * W + x)); continue; }
     for (let f = 0; f < 6; f++) {
-      const F = FACES[f], nx = x + F.d[0], ny = y + F.d[1], nz = z + F.d[2], nb = get(nx, ny, nz);
-      if (isW) { if (nb && (WAT[nb] || OPQ[nb])) continue; }
-      else if (isC) { if (nb === id || (nb && OPQ[nb])) continue; }
-      else if (nb && OPQ[nb]) continue;
+      const F = FACES[f], nx = x + F.d[0], ny = y + F.d[1], nz = z + F.d[2], nb = get(nx, ny, nz), nO = nb && OPQ[nb] && !shapedAt(nx, ny, nz);
+      if (isW) { if (nb && (WAT[nb] || nO)) continue; }
+      else if (isC) { if (nb === id || nO) continue; }
+      else if (nO) continue;
       const tn = Bk.t[F.t], base = T.p.length / 3;
       for (let k = 0; k < 4; k++) {
         const c = F.c[k]; let py = y + c[1]; if (isW && c[1] === 1 && !WAT[get(x, y + 1, z)]) py -= .12;
@@ -1191,13 +1221,19 @@ function markAllDirty() { for (let k = 0; k < NC * NC; k++) dirty.add(k); }
 
 /* ---------- edits ---------- */
 let mods = new Map();
+// shaped blocks: any solid block can be chiselled into a slab, an upper slab or stairs; the shape lives beside the block id
+const shape = new Map();
+const SHAPES = { 1: [[0, 0, 0, 1, .5, 1]], 2: [[0, .5, 0, 1, 1, 1]],
+  3: [[0, 0, 0, 1, .5, 1], [0, .5, .5, 1, 1, 1]], 4: [[0, 0, 0, 1, .5, 1], [.5, .5, 0, 1, 1, 1]], 5: [[0, 0, 0, 1, .5, 1], [0, .5, 0, 1, 1, .5]], 6: [[0, 0, 0, 1, .5, 1], [0, .5, 0, .5, 1, 1]] };
+const shapedAt = (x, y, z) => shape.size > 0 && x >= 0 && z >= 0 && x < W && z < D && y >= 0 && y < H && shape.has((y * D + z) * W + x);
+function setShape(x, y, z, s) { const i = idx(x, y, z); if (s) shape.set(i, s); else shape.delete(i); markAround(x, z); }
 const crops = new Set(), saps = new Set();
 function track(i, id) { if (id === 17 || id === 18 || id === 20 || id === 22) crops.add(i); else crops.delete(i); if (id === 24) saps.add(i); else saps.delete(i); }
 function scanTracked() { crops.clear(); saps.clear(); for (let i = 0; i < N3; i++) { const id = world[i]; if (id >= 17 && id <= 24) track(i, id); } }
 function setBlock(x, y, z, id) {
   if (x < 0 || z < 0 || x >= W || z >= D || y < 1 || y >= H) return false;
   const i = idx(x, y, z), old = world[i]; if (old === id) return false;
-  world[i] = id; mods.set(i, id); track(i, id);
+  world[i] = id; mods.set(i, id); track(i, id); if (shape.size) shape.delete(i);
   if (OPQ[old] !== OPQ[id] || EMI[old] !== EMI[id] || WAT[old] !== WAT[id] || BL[old || 1].leaf !== BL[id || 1].leaf) relight(x, y, z);
   markAround(x, z);
   if (typeof onBlockChanged === 'function') onBlockChanged(x, y, z, old, id);
@@ -1205,16 +1241,27 @@ function setBlock(x, y, z, id) {
 }
 
 /* ---------- physics ---------- */
-function collides(b) { const hw = b.w / 2, x0 = Math.floor(b.pos.x - hw), x1 = Math.floor(b.pos.x + hw - 1e-6), y0 = Math.floor(b.pos.y), y1 = Math.floor(b.pos.y + b.h - 1e-6), z0 = Math.floor(b.pos.z - hw), z1 = Math.floor(b.pos.z + hw - 1e-6);
-  for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (isSolid(x, y, z, b.mob)) return true; return false; }
+// every solid box a body overlaps (whole cells, or the parts of a chiselled block)
+function overlapBoxes(b, cb) { const hw = b.w / 2, ax0 = b.pos.x - hw, ax1 = b.pos.x + hw, ay0 = b.pos.y, ay1 = b.pos.y + b.h, az0 = b.pos.z - hw, az1 = b.pos.z + hw;
+  const x0 = Math.floor(ax0), x1 = Math.floor(ax1 - 1e-6), y0 = Math.floor(ay0), y1 = Math.floor(ay1 - 1e-6), z0 = Math.floor(az0), z1 = Math.floor(az1 - 1e-6); let hit = false;
+  for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { if (!isSolid(x, y, z, b.mob)) continue;
+    const s = shapedAt(x, y, z) ? shape.get((y * D + z) * W + x) : 0;
+    if (!s) { hit = true; if (cb) cb(x, y, z, x + 1, y + 1, z + 1); else return true; continue; }
+    for (const q of SHAPES[s]) { const bx0 = x + q[0], by0 = y + q[1], bz0 = z + q[2], bx1 = x + q[3], by1 = y + q[4], bz1 = z + q[5];
+      if (bx0 < ax1 && bx1 > ax0 && by0 < ay1 && by1 > ay0 && bz0 < az1 && bz1 > az0) { hit = true; if (cb) cb(bx0, by0, bz0, bx1, by1, bz1); else return true; } } }
+  return hit; }
+function collides(b) { return overlapBoxes(b, null); }
 function moveBody(b, dt) {
-  b.onGround = false; b.hitWall = false;
+  const was = b.onGround; b.onGround = false; b.hitWall = false;
   const sp = Math.max(Math.abs(b.vel.x), Math.abs(b.vel.y), Math.abs(b.vel.z)) * dt, n = Math.max(1, Math.ceil(sp / .3)), s = dt / n, hw = b.w / 2;
   for (let k = 0; k < n; k++) for (const a of ['x', 'y', 'z']) { const v = b.vel[a]; if (!v) continue; const old = b.pos[a]; b.pos[a] += v * s;
-    if (collides(b)) {
-      if (a === 'y') { if (v < 0) { b.pos.y = Math.floor(b.pos.y) + 1; b.onGround = true; } else b.pos.y = Math.floor(b.pos.y + b.h) - b.h - .001; }
-      else { b.hitWall = true; if (v > 0) b.pos[a] = Math.floor(b.pos[a] + hw) - hw - .001; else b.pos[a] = Math.floor(b.pos[a] - hw) + 1 + hw + .001; }
-      if (collides(b)) b.pos[a] = old; b.vel[a] = 0; } }
+    let lo = -Infinity, hi = Infinity, top = -Infinity; const ai = a === 'x' ? 0 : a === 'y' ? 1 : 2;
+    if (!overlapBoxes(b, (x0, y0, z0, x1, y1, z1) => { const m0 = [x0, y0, z0][ai], m1 = [x1, y1, z1][ai]; if (m1 > lo) lo = m1; if (m0 < hi) hi = m0; if (y1 > top) top = y1; })) continue;
+    if (a === 'y') { if (v < 0) { b.pos.y = lo; b.onGround = true; } else b.pos.y = hi - b.h - .001; }
+    else {
+      if ((was || b.onGround) && top > b.pos.y && top - b.pos.y <= .55) { const oy = b.pos.y; b.pos.y = top + .001; if (!collides(b)) { b.onGround = true; continue; } b.pos.y = oy; } // step up slabs and stairs
+      b.hitWall = true; if (v > 0) b.pos[a] = hi - hw - .001; else b.pos[a] = lo + hw + .001; }
+    if (collides(b)) b.pos[a] = old; b.vel[a] = 0; }
 }
 function inLiquid(b) { const id = get(Math.floor(b.pos.x), Math.floor(b.pos.y + .4), Math.floor(b.pos.z)); return WAT[id] ? 'water' : LAVA[id] ? 'lava' : null; }
 function raycast(o, d, max) {
@@ -1713,11 +1760,11 @@ function disband(v) { msg(`${v.name} is abandoned. Its folk wander away.`); for 
 function hasRoof(x, y, z) { for (let k = 1; k <= 6; k++) { const id = get(x, y + k, z); if (id && OPQ[id]) return true; } return false; }
 function nearBlock(x, y, z, ids, r) { for (let dy = -2; dy <= 2; dy++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) if (ids.includes(get(x + dx, y + dy, z + dz))) return true; return false; }
 function scanVillage(v) {
-  const s = { beds: [], work: [], stores: 0, hall: null, lights: 0, deco: 0, walls: 0, castle: 0, tavern: false, throne: false };
+  const s = { beds: [], work: [], stores: 0, hall: null, lights: 0, deco: 0, walls: 0, castle: 0, tavern: false, throne: false, well: false };
   for (let y = Math.max(1, v.y - 10); y < Math.min(H, v.y + 16); y++) for (let z = v.z - v.r; z <= v.z + v.r; z++) for (let x = v.x - v.r; x <= v.x + v.r; x++) {
     if (x < 0 || z < 0 || x >= W || z >= D) continue; if ((x - v.x) * (x - v.x) + (z - v.z) * (z - v.z) > v.r * v.r) continue;
     const id = world[idx(x, y, z)]; if (!id) continue; const b = BL[id];
-    if (b.lt && id !== 72) s.lights++; if (b.deco) s.deco++; if (b.wall || id === 4) s.walls++; if (id === 12) s.castle++;
+    if (b.lt && id !== 72) s.lights++; if (b.deco) s.deco++; if (b.wall || id === 4) s.walls++; if (id === 12) s.castle++; if (id === 99) s.well = true;
     if (!b.key) continue;
     const roof = !b.roof || hasRoof(x, y, z);
     if (b.key === 'bed') s.beds.push({ k: vkey(x, y, z), roof });
@@ -1758,7 +1805,7 @@ function computeHappy(v) {
   const guards = folk.some(q => q.role === 'guard'), archers = folk.some(q => q.role === 'archer');
   v.safe = clamp(.3 + Math.min(.25, s.lights / 24) + (guards ? .15 : 0) + (archers ? .1 : 0) + (s.walls >= 120 ? .2 : 0) - Math.min(.4, v.safeHit * .05), 0, 1);
   const bard = folk.some(q => q.role === 'bard');
-  v.joy = clamp(.2 + (v.reqJoy || 0) + (s.tavern ? .3 : 0) + (bard ? .15 : 0) + Math.min(.25, s.deco / 40) + (festival() ? .3 : 0) + (s.throne ? .1 : 0), 0, 1);
+  v.joy = clamp(.2 + (v.reqJoy || 0) + (s.tavern ? .3 : 0) + (bard ? .15 : 0) + Math.min(.25, s.deco / 40) + (festival() ? .3 : 0) + (s.throne ? .1 : 0) + (s.well ? .1 : 0), 0, 1);
   v.happy = Math.round(100 * clamp(.35 * v.food + .25 * v.homes + .2 * v.safe + .2 * v.joy, 0, 1));
 }
 const festival = () => started && dayN % 7 === 0;
@@ -2188,21 +2235,9 @@ function renderPanel() {
     Bd.innerHTML = `<div class="cols"><div class="mapwrap"><canvas id="mapc" width="256" height="256"></canvas></div><section><p class="hint">Sir Aldric is the white arrow, Dame Elowen the pink one. Gold: villages. Red: boss lairs that a runestone or a fallen boss has revealed. Blue: runestones.</p>${mapExtrasHTML()}</section></div>`;
     drawMap($('mapc'));
   }
-  else if (panel === 'journal') { T.textContent = 'Knight\'s journal'; Bd.innerHTML = journalHTML(); }
+  else if (panel === 'journal') { T.textContent = 'Knight\'s journal'; let tip = ''; try { const st = nextStep(); if (st) tip = `<div class="gnext"><b>Next step:</b> ${esc(st.t)}. <span>${esc(st.d)}</span></div>`; } catch (e) { } Bd.innerHTML = tip + journalHTML(); }
   else if (panel === 'dogname') { T.textContent = 'Name thy pup'; Bd.innerHTML = dogNameHTML(pnData); setTimeout(() => { const i = $('dogIn'); if (i) { i.focus(); i.select(); } }, 30); }
-  else if (panel === 'guide') {
-    T.textContent = 'The knight\'s guide';
-    Bd.innerHTML = `<div class="guide">
-      <h3>Founding a village</h3><p>Craft a Village banner (2 planks, 2 twine) and place it. Inside its border, a bed with a roof over it draws settlers. Settlers take any free workplace: hay bale (farmer), chopping block (woodcutter), miner's post, anvil beside a forge (blacksmith), mason's bench, feed trough (herder), and more as the village grows. Open the village with V, or by using the banner, lectern or a storehouse chest.</p>
-      <h3>Growing it</h3><p>Camp → Hamlet (5 folk, storehouse) → Village (12 folk, tavern, Grimhorn's trophy) → Town (20 folk, stone walls, the Wight's trophy) → Castle town (300 castle stone, the Wyrm's trophy). Keep the storehouse fed: villagers eat at dawn, and happy villages pay a tithe and attract settlers.</p>
-      <h3>Bosses</h3><p>Read the runestone by the old tower. It marks Grimhorn's standing stones. Bring each boss its offering at its summoning stone. Every boss drops a key to the next metal: antler pick → iron (Darkwood) · Wight's crown → blast forge and steel from bog iron (Fenmarsh) · Wyrm scale → wyrmhide cloak against the Frostpeaks' cold, and moonsilver · Drake heart → heartfire forge and sunsteel, and the drakescale ward against the Emberwaste's heat. Last stands the Ember King.</p>
-      <h3>Survival</h3><p>Eat to keep thy hunger up; a full belly heals. Right-click a bed to sleep through the night and set where thou risest. Sheep give wool, cows give milk, chickens give eggs: right-click them. Ride a horse by right-clicking it; Q to dismount. Hold wheat to lead animals.</p>
-      <h3>Caves and treasure</h3><p>The land now runs deep. Cave mouths, ravines and old mine headframes (ladders down) lead underground. Coal lies everywhere; iron and gold sit deeper, and green gems glow far down near the lava (iron, gold and gems need Grimhorn's antler pick). Glowcaps and purple crystals light the great caverns. Four lost halls hide deep below, each with mossy stairs climbing to the surface. Treasure maps (from mineshaft chests, fishing or the market) mark buried treasure with an X. Torches keep foes from appearing in the dark.</p>
-      <h3>Getting home</h3><p>Use the homestone (in thy satchel) and hold still: two heartbeats later thou art home at thy bed. Press P to set a waypoint anywhere; it shows on the compass and the minimap (top right), which also shows thy height.</p>
-      <h3>Pets, fishing and cooking</h3><p>A stray pup waits near the tower: use a bone on it to tame it and give it a name. It follows thee and nips at foes; use it to make it sit. Cast a fishing rod into water and use it again when the bobber dips. Cook fish and glowcap stew at a campfire (2 logs, 1 coal) or an oven.</p>
-      <h3>Journal and requests</h3><p>Press J for the journal: gentle goals with rewards. Villagers ask for things now and then (a gold mark floats over them); bring what they need for coin and a happier village.</p>
-      <h3>Blueprints</h3><p>Hold the Blueprint book: a green ghost shows the building. R changes which one, right-click places it, left-click a placed blueprint tears it up. Press B for the full list.</p><h3>Keys</h3><p>WASD move · Space jump/swim/climb · Shift run · Left click strike/mine · Right click or F use · 1–9 belt · C crafting · V village · N map · G this guide · B blueprints · J journal · P waypoint · M music · Q dismount</p></div>`;
-  }
+  else if (panel === 'guide') { T.textContent = 'The knight\'s guide'; tabs(GUIDE_TABS); Bd.innerHTML = `<div class="guide">${guideHTML(pnTab)}</div>`; }
 }
 function bpGuideHTML() { return `<p class="hint"><b style="color:var(--gold);font-weight:400">How blueprints work:</b> hold the Blueprint book (it is on thy belt). A green ghost shows where the chosen building will go; it faces thee. Press <b>R</b> to change which building, then <b>right-click</b> to place it. Placed blueprints show as pale blue ghost blocks: a mason villager builds them from the storehouse, or thou canst fill them in by placing the same blocks. To get rid of one, hold the book and <b>left-click</b> it, or use Remove below.</p>`; }
 function bpListHTML() { const all = allBlueprints(); if (!all.length) return '<p class="hint">No blueprints placed yet.</p>';
@@ -2508,6 +2543,131 @@ function migrateV2(d) {
   return o;
 }
 
+/* ---------- chisel and bucket ---------- */
+const NO_CHISEL = new Set([15, 13, 31, 32, 33, 34, 35, 48, 49, 53, 72, 74, 75, 76, 77, 78, 99]);
+function useTool(k, h) {
+  if (k === 'chisel') {
+    if (!h) { msg('Use the chisel on a block to make it a slab or stairs.'); return; }
+    const b = h.id; if (!OPQ[b] || NO_CHISEL.has(b) || BL[b].key) { msg(`The ${BL[b].n.toLowerCase()} cannot be chiselled.`); sfx('deny'); return; }
+    const cur = shape.get(idx(h.x, h.y, h.z)) || 0, ax = Math.abs(dirV.x) > Math.abs(dirV.z), f = ax ? (dirV.x > 0 ? 4 : 6) : (dirV.z > 0 ? 3 : 5);
+    const nx = cur === 0 ? 1 : cur === 1 ? f : cur >= 3 ? 2 : 0;
+    setShape(h.x, h.y, h.z, nx); sfx('clang'); swing(true);
+    showNameText(['Full block', 'Slab', 'Upper slab', 'Stairs'][Math.min(3, nx)] + ' · use again to change'); return;
+  }
+  if (k === 'bucket') {
+    if (h && h.id === 99) { take(199, 1); add(200, 1); sfx('splash'); msg('Thou drawest water from the well.'); return; }
+    const o = camera.position; for (let t = .5; t < 5; t += .25) { const x = Math.floor(o.x + dirV.x * t), y = Math.floor(o.y + dirV.y * t), z = Math.floor(o.z + dirV.z * t), id = get(x, y, z);
+      if (WAT[id]) { take(199, 1); add(200, 1); sfx('splash'); puff(x + .5, y + 1, z + .5, 0xa0c8ff, 4, 2); showNameText('Bucket of water'); return; } if (id && OPQ[id]) break; }
+    msg('Dip the bucket in water or a well.'); return;
+  }
+  if (k === 'wbucket') {
+    if (!h || !h.n) { msg('Pour the water against a block.'); return; }
+    const x = h.x + h.n[0], y = h.y + h.n[1], z = h.z + h.n[2], cur = get(x, y, z);
+    if (cur && !PLN[cur]) { sfx('deny'); return; }
+    if (players.some(pl => Math.floor(pl.P.pos.x) === x && Math.floor(pl.P.pos.z) === z && Math.abs(pl.P.pos.y - y) < 1.5) && false) return;
+    setBlock(x, y, z, 25); take(200, 1); add(199, 1); sfx('splash'); puff(x + .5, y + 1, z + .5, 0xa0c8ff, 6, 2); return;
+  }
+}
+
+/* ---------- the next-step hint ---------- */
+let hintOn = true; try { hintOn = localStorage.getItem('ironvale-hint') !== 'off'; } catch (e) { }
+function toggleHint() { hintOn = !hintOn; try { localStorage.setItem('ironvale-hint', hintOn ? 'on' : 'off'); } catch (e) { } for (const pl of players) pl.hud.next.hidden = !hintOn; msg(hintOn ? 'Hints on (H to hide).' : 'Hints hidden. Press H to show them again.'); }
+const OFFER_HOW = { 107: 'Farm wheat: hoe some grass, plant seeds (they drop from tall grass), and harvest when it turns gold.', 160: 'Ghouls drop bones. They come out at night and in dark caves.',
+  161: 'Bog lilies grow beside the water in the Fenmarsh. Pick them.', 162: 'Frost crystals glow on the high slopes of the Frostpeaks.', 165: 'Mine sunstone in the Emberwaste with a moonsilver pick and smelt it at the heartfire forge (2 coal each).' };
+// armour and swords in order, with the boss count that makes each one reachable
+const ARM_LADDER = [[140, 0], [141, 1], [142, 1], [143, 2], [144, 2], [145, 3], [146, 4]], SWD_LADDER = [[110, 0], [111, 1], [112, 2], [113, 3], [114, 4]];
+const REC_AP = [2, 4, 6, 8, 11], REC_DMG = [2, 4, 7, 10, 10];
+const PICK_TIER = () => Math.max(1, ...[130, 131, 132, 133, 134].filter(i => inv[i]).map(i => IT[i].tier));
+const haveN = (id, n) => (inv[id] || 0) >= (n || 1);
+function missingText(r) { return Object.entries(r.i).filter(([id, c]) => (inv[id] || 0) < c).map(([id, c]) => `${c - (inv[id] || 0)} ${nameOf(+id).toLowerCase()}`).join(', '); }
+function craftStep(id, why) {
+  const r = RC.find(q => q.o === id); if (!r) return null; const miss = missingText(r), st = r.st ? ` at a ${STN[r.st]}` : '';
+  if (!miss) return { t: `Craft ${IT[id] ? IT[id].n : BL[id].n}${st} (C)`, d: why };
+  return { t: `Make ${IT[id] ? IT[id].n.toLowerCase() : BL[id].n.toLowerCase()}`, d: `${why} Still needed: ${miss}${st ? '; craft it' + st : ''}.` };
+}
+function nextStep() {
+  const k = bossesBeaten(), ap = armour ? IT[armour].ap : 0;
+  if (hunger <= 6 && Object.keys(inv).some(i => IT[i] && IT[i].food)) return { t: 'Eat something', d: 'Thy belly is rumbling. Hold some food and right-click.' };
+  if (hunger <= 6) return { t: 'Find food', d: 'Catch a fish, bake bread from wheat, or take eggs and milk from chickens and cows.' };
+  if (!lairs[0].found) return { t: 'Read the runestone by the old tower', d: 'Right-click the carved stone beside the tower. It tells thee where the first boss waits.' };
+  if (isNight && !villages.length && dayN <= 2) return { t: 'Survive the night', d: 'Stay in the tower or by torchlight. Ghouls come out in the dark. Use a bed to sleep through it.' };
+  if (!villages.length) return haveN(49) ? { t: 'Found a village', d: 'Place thy Village banner on open land. Then put a bed under a roof inside its border, and a settler will come.' } : craftStep(49, 'A village starts with a banner.');
+  const v = villages.slice().sort((a, b) => Math.hypot(a.x - P.pos.x, a.z - P.pos.z) - Math.hypot(b.x - P.pos.x, b.z - P.pos.z))[0], folk = villagers.filter(q => q.vid === v.id);
+  if (!v.scan || !v.scan.beds.some(b => b.roof)) return { t: `Put a bed under a roof in ${v.name}`, d: 'Build a little house inside the banner\'s border with a bed in it. Settlers need a roof to sleep under.' };
+  if (folk.length && v.scan.work.filter(w => w.ok).length === 0) return { t: `Give ${v.name}'s folk work`, d: 'Place a hay bale (farmer) or a chopping block (woodcutter) inside the village. Hay bales come from 6 wheat.' };
+  const ready = GOALS.find(g => !claimed.includes(g.k) && goalDone(g)); if (ready) return { t: `Claim "${ready.t}" in thy journal (J)`, d: `Reward: ${rwText(ready.rw)}.` };
+  const pup = animals.find(a => a.type === 'dog' && !a.tame); if (pup && !animals.some(a => a.tame) && dayN <= 8) return { t: 'Tame the stray pup', d: 'It waits near the old tower. Use a bone or a fish on it. Ghouls drop bones.' };
+  if (v.req && haveN(v.req.id, v.req.n)) return { t: `Bring ${v.req.name} the ${nameOf(v.req.id).toLowerCase()}`, d: `Thou hast what ${v.req.name} of ${v.name} asked for. Use the villager with the gold mark.` };
+  // what the last boss unlocked
+  if (k >= 1 && PICK_TIER() < 2) return craftStep(134, 'Grimhorn\'s antler makes a pick that mines iron, gold and gems.');
+  if (k >= 2 && !stats.placed[75] && !haveN(75)) return craftStep(75, 'The blast forge makes steel from Fenmarsh bog iron.');
+  if (k >= 3 && !haveN(175)) return craftStep(175, 'The wyrmhide cloak keeps out the Frostpeaks\' cold.');
+  if (k >= 4 && !stats.placed[76] && !haveN(76)) return craftStep(76, 'The heartfire forge smelts sunstone into sunsteel.');
+  if (k >= 4 && !haveN(176)) return craftStep(176, 'The drakescale ward keeps out the Emberwaste\'s heat.');
+  if (k >= 5) return { t: 'Ironvale is free!', d: 'Grow a castle town, finish the journal, hunt treasure in the deep, and name every pup.' };
+  // gear for the next boss
+  const B = BOSSES[k], bn = k === 1 ? 'the Wight' : k === 4 ? 'the Ember King' : B.short;
+  if (ap < REC_AP[k]) { const nxt = ARM_LADDER.find(([id, need]) => need <= k && IT[id].ap > ap); if (nxt) return craftStep(nxt[0], `Better armour before facing ${bn}.`); }
+  const swd = Math.max(0, ...SWD_LADDER.map(([i]) => i).filter(i => inv[i]).map(i => IT[i].dmg));
+  if (swd < REC_DMG[k]) { const nxt = SWD_LADDER.find(([id, need]) => need <= k && IT[id].dmg > swd); if (nxt) return craftStep(nxt[0], `A stronger blade before facing ${bn}.`); }
+  const [oid, on] = Object.entries(B.offer)[0];
+  if (!haveN(+oid, on)) return { t: `Gather ${on} ${nameOf(+oid).toLowerCase()} for ${bn}`, d: `The summoning stone needs this offering. ${OFFER_HOW[oid] || ''}` };
+  const L = lairs[k], d = Math.round(Math.hypot(L.x - P.pos.x, L.z - P.pos.z));
+  return { t: `Face ${B.n}`, d: `The lair is marked on thy compass and map, ${d} blocks away. Place the offering on the summoning stone. Bring food and arrows.` };
+}
+function updateHint(o) {
+  const n = o.hud.next; if (!n) return; n.hidden = !hintOn; if (!hintOn) return;
+  let s = null; try { s = nextStep(); } catch (e) { s = null; } if (!s) { n.hidden = true; return; }
+  if (o.hud.nextT.textContent !== s.t) { o.hud.nextT.textContent = s.t; o.hud.nextD.textContent = s.d; }
+}
+
+/* ---------- the guide ---------- */
+const GUIDE_TABS = ['Start', 'Progress', 'Villages', 'Underground', 'Life', 'Keys'];
+const ic = (id, n) => `<span class="gi"><img src="${iconFor(id)}" alt="">${n ? n + ' ' : ''}${esc(nameOf(id))}</span>`;
+function guideHTML(tab) {
+  const S = (h, p) => `<h3>${h}</h3><p>${p}</p>`;
+  let tip = ''; try { const s = nextStep(); if (s) tip = `<div class="gnext"><b>Next step:</b> ${esc(s.t)}. <span>${esc(s.d)}</span></div>`; } catch (e) { }
+  if (tab === 'Start') return tip + S('The goal', 'Ironvale is under the shadow of five bosses, one in each land. Build villages, grow them into towns, and defeat each boss in turn. Every boss drops the key to the next metal, so thy gear grows with thy deeds.') +
+    S('Thy first day', `1. Read the runestone by the old tower (right-click it).<br>2. Chop trees for logs (left-click and hold) and make planks (C).<br>3. Place thy Village banner on open land, and build a small house with a bed under its roof. A settler comes to live there.<br>4. Before night, light some torches. Ghouls come out in the dark.<br>5. Tame the stray pup by the tower with a bone or a fish.`) +
+    S('Hints', 'The <b>Next step</b> box in the top-left corner always suggests something to do. Press H to hide or show it. The journal (J) holds small goals with rewards.') +
+    S('Staying alive', 'Thy shields are health; the drumsticks are hunger. Eat to stay full: a full belly heals. Right-click a bed to sleep through the night and to set where thou wakest. The homestone (in thy satchel) carries thee home.');
+  if (tab === 'Progress') {
+    const bossRows = BOSSES.map((b, i) => { const [oid, on] = Object.entries(b.offer)[0]; return `<tr><td>${i + 1}</td><td><b>${esc(b.short)}</b><br><small>${BIOMES[b.biome].n}</small></td><td>${ic(+oid, on)}</td><td>${b.drop.filter(d => d[0] < 180).map(d => ic(d[0])).join(' ')}</td><td>${esc(b.unlock[0].toUpperCase() + b.unlock.slice(1))}</td></tr>`; }).join('');
+    const metals = [[100, 9, 'Coal ore, everywhere', 'Stone', 'None needed'], [101, 10, 'Iron ore, middle depths, every land', 'Antler or iron', 'Forge'], [103, 11, 'Gold ore, deep', 'Antler or iron', 'Forge'],
+      [102, 61, 'Bog iron, in Fenmarsh mud', 'Stone', 'Blast forge'], [164, 66, 'Moonsilver ore, high Frostpeaks', 'Steel', 'Blast forge'], [165, 71, 'Sunstone ore, Emberwaste basalt', 'Moonsilver', 'Heartfire forge']]
+      .map(([o, ore, where, pk, st]) => `<tr><td>${ic(o)}</td><td>${esc(where)}</td><td>${pk} pick</td><td>${st}</td></tr>`).join('');
+    const stages = ['Start', 'After Grimhorn', 'After the Wight', 'After Morghast', 'After Hrimfang'];
+    const gear = stages.map((s, i) => `<tr><td>${s}</td><td>${[130, 134, 132, 133, 133][i] && i !== 4 ? ic([130, 134, 132, 133][i]) : '–'}</td><td>${SWD_LADDER.filter(x => x[1] === i).map(x => ic(x[0])).join(' ') || '–'}</td><td>${ARM_LADDER.filter(x => x[1] === i).map(x => ic(x[0]) + ` <small>(${IT[x[0]].ap})</small>`).join(' ') || '–'}${i === 3 ? ' ' + ic(175) : ''}${i === 4 ? ' ' + ic(176) : ''}</td></tr>`).join('');
+    return tip + S('How progress works', 'Each boss guards a land. Bring its offering to the summoning stone at its lair. When it falls, it drops a key to the next metal, a trophy for thy villages, and its cry reveals the next lair on thy compass and map.') +
+      `<h3>The five bosses</h3><table class="gt"><tr><th>#</th><th>Boss</th><th>Offering</th><th>Drops</th><th>Unlocks</th></tr>${bossRows}</table>` +
+      `<h3>Metals</h3><table class="gt"><tr><th>Metal</th><th>Found</th><th>Mine with</th><th>Smelt at</th></tr>${metals}</table>` +
+      `<p class="hint">The forge is 8 cobblestone. The blast forge needs 6 castle stone, 4 iron ingots and the Wight's crown. The heartfire forge needs 6 frost marble, 4 steel ingots and a drake heart. Iron and steel gear also need leather from cows.</p>` +
+      `<h3>Gear, stage by stage</h3><table class="gt"><tr><th>When</th><th>Pick</th><th>Sword</th><th>Armour (protection)</th></tr>${gear}</table>` +
+      S('Cold and heat', 'The Frostpeaks freeze thee unless thou carriest the wyrmhide cloak or wearest moonsilver or sunsteel plate. The Emberwaste scorches thee unless thou carriest the drakescale ward or wearest sunsteel plate.');
+  }
+  if (tab === 'Villages') return S('Founding', 'Craft a Village banner (2 planks, 2 twine; twine comes from 3 leaves or 2 flax) and place it. Inside its border, a bed under a roof draws a settler. Open the village panel with V, or by using the banner, lectern or storehouse chest.') +
+    S('Jobs', 'Settlers take any free workplace inside the border: hay bale (farmer), chopping block (woodcutter), miner\'s post, anvil next to a forge (smith), mason\'s bench, feed trough (herder), oven (baker), weapon rack (guard), arrow rack (archer), market stall (merchant), ale barrel (innkeeper), lute stand (bard), altar (healer). Most need a roof over them.') +
+    S('Growing', 'Camp → Hamlet (5 folk and a storehouse chest) → Village (12 folk, a tavern and Grimhorn\'s trophy) → Town (20 folk, stone walls and the Wight\'s trophy) → Castle town (300 castle stone and the Wyrm\'s trophy). Folk eat from the storehouse at dawn; happy villages pay a tithe and draw settlers.') +
+    S('Happiness', 'Folk are happier with food in store, light, decorations and furniture, a tavern and a bard, a well, market days, and when thou dost what they ask. A gold mark floats over a villager with a request.') +
+    S('Blueprints', 'Hold the Blueprint book: a green ghost shows the building. R changes it, right-click places it, and a mason builds it from the storehouse (or fill it in thyself). Left-click a placed blueprint to tear it up; B lists them all.') +
+    S('Raids', 'On Normal, a raid may come every third night once a village stands. Walls, lanterns, guards and archers keep folk safe. Difficulty is in the pause menu.');
+  if (tab === 'Underground') return S('Getting down', 'Look for cave mouths in hillsides, deep ravines, and old mine headframes with ladders going down. Bring torches: foes only appear where it is dark.') +
+    S('What lies below', 'Coal lies everywhere. Iron and gold sit deeper, and green gems glow far down near the lava. Iron, gold and gems need Grimhorn\'s antler pick or better. The minimap shows thy height.') +
+    S('Places to find', 'Great caverns hold underground lakes, lava pools and grottos lit by glowcaps and purple crystals. Old mineshafts have timber supports and miner\'s chests. Four lost halls lie deep, each with mossy stairs climbing to the surface.') +
+    S('Treasure', 'Treasure maps come from mineshaft chests, fishing and the market. Using one marks an X on thy compass, minimap and map. Buried treasure is a few blocks under the X.') +
+    S('Getting back', 'Press P to drop a waypoint before going down. Use the homestone to go home. Lava burns fast: back out of it at once.');
+  if (tab === 'Life') return S('The pup', 'Use a bone or a fish on the stray pup to tame it and name it. It follows thee, nips at foes, and comes along when thou usest the homestone. Use it to make it sit or follow. Markets sell more pups.') +
+    S('Fishing and cooking', 'Craft a fishing rod (2 planks, 2 twine), cast into water, and use it again when the bobber dips. Cook fish and glowcap stew at a campfire (2 logs, 1 coal) or an oven.') +
+    S('Building', 'The mason\'s chisel (2 cobblestone, 1 plank) turns any placed block into a slab, then stairs (facing away from thee), then an upper slab, then back. Thou canst walk up slabs and stairs without jumping. Furniture, candles, paintings, coloured wool and crystal lamps are under Decor in crafting.') +
+    S('Water', 'Fill a wooden bucket (3 planks, 1 twine) from water or a well, and pour it to make ponds and moats. A well (8 cobblestone, 2 planks, a bucket of water) makes a village happier.') +
+    S('Animals', 'Right-click sheep for wool, cows for milk, chickens for eggs. Hold wheat to lead them. Ride a horse by right-clicking it; Q to get off.');
+  return `<div class="keys gk">
+    <b>WASD</b><span>Move · Shift run · Space jump, swim, climb</span><b>Left click</b><span>Strike, mine (hold)</span><b>Right click / F</b><span>Use, place, eat</span>
+    <b>1–9 · wheel</b><span>Belt</span><b>C</b><span>Craft</span><b>V</b><span>Village</span><b>N</b><span>Map and waypoints</span><b>J</b><span>Journal</span><b>G</b><span>This guide</span>
+    <b>B · R</b><span>Blueprint list · change blueprint</span><b>P</b><span>Set a waypoint</span><b>H</b><span>Show or hide the next-step hint</span><b>M</b><span>Music</span><b>Q</b><span>Get off a horse</span><b>Esc</b><span>Pause (difficulty, graphics, two knights)</span>
+    <b>Gamepad</b><span>Sticks move and look · A jump · RT strike · LT use · LB/RB belt · Y craft · Back village · D-pad up map, down journal · Start pause</span></div>`;
+}
+
 </script>
 <script>
 'use strict';
@@ -2679,6 +2839,7 @@ function useDown() {
     a.cd = 60; sfx('animal'); if (a.type === 'sheep') add(55, 1); else if (a.type === 'cow') add(152, 1); else if (a.type === 'chicken') add(151, 1); return;
   }
   const h = curHit;
+  if (it && (it.k === 'chisel' || it.k === 'bucket' || it.k === 'wbucket')) { useTool(it.k, h); return; }
   if (h) {
     const b = h.id;
     if (b === 77) { summonAt(h.x, h.y, h.z); return; }
@@ -2739,7 +2900,7 @@ function applyPl(o, d) { o.inv = d.inv || {}; o.hotbar = (d.hot || []).slice(0, 
 function makeSave() {
   if (curPl) storePl(curPl);
   const p1 = players[0] ? plData(players[0]) : {};
-  return { v: 3, seed, prot: protUsed, mods: Array.from(mods), ...p1, t: tDay, day: dayN, purse, raidsOn, diff, musicOn, split: split(),
+  return { v: 3, seed, prot: protUsed, mods: Array.from(mods), shp: Array.from(shape), ...p1, t: tDay, day: dayN, purse, raidsOn, diff, musicOn, split: split(),
     stats, claimed, wps, tre: treasures.map(t => [t.found ? 1 : 0, t.shown ? 1 : 0, t.hallSeen ? 1 : 0]),
     p2: players[1] ? plData(players[1]) : p2Saved,
     lairs: lairs.map(l => [l.found ? 1 : 0, l.beaten ? 1 : 0]), barrows: barrows.map(b => b.cleared ? 1 : 0), bpSel,
@@ -2826,6 +2987,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyB') { openPanel('blueprints'); return; }
   if (e.code === 'KeyJ') { openPanel('journal'); return; }
   if (e.code === 'KeyP') { addWaypoint(); return; }
+  if (e.code === 'KeyH') { toggleHint(); return; }
   if (e.code === 'KeyR' && IT[held()] && IT[held()].k === 'bp') { cycleBp(1); return; }
   if (e.code === 'KeyQ') { if (P.riding) { P.riding.pos.x += 1; P.riding = null; msg('Thou dismountest.'); } return; }
   if (/^Digit[1-9]$/.test(e.code)) { selectSlot(+e.code.slice(5) - 1); return; }
@@ -2966,6 +3128,7 @@ function playerUpdate(dt, inp) {
   updateFish(dt); updateHome(dt);
   if (tyU > 0 && P.pos.y < tyU - 3 && lightAt(P.pos.x, P.pos.y + 1.6, P.pos.z)[0] < 6) stats.under = 1; if (!dead) stats.deep = Math.min(stats.deep, Math.floor(P.pos.y));
   curPl.miniT = (curPl.miniT || 0) - dt; if (curPl.miniT <= 0) { curPl.miniT = .2; drawMini(curPl); }
+  curPl.hintT = (curPl.hintT || 0) - dt; if (curPl.hintT <= 0) { curPl.hintT = 1.2; updateHint(curPl); }
   // melee / mine
   mouseL = !!inp.strike;
   const id = held(), it = id >= 100 ? IT[id] : null; atkCd -= dt;
@@ -3107,6 +3270,7 @@ function startWorld(d, two) {
   seed = d && d.seed != null ? d.seed : (Math.random() * 1e9 | 0);
   protUsed = (d && d.prot) || []; genWorld(seed, protUsed); mods = new Map();
   if (d && Array.isArray(d.mods)) for (const [i, id] of d.mods) if (i >= 0 && i < N3) { world[i] = id; mods.set(i, id); }
+  shape.clear(); if (d && Array.isArray(d.shp)) for (const [i, s] of d.shp) if (world[i] && SHAPES[s]) shape.set(i, s);
   scanTracked(); computeAllLight(); markAllDirty();
   const SX = CX, SZ = CZ;
   const p1 = newPlayer(0); players.push(p1); p1.spawnPt.set(SX + .5, H0 + 1, SZ + 4.5);
