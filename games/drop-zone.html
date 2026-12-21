@@ -35,8 +35,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);
 </div>
 <script>
 /* Built from the Drop Zone Godot project (Web preset, no threads). The engine and game
-   files are stored gzipped. Bump V when they change so nobody gets an old copy. */
-const V = '0.1', DIR = 'drop-zone/dropzone', SIZES = {'drop-zone/dropzone.pck': 1342224, 'drop-zone/dropzone.wasm': 35376909};
+   files are stored gzipped. Bump V when they change so nobody gets an old copy.
+   0.2: project setting rendering/limits/spatial_indexer/threaded_cull_minimum_instances = 1000000
+   (with no threads, Godot 4.3 drew nothing but the sky once a match passed 1,000 objects),
+   and Solo/Gun range now switch 3D back on after a Duo match. */
+const V = '0.2', DIR = 'drop-zone/dropzone', SIZES = {'drop-zone/dropzone.pck': 1343168, 'drop-zone/dropzone.wasm': 35376909};
 const $ = id => document.getElementById(id), canvas = $('canvas');
 
 const realFetch = window.fetch.bind(window);
