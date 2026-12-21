@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* Mature game: only opens after the parent password on the arcade's Mature tab */
+try { if (sessionStorage.getItem('ca-mature') !== '1') location.replace('../index.html#mature'); } catch (e) { location.replace('../index.html#mature'); }
+</script>
+<script src="../profiles.js" data-game="invasion-run"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Invasion Run</title>
+<style>
+:root{color-scheme:dark;--ground:#14171b;--line:#4a5260;--hot:#58f08a;--ink:#eef1f5;--quiet:#9aa5b4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);font:600 16px/1.4 "Segoe UI",system-ui,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+#canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;background:#000}
+#load{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:radial-gradient(circle at 50% 35%,#2a3240,#0e1115 70%)}
+#load[hidden]{display:none}
+#load h1{margin:0;font-size:clamp(44px,10vw,88px);line-height:1;letter-spacing:.06em;text-transform:uppercase;font-style:italic}
+#load p{margin:0;max-width:48ch;color:var(--quiet);font-weight:500}
+#bar{width:min(360px,76vw);height:12px;border:2px solid var(--line);border-radius:3px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--hot)}
+#load a{color:var(--hot);padding:10px}
+.keys{font-size:14px;color:var(--quiet)}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Invasion Run game">Your browser can't show this game.</canvas>
+<div id="load">
+  <h1>Invasion Run</h1>
+  <p id="msg">Warming up the engine. The first load takes a little longer.</p>
+  <div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+  <p class="keys">Needs a computer. Drive with a racing wheel, a controller or the keyboard; on foot use a controller or keyboard and mouse. Plug in the wheel before the page loads, then press a pedal so the browser sees it.</p>
+  <a href="../index.html#mature">Back to the arcade</a>
+</div>
+<script>
+/* Built from the Invasion Run Godot project (Web preset, no threads). The engine and game
+   files are stored gzipped. Bump V when they change so nobody gets an old copy. */
+const V = '0.1', DIR = 'invasion-run/invasionrun', SIZES = {'invasion-run/invasionrun.pck': 364544, 'invasion-run/invasionrun.wasm': 43699190};
+const $ = id => document.getElementById(id), canvas = $('canvas');
+
+const realFetch = window.fetch.bind(window);
+window.fetch = (url, opt) => {
+  if (!/\.(wasm|pck)$/.test(String(url))) return realFetch(url, opt);
+  return realFetch(url + '.bin?v=' + V, opt).then(r => r.ok ? new Response(r.body.pipeThrough(new DecompressionStream('gzip')),
+    {status: 200, headers: {'Content-Type': /wasm$/.test(url) ? 'application/wasm' : 'application/octet-stream'}}) : r);
+};
+addEventListener('contextmenu', e => e.preventDefault());
+
+function fail(text) { $('load').hidden = false; $('bar').hidden = true; $('msg').textContent = text; }
+function begin() {
+  if (typeof Engine === 'undefined') return fail("The game didn't download. Check your connection and reload the page.");
+  if (!window.DecompressionStream) return fail('This browser is too old. Update it, or try Chrome or Edge.');
+  if (Engine.getMissingFeatures({threads: false}).length) return fail("This browser can't run Invasion Run. Try a recent Chrome or Edge on a computer.");
+  new Engine({args: [], canvas, canvasResizePolicy: 2, executable: DIR, fileSizes: SIZES, focusCanvas: true, gdextensionLibs: [], experimentalVK: false})
+    .startGame({onProgress: (now, all) => { if (all > 0) { const p = Math.min(100, Math.round(now / all * 100)); $('fill').style.width = p + '%'; $('bar').setAttribute('aria-valuenow', p); } }})
+    .then(() => { $('load').hidden = true; canvas.focus(); })
+    .catch(e => { console.error(e); fail("Invasion Run couldn't start. Reload the page to try again."); });
+}
+if (!window.CA || CA.activeId()) {
+  const s = document.createElement('script'); s.src = DIR + '.js?v=' + V; s.onload = s.onerror = begin; document.body.appendChild(s);
+}
+</script>
+</body>
+</html>

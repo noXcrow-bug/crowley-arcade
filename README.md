@@ -12,6 +12,10 @@ Free browser games by Noah Crowley. No accounts, no downloads.
 
   (Foxhole is the exception: `foxhole.html` is its page and `games/foxhole/` holds the Godot build,
   made by `tools/make_web.sh` in the Foxhole project. It's World 1 only.)
+- **Mature tab** (`index.html#mature`) is locked with a parent password and holds the violent games:
+  Drop Zone (`games/drop-zone/`, Godot 4.3) and Invasion Run (`games/invasion-run/`, Godot 4.4.1).
+  Both are Godot "Web" exports with threads off, gzipped into `.bin` files the page unpacks.
+  Their pages send anyone who hasn't unlocked the tab back to it. The unlock lasts until the browser closes.
 
 ## Players
 
