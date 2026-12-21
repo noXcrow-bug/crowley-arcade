@@ -37,7 +37,21 @@ body.retro .vign{display:none}
 .minil{position:absolute;top:136px;right:8px;font-size:17px;text-shadow:2px 2px 0 #000;color:#e8e0c8;white-space:nowrap}
 body.split .mini{width:92px;height:92px}body.split .minil{top:106px;font-size:15px}
 .compass .cw{color:#d8a0ff}.compass .cx{color:#ff5040;font-family:'Press Start 2P';font-size:12px;top:5px}
-.next{position:absolute;top:8px;left:8px;width:min(330px,34%);background:#1c1a17d8;border:3px solid;border-color:#a8a39b #26231f #26231f #a8a39b;padding:6px 10px 8px;pointer-events:none}
+.tl{position:absolute;top:8px;left:8px;width:min(330px,34%);display:flex;flex-direction:column;gap:6px;pointer-events:none}body.split .tl{width:min(260px,40%)}
+.pinb{background:#1c1a17d8;border:3px solid;border-color:#a8a39b #26231f #26231f #a8a39b;padding:5px 10px 7px;font-size:16px;line-height:1.2}.pinb b{display:block;font:10px 'Press Start 2P';color:#9ad0ff;margin-bottom:5px}.pinb span{display:flex;align-items:center;gap:5px;color:#e8a8a0}.pinb span.ok{color:#a8e090}.pinb img{width:18px;height:18px;image-rendering:pixelated}
+.slot.gone img{opacity:.35}.slot .lk{position:absolute;top:1px;right:3px;font-style:normal;font-size:12px;color:#ffd060}
+.beltrow{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-bottom:8px}.bslot{position:relative;aspect-ratio:1;background:#2a2724;border:3px solid;border-color:#1a1816 #8a857d #8a857d #1a1816;display:grid;place-items:center;padding:0;cursor:pointer}
+.bslot.on{border-color:#ffd060}.bslot img{width:70%;height:70%;image-rendering:pixelated;pointer-events:none}.bslot b{position:absolute;right:3px;bottom:1px;font-size:15px;text-shadow:1px 1px 0 #000;pointer-events:none}.bslot span{position:absolute;left:3px;bottom:1px;font-size:12px;color:#8a857d;pointer-events:none}.bslot i{position:absolute;top:1px;right:3px;font-style:normal;font-size:12px;color:#ffd060}.bslot.gone img{opacity:.35}
+.kinds,.cats{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.tb.sm{font-size:15px;padding:2px 8px;min-height:26px}
+.crow{display:flex;gap:6px;margin-bottom:6px;align-items:center}.crow input{flex:1;min-width:0;font:inherit;font-size:19px;background:#2a2724;color:var(--ink);border:2px solid #1a1816;padding:2px 8px}
+.rc2{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;align-items:start;padding:6px 2px;border-bottom:2px solid #0003}.rc2>img{width:32px;height:32px;image-rendering:pixelated;cursor:help}.rc2.no .rn{color:#a8a090}
+.rc2 .mk{grid-column:2;display:flex;gap:4px;flex-wrap:wrap}.ings{display:flex;flex-wrap:wrap;gap:3px 10px;margin:2px 0 4px}.ing{display:inline-flex;align-items:center;gap:4px;font-size:16px;cursor:help}.ing img{width:18px;height:18px;image-rendering:pixelated}.ing.ok{color:#a8e090}.ing.no{color:#f0a090}
+.pin.on{border-color:#9ad0ff;color:#9ad0ff}
+.grid.tall{max-height:min(56vh,520px)}.pack .grid{min-height:90px}
+.droph{outline:3px dashed #ffd060;outline-offset:2px}.dragghost{position:fixed;width:36px;height:36px;image-rendering:pixelated;pointer-events:none;z-index:99;filter:drop-shadow(2px 2px 0 #000)}
+#pnInfo{margin-top:10px;padding:6px 10px;background:#1a1816;border:2px solid #3a3632;font-size:17px;min-height:2.6em;color:#d8d0bc}#pnInfo b{color:var(--gold);font-weight:400}#pnInfo .dim{color:#8a857d}
+.padf{outline:3px solid #9ad0ff!important;outline-offset:1px;box-shadow:0 0 0 6px #9ad0ff44}
+.next{background:#1c1a17d8;border:3px solid;border-color:#a8a39b #26231f #26231f #a8a39b;padding:6px 10px 8px;pointer-events:none}
 .next b{display:block;font:10px 'Press Start 2P';color:var(--gold);margin-bottom:5px}.next span{display:block;font-size:19px;line-height:1.15;color:#f2ead6}.next small{display:block;font-size:15px;line-height:1.2;color:#bdb4a0;margin-top:3px}
 body.split .next{width:min(260px,40%)}body.split .next small{display:none}
 .gnext{background:#2a2520;border:2px solid #6a5a30;padding:8px 12px;margin:0 0 12px;font-size:19px}.gnext b{color:var(--gold);font-weight:400}.gnext span{color:#c8bea8}
@@ -83,7 +97,7 @@ body.split .compass{width:calc(100% - 240px)}body.split .vhud{font-size:17px}bod
   <canvas id="cv"></canvas><div class="vign"></div>
   <div class="hud" id="hud0">
    <canvas class="mini" data-h="mini" width="120" height="120"></canvas><div class="minil" data-h="minil"></div>
-   <div class="next" data-h="next" hidden><b>Next step</b><span data-h="nextT"></span><small data-h="nextD"></small></div>
+   <div class="tl"><div class="next" data-h="next" hidden><b>Next step</b><span data-h="nextT"></span><small data-h="nextD"></small></div><div class="pinb" data-h="pin" hidden></div></div>
    <div class="cross"></div><div class="look" data-h="look"></div><div class="mine" data-h="mine"><i></i></div><div class="pop" data-h="pop"></div>
    <div class="compass" data-h="compass"></div><div class="vhud" data-h="vhud"></div><div class="raidb" data-h="raidb"></div><div class="status" data-h="status"></div>
    <div class="boss" data-h="boss"><div class="bossN" data-h="bossN"></div><i><b class="bossF" data-h="bossF"></b></i></div>
@@ -153,6 +167,7 @@ body.split .compass{width:calc(100% - 240px)}body.split .vhud{font-size:17px}bod
    <div class="win bev">
     <div class="wt"><h2 id="pnTitle"></h2><div id="pnTabs" class="tabs"></div><button class="bb" id="pnClose">Close</button></div>
     <div id="pnBody"></div>
+    <div id="pnInfo"></div>
    </div>
   </div>
  </div>
@@ -398,7 +413,7 @@ const isBlock = id => id < 100;
 const nameOf = id => id == null ? '' : id < 100 ? (BL[id] ? BL[id].n : '?') : (IT[id] ? IT[id].n : '?');
 
 /* ---------- recipes: st = station block within 4 ---------- */
-const STN = { 13: 'forge', 75: 'blast forge', 76: 'heartfire forge', 34: 'oven' };
+const STN = { 13: 'forge', 75: 'blast forge', 76: 'heartfire forge', 34: 'oven', 85: 'campfire' };
 const RC = [
   // building blocks
   { o: 6, n: 4, i: { 5: 1 }, c: 'Blocks' }, { o: 6, n: 4, i: { 58: 1 }, c: 'Blocks' }, { o: 6, n: 2, i: { 79: 1 }, c: 'Blocks' },
@@ -2171,7 +2186,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ---------- status bar ---------- */
 function renderHot() {
-  hx('hot').innerHTML = hotbar.map((id, i) => `<button class="slot${i === sel ? ' on' : ''}" data-i="${i}" aria-label="Slot ${i + 1}${id != null ? ': ' + esc(nameOf(id)) : ''}">${id != null ? `<img src="${iconFor(id)}" alt="">${(inv[id] || 0) > 1 ? `<b>${inv[id]}</b>` : ''}` : ''}<span>${i + 1}</span></button>`).join('');
+  const LK = (curPl && curPl.lock) || [];
+  hx('hot').innerHTML = hotbar.map((id, i) => `<button class="slot${i === sel ? ' on' : ''}${id != null && !(inv[id] > 0) ? ' gone' : ''}" data-i="${i}" aria-label="Slot ${i + 1}${id != null ? ': ' + esc(nameOf(id)) : ''}">${id != null ? `<img src="${iconFor(id)}" alt="">${(inv[id] || 0) > 1 ? `<b>${inv[id]}</b>` : ''}` : ''}<span>${i + 1}</span>${LK[i] ? '<i class="lk">⚿</i>' : ''}</button>`).join('');
   hx('ammo').textContent = `Arrows ${inv[105] || 0} · Bolts ${inv[106] || 0}`;
   HUD[0].coin.textContent = HUD[1].coin.textContent = purse + ' coin';
   if (held() !== vmId) buildVM(held());
@@ -2201,7 +2217,7 @@ function openPanel(kind, data, tab) {
   panelPl = curPl; panel = kind; pnData = data; pnTab = tab || null; mouseL = false; drawing = false; if (document.pointerLockElement) document.exitPointerLock();
   $('panel').hidden = false; renderPanel();
 }
-function closePanel() { panel = null; $('panel').hidden = true; if (panelPl && panelPl !== players[0]) { storePl(panelPl); loadPl(players[0]); } panelPl = null; }
+function closePanel() { padFocusKey = null; packSel = null; const pi = $('pnInfo'); if (pi) pi.innerHTML = ''; panel = null; $('panel').hidden = true; if (panelPl && panelPl !== players[0]) { storePl(panelPl); loadPl(players[0]); } panelPl = null; }
 function tabs(list) { if (!pnTab || !list.includes(pnTab)) pnTab = list[0]; $('pnTabs').innerHTML = list.map(t => `<button class="tb${t === pnTab ? ' on' : ''}" data-act="tab" data-t="${t}">${t}</button>`).join(''); }
 function nearSt(st) { const px = Math.floor(P.pos.x), py = Math.floor(P.pos.y), pz = Math.floor(P.pos.z); for (let dy = -3; dy <= 3; dy++) for (let dz = -4; dz <= 4; dz++) for (let dx = -4; dx <= 4; dx++) if (get(px + dx, py + dy, pz + dz) === st) return true; return false; }
 const canCraft = r => (!r.st || nearSt(r.st)) && Object.entries(r.i).every(([id, c]) => (inv[id] || 0) >= c);
@@ -2209,13 +2225,7 @@ function satchelHTML(act, hl) { const ids = Object.keys(inv).map(Number).sort((a
 function recipeRow(r, i, ok, btn, act, have) { return `<div class="rc${ok ? '' : ' no'}"><img src="${iconFor(r.o)}" alt=""><div><b class="rn">${esc(nameOf(r.o))}${r.n > 1 ? ' ×' + r.n : ''}</b><small>${Object.entries(r.i).map(([id, c]) => `${c} ${esc(nameOf(+id))} (${have(+id)})`).join(', ')}${r.st ? ` · <span class="fg">at ${STN[r.st]}</span>` : ''}</small></div><button class="bb" data-act="${act}" data-i="${i}" ${ok ? '' : 'disabled'}>${btn}</button></div>`; }
 function renderPanel() {
   const T = $('pnTitle'), Bd = $('pnBody'); $('pnTabs').innerHTML = '';
-  if (panel === 'craft') {
-    T.textContent = 'Satchel and crafting';
-    const list = RC.map((r, i) => [r, i]).filter(([r]) => rcat === 'All' || r.c === rcat);
-    Bd.innerHTML = `<div class="cols"><section><h3>Satchel</h3><p class="hint">Click an item to hang it on the chosen belt slot. Armour is worn by using it from the belt.</p><div class="grid">${satchelHTML('hang', held())}</div>
-      <p class="hint" style="margin-top:10px">Worn: ${armour ? esc(nameOf(armour)) + ` <button class="bb sm" data-act="unequip">Take off</button>` : 'nothing'}${inv[175] ? ' · Wyrmhide cloak (no cold)' : ''}${inv[176] ? ' · Drakescale ward (no heat)' : ''}</p></section>
-      <section><div class="cats">${RCATS.map(c => `<button class="tb${c === rcat ? ' on' : ''}" data-act="cat" data-c="${c}">${c}</button>`).join('')}</div><div class="rlist">${list.map(([r, i]) => recipeRow(r, i, canCraft(r), r.st ? 'Forge' : 'Make', 'craft', id => inv[id] || 0)).join('')}</div></section></div>`;
-  }
+  if (panel === 'craft') { T.textContent = 'Pack'; Bd.innerHTML = packHTML(); }
   else if (panel === 'village') {
     const v = pnData; if (!villages.includes(v)) { closePanel(); return; }
     const folk = villagers.filter(q => q.vid === v.id), s = v.scan || { beds: [], work: [] };
@@ -2236,11 +2246,7 @@ function renderPanel() {
       const openJobs = s.work.filter(w => w.ok && !w.locked);
       Bd.innerHTML = folk.length ? `<table class="ft"><tr><th>Name</th><th>Role</th><th>Home</th><th>State</th><th>Change job</th></tr>${folk.map(q => `<tr><td>${esc(q.name)}</td><td>${ROLES[q.role].n}</td><td>${q.home ? 'Yes' : '<span class="warn">No bed</span>'}</td><td>${q.knocked ? '<span class="warn">Knocked down</span>' : q.inside ? 'Resting' : 'Well'}</td><td><select data-act="reassign" data-vl="${q.id}"><option value="">Keep</option><option value="settler">Settler (no job)</option>${openJobs.filter(w => !folk.some(o => o.job === w.k)).map(w => `<option value="${w.k}">${ROLES[w.role].n}</option>`).join('')}</select></td></tr>`).join('')}</table>` : '<p>No one lives here yet. Settlers come when there is a roofed bed for them.</p>';
     }
-    else if (pnTab === 'Storehouse') {
-      const ids = Object.keys(v.stock).map(Number).sort((a, b) => a - b);
-      Bd.innerHTML = `<p class="hint">Click to move a whole stack; Shift-click moves one. Villagers eat from here at dawn and work with what it holds.</p><div class="cols"><section><h3>Thy satchel</h3><div class="grid">${satchelHTML('dep')}</div><p style="margin-top:8px"><button class="bb sm" data-act="depfood">Give all food</button> <button class="bb sm" data-act="depmat">Give ores, logs and stone</button></p></section>
-        <section><h3>Storehouse</h3><div class="grid">${ids.length ? ids.map(id => `<button class="it" data-act="wd" data-id="${id}"><img src="${iconFor(id)}" alt=""><b>${v.stock[id]}</b><span>${esc(nameOf(id))}</span></button>`).join('') : '<p>Empty</p>'}</div></section></div>`;
-    }
+    else if (pnTab === 'Storehouse') Bd.innerHTML = chestHTML(v.stock, true);
     else if (pnTab === 'Orders') {
       const smith = folk.find(q => q.role === 'smith'), wp = smith && smith.job ? pkey(smith.job) : null;
       const stOk = st => !st || (wp && nearBlock(wp[0], wp[1], wp[2], st === 13 ? [13, 75, 76] : st === 75 ? [75, 76] : [st], 4));
@@ -2257,11 +2263,7 @@ function renderPanel() {
         return `<div class="rc${hung ? '' : ' no'}"><img src="${iconFor(180 + i)}" alt=""><div><b class="rn">${esc(b.n)}</b><small>${boon[i]}</small></div>${hung ? '<span class="fg">Hung</span>' : `<button class="bb" data-act="hang" data-t="${i}" ${have ? '' : 'disabled'}>${have ? 'Hang it' : 'Not won'}</button>`}</div>`; }).join('')}</div>`;
     }
   }
-  else if (panel === 'chest') {
-    const v = pnData, ids = Object.keys(v.stock).map(Number).sort((a, b) => a - b); T.textContent = 'Chest';
-    Bd.innerHTML = `<p class="hint">Click to move a whole stack; Shift-click moves one. A chest inside a village is part of the village storehouse instead.</p><div class="cols"><section><h3>Thy satchel</h3><div class="grid">${satchelHTML('dep')}</div></section>
-      <section><h3>Chest</h3><div class="grid">${ids.length ? ids.map(id => `<button class="it" data-act="wd" data-id="${id}"><img src="${iconFor(id)}" alt=""><b>${v.stock[id]}</b><span>${esc(nameOf(id))}</span></button>`).join('') : '<p>Empty</p>'}</div></section></div>`;
-  }
+  else if (panel === 'chest') { T.textContent = 'Chest'; Bd.innerHTML = chestHTML(pnData.stock, false); }
   else if (panel === 'market') {
     const v = pnData, half = festival(); T.textContent = `${v.name} market · ${purse} coin`;
     const sell = Object.keys(inv).map(Number).filter(id => VAL[id] > 0).sort((a, b) => a - b);
@@ -2671,6 +2673,7 @@ function guideHTML(tab) {
   let tip = ''; try { const s = nextStep(); if (s) tip = `<div class="gnext"><b>Next step:</b> ${esc(s.t)}. <span>${esc(s.d)}</span></div>`; } catch (e) { }
   if (tab === 'Start') return tip + S('The goal', 'Ironvale is under the shadow of five bosses, one in each land. Build villages, grow them into towns, and defeat each boss in turn. Every boss drops the key to the next metal, so thy gear grows with thy deeds.') +
     S('Thy first day', `1. Read the runestone by the old tower (right-click it).<br>2. Chop trees for logs (left-click and hold) and make planks (C).<br>3. Place thy Village banner on open land, and build a small house with a bed under its roof. A settler comes to live there.<br>4. Before night, light some torches. Ghouls come out in the dark.<br>5. Tame the stray pup by the tower with a bone or a fish.`) +
+    S('Thy pack', 'Press E (or Tab) to open thy pack. Drag things onto the belt, or point at one and press 1–9. Right-click to wear armour, eat food or hang a thing on the belt. Right-click a belt slot to lock it, so it keeps its place even when empty. Crafting shows what thou canst make now; search, make several at once, or Pin a recipe to keep its shopping list on screen. Picking things up only fills the belt with tools, weapons, food and torches.') +
     S('Hints', 'The <b>Next step</b> box in the top-left corner always suggests something to do. Press H to hide or show it. The journal (J) holds small goals with rewards.') +
     S('Staying alive', 'Thy shields are health; the drumsticks are hunger. Eat to stay full: a full belly heals. Right-click a bed to sleep through the night and to set where thou wakest. The homestone (in thy satchel) carries thee home.');
   if (tab === 'Progress') {
@@ -2705,10 +2708,241 @@ function guideHTML(tab) {
     S('Animals', 'Right-click sheep for wool, cows for milk, chickens for eggs. Hold wheat to lead them. Ride a horse by right-clicking it; Q to get off.');
   return `<div class="keys gk">
     <b>WASD</b><span>Move · Shift run · Space jump, swim, climb</span><b>Left click</b><span>Strike, mine (hold)</span><b>Right click / F</b><span>Use, place, eat</span>
-    <b>1–9 · wheel</b><span>Belt</span><b>C</b><span>Craft</span><b>V</b><span>Village</span><b>N</b><span>Map and waypoints</span><b>J</b><span>Journal</span><b>G</b><span>This guide</span>
+    <b>1–9 · wheel</b><span>Belt</span><b>E · Tab · C</b><span>Pack: belt, satchel and crafting</span><b>T</b><span>Put things away into chests close by</span><b>V</b><span>Village</span><b>N</b><span>Map and waypoints</span><b>J</b><span>Journal</span><b>G</b><span>This guide</span>
     <b>B · R</b><span>Blueprint list · change blueprint</span><b>P</b><span>Set a waypoint</span><b>H</b><span>Show or hide the next-step hint</span><b>M</b><span>Music</span><b>Q</b><span>Get off a horse</span><b>Esc</b><span>Pause (difficulty, graphics, two knights)</span>
-    <b>Gamepad</b><span>Sticks move and look · A jump · RT strike · LT use · LB/RB belt · Y craft · Back village · D-pad up map, down journal · Start pause</span></div>`;
+    <b>Gamepad</b><span>Sticks move and look · A jump · RT strike · LT use · LB/RB belt · Y pack · Back village · D-pad up map, down journal · Start pause</span>
+    <b>Gamepad in menus</b><span>Stick or d-pad moves the blue highlight · A press · X wear, eat or hang · Y put on the chosen belt slot · LB/RB change tab · right stick scrolls · B close</span></div>`;
 }
+
+</script>
+<script>
+'use strict';
+/* Ironvale — the Pack: belt, satchel, crafting and chests in one place.
+   Drag and drop, filters, search, Make 5 / Make all, pinned recipes, chest buttons, belt locks and gamepad menus. */
+const KINDS = ['All', 'Tools & arms', 'Blocks', 'Food', 'Materials', 'Decor', 'Treasure'];
+const TREASURE = new Set([180, 181, 182, 183, 184, 191, 192, 195, 196, 197, 170, 171, 172, 173, 174]);
+const ORES = new Set([9, 10, 11, 61, 66, 71, 83]);
+function kindOf(id) {
+  if (TREASURE.has(id)) return 'Treasure'; const it = IT[id];
+  if (it) return it.food ? 'Food' : (it.k || it.ap || it.cloak || it.ward) ? 'Tools & arms' : 'Materials';
+  const b = BL[id]; if (!b || ORES.has(id)) return 'Materials'; return b.deco ? 'Decor' : 'Blocks';
+}
+const KIND_ORDER = Object.fromEntries(KINDS.map((k, i) => [k, i]));
+const sortIds = ids => ids.sort((a, b) => (KIND_ORDER[kindOf(a)] - KIND_ORDER[kindOf(b)]) || a - b);
+// things worth a belt slot when picked up; blocks and materials wait in the satchel
+const beltWorthy = id => { const it = IT[id]; return (it && ((it.k && it.k !== 'arm') || it.food)) || id === 51 || id === 49; };
+const lockOf = () => (curPl && curPl.lock) || (curPl ? (curPl.lock = Array(9).fill(false)) : Array(9).fill(false));
+
+/* ---------- what things are for ---------- */
+const SRC = {
+  100: 'Mine coal ore (black flecks), found almost everywhere underground.', 101: 'Smelt iron ore at a forge.', 102: 'Smelt Fenmarsh bog iron and coal at a blast forge.', 103: 'Smelt gold ore at a forge.',
+  104: 'Craft from 3 leaves or 2 flax.', 107: 'Grows from wheat seeds on tilled soil. Harvest when gold.', 108: 'Found growing wild, or planted on tilled soil.', 109: 'Grows wild in the meadow; plant it on tilled soil.',
+  115: 'Break tall grass; seeds drop now and then.', 150: 'Bake 3 wheat at an oven.', 151: 'Use a chicken.', 152: 'Use a cow.', 153: 'Use a cow (sometimes), or defeat brutes and wolves.',
+  160: 'Ghouls and skeleton archers drop bones.', 161: 'Pick it beside the water in the Fenmarsh.', 162: 'Grows on the high slopes of the Frostpeaks. Wolves sometimes drop one.',
+  164: 'Smelt moonsilver ore at a blast forge.', 165: 'Smelt sunstone ore at the heartfire forge.', 170: 'Dropped by Grimhorn.', 171: 'Dropped by the Barrow Wight.', 172: 'Dropped by Morghast.', 173: 'Dropped by Hrimfang.', 174: 'Dropped by the Ember King.',
+  187: 'Catch it with a fishing rod.', 191: 'Break purple crystals in caves.', 192: 'Mine green gem ore, deep near the lava (antler pick or better).', 195: 'Found in mineshaft chests, by fishing, or bought at a market.',
+  5: 'Chop oak trees.', 58: 'Chop dark pines in the Darkwood.', 4: 'Mine stone.', 6: 'Craft from logs.', 55: 'Use a sheep.', 12: 'Craft from 4 cobblestone.', 81: 'Pick glowcaps in dark caves.',
+  9: 'Underground, almost everywhere.', 10: 'Underground at middle depths, in every land.', 11: 'Deep underground.', 61: 'In the mud of the Fenmarsh.', 66: 'High in the Frostpeaks stone.', 71: 'In the basalt of the Emberwaste.', 83: 'Deep underground, near the lava.'
+};
+const TIER_TXT = { 1: 'stone, coal and bog iron', 2: 'iron, gold and gems', 3: 'moonsilver', 4: 'sunstone' };
+function usesOf(id) { const out = []; for (const r of RC) if (r.i[id] && !out.includes(r.o)) out.push(r.o); return out; }
+function infoText(id) {
+  const it = IT[id], b = BL[id], bits = [];
+  if (it) {
+    if (it.food) bits.push(`Food: fills ${it.food} drumstick${it.food > 1 ? 's' : ''}. Right-click to eat.`);
+    if (it.k === 'sword') bits.push(`Sword: ${it.dmg} damage.`); if (it.k === 'pick') bits.push(`Pick: mines ${TIER_TXT[it.tier]}.`);
+    if (it.k === 'arm') bits.push(`Armour: protection ${it.ap}${it.cold ? ', keeps out cold' : ''}${it.heat ? ', keeps out heat' : ''}. Right-click to wear.`);
+    if (it.cloak) bits.push('Keeps out the Frostpeaks cold while thou carriest it.'); if (it.ward) bits.push('Keeps out the Emberwaste heat while thou carriest it.');
+    const kd = { bow: 'Bow: hold right-click to draw, needs arrows.', xbow: 'Crossbow: needs bolts.', hoe: 'Use on grass to till soil for planting.', bp: 'Shows a building to place. R changes it.', rod: 'Cast into water; use again when the bobber dips.', home: 'Use and hold still to go home.', tmap: 'Use it to mark a treasure on thy compass.', chisel: 'Use on a block: slab, stairs, upper slab, full.', bucket: 'Fill from water or a well.', wbucket: 'Pour against a block to place water.' }[it.k];
+    if (kd) bits.push(kd);
+  } else if (b) { bits.push(ORES.has(id) ? 'Ore. Smelt or use it in crafting.' : STN[id] ? `A crafting station (${STN[id]}). Stand near it to use its recipes.` : b.lt ? 'Gives off light.' : b.deco ? 'Decoration. Villagers like it.' : 'A building block.'); }
+  if (SRC[id]) bits.push('Get: ' + SRC[id]);
+  const u = usesOf(id); if (u.length) bits.push('Used for: ' + u.slice(0, 4).map(o => nameOf(o)).join(', ') + (u.length > 4 ? '…' : '') + '.');
+  return `<b>${esc(nameOf(id))}</b> ${esc(bits.join(' '))}`;
+}
+
+/* ---------- belt ---------- */
+function hangOn(slot, id) { const L = lockOf(); if (L[slot] && hotbar[slot] !== id) { L[slot] = false; } const j = hotbar.indexOf(id); if (j >= 0 && j !== slot) { hotbar[j] = hotbar[slot]; if (L[j]) L[j] = false; } hotbar[slot] = id; renderHot(); showName(id); }
+function unhang(slot) { const L = lockOf(); hotbar[slot] = null; L[slot] = false; renderHot(); }
+function firstFree() { const L = lockOf(); for (let i = 0; i < 9; i++) if (hotbar[i] == null && !L[i]) return i; return sel; }
+function packUse(id) {
+  const it = IT[id];
+  if (it && it.k === 'arm') { const old = armour; armour = id; take(id, 1); if (old) add(old, 1); msg(`${titleName()} dons the ${it.n}.`); sfx('clang'); renderPortrait(); return; }
+  if (it && it.food) { if (hunger >= 20) { msg('Thou art full.'); return; } hunger = Math.min(20, hunger + it.food * 2); take(id, 1); sfx('eat'); renderHP(); return; }
+  if (!hotbar.includes(id)) hangOn(firstFree(), id);
+}
+
+/* ---------- panel state ---------- */
+let packKind = 'All', craftQ = '', craftNow = true, packSel = null, padFocusKey = null;
+const itemTile = (id, n, act, extra) => `<button class="it${packSel === id ? ' on' : ''}" data-act="${act}" data-id="${id}" data-drag="${id}" ${extra || ''}><img src="${iconFor(id)}" alt=""><b>${n}</b><span>${esc(nameOf(id))}</span></button>`;
+function beltHTML() {
+  const L = lockOf();
+  return `<div class="beltrow">${hotbar.map((id, i) => { const have = id != null ? (inv[id] || 0) : 0;
+    return `<button class="bslot${i === sel ? ' on' : ''}${L[i] ? ' lk' : ''}${id != null && !have ? ' gone' : ''}" data-act="pk-slot" data-slot="${i}" data-drop="belt" data-dragslot="${i}" ${id != null ? `data-id="${id}"` : ''} title="Slot ${i + 1}">${id != null ? `<img src="${iconFor(id)}" alt="">${have > 1 ? `<b>${have}</b>` : ''}` : ''}<span>${i + 1}</span>${L[i] ? '<i>⚿</i>' : ''}</button>`; }).join('')}</div>`;
+}
+function satchelGrid(act) {
+  const ids = sortIds(Object.keys(inv).map(Number).filter(id => inv[id] > 0 && (packKind === 'All' || kindOf(id) === packKind)));
+  return `<div class="kinds">${KINDS.map(k => `<button class="tb sm${k === packKind ? ' on' : ''}" data-act="pk-kind" data-k="${k}">${k}</button>`).join('')}</div>
+    <div class="grid" data-drop="sat">${ids.length ? ids.map(id => itemTile(id, inv[id], act)).join('') : '<p>Nothing here.</p>'}</div>`;
+}
+function ingChips(r) { return Object.entries(r.i).map(([id, c]) => { const h = inv[id] || 0; return `<span class="ing ${h >= c ? 'ok' : 'no'}" data-act="pk-info" data-id="${id}"><img src="${iconFor(+id)}" alt="">${Math.min(h, c)}/${c} ${esc(nameOf(+id))}</span>`; }).join(''); }
+function craftRows() {
+  const q = craftQ.trim().toLowerCase();
+  let list = RC.map((r, i) => [r, i]).filter(([r]) => (rcat === 'All' || r.c === rcat) && (!q || nameOf(r.o).toLowerCase().includes(q) || Object.keys(r.i).some(id => nameOf(+id).toLowerCase().includes(q))));
+  if (craftNow && !q) list = list.filter(([r]) => canCraft(r));
+  list.sort((a, b) => (canCraft(b[0]) - canCraft(a[0])));
+  const pin = curPl && curPl.pin;
+  if (!list.length) return `<p class="hint">${craftNow && !q ? 'Nothing can be made right here with what thou carriest. Try "All recipes", or stand near a forge or oven.' : 'No recipe matches.'}</p>`;
+  return list.map(([r, i]) => { const ok = canCraft(r), stOk = !r.st || nearSt(r.st), mx = ok ? Math.min(99, ...Object.entries(r.i).map(([id, c]) => Math.floor((inv[id] || 0) / c))) : 0;
+    return `<div class="rc2${ok ? '' : ' no'}"><img src="${iconFor(r.o)}" alt="" data-act="pk-info" data-id="${r.o}"><div><b class="rn">${esc(nameOf(r.o))}${r.n > 1 ? ' ×' + r.n : ''}</b><div class="ings">${ingChips(r)}${r.st ? `<span class="ing ${stOk ? 'ok' : 'no'}">${stOk ? 'at' : 'Stand near'} a ${STN[r.st]}</span>` : ''}</div></div>
+      <div class="mk"><button class="bb sm" data-act="pk-make" data-i="${i}" data-n="1" ${ok ? '' : 'disabled'}>Make</button>${mx >= 2 ? `<button class="bb sm" data-act="pk-make" data-i="${i}" data-n="${Math.min(5, mx)}">×${Math.min(5, mx)}</button>` : ''}${mx > 5 ? `<button class="bb sm" data-act="pk-make" data-i="${i}" data-n="${mx}">All ${mx}</button>` : ''}<button class="bb sm pin${pin === i ? ' on' : ''}" data-act="pk-pin" data-i="${i}" title="Pin to the screen">${pin === i ? 'Pinned' : 'Pin'}</button></div></div>`; }).join('');
+}
+function packHTML() {
+  return `<div class="cols pack"><section><h3>Belt</h3>${beltHTML()}<p class="hint">Drag things onto the belt, or hover one and press 1–9. Right-click: wear, eat or hang. Right-click a belt slot to lock it.</p>
+      <p class="hint">Worn: ${armour ? `${esc(nameOf(armour))} <button class="bb sm" data-act="unequip">Take off</button>` : 'nothing'}${inv[175] ? ' · cloak (no cold)' : ''}${inv[176] ? ' · ward (no heat)' : ''}</p>
+      <h3>Satchel</h3>${satchelGrid('pk-item')}</section>
+    <section><h3>Crafting</h3><div class="crow"><input id="craftQ" placeholder="Search recipes…" value="${esc(craftQ)}"><button class="tb sm${craftNow ? ' on' : ''}" data-act="pk-now" data-v="1">Can make now</button><button class="tb sm${craftNow ? '' : ' on'}" data-act="pk-now" data-v="0">All recipes</button></div>
+      <div class="cats">${RCATS.map(c => `<button class="tb sm${c === rcat ? ' on' : ''}" data-act="cat" data-c="${c}">${c}</button>`).join('')}</div><div class="rlist" id="craftList">${craftRows()}</div></section></div>`;
+}
+function chestHTML(stock, village) {
+  const ids = sortIds(Object.keys(stock).map(Number).filter(id => stock[id] > 0));
+  return `<p class="hint">Drag between the two sides, or click to move a whole stack (Shift-click moves one). ${village ? 'Villagers eat from here at dawn and work with what it holds.' : ''}</p>
+    <div class="cols pack"><section><h3>Thy satchel</h3>${satchelGrid('pk-dep')}<p style="margin-top:8px"><button class="bb sm" data-act="pk-storeall">Store all</button> <button class="bb sm" data-act="pk-topup">Top up</button>${village ? ' <button class="bb sm" data-act="depfood">Give all food</button>' : ''}</p>
+      <p class="hint">Store all keeps thy belt things. Top up puts away only what this chest already holds. T tops up every chest close by.</p></section>
+    <section><h3>${village ? 'Storehouse' : 'Chest'}</h3><div class="grid tall" data-drop="chest">${ids.length ? ids.map(id => itemTile(id, stock[id], 'pk-wd')).join('') : '<p>Empty</p>'}</div><p style="margin-top:8px"><button class="bb sm" data-act="pk-takeall">Take all</button></p></section></div>`;
+}
+const chestStock = () => panel === 'chest' ? pnData.stock : panel === 'village' ? pnData.stock : null;
+const keepSet = () => new Set(hotbar.filter(id => id != null));
+function moveIn(stock, id, n) { if (!(n > 0)) return; take(id, n); if (panel === 'village') stockAdd(pnData, id, n); else stock[id] = (stock[id] || 0) + n; }
+function moveOut(stock, id, n) { if (!(n > 0)) return; if (panel === 'village') stockAdd(pnData, id, -n); else { stock[id] -= n; if (stock[id] <= 0) delete stock[id]; } add(id, n); }
+function storeAll(stock) { const keep = keepSet(); for (const id of Object.keys(inv).map(Number)) if (!keep.has(id) && inv[id] > 0) moveIn(stock, id, inv[id]); sfx('place'); }
+function topUp(stock) { let n = 0; for (const id of Object.keys(inv).map(Number)) if ((stock[id] || 0) > 0 && inv[id] > 0 && !beltWorthy(id)) { n += inv[id]; moveIn(stock, id, inv[id]); } return n; }
+function topUpNearby() {
+  const px = Math.floor(P.pos.x), py = Math.floor(P.pos.y), pz = Math.floor(P.pos.z); let n = 0, seen = new Set();
+  for (let dy = -3; dy <= 3; dy++) for (let dz = -6; dz <= 6; dz++) for (let dx = -6; dx <= 6; dx++) { const x = px + dx, y = py + dy, z = pz + dz; if (get(x, y, z) !== 33) continue;
+    const v = villageAt(x + .5, z + .5, 0); if (v) { if (seen.has(v)) continue; seen.add(v); for (const id of Object.keys(inv).map(Number)) if ((v.stock[id] || 0) > 0 && inv[id] > 0 && !beltWorthy(id)) { n += inv[id]; stockAdd(v, id, inv[id]); take(id, inv[id]); } }
+    else { const k = vkey(x, y, z), c = chests[k]; if (!c) continue; for (const id of Object.keys(inv).map(Number)) if ((c[id] || 0) > 0 && inv[id] > 0 && !beltWorthy(id)) { n += inv[id]; c[id] += inv[id]; take(id, inv[id]); } } }
+  if (n) { sfx('place'); msg(`Put away ${n} thing${n > 1 ? 's' : ''} into chests close by.`); } else msg('No chest close by holds what thou carriest.');
+}
+function makeN(i, n) {
+  const r = RC[i]; let made = 0; for (let k = 0; k < n && canCraft(r); k++) { for (const [id, c] of Object.entries(r.i)) take(+id, c); add(r.o, r.n); made += r.n; }
+  if (!made) { sfx('deny'); return; }
+  stats.crafted[r.o] = (stats.crafted[r.o] || 0) + made; sfx(r.st ? 'clang' : 'craft'); msg(`${r.st ? 'Forged' : 'Made'} ${nameOf(r.o)}${made > 1 ? ' ×' + made : ''}`);
+  const it = IT[r.o]; if (it && it.k === 'arm' && (!armour || IT[armour].ap < it.ap)) packUse(r.o);
+  if (it && (it.k === 'sword' || it.k === 'pick')) { const same = hotbar.findIndex(h => h != null && IT[h] && IT[h].k === it.k && (it.k === 'sword' ? IT[h].dmg < it.dmg : IT[h].tier <= it.tier && h !== r.o)); if (same >= 0) { hangOn(same, r.o); msg(`The ${it.n} goes on thy belt.`); } }
+  if (r.o === 134) msg('The antler pick can break iron, gold and gem ore.');
+  if (r.o === 75) msg('The blast forge roars. Smelt bog iron from the Fenmarsh into steel.');
+  if (r.o === 175) msg('Wrapped in wyrmhide, thou canst brave the Frostpeaks.');
+  if (r.o === 176) msg('The drakescale ward will shield thee from the Emberwaste\'s heat.');
+  if (curPl && curPl.pin === i && !RC[i].st && false) curPl.pin = null;
+  renderPanel(); save();
+}
+
+/* ---------- pinned recipe on the HUD ---------- */
+function updatePin(o) {
+  const el = o.hud.pin; if (!el) return; const i = o.pin;
+  if (i == null || !RC[i]) { el.hidden = true; return; }
+  const r = RC[i], done = Object.entries(r.i).every(([id, c]) => (inv[id] || 0) >= c);
+  el.hidden = false;
+  const html = `<b>Pinned: ${esc(nameOf(r.o))}${done ? ' · ready!' : ''}</b>` + Object.entries(r.i).map(([id, c]) => { const h = Math.min(inv[id] || 0, c); return `<span class="${h >= c ? 'ok' : ''}"><img src="${iconFor(+id)}" alt="">${h}/${c} ${esc(nameOf(+id))}</span>`; }).join('') + (r.st ? `<span class="${nearSt(r.st) ? 'ok' : ''}">at a ${STN[r.st]}</span>` : '');
+  if (el._h !== html) { el._h = html; el.innerHTML = html; }
+}
+
+/* ---------- mouse: clicks, right-clicks, hover info, number keys ---------- */
+let hoverId = null;
+const info = h => { const e = $('pnInfo'); if (e) e.innerHTML = h || '<span class="dim">Point at anything to learn what it is for.</span>'; };
+$('panel').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (!a.startsWith('pk-') && a !== 'cat') return;
+  if (dragging) return; const id = b.dataset.id != null ? +b.dataset.id : null, st = chestStock();
+  if (a === 'pk-kind') { packKind = b.dataset.k; renderPanel(); }
+  else if (a === 'pk-now') { craftNow = b.dataset.v === '1'; renderPanel(); }
+  else if (a === 'pk-item') { packSel = packSel === id ? null : id; info(infoText(id)); renderPanel(); }
+  else if (a === 'pk-slot') { const s = +b.dataset.slot; if (packSel != null) { hangOn(s, packSel); packSel = null; } else { sel = s; renderHot(); } renderPanel(); }
+  else if (a === 'pk-info') info(infoText(id));
+  else if (a === 'pk-make') makeN(+b.dataset.i, +b.dataset.n);
+  else if (a === 'pk-pin') { const i = +b.dataset.i; curPl.pin = curPl.pin === i ? null : i; updatePin(curPl); renderPanel(); }
+  else if (a === 'pk-dep' && st) { moveIn(st, id, e.shiftKey ? 1 : inv[id]); renderPanel(); }
+  else if (a === 'pk-wd' && st) { moveOut(st, id, e.shiftKey ? 1 : st[id]); renderPanel(); }
+  else if (a === 'pk-storeall' && st) { storeAll(st); renderPanel(); }
+  else if (a === 'pk-topup' && st) { const n = topUp(st); msg(n ? `Topped up ${n} thing${n > 1 ? 's' : ''}.` : 'This chest holds none of what thou carriest.'); renderPanel(); }
+  else if (a === 'pk-takeall' && st) { for (const k of Object.keys(st).map(Number)) moveOut(st, k, st[k]); sfx('place'); renderPanel(); }
+});
+$('panel').addEventListener('contextmenu', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (a !== 'pk-item' && a !== 'pk-slot' && a !== 'pk-dep') return; e.preventDefault();
+  if (a === 'pk-slot') { const s = +b.dataset.slot, L = lockOf(); if (hotbar[s] == null) return; L[s] = !L[s]; showNameText(L[s] ? `Slot ${s + 1} locked: it keeps its place even when empty` : `Slot ${s + 1} unlocked`); renderHot(); renderPanel(); return; }
+  packUse(+b.dataset.id); renderPanel();
+});
+$('panel').addEventListener('mouseover', e => { const b = e.target.closest('[data-id]'); hoverId = b ? +b.dataset.id : null; if (b) info(infoText(+b.dataset.id)); });
+$('panel').addEventListener('input', e => { if (e.target.id !== 'craftQ') return; craftQ = e.target.value; const l = $('craftList'); if (l) l.innerHTML = craftRows(); });
+window.addEventListener('keydown', e => {
+  if (!panel || (panel !== 'craft' && panel !== 'chest' && !(panel === 'village' && pnTab === 'Storehouse'))) return; if (e.target && e.target.tagName === 'INPUT') return;
+  const m = /^Digit([1-9])$/.exec(e.code); if (m && hoverId != null && inv[hoverId] > 0) { hangOn(+m[1] - 1, hoverId); renderPanel(); e.stopImmediatePropagation(); }
+}, true);
+
+/* ---------- drag and drop ---------- */
+let drag = null, dragging = false;
+$('panel').addEventListener('pointerdown', e => {
+  if (e.button !== 0) return; const b = e.target.closest('[data-drag],[data-dragslot]'); if (!b) return;
+  const slot = b.dataset.dragslot != null ? +b.dataset.dragslot : null, id = b.dataset.drag != null ? +b.dataset.drag : (slot != null ? hotbar[slot] : null); if (id == null) return;
+  const from = slot != null ? 'belt' : b.dataset.act === 'pk-wd' ? 'chest' : 'sat';
+  drag = { id, slot, from, x: e.clientX, y: e.clientY, ghost: null };
+});
+window.addEventListener('pointermove', e => {
+  if (!drag) return; if (!dragging && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
+  if (!dragging) { dragging = true; const g = document.createElement('img'); g.src = iconFor(drag.id); g.className = 'dragghost'; document.body.appendChild(g); drag.ghost = g; }
+  drag.ghost.style.left = e.clientX - 18 + 'px'; drag.ghost.style.top = e.clientY - 18 + 'px';
+  document.querySelectorAll('.droph').forEach(x => x.classList.remove('droph')); const t = document.elementFromPoint(e.clientX, e.clientY), d = t && t.closest('[data-drop]'); if (d) d.classList.add('droph');
+});
+window.addEventListener('pointerup', e => {
+  if (!drag) return; const d0 = drag; drag = null; if (d0.ghost) d0.ghost.remove(); document.querySelectorAll('.droph').forEach(x => x.classList.remove('droph'));
+  if (!dragging) return; setTimeout(() => dragging = false, 0);
+  const t = document.elementFromPoint(e.clientX, e.clientY), d = t && t.closest('[data-drop]'); if (!d) return; const to = d.dataset.drop, st = chestStock();
+  if (to === 'belt') { const s = +d.dataset.slot; if (d0.from === 'chest' && st) moveOut(st, d0.id, e.shiftKey ? 1 : st[d0.id]); if (d0.from === 'belt') { const tmp = hotbar[s], L = lockOf(); hotbar[s] = d0.id; hotbar[d0.slot] = tmp; [L[s], L[d0.slot]] = [L[d0.slot], L[s]]; renderHot(); } else if (inv[d0.id] > 0) hangOn(s, d0.id); }
+  else if (to === 'sat') { if (d0.from === 'belt') unhang(d0.slot); else if (d0.from === 'chest' && st) moveOut(st, d0.id, e.shiftKey ? 1 : st[d0.id]); }
+  else if (to === 'chest' && st && d0.from !== 'chest') { moveIn(st, d0.id, e.shiftKey ? 1 : inv[d0.id] || 0); if (d0.from === 'belt' && !inv[d0.id]) unhang(d0.slot); }
+  renderPanel();
+});
+
+/* ---------- gamepad menus: the stick or d-pad moves a highlight, A presses, X right-clicks, Y hangs on the chosen belt slot ---------- */
+const focusables = () => [...$('panel').querySelectorAll('button:not([disabled]),select,input,[data-act="pk-info"]')].filter(e => e.offsetParent !== null);
+const fkey = e => e ? [e.dataset.act, e.dataset.id, e.dataset.i, e.dataset.slot, e.dataset.k, e.dataset.t, e.dataset.c, e.id, e.textContent.slice(0, 20)].join('|') : null;
+function padFocus() { const all = focusables(); let cur = all.find(e => e.classList.contains('padf')); if (!cur && padFocusKey) cur = all.find(e => fkey(e) === padFocusKey); return { all, cur }; }
+const padStart = all => all.find(e => $('pnBody').contains(e) && (e.dataset.id || e.dataset.slot)) || all.find(e => $('pnBody').contains(e)) || all[0];
+function setPadFocus(el) { document.querySelectorAll('.padf').forEach(x => x.classList.remove('padf')); if (!el) return; el.classList.add('padf'); padFocusKey = fkey(el); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (el.dataset.id) { hoverId = +el.dataset.id; info(infoText(+el.dataset.id)); } }
+function padMove(dx, dy) {
+  const { all, cur } = padFocus(); if (!all.length) return; if (!cur) { setPadFocus(padStart(all)); return; }
+  const r0 = cur.getBoundingClientRect(), cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2; let best = null, bs = Infinity;
+  for (const e of all) { if (e === cur) continue; const r = e.getBoundingClientRect(), ex = r.left + r.width / 2 - cx, ey = r.top + r.height / 2 - cy, along = ex * dx + ey * dy; if (along <= 4) continue;
+    const across = Math.abs(ex * dy - ey * dx), s = along + across * 2.2; if (s < bs) { bs = s; best = e; } }
+  if (best) setPadFocus(best);
+}
+function padPress(kind) {
+  const { cur } = padFocus(); if (!cur) return;
+  if (kind === 'a') { if (cur.tagName === 'SELECT') { const o = cur.options; cur.selectedIndex = (cur.selectedIndex + 1) % o.length; cur.dispatchEvent(new Event('change', { bubbles: true })); } else cur.click(); }
+  else if (kind === 'x') cur.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+  else if (kind === 'y' && cur.dataset.id && inv[+cur.dataset.id] > 0) { hangOn(sel, +cur.dataset.id); renderPanel(); }
+  setTimeout(() => { const { all, cur: c } = padFocus(); if (!c && all.length) setPadFocus(all.find(e => fkey(e) === padFocusKey) || all[0]); else if (c) c.classList.add('padf'); }, 0);
+}
+function padTab(d) { const t = [...$('pnTabs').querySelectorAll('[data-act="tab"]')]; if (!t.length) { if (panel === 'craft') { const i = RCATS.indexOf(rcat); rcat = RCATS[(i + d + RCATS.length) % RCATS.length]; renderPanel(); } return; } const i = t.findIndex(x => x.classList.contains('on')); t[(i + d + t.length) % t.length].click(); }
+function padMenu(o, pad, edge) {
+  if (edge(1)) { closePanel(); return; }
+  if (edge(12)) padMove(0, -1); if (edge(13)) padMove(0, 1); if (edge(14)) padMove(-1, 0); if (edge(15)) padMove(1, 0);
+  const ax = pad.axes, sx = ax[0] || 0, sy = ax[1] || 0; o.menuT = (o.menuT || 0) - 1 / 60;
+  if (Math.hypot(sx, sy) > .6 && o.menuT <= 0) { o.menuT = .2; if (Math.abs(sx) > Math.abs(sy)) padMove(Math.sign(sx), 0); else padMove(0, Math.sign(sy)); } else if (Math.hypot(sx, sy) < .3) o.menuT = 0;
+  if (edge(0)) padPress('a'); if (edge(2)) padPress('x'); if (edge(3)) padPress('y');
+  if (edge(4)) padTab(-1); if (edge(5)) padTab(1);
+  const ry = ax[3] || 0; if (Math.abs(ry) > .3) $('pnBody').scrollTop += ry * 14;
+  if (!document.querySelector('.padf')) { const { all, cur } = padFocus(); if (cur) cur.classList.add('padf'); else if (all.length) setPadFocus(padStart(all)); }
+}
+
+/* keep the info line and the gamepad highlight across re-renders */
+const _renderPanel = renderPanel;
+renderPanel = function () {
+  _renderPanel();
+  if (!['craft', 'chest'].includes(panel) && !(panel === 'village' && pnTab === 'Storehouse')) { const e = $('pnInfo'); if (e) e.hidden = true; }
+  else { const e = $('pnInfo'); if (e) { e.hidden = false; if (!e.innerHTML) info(); } }
+  if (padFocusKey) { const el = focusables().find(e => fkey(e) === padFocusKey); if (el) el.classList.add('padf'); }
+};
 
 </script>
 <script>
@@ -2727,7 +2961,7 @@ const players = [];
 const K = {};
 let chests = {};
 let locked = false, wasLocked = false, lockFailed = false, saved = null, p2Saved = null, growT = 1, clockLbl = '';
-const held = () => hotbar[sel];
+const held = () => { const id = hotbar[sel]; return id != null && (inv[id] || 0) > 0 ? id : null; };
 const NAMES_P = ['Aldric', 'Elowen'];
 
 /* ---------- viewmodel scene (one hand per knight) ---------- */
@@ -2773,8 +3007,8 @@ function withPlayer(o, fn) { if (!o || o === curPl) return fn(); const prev = cu
 const split = () => players.length > 1;
 
 /* ---------- inventory ---------- */
-function add(id, n) { if (n <= 0) return; inv[id] = (inv[id] || 0) + n; if (!hotbar.includes(id)) { const e = hotbar.indexOf(null); if (e >= 0) hotbar[e] = id; } renderHot(); if (panel && panel !== 'map') renderPanel(); }
-function take(id, n) { inv[id] = (inv[id] || 0) - n; if (inv[id] <= 0) { delete inv[id]; hotbar = hotbar.map(h => h === id ? null : h); } renderHot(); }
+function add(id, n) { if (n <= 0) return; inv[id] = (inv[id] || 0) + n; if (!hotbar.includes(id) && beltWorthy(id)) { const L = lockOf(), e = hotbar.findIndex((h, i) => h == null && !L[i]); if (e >= 0) hotbar[e] = id; } renderHot(); if (panel && panel !== 'map') renderPanel(); }
+function take(id, n) { inv[id] = (inv[id] || 0) - n; if (inv[id] <= 0) { delete inv[id]; const L = lockOf(); hotbar = hotbar.map((h, i) => h === id && !L[i] ? null : h); } renderHot(); }
 function selectSlot(i) { sel = (i + 9) % 9; drawing = false; renderHot(); showName(held()); }
 
 /* ---------- titles ---------- */
@@ -2878,7 +3112,7 @@ function useDown() {
     if (a.type === 'dog') { useDog(a); return; }
     if (a.type === 'horse') { if (!P.riding && !players.some(pl => pl.P.riding === a)) { P.riding = a; msg('Mounted. Q (or B on a pad) to dismount.'); sfx('animal'); } return; }
     if (a.cd > 0) { msg(`The ${a.type} has nothing to give yet.`); return; }
-    a.cd = 60; sfx('animal'); if (a.type === 'sheep') add(55, 1); else if (a.type === 'cow') add(152, 1); else if (a.type === 'chicken') add(151, 1); return;
+    a.cd = 60; sfx('animal'); if (a.type === 'sheep') add(55, 1); else if (a.type === 'cow') { add(152, 1); if (Math.random() < .25) { add(153, 1); msg('The cow sheds a scrap of leather.'); } } else if (a.type === 'chicken') add(151, 1); return;
   }
   const h = curHit;
   if (it && (it.k === 'chisel' || it.k === 'bucket' || it.k === 'wbucket')) { useTool(it.k, h); return; }
@@ -2937,8 +3171,8 @@ function breakBlock(h) {
 
 /* ---------- save ---------- */
 const SKEY = 'ironvale-save-v3', SKEY2 = 'ironvale-save-v2';
-function plData(o) { return { inv: o.inv, hot: o.hotbar, sel: o.sel, pos: [o.P.pos.x, o.P.pos.y, o.P.pos.z], yaw: o.yaw, pitch: o.pitch, hp: o.hp, hunger: o.hunger, armour: o.armour, xl: o.xLoaded, sp: [o.spawnPt.x, o.spawnPt.y, o.spawnPt.z] }; }
-function applyPl(o, d) { o.inv = d.inv || {}; o.hotbar = (d.hot || []).slice(0, 9); while (o.hotbar.length < 9) o.hotbar.push(null); o.sel = d.sel | 0; o.P.pos.set(d.pos[0], d.pos[1], d.pos[2]); o.yaw = d.yaw || 0; o.pitch = d.pitch || 0; o.hp = d.hp || 20; o.hunger = d.hunger == null ? 20 : d.hunger; o.armour = d.armour || null; o.xLoaded = !!d.xl; if (d.sp) o.spawnPt.set(d.sp[0], d.sp[1], d.sp[2]); }
+function plData(o) { return { inv: o.inv, hot: o.hotbar, lock: o.lock || null, pin: o.pin == null ? null : o.pin, sel: o.sel, pos: [o.P.pos.x, o.P.pos.y, o.P.pos.z], yaw: o.yaw, pitch: o.pitch, hp: o.hp, hunger: o.hunger, armour: o.armour, xl: o.xLoaded, sp: [o.spawnPt.x, o.spawnPt.y, o.spawnPt.z] }; }
+function applyPl(o, d) { o.inv = d.inv || {}; o.hotbar = (d.hot || []).slice(0, 9); while (o.hotbar.length < 9) o.hotbar.push(null); o.lock = Array.isArray(d.lock) ? d.lock.slice(0, 9) : Array(9).fill(false); o.pin = d.pin == null ? null : d.pin; o.sel = d.sel | 0; o.P.pos.set(d.pos[0], d.pos[1], d.pos[2]); o.yaw = d.yaw || 0; o.pitch = d.pitch || 0; o.hp = d.hp || 20; o.hunger = d.hunger == null ? 20 : d.hunger; o.armour = d.armour || null; o.xLoaded = !!d.xl; if (d.sp) o.spawnPt.set(d.sp[0], d.sp[1], d.sp[2]); }
 function makeSave() {
   if (curPl) storePl(curPl);
   const p1 = players[0] ? plData(players[0]) : {};
@@ -3008,7 +3242,7 @@ window.addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Slash', 'Quote'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyM') { toggleMusic(); return; }
-  if (panel) { if (e.code === 'Escape' || (e.code === 'KeyC' && panel === 'craft') || (e.code === 'KeyV' && panel === 'village') || (e.code === 'KeyN' && panel === 'map') || (e.code === 'KeyG' && panel === 'guide') || (e.code === 'KeyB' && panel === 'blueprints') || (e.code === 'KeyJ' && panel === 'journal') || (e.code === 'Backslash' && panel === 'craft')) closePanel(); return; }
+  if (panel) { if (e.code === 'Escape' || ((e.code === 'KeyC' || e.code === 'KeyE' || e.code === 'Tab') && panel === 'craft') || (e.code === 'KeyV' && panel === 'village') || (e.code === 'KeyN' && panel === 'map') || (e.code === 'KeyG' && panel === 'guide') || (e.code === 'KeyB' && panel === 'blueprints') || (e.code === 'KeyJ' && panel === 'journal') || (e.code === 'Backslash' && panel === 'craft')) closePanel(); return; }
   if (state !== 'play') return;
   if (p2kb() && P2KEYS.includes(e.code)) {
     K[e.code] = true; const o = players[1]; if (e.repeat) return;
@@ -3022,7 +3256,8 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (players[0].dead) return;
-  if (e.code === 'KeyC' || e.code === 'KeyE') { openPanel('craft'); return; }
+  if (e.code === 'KeyC' || e.code === 'KeyE' || e.code === 'Tab') { openPanel('craft'); return; }
+  if (e.code === 'KeyT') { topUpNearby(); return; }
   if (e.code === 'KeyV') { const v = villageAt(P.pos.x, P.pos.z, 12); if (v) openPanel('village', v); else msg('Thou art not in a village. Place a Village banner to found one.'); return; }
   if (e.code === 'KeyN') { openPanel('map'); return; }
   if (e.code === 'KeyG') { openPanel('guide'); return; }
@@ -3080,7 +3315,7 @@ function readInput(o) {
     const pr = o.prevPad, now = pad.buttons.map((b, k) => btn(k)), edge = k => now[k] && !pr[k], up = k => !now[k] && pr[k];
     o.prevPad = now;
     if (edge(9)) { state === 'play' ? setPause(true) : setPause(false); return null; }
-    if (panel) { if (edge(1) || edge(3) || edge(8)) closePanel(); return null; }
+    if (panel) { if (!panelPl || panelPl === o) padMenu(o, pad, edge); return null; }
     if (!dead) {
       if (edge(6)) { o.useHeldPad = true; useDown(); } if (up(6) && o.useHeldPad) { o.useHeldPad = false; useUp(); }
       if (edge(4)) selectSlot(sel - 1); if (edge(5)) selectSlot(sel + 1);
@@ -3170,7 +3405,7 @@ function playerUpdate(dt, inp) {
   updateFish(dt); updateHome(dt);
   if (tyU > 0 && P.pos.y < tyU - 3 && lightAt(P.pos.x, P.pos.y + 1.6, P.pos.z)[0] < 6) stats.under = 1; if (!dead) stats.deep = Math.min(stats.deep, Math.floor(P.pos.y));
   curPl.miniT = (curPl.miniT || 0) - dt; if (curPl.miniT <= 0) { curPl.miniT = .2; drawMini(curPl); }
-  curPl.hintT = (curPl.hintT || 0) - dt; if (curPl.hintT <= 0) { curPl.hintT = 1.2; updateHint(curPl); }
+  curPl.hintT = (curPl.hintT || 0) - dt; if (curPl.hintT <= 0) { curPl.hintT = 1.2; updateHint(curPl); updatePin(curPl); }
   // melee / mine
   mouseL = !!inp.strike;
   const id = held(), it = id >= 100 ? IT[id] : null; atkCd -= dt;
