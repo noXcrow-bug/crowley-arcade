@@ -1852,11 +1852,53 @@ function hurtVillager(vl, n) {
   if (vl.hp <= 0) { const v = villages.find(q => q.id === vl.vid); const heal = v && v.scan && v.scan.work.some(w => w.role === 'healer' && villagers.some(o => o.job === w.k));
     vl.knocked = (heal ? 18 : 45) * (v && v.trophies.includes(2) ? .6 : 1); vl.hp = 0; msg(`${vl.name} is knocked down!`); if (v) v.safeHit += 2; }
 }
+/* ---------- villager pathfinding: A* over standable cells, so folk find doorways instead of walking into walls ---------- */
+const canStand = (x, y, z) => y >= 1 && y < H - 2 && !isSolid(x, y, z, false) && !isSolid(x, y + 1, z, false) && (isSolid(x, y - 1, z, false) || get(x, y, z) === 56 || WAT[get(x, y - 1, z)] === 1) && !LAVA[get(x, y, z)] && !LAVA[get(x, y - 1, z)];
+const clear2 = (x, y, z) => !isSolid(x, y, z, false) && !isSolid(x, y + 1, z, false);
+const DIRS8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+function findPath(from, tx, ty, tz, near) {
+  const sx = Math.floor(from.x), sz = Math.floor(from.z); let sy = Math.floor(from.y + .05);
+  if (!canStand(sx, sy, sz)) { if (canStand(sx, sy + 1, sz)) sy++; else if (canStand(sx, sy - 1, sz)) sy--; else return null; }
+  const gx = Math.floor(tx), gz = Math.floor(tz), reach = Math.max(1.1, (near || 1.4) - .15), key = (x, y, z) => (y * D + z) * W + x;
+  const isGoal = (x, y, z) => Math.hypot(x + .5 - tx, z + .5 - tz) <= reach && Math.abs(y - ty) < 2.5;
+  const g = new Map(), came = new Map(), heap = [], push = (f, n) => { heap.push([f, n]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } },
+    pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = i * 2 + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  const h = (x, z) => Math.hypot(x - gx, z - gz);
+  const k0 = key(sx, sy, sz); g.set(k0, 0); push(h(sx, sz), [sx, sy, sz, k0]);
+  let n = 0, best = null, bestH = Infinity;
+  while (heap.length && n++ < 4000) {
+    const [, [x, y, z, k]] = pop(), gk = g.get(k);
+    if (isGoal(x, y, z)) { best = k; break; }
+    const hh = h(x, z); if (hh < bestH) { bestH = hh; best = k; }
+    for (const [dx, dz] of DIRS8) {
+      const nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= W || nz >= D) continue;
+      if (dx && dz && !(clear2(x + dx, y, z) && clear2(x, y, z + dz))) continue; // no cutting corners through door frames
+      let ny = null;
+      if (canStand(nx, y, nz)) ny = y;
+      else if (canStand(nx, y + 1, nz) && !isSolid(x, y + 2, z, false)) ny = y + 1;
+      else if (clear2(nx, y, nz)) { for (let dy = 1; dy <= 3; dy++) { if (canStand(nx, y - dy, nz)) { ny = y - dy; break; } if (isSolid(nx, y - dy, nz, false)) break; } }
+      if (ny === null) continue;
+      const nk = key(nx, ny, nz), cost = gk + (dx && dz ? 1.414 : 1) + (ny > y ? .6 : 0) + (WAT[get(nx, ny, nz)] ? 2 : 0);
+      if (cost < (g.has(nk) ? g.get(nk) : Infinity)) { g.set(nk, cost); came.set(nk, k); push(cost + h(nx, nz), [nx, ny, nz, nk]); }
+    }
+  }
+  if (best == null || best === k0) return null;
+  const path = []; for (let k = best; k !== undefined && k !== k0; k = came.get(k)) { const x = k % W, z = Math.floor(k / W) % D, y = Math.floor(k / (W * D)); path.push([x, y, z]); }
+  return path.reverse();
+}
 function goTo(vl, tx, ty, tz, dt, near) {
   const dx = tx - vl.pos.x, dz = tz - vl.pos.z, d = Math.hypot(dx, dz);
   if (d < (near || 1.4) && Math.abs(ty - vl.pos.y) < 2.5) { vl.vel.x *= .5; vl.vel.z *= .5; vl.stuck = 0; return true; }
-  const sp = 2.2, k = Math.min(1, dt * 6); vl.vel.x += (dx / d * sp - vl.vel.x) * k; vl.vel.z += (dz / d * sp - vl.vel.z) * k;
-  vl.stuck += dt; if (vl.stuck > 1.5) { if (vl.lastP.distanceTo(vl.pos) < .6) { if (vl.onGround) vl.vel.y = 8; if (vl.stuck > 7) { const ny = topY(tx, tz); vl.pos.set(tx + (Math.random() - .5), ny > 0 ? ny : ty + 1, tz + (Math.random() - .5)); vl.vel.set(0, 0, 0); } } else { vl.stuck = 0; vl.lastP.copy(vl.pos); } }
+  const pk = Math.floor(tx) + ',' + Math.floor(ty) + ',' + Math.floor(tz);
+  vl.pathT = (vl.pathT || 0) - dt;
+  if (vl.pathKey !== pk || vl.pathT <= 0) { vl.pathKey = pk; vl.pathT = 4 + Math.random() * 2; vl.path = d > .5 ? findPath(vl.pos, tx, ty, tz, near) : null; vl.pi = 0; }
+  let wx = tx, wy = vl.pos.y, wz = tz;
+  if (vl.path) { while (vl.pi < vl.path.length) { const n = vl.path[vl.pi]; if (Math.hypot(n[0] + .5 - vl.pos.x, n[2] + .5 - vl.pos.z) < .3 && Math.abs(n[1] - vl.pos.y) < 1.1) vl.pi++; else break; }
+    if (vl.pi < vl.path.length) { const n = vl.path[vl.pi]; wx = n[0] + .5; wy = n[1]; wz = n[2] + .5; } else vl.path = null; }
+  const ex = wx - vl.pos.x, ez = wz - vl.pos.z, e = Math.hypot(ex, ez) || .001, sp = 2.2, k = Math.min(1, dt * 8), s2 = vl.path ? Math.min(sp, e * 4 + .6) : sp;
+  vl.vel.x += (ex / e * s2 - vl.vel.x) * k; vl.vel.z += (ez / e * s2 - vl.vel.z) * k;
+  if (wy > vl.pos.y + .55 && vl.onGround && e < 1.4) vl.vel.y = 8; // hop up a step
+  vl.stuck += dt; if (vl.stuck > 1.5) { if (vl.lastP.distanceTo(vl.pos) < .6) { vl.pathT = 0; if (vl.onGround) vl.vel.y = 8; if (vl.stuck > 9) { const ny = topY(tx, tz); vl.pos.set(tx + (Math.random() - .5), ny > 0 ? ny : ty + 1, tz + (Math.random() - .5)); vl.vel.set(0, 0, 0); vl.stuck = 0; vl.path = null; } } else { vl.stuck = 0; vl.lastP.copy(vl.pos); } }
   if (vl.stuck === 0 || vl.lastP.lengthSq() === 0) vl.lastP.copy(vl.pos);
   return false;
 }
