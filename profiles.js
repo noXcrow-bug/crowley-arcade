@@ -68,6 +68,8 @@
                         save: ['hungry-corners.v1'] },
     'nitro-united':   { title: 'Nitro United',   kind: 'fun', subject: 'Just for fun',
                         save: ['nitro-united.v1'] },
+    'wheels-up':      { title: 'Wheels Up',      kind: 'fun', subject: 'Just for fun',
+                        save: ['wheelsup.best', 'wheelsup.opt'] },
     'drop-zone':      { title: 'Drop Zone',      kind: 'fun', subject: 'Mature',
                         save: [] },
     'invasion-run':   { title: 'Invasion Run',   kind: 'fun', subject: 'Mature',
