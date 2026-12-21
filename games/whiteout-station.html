@@ -25,48 +25,52 @@ button.hot{background:var(--ember);border-color:var(--ember);color:#1d0f02}butto
 .keys{display:grid;grid-template-columns:repeat(2,max-content);gap:3px 28px;color:var(--quiet);font-size:15px}.keys b{color:var(--ink);display:inline-block;min-width:92px}
 .set{display:grid;grid-template-columns:max-content 190px;gap:6px 16px;align-items:center;font-size:15px;color:var(--quiet)}input{accent-color:var(--ember)}input[type=checkbox]{width:20px;height:20px}
 dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:space-between;min-width:280px;border-bottom:1px solid #2a3b4b}dd{margin:0;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
-#hud{position:fixed;inset:0;z-index:2;pointer-events:none;text-shadow:0 1px 4px #000,0 0 2px #000}#hud>*{position:absolute}
-#blood{inset:0;background:radial-gradient(ellipse at center,transparent 38%,rgba(120,8,8,.85) 115%);opacity:0}
-#frost{inset:0;box-shadow:inset 0 0 160px 50px rgba(190,235,255,.62);opacity:0}
-#cross{left:50%;top:50%;transform:translate(-50%,-50%);--l:linear-gradient(#fff,#fff);background:var(--l) 50% 0/2px 7px no-repeat,var(--l) 50% 100%/2px 7px no-repeat,var(--l) 0 50%/7px 2px no-repeat,var(--l) 100% 50%/7px 2px no-repeat;filter:drop-shadow(0 0 1px #000)}
-#mark{left:50%;top:50%;width:34px;height:34px;margin:-17px;opacity:0;--k:#fff}#mark::before,#mark::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 47%,var(--k) 47% 53%,transparent 53%);-webkit-mask:radial-gradient(circle,transparent 32%,#000 33%);mask:radial-gradient(circle,transparent 32%,#000 33%)}#mark::after{transform:scaleX(-1)}
-#mark.head{--k:#ffd166}#mark.kill{--k:#ff5b3d}#mark.headkill{--k:#ff5b3d;width:48px;height:48px;margin:-24px}#mark.plate{--k:#8fe6ff}#mark.go{animation:mk .22s ease-out}@keyframes mk{0%{opacity:1;transform:scale(1.5)}30%{transform:scale(1)}100%{opacity:0}}
-#dir{left:50%;top:50%;width:300px;height:300px;margin:-150px;opacity:0;border-radius:50%;background:conic-gradient(from -22deg,rgba(255,60,40,.9) 44deg,transparent 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63% 69%,transparent 70%);mask:radial-gradient(circle,transparent 62%,#000 63% 69%,transparent 70%)}
-#ammo{right:3vw;bottom:3vh;text-align:right}#mag{font-size:76px;line-height:.9;font-weight:700;font-variant-numeric:tabular-nums}#mag.low{color:#ff6b4a}#res{font-size:30px;color:var(--quiet);margin-left:8px;font-variant-numeric:tabular-nums}#gname{font-size:22px;font-weight:700}#cal{color:var(--quiet);font-size:15px}
-#stat{left:3vw;bottom:3vh;width:220px}#wave{font-size:64px;line-height:.95;font-weight:700;color:var(--ember)}#left{color:var(--quiet)}#heatw{margin-top:8px;font-size:15px}.bar{height:8px;background:rgba(8,14,20,.75);border:1px solid #5a7082;margin-top:3px}#heat{height:100%;background:linear-gradient(90deg,#d8431c,#ffb14d)}
-#money{right:3vw;top:3vh;font-size:20px;text-align:right}#scrap{font-size:38px;font-weight:700;color:#e8c987;font-variant-numeric:tabular-nums}
-#pop{left:54%;top:46%;font-size:20px;font-weight:700;color:#e8c987;opacity:0}
-#use{left:50%;top:64%;transform:translateX(-50%);font-size:20px;font-weight:700;white-space:nowrap}
-#say{left:50%;top:15%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .3s}#say.on{opacity:1}#say b{display:block;font-size:46px;line-height:1.1}#say span{font-size:20px;color:#cfe0ec}
-#shop{left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,92vw);padding:18px 20px;background:rgba(9,17,25,.94);border:1px solid #4a6073;text-shadow:none}#shop h3{margin:0 0 8px;font-size:26px}#rows{list-style:none;margin:0;padding:0}#rows li{display:grid;grid-template-columns:120px 1fr 110px 50px;gap:12px;padding:7px 10px;align-items:baseline}#rows li.on{background:#24384a;box-shadow:inset 4px 0 0 var(--ember)}#rows b{font-size:20px}#rows span,#rows i{color:var(--quiet);font-style:normal;font-size:15px}#rows em{font-style:normal;font-weight:700;color:#e8c987;text-align:right}#rows .poor em{color:#ff7d62}#shop p{margin:10px 0 0;color:var(--quiet);font-size:15px}
+:is(#hud,#hud2){position:fixed;inset:0;z-index:2;pointer-events:none;text-shadow:0 1px 4px #000,0 0 2px #000}:is(#hud,#hud2)>*{position:absolute}
+.blood{inset:0;background:radial-gradient(ellipse at center,transparent 38%,rgba(120,8,8,.85) 115%);opacity:0}
+.frost{inset:0;box-shadow:inset 0 0 160px 50px rgba(190,235,255,.62);opacity:0}
+.cross{left:50%;top:50%;transform:translate(-50%,-50%);--l:linear-gradient(#fff,#fff);background:var(--l) 50% 0/2px 7px no-repeat,var(--l) 50% 100%/2px 7px no-repeat,var(--l) 0 50%/7px 2px no-repeat,var(--l) 100% 50%/7px 2px no-repeat;filter:drop-shadow(0 0 1px #000)}
+.mark{left:50%;top:50%;width:34px;height:34px;margin:-17px;opacity:0;--k:#fff}.mark::before,.mark::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 47%,var(--k) 47% 53%,transparent 53%);-webkit-mask:radial-gradient(circle,transparent 32%,#000 33%);mask:radial-gradient(circle,transparent 32%,#000 33%)}.mark::after{transform:scaleX(-1)}
+.mark.head{--k:#ffd166}.mark.kill{--k:#ff5b3d}.mark.headkill{--k:#ff5b3d;width:48px;height:48px;margin:-24px}.mark.plate{--k:#8fe6ff}.mark.go{animation:mk .22s ease-out}@keyframes mk{0%{opacity:1;transform:scale(1.5)}30%{transform:scale(1)}100%{opacity:0}}
+.dir{left:50%;top:50%;width:300px;height:300px;margin:-150px;opacity:0;border-radius:50%;background:conic-gradient(from -22deg,rgba(255,60,40,.9) 44deg,transparent 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63% 69%,transparent 70%);mask:radial-gradient(circle,transparent 62%,#000 63% 69%,transparent 70%)}
+.ammo{right:3vw;bottom:3vh;text-align:right}.mag{font-size:76px;line-height:.9;font-weight:700;font-variant-numeric:tabular-nums}.mag.low{color:#ff6b4a}.res{font-size:30px;color:var(--quiet);margin-left:8px;font-variant-numeric:tabular-nums}.gname{font-size:22px;font-weight:700}.cal{color:var(--quiet);font-size:15px}
+.stat{left:3vw;bottom:3vh;width:220px}.wave{font-size:64px;line-height:.95;font-weight:700;color:var(--ember)}.left{color:var(--quiet)}.heatw{margin-top:8px;font-size:15px}.bar{height:8px;background:rgba(8,14,20,.75);border:1px solid #5a7082;margin-top:3px}.heat{height:100%;background:linear-gradient(90deg,#d8431c,#ffb14d)}
+.money{right:3vw;top:3vh;font-size:20px;text-align:right}.scrap{font-size:38px;font-weight:700;color:#e8c987;font-variant-numeric:tabular-nums}
+.pop{left:54%;top:46%;font-size:20px;font-weight:700;color:#e8c987;opacity:0}
+.use{left:50%;top:73%;transform:translateX(-50%);font-size:20px;font-weight:700;white-space:nowrap}
+.say{left:50%;top:15%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .3s}.say.on{opacity:1}.say b{display:block;font-size:46px;line-height:1.1}.say span{font-size:20px;color:#cfe0ec}
+.shop{left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,92vw);padding:18px 20px;background:rgba(9,17,25,.94);border:1px solid #4a6073;text-shadow:none}.shop h3{margin:0 0 8px;font-size:26px}.rows{list-style:none;margin:0;padding:0}.rows li{display:grid;grid-template-columns:120px 1fr 110px 50px;gap:12px;padding:7px 10px;align-items:baseline}.rows li.on{background:#24384a;box-shadow:inset 4px 0 0 var(--ember)}.rows b{font-size:20px}.rows span,.rows i{color:var(--quiet);font-style:normal;font-size:15px}.rows em{font-style:normal;font-weight:700;color:#e8c987;text-align:right}.rows .poor em{color:#ff7d62}.shop p{margin:10px 0 0;color:var(--quiet);font-size:15px}
 @media (max-height:760px){.sheet{justify-content:flex-start;gap:11px}h1{font-size:clamp(40px,7vw,68px)}}
+.use{white-space:pre;text-align:center}.half{zoom:.66}#hud.half{bottom:50%}#hud2.half{top:50%;border-top:4px solid #05090e}
+.pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pick button{font-size:16px;padding:8px 16px}.pick button[aria-pressed=true]{border-color:var(--ember);box-shadow:inset 0 0 0 1px var(--ember)}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Whiteout Station game"></canvas>
 <div id="hud" hidden>
-  <div id="frost"></div><div id="blood"></div><div id="dir"></div><div id="cross"></div><div id="mark"></div><div id="pop"></div>
-  <div id="stat"><div id="wave"></div><div id="left"></div><div id="heatw">Furnace<div class="bar"><div id="heat"></div></div></div></div>
-  <div id="money"><div id="scrap"></div>scrap</div>
-  <div id="ammo"><div><span id="mag"></span><span id="res"></span></div><div id="gname"></div><div id="cal"></div></div>
-  <div id="use"></div><div id="say" role="status"></div>
-  <div id="shop" hidden><h3>Workbench</h3><ul id="rows"></ul><p>Up and down to choose, E or click to buy, Q to close. The fight doesn't stop while you shop.</p></div>
+  <div class="frost"></div><div class="blood"></div><div class="dir"></div><div class="cross"></div><div class="mark"></div><div class="pop"></div>
+  <div class="stat"><div class="wave"></div><div class="left"></div><div class="heatw">Furnace<div class="bar"><div class="heat"></div></div></div></div>
+  <div class="money"><div class="scrap"></div>scrap</div>
+  <div class="ammo"><div><span class="mag"></span><span class="res"></span></div><div class="gname"></div><div class="cal"></div></div>
+  <div class="use"></div><div class="say" role="status"></div>
+  <div class="shop" hidden><h3>Workbench</h3><ul class="rows"></ul><p>Up and down to choose, E or click to buy, Q to close. The fight doesn't stop while you shop.</p></div>
 </div>
 <div class="sheet" id="menu">
   <h1>Whiteout <span>Station</span></h1>
   <p>Northern Ontario, 1956. The storm took the road, then the relay crew. Now the Rimed are walking in from the trees. Hold the shutters, feed the furnace and make every round count.</p>
+  <div class="pick" role="group" aria-label="Station"><button data-pick="station:0" aria-pressed="true">Relay Post</button><button data-pick="station:1" aria-pressed="false">Kettle Lake Boathouse</button></div>
+  <div class="pick" role="group" aria-label="Players"><button data-pick="n:1" aria-pressed="true">1 player</button><button data-pick="n:2" aria-pressed="false">2 players, splitscreen</button></div>
   <div class="row"><button class="hot" id="start">Start the night</button><a class="b" href="../index.html#mature">Back to the arcade</a></div>
   <p id="best"></p>
-  <div class="keys"><span><b>WASD</b>Move</span><span><b>Mouse</b>Look and shoot</span><span><b>Right click</b>Aim</span><span><b>Shift</b>Sprint</span><span><b>R</b>Reload</span><span><b>E</b>Use, hold to repair</span><span><b>V</b>Hatchet</span><span><b>Q</b>Swap guns</span></div>
+  <div class="keys"><span><b>WASD</b>Move</span><span><b>Mouse</b>Look and shoot</span><span><b>Right click</b>Aim</span><span><b>Shift</b>Sprint</span><span><b>R</b>Reload</span><span><b>E</b>Use, hold to repair</span><span><b>V</b>Hatchet</span><span><b>Q</b>Swap guns</span><span><b>G</b>Throw a flare</span><span><b>N</b>Start wave early</span></div>
   <div class="set"><label for="s1">Look speed</label><input id="s1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="s2">Volume</label><input id="s2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="s3">Field of view</label><input id="s3" data-s="fov" type="range" min="65" max="100" step="1"><label for="s4">Screen shake</label><input id="s4" data-s="shake" type="range" min="0" max="1" step=".1"><label for="s5">Shadows and sharp picture</label><input id="s5" data-s="high" type="checkbox"></div>
-  <p>Needs a computer. An Xbox-style controller works too, with rumble.</p>
+  <p>Needs a computer. An Xbox-style controller works too, with rumble. For two players, plug in one controller for player 2, or two so both of you use one. On a controller: X use and reload, Y swap, LB flare, RB hatchet.</p>
 </div>
 <div class="sheet" id="paused" hidden><h2>Paused</h2><div class="row"><button class="hot" id="back">Back to it</button><button id="quit">Quit to title</button></div>
   <div class="set"><label for="p1">Look speed</label><input id="p1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="p2">Volume</label><input id="p2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="p4">Screen shake</label><input id="p4" data-s="shake" type="range" min="0" max="1" step=".1"></div></div>
 <div class="sheet" id="over" hidden><h2 id="ot"></h2><dl id="sum"></dl><div class="row"><button class="hot" id="again">Go again</button><a class="b" href="../index.html#mature">Back to the arcade</a></div></div>
-<script src="whiteout-station/three.min.js?v=1"></script>
-<script src="whiteout-station/sound.js?v=1"></script>
-<script src="whiteout-station/guns.js?v=1"></script>
-<script src="whiteout-station/game.js?v=1"></script>
+<script src="whiteout-station/three.min.js?v=2"></script>
+<script src="whiteout-station/sound.js?v=2"></script>
+<script src="whiteout-station/guns.js?v=2"></script>
+<script src="whiteout-station/game.js?v=2"></script>
 </body>
 </html>

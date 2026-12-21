@@ -69,6 +69,8 @@ const Snd = {
   beat() { if (!this.ctx) return; const t = this.ctx.currentTime; this.tone(t, 'sine', 70, 38, 0.6, 0.12, [this.bus]); this.tone(t + 0.17, 'sine', 60, 34, 0.45, 0.12, [this.bus]); },
   sting(up) { if (!this.ctx) return; const t = this.ctx.currentTime; (up ? [73.4, 110, 146.8, 174.6] : [146.8, 138.6, 98, 69.3]).forEach((f, i) => { this.tone(t + i * 0.28, 'sawtooth', f, f * 0.99, 0.13, 1.5, [this.storm], 0.06); this.tone(t + i * 0.28, 'triangle', f, f, 0.2, 1.2, [this.bus, this.storm], 0.04); }); },
   steam() { if (!this.ctx) return; const t = this.ctx.currentTime; this.hiss(t, 'highpass', 2600, 1200, 0.7, 0.8, 1.8, [this.bus, this.room]); this.tone(t, 'sine', 90, 34, 0.9, 0.6, [this.bus]); },
+  tuning(len, n) { if (!this.ctx) return; const t = this.ctx.currentTime, o = [this.bus, this.room]; for (let i = 0; i < 14; i++) { const k = t + i * len / 14; this.hiss(k, 'bandpass', 600 + Math.random() * 2400, 500 + Math.random() * 1800, 4, 0.3, len / 11, o); if (i % 3 === 1) this.tone(k, 'sine', 500 + n * 160 + Math.random() * 900, 300 + Math.random() * 1500, 0.09, 0.2, o, 0.02); } },
+  answer(n) { if (!this.ctx) return; const t = this.ctx.currentTime; [0, 1, 2, 3].slice(0, n + 2).forEach((k, i) => { this.tone(t + i * 0.13, 'triangle', 392 * Math.pow(1.26, i), 392 * Math.pow(1.26, i), 0.22, 0.4, [this.bus, this.room]); }); },
   buy() { this.metal(620, 0.7, 0.12); this.metal(930, 0.6, 0.2, 0.09); },
   no() { if (this.ctx) this.tone(this.ctx.currentTime, 'square', 130, 95, 0.12, 0.13, [this.bus]); },
   ambient() {

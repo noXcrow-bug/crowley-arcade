@@ -5,7 +5,7 @@ const M = {
   bead: new T.MeshBasicMaterial({ color: 0xffd98a }), steel: new T.MeshStandardMaterial({ color: 0x5c646e, metalness: 0.85, roughness: 0.32 }), dark: new T.MeshStandardMaterial({ color: 0x34393f, metalness: 0.7, roughness: 0.42 }),
   bright: new T.MeshStandardMaterial({ color: 0xaeb6bf, metalness: 0.95, roughness: 0.2 }), brass: new T.MeshStandardMaterial({ color: 0xc8963c, metalness: 0.9, roughness: 0.28 }),
   wood: new T.MeshStandardMaterial({ color: 0x6d3d1e, roughness: 0.52 }), pale: new T.MeshStandardMaterial({ color: 0x95683a, roughness: 0.6 }),
-  glove: new T.MeshStandardMaterial({ color: 0x4d3826, roughness: 0.9 }), sleeve: new T.MeshStandardMaterial({ color: 0x7d2a22, roughness: 0.95 }), shell: new T.MeshStandardMaterial({ color: 0xa82a1c, roughness: 0.6 })
+  ebony: new T.MeshStandardMaterial({ color: 0x2a1512, roughness: 0.3 }), glove: new T.MeshStandardMaterial({ color: 0x4d3826, roughness: 0.9 }), sleeve: new T.MeshStandardMaterial({ color: 0x7d2a22, roughness: 0.95 }), shell: new T.MeshStandardMaterial({ color: 0xa82a1c, roughness: 0.6 })
 };
 const bx = (p, w, h, d, m, x, y, z, rx) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; p.add(o); return o; };
 const cy = (p, r, l, m, x, y, z, r2, seg) => { const g = new T.CylinderGeometry(r2 || r, r, l, seg || 14); g.rotateX(-Math.PI / 2); const o = new T.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
@@ -45,7 +45,14 @@ const GUNS = {
   longhaul: { name: 'Longhaul', cal: '.303 light machine gun', cost: 260, dmg: 78, head: 2, mag: 30, res: 180, rate: 0.122, auto: 1, pellets: 1, spread: 0.017, pen: 3, kick: 1.0, range: 70, action: 'auto', load: 'mag', reload: 2.8, ads: 54, sight: 0.056, slow: 0.86,
     snd: { crack: 2000, snap: 0.95, body: 230, power: 1.0, len: 0.2, thump: 62, ring: 880 },
     build(g) { const p = {}; bx(g, 0.042, 0.055, 0.26, M.steel, 0, 0.004, -0.04); stock(g, M.wood); cy(g, 0.0125, 0.36, M.dark, 0, 0.018, -0.34); for (let i = 0; i < 9; i++) cy(g, 0.0175, 0.006, M.steel, 0, 0.018, -0.2 - i * 0.02); cy(g, 0.01, 0.06, M.steel, 0, 0.018, -0.53, 0.018); cy(g, 0.008, 0.28, M.dark, 0, -0.008, -0.3); [-1, 1].forEach(s => { const l = bx(g, 0.007, 0.007, 0.2, M.dark, s * 0.02, -0.02, -0.38); l.rotation.y = s * 0.06; }); p.act = grp(g, 0.022, 0.01, 0.0); bx(p.act, 0.024, 0.01, 0.012, M.bright, 0.01, 0, 0); bx(g, 0.028, 0.08, 0.036, M.wood, 0, -0.06, 0.06, -0.25);
-      p.mag = grp(g, -0.017, 0.03, -0.07); const m = bx(p.mag, 0.022, 0.14, 0.036, M.dark, -0.045, 0.045, 0); m.rotation.z = 0.75; guard(g, 0.022, -0.036); sights(g, 0.056, 0.04, -0.5); p.muz = [0, 0.018, -0.57]; p.ej = [0.02, -0.02, -0.06]; p.left = [0, -0.032, -0.22]; p.right = [0.006, -0.062, 0.064]; return p; } }
+      p.mag = grp(g, -0.017, 0.03, -0.07); const m = bx(p.mag, 0.022, 0.14, 0.036, M.dark, -0.045, 0.045, 0); m.rotation.z = 0.75; guard(g, 0.022, -0.036); sights(g, 0.056, 0.04, -0.5); p.muz = [0, 0.018, -0.57]; p.ej = [0.02, -0.02, -0.06]; p.left = [0, -0.032, -0.22]; p.right = [0.006, -0.062, 0.064]; return p; } },
+  /* only ever come over the radio */
+  foxfire: { name: 'Foxfire', cal: 'flare launcher', cost: 150, dmg: 0, head: 1, mag: 1, res: 16, rate: 0.2, pellets: 0, proj: 1, spread: 0.004, pen: 1, kick: 1.9, range: 40, action: 'none', load: 'break', reload: 1.25, ads: 60, sight: 0.05, shell: 1,
+    snd: { crack: 1100, snap: 0.5, body: 260, power: 0.9, len: 0.42, thump: 62, ring: 640 },
+    build(g) { const p = {}; bx(g, 0.034, 0.05, 0.08, M.brass, 0, 0, 0); bx(g, 0.03, 0.1, 0.044, M.wood, 0, -0.06, 0.045, -0.3); guard(g, 0.002, -0.034); p.barrels = grp(g, 0, -0.01, -0.04); cy(p.barrels, 0.0215, 0.17, M.steel, 0, 0.026, -0.085); cy(p.barrels, 0.0255, 0.02, M.brass, 0, 0.026, -0.165); cy(p.barrels, 0.017, 0.004, M.dark, 0, 0.026, -0.177); p.shells = grp(p.barrels, 0, 0.026, 0.004); cy(p.shells, 0.017, 0.012, M.shell, 0, 0, 0); sights(g, 0.05, 0.01, -0.2); p.muz = [0, 0.016, -0.24]; p.left = [-0.012, -0.07, 0.03]; p.right = [0.008, -0.06, 0.05]; return p; } },
+  kingfisher: { name: 'Kingfisher', cal: '.577 double rifle', cost: 280, dmg: 640, head: 2.5, mag: 2, res: 36, rate: 0.24, pellets: 1, spread: 0.004, pen: 9, kick: 3.6, range: 90, action: 'none', load: 'break', reload: 1.7, ads: 46, sight: 0.044, stop: 1,
+    snd: { crack: 1700, snap: 1.2, body: 150, power: 1.45, len: 0.52, thump: 44, ring: 900 },
+    build(g) { const p = GUNS.coach.build(g); g.traverse(o => { if (o.material === M.bright) o.material = M.brass; else if (o.material === M.wood) o.material = M.ebony; }); return p; } }
 };
 const RACK = ['coach', 'trapline', 'harrow', 'moosejaw', 'tinsmith', 'garrison', 'longhaul'];
 
