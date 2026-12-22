@@ -20,7 +20,7 @@ export const AMMO = {
   melon:   { name: 'Watermelon',  r: 1,   rho: .95,  cd: .47, kick: 1 },
   duck:    { name: 'Rubber duck', r: 1,   rho: .16,  cd: .6,  kick: 1 },
   piano:   { name: 'Piano',       r: 1.2, rho: .55,  cd: 1.05, kick: .85 },
-  feather: { name: 'Feather',     r: .7,  rho: .0009, cd: 1.1, kick: 1 }
+  feather: { name: 'Feather',     r: .7,  rho: .0025, cd: 1.1, kick: 1 }
 };
 export const PLACES = { earth: { name: 'Earth', g: 9.81, rho: .0012 }, moon: { name: 'Moon', g: 1.62, rho: 0 }, sea: { name: 'Underwater', g: 9.81, rho: 1 } };
 export const SLOTS = [-25, -11, 3], LEN = 10, TALL = 12, HALF = 7, GUN = { x: -40.5, y: TOWN + 2.6 }, TX = 26;
@@ -48,18 +48,21 @@ export class Range extends Tank {
   step(dt) {
     const air = { rho: PLACES[this.place].rho, mu: 0, tear: 0 };
     for (const t of this.things) {
-      if (t.stuck || t.tnt) continue; const p = t.body.translation(), v = t.body.linvel(); let sp = Math.hypot(v.x, v.y, v.z); if (sp < 1e-4) sp = 1e-4; const s0 = sp, N = 5, h = dt / N, ux = v.x / sp, uy = v.y / sp, uz = v.z / sp; let x = p.x, y = p.y, z = p.z, cur = -1;
-      for (let i = 0; i < N; i++) { cur = this.inside(x, y, z); const M = cur < 0 ? air : STUFF[this.slabs[cur]];
-        if (cur !== t.slab) { if (cur >= 0) { t.entry = { x, y, z, v: sp }; t.passed.add(cur); if (this.on.enter) this.on.enter(t, cur, x, y, z, sp); } else if (this.on.exit) this.on.exit(t, t.slab, x, y, z, sp); t.slab = cur; }
-        sp = this.slow(t, sp, M, h); if (cur >= 0) { t.deep += sp * h; } x += ux * sp * h; y += uy * sp * h; z += uz * sp * h; }
+      if (t.stuck || t.tnt) continue; const p = t.body.translation(), v = t.body.linvel(); let sp = Math.hypot(v.x, v.y, v.z); if (sp < 1e-4) sp = 1e-4; const s0 = sp, N = 5, h = dt / N, ux = v.x / sp, uy = v.y / sp, uz = v.z / sp; let x = p.x, y = p.y, z = p.z, cur = -1, f = 1;
+      for (let i = 0; i < N; i++) { cur = this.inside(x, y, z); /* a floater stays in until its underside clears the surface */ if (cur < 0 && t.slab >= 0 && STUFF[this.slabs[t.slab]].wet && y - t.r < TOWN + TALL && Math.abs(x - SLOTS[t.slab]) < LEN / 2 && Math.abs(z) < HALF) cur = t.slab;
+        f = cur >= 0 && STUFF[this.slabs[cur]].wet ? clamp((TOWN + TALL - y + t.r) / (2 * t.r), 0, 1) : 1; const M = cur < 0 ? air : STUFF[this.slabs[cur]];
+        if (cur !== t.slab) { if (cur >= 0) { t.entry = { x, y, z, v: sp }; t.passed.add(cur); if (this.on.enter && sp > 4) this.on.enter(t, cur, x, y, z, sp); } else if (this.on.exit && sp > 4) this.on.exit(t, t.slab, x, y, z, sp); t.slab = cur; }
+        sp = f < 1 ? this.slow(t, sp, { ...M, rho: M.rho * f, mu: M.mu * f }, h) * Math.exp(-2.5 * h) : this.slow(t, sp, M, h); if (cur >= 0) { t.deep += sp * h; } x += ux * sp * h; y += uy * sp * h; z += uz * sp * h; }
       const M = cur < 0 ? air : STUFF[this.slabs[cur]], k = sp / s0; let bounce = 1;
       if (M.hard && t.entry && t.entry.v > 14 && sp < 8 && !t.bounced) { t.bounced = true; if (this.on.thunk) this.on.thunk(t, cur); bounce = -.35; }
       if (k < .9999 || bounce < 0) t.body.setLinvel({ x: v.x * k * bounce, y: v.y * k, z: v.z * k }, true);
       if (M.tear && sp < 1.6) { t.stuck = true; t.body.setBodyType(this.R.RigidBodyType.Fixed, true); if (this.on.stuck) this.on.stuck(t, cur); continue; }
-      t.body.setGravityScale(M.tear ? 0 : clamp(1 - M.rho * t.vol / t.m, -6, 1), true); t.sp = sp; t.far = Math.max(t.far, x);
+      t.body.setGravityScale(M.tear ? 0 : clamp(1 - M.rho * f * t.vol / t.m, -6, 1), true); t.sp = sp; t.far = Math.max(t.far, x);
       if (this.time - t.born < 9) { t.log.push([x, sp]); if (t.log.length > 900) t.log.shift(); }
     }
-    super.step(dt); this.tnts(dt); if (this.place === 'sea') this.floaty();
+    super.step(dt); this.tnts(dt);
+    /* underwater, light things rise out of sight: let them go */
+    if (this.place === 'sea') { for (const t of [...this.things]) if (!t.tnt && t.body.translation().y > 42) { this.remove(t); if (this.on.lost) this.on.lost(t); } for (const G of [...this.groups]) if (!G.fixed && G.body.worldCom().y > 42) this.remove(G); } if (this.place === 'sea') this.floaty();
     for (const t of this.things) if (!t.hitT && !t.tnt) { const p = t.body.translation(), o = {}; if (p.x > TX - 9) for (const b of this.blocks) { if (b.site.target !== true) continue; this.where(b, o); if (Math.max(Math.abs(o.x - p.x), Math.abs(o.y - p.y), Math.abs(o.z - p.z)) < t.r + 1.35) { t.hitT = true; if (this.on.target) this.on.target(t); break; } } }
   }
   floaty() { const w = PLACES[this.place].rho; for (const G of this.groups) if (!G.fixed) { G.body.setGravityScale(w > .5 ? clamp(1 - w / ({ wood: .4, brick: 1.6, steel: 1.15 })[G.mat], -1, 1) : 1, false); G.body.setLinearDamping(w > .5 ? .9 : .02); } }
