@@ -1955,25 +1955,29 @@ function roleWork(vl, v, job, dt, phase) {
   const atJob = () => goTo(vl, jx + .5 + (R === 'archer' ? 0 : .9), jy, jz + .5 + (R === 'archer' ? 0 : .9), dt, 1.7);
   if (R === 'farmer') {
     if (!vl.target) { vl.tt -= dt; if (vl.tt > 0) { atJob(); return; } vl.tt = 1.2;
-      let t = findNear(jx, jy, jz, 6, 2, id => BL[id] && BL[id].ripe); let what = 'harvest';
-      if (!t) { t = findNear(jx, jy, jz, 6, 2, (id, x, y, z) => id === 16 && !get(x, y + 1, z)); what = 'plant'; }
-      if (!t) { let tilled = 0; for (let z = jz - 4; z <= jz + 4; z++) for (let x = jx - 4; x <= jx + 4; x++) for (let y = jy - 2; y <= jy + 1; y++) if (get(x, y, z) === 16) tilled++;
-        if (tilled < 24) { t = findNear(jx, jy, jz, 4, 2, (id, x, y, z) => (id === 1 || id === 2 || id === 57) && !get(x, y + 1, z) && Math.abs(x - jx) + Math.abs(z - jz) > 1); what = 'till'; } }
+      // the farmer only works soil the knights have tilled with a hoe near the hay bale; he never ploughs on his own
+      let t = findNear(jx, jy, jz, 8, 3, id => BL[id] && BL[id].ripe); let what = 'harvest';
+      if (!t) { t = findNear(jx, jy, jz, 8, 3, (id, x, y, z) => id === 16 && !get(x, y + 1, z)); what = 'plant'; }
       if (t) vl.target = { p: t, what, t: 0 };
-      else atJob(); return; }
+      else { if (!findNear(jx, jy, jz, 8, 3, id => id === 16 || (BL[id] && BL[id].crop)) && time - (vl.soilMsg || -999) > 240) { vl.soilMsg = time; msg(`${vl.name} the farmer has no field. Till some grass with a hoe near the hay bale.`); } atJob(); }
+      return; }
     const [x, y, z] = vl.target.p;
     if (goTo(vl, x + .5, y + 1, z + .5, dt, 1.5)) { vl.act = 'swing'; vl.target.t += dt; if (vl.target.t > 1.2) { const id = get(x, y, z);
       if (vl.target.what === 'harvest' && BL[id] && BL[id].ripe) { const c = BL[id].crop, bonus = v.trophies.includes(0) ? 1 : 0; if (c === 'w') { stockAdd(v, 107, 2 + bonus); setBlock(x, y, z, 17); } else if (c === 'c') { stockAdd(v, 108, 3 + bonus); setBlock(x, y, z, 20); } else { stockAdd(v, 109, 2 + bonus); setBlock(x, y, z, 22); } }
       else if (vl.target.what === 'plant' && id === 16 && !get(x, y + 1, z)) { const fl = v.stock[109] || 0, ca = v.stock[108] || 0; setBlock(x, y + 1, z, fl < 6 && (x + z) % 3 === 0 ? 22 : ca < 8 && (x + z) % 3 === 1 ? 20 : 17); }
-      else if (vl.target.what === 'till' && (id === 1 || id === 2 || id === 57)) setBlock(x, y, z, 16);
       vl.target = null; } }
     return;
   }
   if (R === 'woodcutter') {
-    if (!vl.target) { vl.tt -= dt; if (vl.tt > 0) { atJob(); return; } vl.tt = 3; const t = findNear(jx, jy, jz, 14, 6, (id, x, y, z) => BL[id] && BL[id].log && !BL[get(x, y - 1, z)]?.log); if (t) vl.target = { p: t, t: 0 }; else atJob(); return; }
+    if (!vl.target) { vl.tt -= dt; if (vl.tt > 0) { atJob(); return; } vl.tt = 3; vl.cycle = (vl.cycle || 0) + 1;
+      // plant a sapling first when the woods are thin, or every third trip anyway
+      const growing = countNear(jx, jy, jz, 12, 6, (id, x, y, z) => id === 24 || isTreeBase(x, y, z));
+      if ((v.stock[24] || 0) > 0 && (growing < 10) && (growing < 4 || vl.cycle % 3 === 0)) { const p = plantSpot(jx, jy, jz); if (p) { vl.target = { p, t: 0, plant: true }; return; } }
+      const t = findNear(jx, jy, jz, 14, 6, (id, x, y, z) => isTreeBase(x, y, z)); if (t) vl.target = { p: t, t: 0 }; else atJob(); return; }
     const [x, y, z] = vl.target.p;
+    if (vl.target.plant) { if (goTo(vl, x + .5, y + 1, z + .5, dt, 1.4)) { vl.act = 'swing'; vl.target.t += dt; if (vl.target.t > 1) { if (!get(x, y + 1, z) && [1, 2, 57].includes(get(x, y, z)) && (v.stock[24] || 0) > 0) { setBlock(x, y + 1, z, 24); stockAdd(v, 24, -1); puff(x + .5, y + 1.3, z + .5, 0x6ab04a, 5, 1); } vl.target = null; } } return; }
     if (goTo(vl, x + .5, y, z + .5, dt, 1.6)) { vl.act = 'swing'; vl.target.t += dt; if (Math.floor(vl.target.t * 2) !== Math.floor((vl.target.t - dt) * 2)) sfxAt('thunk', vl.pos);
-      if (vl.target.t > 3) { const lid = get(x, y, z); if (BL[lid] && BL[lid].log) { const n = fellTree(x, y, z); if (n) stockAdd(v, lid, n); } vl.target = null; } }
+      if (vl.target.t > 3) { const lid = get(x, y, z); if (isTreeBase(x, y, z)) { const r = fellTree(x, y, z, true); if (r.logs) stockAdd(v, lid, r.logs); if (r.saps) stockAdd(v, 24, r.saps); } vl.target = null; } }
     return;
   }
   if (R === 'miner') {
@@ -2025,15 +2029,30 @@ function roleWork(vl, v, job, dt, phase) {
   if (R === 'bard') { if (phase === 'evening' || festival()) { if (atJob()) vl.act = 'play'; } else atJob(); return; }
   atJob();
 }
-function fellTree(x, y, z) {
-  const logId = get(x, y, z), seen = new Set(), q = [[x, y, z]], list = []; if (!BL[logId] || !BL[logId].log) return 0;
+// a real tree: a log standing on the ground with leaves above it (so builders' log walls are left alone)
+function isTreeBase(x, y, z) { const id = get(x, y, z); if (!BL[id] || !BL[id].log || (BL[get(x, y - 1, z)] && BL[get(x, y - 1, z)].log)) return false;
+  let top = y; while (top < y + 12 && BL[get(x, top + 1, z)] && BL[get(x, top + 1, z)].log) top++;
+  for (let dy = 0; dy <= 2; dy++) for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const b = BL[get(x + dx, top + dy, z + dz)]; if (b && b.leaf) return true; } return false; }
+function countNear(x0, y0, z0, r, dy, f) { let n = 0; for (let y = y0 - dy; y <= y0 + dy; y++) for (let z = z0 - r; z <= z0 + r; z++) for (let x = x0 - r; x <= x0 + r; x++) if (f(get(x, y, z), x, y, z)) n++; return n; }
+// open ground a few steps from the chopping block, with room for a tree to grow and nothing growing too close
+function plantSpot(jx, jy, jz) {
+  const spots = [];
+  for (let z = jz - 10; z <= jz + 10; z++) for (let x = jx - 10; x <= jx + 10; x++) { const d = Math.hypot(x - jx, z - jz); if (d < 3 || d > 10) continue;
+    for (let y = jy - 4; y <= jy + 4; y++) { const g = get(x, y, z); if (![1, 2, 57].includes(g)) continue; let clear = true; for (let k = 1; k <= 7 && clear; k++) if (get(x, y + k, z)) clear = false; if (!clear) continue;
+      let crowd = false; for (let dz = -3; dz <= 3 && !crowd; dz++) for (let dx = -3; dx <= 3 && !crowd; dx++) for (let dy2 = -1; dy2 <= 3; dy2++) { const b = get(x + dx, y + dy2, z + dz); if (b === 24 || (BL[b] && BL[b].log) || b === 16 || DOOR[b] || b === 32) { crowd = true; break; } }
+      if (!crowd) spots.push([x, y, z]); break; } }
+  return spots.length ? spots[Math.floor(Math.random() * spots.length)] : null;
+}
+function fellTree(x, y, z, counts) {
+  const logId = get(x, y, z), seen = new Set(), q = [[x, y, z]], list = []; if (!BL[logId] || !BL[logId].log) return counts ? { logs: 0, saps: 0 } : 0;
   while (q.length && list.length < 120) { const [a, b, c] = q.pop(), k = vkey(a, b, c); if (seen.has(k)) continue; seen.add(k); const id = get(a, b, c);
     if (BL[id] && (BL[id].log || BL[id].leaf)) { if (BL[id].leaf && Math.abs(a - x) + Math.abs(c - z) > 4) continue; list.push([a, b, c, id]); for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) if (b + dy >= y) q.push([a + dx, b + dy, c + dz]); } }
   let logs = 0; for (const [a, b, c, id] of list) { if (BL[id].log) logs++; world[idx(a, b, c)] = 0; mods.set(idx(a, b, c), 0); }
   relight(x, y + 2, z); for (const [a, , c] of list) markAround(a, c);
   puff(x + .5, y + 2, z + .5, 0x46802a, 12); sfxAt('break', { x, y, z });
-  const g = get(x, y - 1, z); if (g === 1 || g === 2 || g === 57) setBlock(x, y, z, 24);
-  return logs;
+  const g = get(x, y - 1, z); if (g === 1 || g === 2 || g === 57) setBlock(x, y, z, 24); // replant the stump
+  const leaves = list.length - logs, saps = leaves ? 1 + (Math.random() < .4 ? 1 : 0) : 0;
+  return counts ? { logs, saps } : logs;
 }
 
 /* ---------- blueprints ---------- */
@@ -2691,7 +2710,7 @@ function guideHTML(tab) {
       S('Cold and heat', 'The Frostpeaks freeze thee unless thou carriest the wyrmhide cloak or wearest moonsilver or sunsteel plate. The Emberwaste scorches thee unless thou carriest the drakescale ward or wearest sunsteel plate.');
   }
   if (tab === 'Villages') return S('Founding', 'Craft a Village banner (2 planks, 2 twine; twine comes from 3 leaves or 2 flax) and place it. Inside its border, a bed under a roof draws a settler. Open the village panel with V, or by using the banner, lectern or storehouse chest.') +
-    S('Jobs', 'Settlers take any free workplace inside the border: hay bale (farmer), chopping block (woodcutter), miner\'s post, anvil next to a forge (smith), mason\'s bench, feed trough (herder), oven (baker), weapon rack (guard), arrow rack (archer), market stall (merchant), ale barrel (innkeeper), lute stand (bard), altar (healer). Most need a roof over them.') +
+    S('Jobs', 'Settlers take any free workplace inside the border: hay bale (farmer: plants and harvests soil thou hast tilled with a hoe near it), chopping block (woodcutter: fells trees nearby, replants the stumps, and plants saplings from the storehouse when the woods thin out), miner\'s post, anvil next to a forge (smith), mason\'s bench, feed trough (herder), oven (baker), weapon rack (guard), arrow rack (archer), market stall (merchant), ale barrel (innkeeper), lute stand (bard), altar (healer). Most need a roof over them.') +
     S('Growing', 'Camp → Hamlet (5 folk and a storehouse chest) → Village (12 folk, a tavern and Grimhorn\'s trophy) → Town (20 folk, stone walls and the Wight\'s trophy) → Castle town (300 castle stone and the Wyrm\'s trophy). Folk eat from the storehouse at dawn; happy villages pay a tithe and draw settlers.') +
     S('Happiness', 'Folk are happier with food in store, light, decorations and furniture, a tavern and a bard, a well, market days, and when thou dost what they ask. A gold mark floats over a villager with a request.') +
     S('Blueprints', 'Hold the Blueprint book: a green ghost shows the building. R changes it, right-click places it, and a mason builds it from the storehouse (or fill it in thyself). Left-click a placed blueprint to tear it up; B lists them all.') +
