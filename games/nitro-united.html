@@ -284,11 +284,16 @@ function stepCar(c,dt){
     if(c.boosting)vf+=(vf<max?24*c.spec.acc:0)*dt;
     if(gas>.04&&vf<top*Math.max(.35,gas))vf+=(vf<0?42:lerp(24,7,clamp(vf/top,0,1)))*gas*c.spec.acc*dt;
     else if(vf>top&&!c.boosting)vf-=5*dt;
-    if(br>.04){if(vf>.4)vf-=38*br*dt;else if(vf>-11)vf-=16*br*dt}
+    /* Brakes bite hard. Brake + turn at speed breaks the back loose into a screeching slide;
+       once the car has stopped, holding the brake snaps straight into reverse. */
+    c.brakeSlide=br>.3&&Math.abs(I.steer)>.3&&vf>6;
+    if(br>.04){if(vf>.4)vf=Math.max(0,vf-(c.brakeSlide?42:60)*br*dt);else if(vf>-14)vf-=40*br*dt}
+    if(gas>.04&&vf<-.4)vf+=34*gas*dt;                           // gas while rolling backwards stops you fast
     if(gas<.04&&br<.04&&!c.boosting)vf-=sign(vf)*Math.min(Math.abs(vf),5*dt);
-    c.sliding=I.slide&&sp>5;
-    vr*=Math.exp(-(c.sliding?1.6:11)*dt);
-    const rate=2.75*Math.min(1,sp/5.5)*(c.sliding?1.5:1)*lerp(1,.8,clamp(sp/max,0,1));
+    const loose=Math.abs(vr)>4&&vf>-2&&Math.hypot(vf,vr)>6;         // still skidding sideways after the brakes bite
+    c.sliding=(I.slide&&sp>5)||c.brakeSlide||loose;
+    vr*=Math.exp(-(I.slide&&sp>5?1.6:c.brakeSlide?1.1:loose?3.2:11)*dt);
+    const rate=2.75*Math.min(1,sp/5.5)*(I.slide&&sp>5?1.5:c.brakeSlide?2.2:1)*lerp(1,.8,clamp(sp/max,0,1));
     const yaw=-I.steer*rate*sign(vf||1)*dt;
     c.quat.premultiply(_q.setFromAxisAngle(_n,yaw)).normalize();
     _b.copy(_f).multiplyScalar(vf).addScaledVector(_r,vr);
@@ -802,12 +807,12 @@ function syncScene(al,dt,now){
       c.tag.visible=c.mesh.visible&&!(S&&S.phase==='time');c.tag.position.copy(c.rp);c.tag.position.y+=2.3}
   }
   const live=G.speed===1||G.state==='replay';
-  for(const c of cars){const m=c.mesh;for(const w of m.wheels){w.sp.rotation.x=c.wheel;if(w.front)w.w.rotation.y=-c.steerVis*.42}
+  for(const c of cars){if(!(c.sliding&&c.ground))c.skl=null;const m=c.mesh;for(const w of m.wheels){w.sp.rotation.x=c.wheel;if(w.front)w.w.rotation.y=-c.steerVis*.42}
     m.under.visible=c.ground||G.state==='replay';m.aura.material.opacity=c.charged>0?.65+Math.sin(now*14)*.2:0;m.aura.scale.setScalar(c.charged>0?9:8);
     if(!m.visible)continue;
     if(c.boostVis&&live){const k=Math.ceil(dt*110);_f.copy(FWD).applyQuaternion(c.rq);for(let i=0;i<k;i++){const b=Math.random();_a.copy(m.position).addScaledVector(_f,-2.1-b*.6);_b.set(1,0,0).applyQuaternion(c.rq);_a.addScaledVector(_b,(i%2?1:-1)*.35);
       puff(_a.x+R1()*.08,_a.y+R1()*.08+.05,_a.z+R1()*.08,c.vel.x*.45-_f.x*7+R1(),c.vel.y*.45-_f.y*7+R1(),c.vel.z*.45-_f.z*7+R1(),Math.random()<.25?white:c.team?flameB:flameA,.95+Math.random()*.4,.32+Math.random()*.2,{end:.1,a:.85})}}
-    if(c.sliding&&live)puff(m.position.x+R1(),m.position.y-.4,m.position.z+R1(),R1(),1.5,R1(),C(0x9aa4b8),1.4,.5,{end:1.6,a:.18});
+    if(c.sliding&&c.ground&&live){for(let k=0;k<(c.brakeSlide?3:1);k++)puff(m.position.x+R1(),m.position.y-.4,m.position.z+R1(),R1(),1.5,R1(),C(0xc4cad6),c.brakeSlide?1.7:1.4,.7,{end:1.8,a:c.brakeSlide?.13:.1});skid(c)}
     if(c.vel.length()>25&&c.ground&&live&&Math.random()<.5)puff(m.position.x+R1()*.9,m.position.y-.2,m.position.z+R1()*.9,0,.4,0,c.team?flameB:flameA,.5,.4,{a:.6});
     if(c.charged>0&&Math.random()<.6)puff(m.position.x+R1()*1.4,m.position.y+R1(),m.position.z+R1()*1.4,0,4,0,gold,.6,.5,{})}
   ballGlow.visible=ballMesh.visible;ballGlow.position.copy(ballMesh.position);const t0=G.lastTouch[0];ballGlow.material.color.copy(S?gold:t0&&G.t-t0.t<5?(t0.car.team?flameB:flameA):white);ballGlow.material.opacity=S?.8:.25;ballGlow.scale.setScalar((S?12:7)*ball.scale);
@@ -821,6 +826,12 @@ function syncScene(al,dt,now){
   goalGlow.forEach((g,i)=>g.material.opacity=hype&&G.goal&&G.goal.team!==i?.9:.32);
   G.shake=Math.max(0,G.shake-dt*1.6);stepParts(dt);
 }
+/* skid marks: dark strips left by the back wheels while sliding on the floor */
+const SKN=900,skids=add(new THREE.InstancedMesh(new THREE.PlaneGeometry(.34,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x10140f,transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),SKN));
+skids.count=0;let ski=0;const skM=new THREE.Matrix4(),skQ=new Q4(),skS=new V3(),skP=new V3();
+function skid(c){if(c.n.y<.95)return;const m=c.mesh;for(const x of[-.8,.8]){skP.set(x,0,-1.18).applyQuaternion(c.rq).add(c.rp);skP.y=.025;const k=(c.team?1:0)*2+(x>0?1:0),last=c.skl||(c.skl=[]);const p=last[k];
+  if(p&&p.distanceToSquared(skP)<9&&p.distanceToSquared(skP)>.04){const d=skP.distanceTo(p);skQ.setFromUnitVectors(FWD,_a.copy(skP).sub(p).setY(0).normalize());skS.set(1,1,d+.05);skM.compose(_b.copy(skP).add(p).multiplyScalar(.5),skQ,skS);skids.setMatrixAt(ski,skM);ski=(ski+1)%SKN;skids.count=Math.max(skids.count,ski);skids.instanceMatrix.needsUpdate=true;last[k]=skP.clone()}
+  else if(!p||p.distanceToSquared(skP)>=9)last[k]=skP.clone()}c.skT=.15}
 /* ---------- quality ---------- */
 const QUAL=[{pr:.7,sh:0},{pr:1,sh:1024},{pr:1.5,sh:2048}];let qi=2,qAuto=true;
 function setQ(i){qi=i;const q=QUAL[i];renderer.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));sun.castShadow=q.sh>0;if(q.sh&&sun.shadow.mapSize.x!==q.sh){sun.shadow.mapSize.set(q.sh,q.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}resize()}
@@ -898,13 +909,13 @@ function audioOn(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=ne
   master=AC.createGain();master.gain.value=0;const cmp=AC.createDynamicsCompressor();master.connect(cmp);cmp.connect(AC.destination);
   noiseB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const c=loopN(500,.6);crowdG=c.g;crowdG.gain.value=.03;
-  for(let i=0;i<2;i++){const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=420;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(master);o.start();o2.start();const b=loopN(900,.5);b.g.gain.value=0;eng.push({o,o2,f,g,b})}}
+  for(let i=0;i<2;i++){const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=420;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(master);o.start();o2.start();const b=loopN(900,.5);b.g.gain.value=0;const sq=loopN(2300,6);sq.g.gain.value=0;eng.push({o,o2,f,g,b,sq})}}
 function loopN(fr,q){const s=AC.createBufferSource();s.buffer=noiseB;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=fr;f.Q.value=q;const g=AC.createGain();s.connect(f);f.connect(g);g.connect(master);s.start();return{g,f}}
 function tone(f0,f1,t,v,type='sine',at=0){if(!AC)return;const n=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g);g.connect(master);o.start(n);o.stop(n+t+.02)}
 function noise(fr,t,v,at=0){if(!AC)return;const n=AC.currentTime+at,s=AC.createBufferSource();s.buffer=noiseB;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(fr,n);f.frequency.exponentialRampToValueAtTime(80,n+t);const g=AC.createGain();g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);s.connect(f);f.connect(g);g.connect(master);s.start(n,Math.random());s.stop(n+t+.02)}
 let hype=0;
 function soundTick(dt){if(!AC)return;const on=OP.sound&&!document.hidden?1:0,T=AC.currentTime;master.gain.setTargetAtTime(on*(G.demo?.0:.8),T,.05);hype=Math.max(0,hype-dt*.35);crowdG.gain.setTargetAtTime(.025+hype*.22,T,.1);
-  eng.forEach((e,i)=>{const c=cars.find(c=>c.human===i),run=c&&G.run&&!paused&&!(c.dead>0)&&G.state!=='replay';const s=c?c.vel.length():0,f=52+s*5.2+(c&&c.in.gas>0?14:0);e.o.frequency.setTargetAtTime(f,T,.04);e.o2.frequency.setTargetAtTime(f*.5,T,.04);e.f.frequency.setTargetAtTime(260+s*26,T,.05);e.g.gain.setTargetAtTime(run?.05:0,T,.05);e.b.g.gain.setTargetAtTime(run&&c.boosting?.3:0,T,.03)})}
+  eng.forEach((e,i)=>{const c=cars.find(c=>c.human===i),run=c&&G.run&&!paused&&!(c.dead>0)&&G.state!=='replay';const s=c?c.vel.length():0,f=52+s*5.2+(c&&c.in.gas>0?14:0);e.o.frequency.setTargetAtTime(f,T,.04);e.o2.frequency.setTargetAtTime(f*.5,T,.04);e.f.frequency.setTargetAtTime(260+s*26,T,.05);e.g.gain.setTargetAtTime(run?.05:0,T,.05);e.b.g.gain.setTargetAtTime(run&&c.boosting?.3:0,T,.03);e.sq.g.gain.setTargetAtTime(run&&c.sliding&&c.ground?(c.brakeSlide?.9:.5):0,T,.03);e.sq.f.frequency.setTargetAtTime(1900+s*28,T,.05)})}
 
 /* ---------- head-up display ---------- */
 const hudV=[0,1].map(i=>{const e=$('v'+i);e.innerHTML=`<div class="pops"></div><div class="arrow"></div><div class="sty"><span class="r">Style</span><div class="t"><b></b></div></div>
