@@ -8,6 +8,7 @@ Free browser games by Noah Crowley. No accounts, no downloads.
 - `mathkit.js` — shared question maker, grade picker, shop and round screens for the four Grades 1–6
   arithmetic games (Maple Run +, Lily Leap −, Slime Patrol ×, Critter Café ÷). Change a grade's
   stages in `STAGES` there and all four games follow.
+- `covers/` — each game's picture on the home page
 - `games/` — one HTML file per game
 
   (Foxhole is the exception: `foxhole.html` is its page and `games/foxhole/` holds the Godot build,
@@ -73,7 +74,9 @@ It also counts active play time and records answers.
 2. Put this as the first line inside its `<head>` (use the file name without `.html`):
    `<script src="../profiles.js" data-game="my-game"></script>`
 3. Add an entry to the `games` list in `index.html`.
-4. Add it to `GAMES` in `profiles.js` (title, learn/fun, subject, and its save keys).
+   Add its picture as `covers/my-game.jpg`: square, 512 px, one big hero, no words (JPEG, so old tablets can show it).
+4. Add it to `GAMES` in `profiles.js` (title, learn/fun, subject, its save keys, and
+   `computer: true` if it has no touch controls, so tablets are told why it won't play).
 5. Add it to `PLAY` in `index.html`: what it runs on and how many can play (shown on its card).
 5. Optional, for the parent area's accuracy stats: where the game marks an answer right or
    wrong, call `window.CA&&CA.answer('Skill name', true_or_false, 'the question')`.
