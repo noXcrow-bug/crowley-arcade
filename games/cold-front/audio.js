@@ -1,5 +1,6 @@
 /* Cold Front sound. Whiteout Station's gun voices, plus: a crowd of other people's guns, echoes that suit each map,
-   bolts you can hear every part of, and the snap of rounds going past your head. Still no audio files. */
+   bolts you can hear every part of, and the snap of rounds going past your head.
+   Recordings of the real thing replace most of these once recs.js has loaded them; this is the fallback. */
 const Far = { bank: {}, live: 0, ears: [] };
 Object.assign(Snd, {
   space(s) { // swap the echo for this map's
