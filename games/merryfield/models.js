@@ -9,6 +9,8 @@ const mixc = (a, b, t) => '#' + C(a).clone().lerp(C(b), t).getHexString();
 /* Materials are shared by the whole park. glow gets brighter at night. */
 const MAT = MF.MAT = { solid: new T.MeshLambertMaterial({vertexColors: true}), glow: new T.MeshBasicMaterial({vertexColors: true}), inner: new T.MeshBasicMaterial({vertexColors: true, side: T.BackSide}),
   ghost: new T.MeshLambertMaterial({vertexColors: true, transparent: true, opacity: .62, depthWrite: true}) };
+/* three.js r128 mixes up plain, copied and tinted-copy meshes that share a material, so each kind gets its own */
+for (const k of ['inst', 'tint']) MAT[k] = MAT.solid.clone(); MAT.glowI = MAT.glow.clone(); MAT.ghostI = MAT.ghost.clone(); MAT.ghostT = MAT.ghost.clone();
 
 const UNIT = {}; const unit = (k, f) => UNIT[k] || (UNIT[k] = f());
 const _m = new T.Matrix4(), _e = new T.Euler(), _q = new T.Quaternion(), _v = new T.Vector3(), _s = new T.Vector3(), _n = new T.Matrix3();
@@ -45,7 +47,7 @@ MF.Part = Part;
 class Many {
   constructor(parent, part, n, seats) {
     this.nodes = []; this.ims = []; const mk = (g, mat, sh) => { const im = new T.InstancedMesh(g, mat, n); im.frustumCulled = false; im.castShadow = sh; im.receiveShadow = sh; parent.add(im); this.ims.push(im); };
-    mk(part.geo(), MAT.solid, true); if (part.g && part.g.p.length) mk(part.g.geo(), MAT.glow, false);
+    mk(part.geo(), MAT.inst, true); if (part.g && part.g.p.length) mk(part.g.geo(), MAT.glowI, false);
     this.seats = []; for (let i = 0; i < n; i++) { const o = new T.Object3D(); parent.add(o); this.nodes.push(o); for (const s of seats || []) { const q = new T.Object3D(); q.position.set(s[0], s[1], s[2]); q.rotation.y = s[3] || 0; o.add(q); this.seats.push(q); } }
   }
   flush() { this.nodes.forEach((o, i) => { o.updateMatrix(); for (const im of this.ims) im.setMatrixAt(i, o.matrix); }); for (const im of this.ims) im.instanceMatrix.needsUpdate = true; }
@@ -125,7 +127,7 @@ const RIDE = {
   },
   bumpers(M, c) {
     const P = M.P; P.box(3.7, .06, 2.7, 0, .13, 0, c[2]).box(3.75, .14, .08, 0, .22, 1.32, c[0]).box(3.75, .14, .08, 0, .22, -1.32, c[0]).box(.08, .14, 2.7, 1.84, .22, 0, c[0]).box(.08, .14, 2.7, -1.84, .22, 0, c[0]); for (const x of [-1.78, 1.78]) for (const z of [-1.26, 1.26]) P.cyl(.05, 1.15, x, .7, z, WHITE, 6); P.box(3.9, .1, 2.9, 0, 1.32, 0, c[0]); for (let i = 0; i < 6; i++) P.quad([-1.95 + i * .65, 1.37, 1.45], [-1.3 + i * .65, 1.37, 1.45], [-1.3 + i * .65, 1.75, 0], [-1.95 + i * .65, 1.75, 0], i % 2 ? c[1] : c[0]).quad([-1.3 + i * .65, 1.37, -1.45], [-1.95 + i * .65, 1.37, -1.45], [-1.95 + i * .65, 1.75, 0], [-1.3 + i * .65, 1.75, 0], i % 2 ? c[1] : c[0]); P.tri([1.95, 1.37, 1.45], [1.95, 1.37, -1.45], [1.95, 1.75, 0], c[1]).tri([-1.95, 1.37, -1.45], [-1.95, 1.37, 1.45], [-1.95, 1.75, 0], c[1]); for (let i = 0; i < 13; i++) for (const z of [-1.47, 1.47]) P.lit().sph(.045, -1.86 + i * .31, 1.32, z, ['#ff8fc0', '#8ff0e0', WARM][i % 3], 1, 1, 1, 6);
-    const Q = new Part(); Q.cyl(.21, .08, 0, .05, 0, DARK, 12).sph(.19, 0, .1, .02, '#ffffff', 1, .7, 1.15).box(.02, .02, .3, 0, .235, .1, DARK).sph(.03, -.07, .16, .2, DARK, 1, 1, 1, 6).sph(.03, .07, .16, .2, DARK, 1, 1, 1, 6).bar([-.04, .2, .16], [-.09, .32, .24], .01, DARK, 4).bar([.04, .2, .16], [.09, .32, .24], .01, DARK, 4).cyl(.012, .95, 0, .75, -.16, STEEL, 4); const m = new Many(M.g, Q, 12, [[0, .1, -.05, 0]]); M.seats.push(...m.seats); const pal = [c[0], c[1], '#ef5b4c', '#3aa6a0', '#f08cb8', '#6fae4e']; for (let i = 0; i < 12; i++) m.ims[0].setColorAt(i, C(pal[i % 6]).clone().lerp(C('#ffffff'), .15));
+    const Q = new Part(); Q.cyl(.21, .08, 0, .05, 0, DARK, 12).sph(.19, 0, .1, .02, '#ffffff', 1, .7, 1.15).box(.02, .02, .3, 0, .235, .1, DARK).sph(.03, -.07, .16, .2, DARK, 1, 1, 1, 6).sph(.03, .07, .16, .2, DARK, 1, 1, 1, 6).bar([-.04, .2, .16], [-.09, .32, .24], .01, DARK, 4).bar([.04, .2, .16], [.09, .32, .24], .01, DARK, 4).cyl(.012, .95, 0, .75, -.16, STEEL, 4); const m = new Many(M.g, Q, 12, [[0, .1, -.05, 0]]); M.seats.push(...m.seats); m.ims[0].material = MAT.tint; const pal = [c[0], c[1], '#ef5b4c', '#3aa6a0', '#f08cb8', '#6fae4e']; for (let i = 0; i < 12; i++) m.ims[0].setColorAt(i, C(pal[i % 6]).clone().lerp(C('#ffffff'), .15));
     return st => { m.nodes.forEach((o, i) => { const f = t => [sin(t * (.31 + i * .021) + i * 1.9) * 1.52 * (.75 + .25 * sin(t * .17 + i)), cos(t * (.27 + (i * 7 % 5) * .037) + i * 2.6) * 1.02], a = f(st.a * 1.6), b = f(st.a * 1.6 + .08); o.position.set(a[0], .17, a[1]); const w = Math.atan2(b[0] - a[0], b[1] - a[1]); o.rotation.y = w; }); m.flush(); };
   },
   manor(M, c) {
