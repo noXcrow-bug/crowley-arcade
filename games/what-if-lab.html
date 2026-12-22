@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../profiles.js" data-game="what-if-lab"></script>
+<meta charset="utf-8">
+<title>What-If Lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>
+:root{--ink:#10314a;--paper:#fffdf6;--sun:#ffc92e;--sea:#0c8fb0;--red:#ef4b3c;--line:#10314a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sun);color:var(--ink);font:800 16px/1.3 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.chip{background:var(--paper);border:3px solid var(--line);border-radius:14px;box-shadow:0 4px 0 var(--line);min-height:46px;min-width:46px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.chip:active,.chip.on{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}.chip.on{background:var(--sun)}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+#top{position:fixed;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}#top>*{pointer-events:auto}
+#top .gap{flex:1}
+#bottom{position:fixed;left:10px;right:10px;bottom:14px;display:flex;align-items:flex-end;gap:10px;pointer-events:none}#bottom>*{pointer-events:auto}
+#tools{display:flex;gap:8px;flex:1;max-width:460px}
+.tool{flex:1;flex-direction:column;gap:1px;padding:6px 2px 5px;min-height:64px;font-size:14px}
+#wave{position:relative;margin-left:auto;width:112px;height:112px;border-radius:50%;background:var(--sea);color:#fff;border:4px solid var(--line);box-shadow:0 6px 0 var(--line);font:400 24px/1 "Lilita One",Nunito,sans-serif;flex:none;overflow:hidden}
+#wave:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}#wave.busy{background:#7fb3c1}
+#wave i{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--red)}#wave span{position:relative}#wave small{display:block;font:800 13px/1.2 Nunito,sans-serif;margin-top:3px}
+.tray{position:fixed;left:10px;right:10px;bottom:140px;display:flex;flex-direction:column;gap:8px;pointer-events:none;align-items:flex-start}
+.row{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:0 4px 6px 0;pointer-events:auto;touch-action:pan-x;scrollbar-width:none}.row .chip{flex:none;touch-action:pan-x}
+#drive{position:fixed;left:10px;right:10px;bottom:140px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}#drive div{display:flex;gap:10px;pointer-events:auto;align-items:flex-end}
+#drive .chip{width:72px;height:72px;border-radius:20px;opacity:.94}#drive svg{width:34px;height:34px}
+#call{position:fixed;left:50%;top:76px;transform:translateX(-50%);width:min(440px,calc(100% - 20px));background:var(--paper);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:9px 10px 11px;text-align:center}
+#call b{font:400 21px/1.1 "Lilita One",Nunito,sans-serif;display:block;margin-bottom:7px}#call div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#call .chip{flex-direction:column;padding:5px 2px;gap:0;min-height:62px;font-size:15px}
+#say{position:fixed;left:50%;top:76px;transform:translate(-50%,-14px);opacity:0;transition:opacity .2s,transform .2s cubic-bezier(.2,.9,.3,1.2);width:max-content;max-width:min(480px,calc(100% - 20px));background:var(--ink);color:#fff;border-radius:18px;padding:11px 18px;text-align:center;pointer-events:none}
+#say.on{opacity:1;transform:translate(-50%,0)}#say b{display:block;font:400 25px/1.1 "Lilita One",Nunito,sans-serif;color:var(--sun)}#say span{display:block;margin-top:3px}
+#nerd{position:fixed;left:10px;top:70px;background:rgba(16,49,74,.9);color:#fff;border-radius:14px;padding:9px 13px;font-size:14px;font-variant-numeric:tabular-nums;pointer-events:none;max-width:250px}#nerd p{margin:0;display:flex;justify-content:space-between;gap:16px}#nerd b{color:var(--sun)}
+.sheet{position:fixed;inset:0;background:rgba(16,49,74,.55);display:grid;place-items:center;padding:14px}
+.sheet>div{background:var(--paper);border:4px solid var(--line);border-radius:24px;box-shadow:0 8px 0 var(--line);width:min(560px,100%);max-height:88vh;max-height:88dvh;overflow:auto;padding:18px;touch-action:pan-y}
+.sheet h2{font:400 32px/1.05 "Lilita One",Nunito,sans-serif;margin:0 0 12px}.sheet .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.sheet .chip{padding:8px 10px;text-align:center}
+.dare{display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:9px 0;border-top:2px solid #e4dfcf}.dare i{flex:none;width:32px;height:32px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;color:transparent}.dare.done i{background:var(--sun);color:var(--ink)}.dare i svg{width:18px;height:18px;stroke-width:4}.dare b{display:block;font-size:18px}.dare span{font-weight:700}
+#load{position:fixed;inset:0;background:var(--sea);color:#fff;display:grid;place-content:center;text-align:center;padding:24px;transition:opacity .4s}#load h1{font:400 clamp(44px,12vw,92px)/.95 "Lilita One",Nunito,sans-serif;margin:0 0 14px;text-shadow:0 5px 0 var(--ink)}#load p{margin:0;font-size:19px}
+#load::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-10%;height:34%;background:var(--sun);border-radius:50% 50% 0 0/40% 60% 0 0;z-index:-1}#load{z-index:5;isolation:isolate}
+@media(max-width:560px){#wave{width:92px;height:92px;font-size:20px}#wave small{font-size:12px}#tools{gap:5px}.tool{font-size:13px}.chip .hide{display:none}#bottom{gap:7px}#top{gap:6px}#top .chip{padding:0 9px;min-width:44px}#drive .chip{width:62px;height:62px}#drive div{gap:7px}#drive div+div{display:grid;grid-template-columns:auto auto}#drive [data-k]{height:58px!important}#drive [data-k=flip]{order:0}#drive [data-k=x]{order:1}#drive [data-k=b]{order:2}#drive [data-k=g]{order:3}.tray,#drive{bottom:120px}}
+@media(max-height:480px){.tray,#drive{bottom:104px}#wave{width:80px;height:80px;font-size:18px}.tool{min-height:54px}#drive .chip{width:62px;height:62px}#call,#say{top:62px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#pick{position:fixed;inset:0;overflow:auto;padding:max(24px,4vh) 16px 32px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;touch-action:pan-y}#pick h1{font:400 clamp(44px,11vw,84px)/1 "Lilita One",Nunito,sans-serif;margin:0 0 24px;text-align:center}
+#pick>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px;width:min(860px,100%)}#pick button{background:var(--paper);border:4px solid var(--line);border-radius:24px;box-shadow:0 7px 0 var(--line);overflow:hidden;text-align:left;padding:0 0 14px;touch-action:manipulation}#pick button:active{transform:translateY(5px);box-shadow:0 2px 0 var(--line)}#pick button svg{width:100%;height:auto;aspect-ratio:16/10;display:block;stroke:none;stroke-width:0;border-bottom:4px solid var(--line)}#pick b{display:block;font:400 30px/1 "Lilita One",Nunito,sans-serif;margin:14px 16px 4px}#pick span{margin:0 16px;display:block}#home{color:var(--ink);margin-top:24px;padding:10px}
+.hole #load{background:#2a1747}.hole #wave{background:#7a3fd0}.hole #wave.busy{background:#a48cc4}
+</style>
+</head>
+<body>
+<main id="pick"><h1>What-If Lab</h1><div>
+<button data-lab="tidal"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><path fill="#ffc92e" d="M0 0h320v200H0z"/><path fill="#7fce5b" d="M150 160h170v40H150z"/><g stroke="#10314a" stroke-width="3"><path fill="#ff7a63" d="M205 50h36v110h-36z"/><path fill="#e0a765" d="m252 78 30 8-22 82-30-8z"/><path fill="#5cc0e8" d="M275 120h40v40h-40z"/></g><path fill="#24506e" d="M211 60h9v12h-9zm15 0h9v12h-9zm-15 24h9v12h-9zm15 0h9v12h-9zm-15 24h9v12h-9zm15 0h9v12h-9z"/><path fill="#0c8fb0" d="M0 200V62c50-34 104-22 122 12 8 16 2 32-12 32 20 4 40 40 90 94z"/><path fill="#fff" d="M0 62c50-34 104-22 122 12 8 16 2 32-12 32 4-26-36-46-110-24z"/></svg><b>Tidal Wave</b><span>Let the sea loose on a toy town.</span></button>
+<button data-lab="hole"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><path fill="#2a1747" d="M0 0h320v200H0z"/><g fill="#fff"><circle cx="40" cy="30" r="2"/><circle cx="90" cy="160" r="1.6"/><circle cx="270" cy="40" r="2.4"/><circle cx="296" cy="150" r="1.6"/><circle cx="150" cy="18" r="1.5"/></g><circle cx="165" cy="100" r="62" fill="none" stroke="#ff9d3a" stroke-width="12"/><circle cx="165" cy="100" r="50"/><ellipse cx="165" cy="106" rx="132" ry="20" fill="none" stroke="#ffd36b" stroke-width="11"/><path d="M116 90a50 50 0 0 1 98 0z"/><g fill="#48c26a" stroke="#10314a" stroke-width="3"><circle cx="52" cy="62" r="20" fill="#27a6d8"/><path stroke="none" d="M40 52c10-6 14 2 10 10s-10 4-10-10zm20 12c8-2 8 8 2 12z"/></g></svg><b>Black Hole</b><span>Fling planets. Watch space eat them.</span></button>
+</div><a id="home" href="../index.html" hidden>Back to the arcade</a></main>
+<template id="t-tidal"><canvas id="c" aria-label="A glass tank with a sea and a toy town"></canvas>
+<div id="top">
+  <button class="chip" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button class="chip" id="dares"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg><span id="dcount">0/7</span></button>
+  <div class="gap"></div>
+  <button class="chip" id="world"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M4 10c5 3 11-3 16 1M6 17c4-2 8 1 12-1"/></svg><span id="wname">Earth</span></button>
+  <button class="chip" id="slow" aria-label="Slow motion"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="hide">Slow-mo</span></button>
+  <button class="chip" id="again" aria-label="Rebuild"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 3v5.5h5.5"/></svg><span class="hide">Rebuild</span></button>
+</div>
+<div id="nerd" hidden></div>
+<div id="call" hidden><b>Call it! What happens?</b><div>
+  <button class="chip" data-g="0"><svg viewBox="0 0 24 24"><path d="M4 21V9h6v12M14 21V3h6v18M2 21h20"/></svg>All stand</button>
+  <button class="chip" data-g="1"><svg viewBox="0 0 24 24"><path d="M4 21V7h6v14M2 21h20M14 20l7-3-2.5-5-6 3"/></svg>Some fall</button>
+  <button class="chip" data-g="2"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 20l3-4 3 4M11 20l2-6 4 3-1 3M18 20l1-3 2 3"/></svg>All gone</button></div></div>
+<div id="say" role="status"></div>
+<div class="tray" id="tray" hidden><div class="row" id="mats"></div><div class="row" id="items"></div></div>
+<div id="drive" hidden><div><button class="chip" data-k="l" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="chip" data-k="r" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div><button class="chip" data-k="flip">Flip</button><button class="chip" data-k="b">Back</button><button class="chip" data-k="x" style="background:var(--red);color:#fff">Boost</button><button class="chip" data-k="g" style="background:#48c26a;height:88px">Gas</button></div></div>
+<div id="bottom"><div id="tools">
+  <button class="chip tool on" data-t="grab"><svg viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5v-7a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2 7-6 7-3 0-4.5-1.5-6-4l-2-3.5c-.8-1.6 1.2-2.6 2.3-1.3L8 15"/></svg>Grab</button>
+  <button class="chip tool" data-t="cannon"><svg viewBox="0 0 24 24"><circle cx="8" cy="17" r="4"/><path d="M5 13 15 5l5 6-9 7M19 3l2-1M21 6h2"/></svg>Cannon</button>
+  <button class="chip tool" data-t="build"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21v-8h7v8M12 13V5h7v16M8 13V9h4"/></svg>Build</button>
+  <button class="chip tool" data-t="truck"><svg viewBox="0 0 24 24"><path d="M2 14V9h6l2-4h6l1 4h5v5"/><circle cx="6.5" cy="16" r="4"/><circle cx="17.5" cy="16" r="4"/></svg>Truck</button></div>
+  <button id="wave"><i></i><span>WAVE<small>hold for big</small></span></button></div>
+<div class="sheet" id="sheet" hidden><div></div></div>
+<div id="load"><h1>Tidal<br>Wave</h1><p id="lmsg">Filling the tank…</p></div>
+</template>
+<template id="t-hole"><canvas id="c" aria-label="A black hole in space"></canvas>
+<div id="top">
+  <button class="chip" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button class="chip" id="dares"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg><span id="dcount">0/7</span></button>
+  <div class="gap"></div>
+  <button class="chip" id="slow" aria-label="Slow motion"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="hide">Slow-mo</span></button>
+  <button class="chip" id="again" aria-label="Start over"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 3v5.5h5.5"/></svg><span class="hide">Start over</span></button>
+</div>
+<div id="nerd" hidden></div>
+<div id="call" hidden><b>Call it! What happens?</b><div>
+  <button class="chip" data-g="0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="6"/></svg>Orbits it</button>
+  <button class="chip" data-g="1"><svg viewBox="0 0 24 24"><circle cx="7" cy="16" r="3"/><path d="M3 8c8-4 13 0 17 9M20 11v6h-6"/></svg>Gets away</button>
+  <button class="chip" data-g="2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2a10 10 0 1 1-9 6M3 3v5h5"/></svg>Gulp!</button></div></div>
+<div id="say" role="status"></div>
+<div class="tray" id="tray" hidden><div class="row" id="items"></div></div>
+<div id="drive" hidden><div><button class="chip" data-k="l" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="chip" data-k="r" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div><button class="chip" data-k="flip">Undo</button><button class="chip" data-k="b">Brake</button><button class="chip" data-k="x" style="background:var(--red);color:#fff">Boost</button><button class="chip" data-k="g" style="background:#48c26a;height:88px">Gas</button></div></div>
+<div id="bottom"><div id="tools">
+  <button class="chip tool on" data-t="fling"><svg viewBox="0 0 24 24"><circle cx="7" cy="17" r="4"/><path d="M10 14 20 4M13 4h7v7"/></svg>Fling</button>
+  <button class="chip tool" data-t="hole"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.5"/></svg>Hole</button>
+  <button class="chip tool" data-t="ship"><svg viewBox="0 0 24 24"><path d="M12 2c4 4 5 9 4 14H8C7 11 8 6 12 2zM8 13l-4 4v3l4-2M16 13l4 4v3l-4-2M12 19v3"/></svg>Ship</button>
+  <button class="chip tool" data-t="look"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Look</button></div>
+  <button id="wave"><i></i><span>ROCKS<small>hold for lots</small></span></button></div>
+<div class="sheet" id="sheet" hidden><div></div></div>
+<div id="load"><h1>Black<br>Hole</h1><p id="lmsg">Folding space…</p></div>
+</template>
+<script src="what-if-lab/three.min.js"></script>
+<script type="module">
+/* pick a lab, then load only what it needs */
+const go = lab => { document.getElementById("pick").remove(); document.body.className = lab; document.body.append(document.getElementById("t-" + lab).content.cloneNode(true)); import("./what-if-lab/" + lab + ".js").catch(e => { document.getElementById("lmsg").textContent = "This lab could not load: " + e.message; }); };
+window.labs = () => location.reload();
+document.querySelectorAll("#pick button").forEach(b => b.onclick = () => go(b.dataset.lab));
+if (window.CA) document.getElementById("home").hidden = false;
+</script>
+</body>
+</html>
