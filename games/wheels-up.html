@@ -11,16 +11,16 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#8fb3cc;color:var(--ink);font:16px/1.45 B612,Arial,sans-serif;overscroll-behavior:none}
 button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid #f59a23;outline-offset:2px}
 .metal{background:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,rgba(30,34,38,.05) 1px 2px,transparent 2px 3px),linear-gradient(180deg,#d3d7da,#b4babe 55%,#9aa1a6)}
-#gl{position:fixed;inset:0 0 auto 0;width:100%;height:calc(100% - var(--ph));display:block;touch-action:none}
+#gl{position:fixed;top:0;right:0;bottom:0;left:0 0 auto 0;width:100%;height:calc(100% - var(--ph));display:block;touch-action:none}
 #panel{position:fixed;inset:auto 0 0 0;width:100%;height:var(--ph);display:block}
 body:not(.flying) #gl{height:100%}body:not(.flying) #panel{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="gl" aria-label="View from the airplane"></canvas><canvas id="panel" aria-label="Instrument panel"></canvas>
-<style>#load{position:fixed;inset:0;display:grid;place-items:center;background:#8fb3cc;padding:24px;text-align:center;font-size:18px;z-index:9}</style>
+<style>#load{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:#8fb3cc;padding:24px;text-align:center;font-size:18px;z-index:9}</style>
 <div id="load" role="status">Warming up the engine…</div>
 <style>
-#hud{position:fixed;inset:0 0 var(--ph) 0;pointer-events:none}
+#hud{position:fixed;top:0;right:0;bottom:0;left:0 0 var(--ph) 0;pointer-events:none}
 #nav{position:absolute;left:12px;top:12px;background:rgba(18,22,25,.62);color:#fff;padding:5px 10px;border-radius:4px;font-size:14px;max-width:calc(100% - 150px)}
 #msg{position:absolute;left:50%;top:16%;transform:translateX(-50%);color:#fff;font-weight:700;font-size:clamp(20px,3.4vw,32px);text-shadow:0 1px 8px rgba(0,20,40,.75);text-align:center;width:90%}
 #hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(18,22,25,.72);color:#fff;padding:6px 14px;border-radius:4px;font-size:15px;text-align:center;max-width:min(92%,560px)}#hint:empty{display:none}
@@ -41,7 +41,7 @@ body.touch #hint{bottom:auto;top:66px}body.touch #msg{top:112px}
 <div id="tb" class="t"><button class="b metal" id="fd">Flaps +</button><button class="b metal" id="fu">Flaps −</button><button class="b metal" id="trU">Trim ▲</button><button class="b metal" id="trD">Trim ▼</button><button class="b metal" id="brk">Brakes</button></div>
 <div id="stick" class="t" aria-label="Control stick"><div id="knob" class="metal"></div></div></div>
 <style>
-#menu{position:fixed;inset:0;overflow:auto;padding:clamp(16px,4vw,48px)}
+#menu{position:fixed;top:0;right:0;bottom:0;left:0;overflow:auto;padding:clamp(16px,4vw,48px)}
 .plate{width:min(100%,560px);border-radius:8px;border:1px solid #6d7479;box-shadow:0 10px 34px rgba(10,30,50,.42),inset 0 1px 0 rgba(255,255,255,.7);padding:clamp(18px,3vw,28px)}
 .arc{float:right;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 12px;border:1px solid #787f84;border-radius:5px;background:#f2f3f2}
 h1{font-size:clamp(34px,6vw,50px);line-height:1.05;margin:0 0 6px}.plate p{margin:0 0 14px;max-width:62ch}
@@ -51,7 +51,7 @@ details{border-top:1px solid #858c91;padding:4px 0}summary{cursor:pointer;font-w
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 12px;font-size:15px}dt{font-weight:700}dd{margin:0}
 table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}td{padding:6px 6px 6px 0;border-bottom:1px solid #8d9499;vertical-align:top}td:nth-child(2){font-weight:700;text-align:right}td:last-child{text-align:right}.ok{color:#11602c;font-weight:700}.no{color:#a01d12;font-weight:700}
 .go{border:1px solid #787f84;background:#f2f3f2;border-radius:5px;min-height:46px;padding:0 18px;font-weight:700}.go.main{background:var(--org);color:#fff;border-color:#8f3c06}.small{font-size:13px;color:#33393d}.small a{color:inherit}
-#over{position:fixed;inset:0;display:grid;place-items:center;background:rgba(16,28,40,.35);padding:16px;overflow:auto}#over h2{margin:0 0 8px;font-size:28px;line-height:1.1}#over ul{list-style:none;margin:0 0 16px;padding:0}#over li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #8d9499;color:var(--ink);font-weight:400}#over li b{text-align:right}#over li.ok b{color:#11602c}#over li.no b{color:#a01d12}.row{display:flex;flex-wrap:wrap;gap:8px}
+#over{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:rgba(16,28,40,.35);padding:16px;overflow:auto}#over h2{margin:0 0 8px;font-size:28px;line-height:1.1}#over ul{list-style:none;margin:0 0 16px;padding:0}#over li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #8d9499;color:var(--ink);font-weight:400}#over li b{text-align:right}#over li.ok b{color:#11602c}#over li.no b{color:#a01d12}.row{display:flex;flex-wrap:wrap;gap:8px}
 .touch .kb{display:none}body:not(.touch) .tc{display:none}
 </style>
 <main id="menu" hidden><div class="plate metal">
@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}td{padding
 <p class="small">Flight physics: <a href="https://github.com/JSBSim-Team/jsbsim">JSBSim</a> (LGPL 2.1), WebAssembly build by Benedict Lewis. Airplane data adapted from JSBSim's c172p model, which is not to be sold. Graphics: three.js (MIT). Elevation: Terrain Tiles, Mapzen; 3DEP, SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; contains information licensed under the Open Government Licence – Canada. Runways: OurAirports. Urban areas: Natural Earth.</p></details>
 </div></main>
 <style>
-#ctl{position:fixed;inset:0;overflow:auto;padding:clamp(12px,3vw,40px);background:rgba(16,28,40,.35)}#ctl .plate{margin:0 auto;width:min(100%,680px)}#ctl h2{margin:0 0 4px;font-size:28px;line-height:1.1}#ctl h3{font-size:17px;margin:18px 0 2px}
+#ctl{position:fixed;top:0;right:0;bottom:0;left:0;overflow:auto;padding:clamp(12px,3vw,40px);background:rgba(16,28,40,.35)}#ctl .plate{margin:0 auto;width:min(100%,680px)}#ctl h2{margin:0 0 4px;font-size:28px;line-height:1.1}#ctl h3{font-size:17px;margin:18px 0 2px}
 .cr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid #8d9499;font-size:15px}.cr .go{min-height:44px;padding:0 12px}.cr .go:disabled,#ctl .go:disabled{opacity:.45;cursor:default}
 .mt{height:14px;background:#24292c;border-radius:7px;position:relative;overflow:hidden}.mt u{position:absolute;top:0;bottom:0;background:#f59a23}.lt{width:16px;height:16px;border-radius:50%;background:#24292c}.lt.on{background:#f59a23}.lt u{display:none}
 #cprompt{background:#15181a;color:#fff;border-radius:6px;padding:14px 16px;margin:14px 0;position:sticky;top:0;z-index:2}#cask{font-size:20px;font-weight:700;margin:0 0 4px}#cnote{min-height:1.4em;margin:0 0 10px;color:#ffd9ad}#cprompt .go{color:var(--ink)}

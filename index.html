@@ -13,6 +13,7 @@
     --edge:#6b737c; --accent:#d9822b; --accent-dk:#a95f17;
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
   html{background:#2b3036}
   body{
     font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
@@ -141,6 +142,28 @@
     <p class="tag">Free games in your browser. No accounts, no downloads, just click and play.</p>
     <div class="chips"><span class="chip">Best on a computer</span><span class="chip">Progress saves on this device</span><span class="chip">Testing build</span></div>
   </header>
+
+  <!-- Shown until the arcade script below has run. Plain old JavaScript only, so it works when the rest can't. -->
+  <section class="who metal screw" id="stuck">
+    <h2 id="stuckT">Opening the arcade…</h2>
+    <p class="sub" id="stuckP"></p>
+    <noscript><p class="sub"><b>JavaScript is turned off in this browser, so the games can't run.</b> Turn it on in the browser's settings (or ask a parent), then reload this page.</p></noscript>
+  </section>
+  <script>
+  (function () {
+    var err = '', T = document.getElementById('stuckT'), P = document.getElementById('stuckP');
+    window.onerror = function (m) { if (!err) err = String(m); };
+    window.addEventListener('load', function () {
+      if (window.arcadeReady) return;
+      var why;
+      if (!window.CA) why = "Part of the site didn't download. Check the Wi-Fi and reload. If it happens every time, a filter on this device or network may be blocking it: ask a parent to allow " + location.host + ".";
+      else if (/SyntaxError|Unexpected/.test(err)) why = "This browser is too old to run the arcade. Update this device or its browser, or use a newer tablet or a computer.";
+      else why = "Something broke while the arcade was opening. Reload the page to try again.";
+      T.textContent = "The arcade couldn't open";
+      P.textContent = why + " Still stuck? Send Noah this: Arcade / " + (window.CA && CA.device ? CA.device() : navigator.userAgent) + " / " + (err || "files missing");
+    });
+  })();
+  </script>
 
   <section class="who metal screw" id="who" hidden>
     <h2>Who's playing?</h2>
@@ -446,6 +469,8 @@ function newPlayer(){
   };
 }
 showPlayers();
+window.arcadeReady = true;
+document.getElementById("stuck").hidden = true;
 </script>
 </body>
 </html>

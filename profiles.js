@@ -30,7 +30,7 @@
   function day(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function ss(k, v) { if (MEM) { if (v === undefined) return get(k); if (v === null) del(k); else set(k, v); return; } try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
 
-  /* Every game on the site. kind: learn or fun. When you add a game, add it here
+  /* Every game on the site. kind: learn or fun. computer: true = no touch controls. When you add a game, add it here
      and give its page the profiles script tag (see README). */
   var GAMES = {
     'times-trails':   { title: 'Times Trails',   kind: 'learn', subject: 'Math',
@@ -77,7 +77,7 @@
                         save: ['wildworks.v1'] },
     'reef-riot':      { title: 'Reef Riot',      kind: 'fun', subject: 'Just for fun',
                         save: ['reef-riot.v1'] },
-    'ironvale':       { title: 'Ironvale',       kind: 'fun', subject: 'Just for fun',
+    'ironvale':       { title: 'Ironvale', computer: true,       kind: 'fun', subject: 'Just for fun',
                         save: ['ironvale-save-v3', 'ironvale-save-v2', 'ironvale-save-v1', 'ironvale-gfx', 'ironvale-hint'] },
     'hungry-corners': { title: 'Hungry Corners', kind: 'fun', subject: 'Just for fun',
                         save: ['hungry-corners.v1'] },
@@ -87,17 +87,17 @@
                         save: ['hd-profiles', 'hd-tags', 'hn-phone'], savePrefix: 'hd-save:' },
     'crowley-gt':     { title: 'Crowley GT',     kind: 'fun', subject: 'Just for fun',
                         save: ['crowleygt.v1', 'crowleygt.opt', 'crowleygt.quick'] },
-    'full-send':      { title: 'Full Send',      kind: 'fun', subject: 'Just for fun',
+    'full-send':      { title: 'Full Send', computer: true,      kind: 'fun', subject: 'Just for fun',
                         save: [], savePrefix: 'fullsend.' },
     'nitro-united':   { title: 'Nitro United',   kind: 'fun', subject: 'Just for fun',
                         save: ['nitro-united.v1'] },
     'wheels-up':      { title: 'Wheels Up',      kind: 'fun', subject: 'Just for fun',
                         save: ['wheelsup.best', 'wheelsup.opt', 'wheelsup.ctl', 'wheelsup.perf'] },
-    'drop-zone':      { title: 'Drop Zone',      kind: 'fun', subject: 'Mature',
+    'drop-zone':      { title: 'Drop Zone', computer: true,      kind: 'fun', subject: 'Mature',
                         save: [] },
-    'invasion-run':   { title: 'Invasion Run',   kind: 'fun', subject: 'Mature',
+    'invasion-run':   { title: 'Invasion Run', computer: true,   kind: 'fun', subject: 'Mature',
                         save: [] },
-    'whiteout-station': { title: 'Whiteout Station', kind: 'fun', subject: 'Mature',
+    'whiteout-station': { title: 'Whiteout Station', computer: true, kind: 'fun', subject: 'Mature',
                         save: ['whiteout-station.v1'] },
     'mochi-life':     { title: 'Mochi Life',     kind: 'fun', subject: 'Just for fun',
                         save: ['mochiLife'] },
@@ -183,10 +183,107 @@
   /* ---------------- game pages ---------------- */
   var me = document.currentScript;
   var gid = me && me.getAttribute('data-game');
+  var home = ((me && me.getAttribute('src')) || '').replace(/profiles\.js.*$/, '') || (gid ? '../' : './');
+
+  /* ---------------- "why didn't it open?" ----------------
+     Watches a game while it starts. If it can't run, says why in plain words, with a line
+     the player can send to Noah. Keep this file old-browser safe (no arrows, let, const or ?.),
+     because it has to work on exactly the tablets where the games don't. */
+  function device() {
+    var u = navigator.userAgent || '', m, dev, br;
+    if (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) dev = 'iPad';
+    else if (/iPhone|iPod/.test(u)) dev = 'iPhone';
+    else if (/Silk|\bKF[A-Z]{2,}/.test(u)) dev = 'Fire tablet';
+    else if ((m = /Android ([\d.]+)/.exec(u))) dev = (/Mobile/.test(u) ? 'Android phone ' : 'Android tablet ') + m[1];
+    else if (/CrOS/.test(u)) dev = 'Chromebook';
+    else if (/Windows/.test(u)) dev = 'Windows';
+    else if (/Macintosh/.test(u)) dev = 'Mac';
+    else dev = 'Unknown device';
+    if ((m = /OS (\d+[_\d]*) like Mac/.exec(u))) dev += ' iOS ' + m[1].replace(/_/g, '.');
+    if ((m = /(FBAN|FBAV|Instagram|Messenger)/.exec(u))) br = 'browser inside another app';
+    else if ((m = /(Silk|Edg|SamsungBrowser|CriOS|FxiOS|Firefox)\/(\d+)/.exec(u)) || (m = /(Chrome)\/(\d+)/.exec(u))) br = m[1] + ' ' + m[2];
+    else if ((m = /Version\/([\d.]+).*Safari/.exec(u))) br = 'Safari ' + m[1];
+    else br = 'unknown browser';
+    return dev + ', ' + br;
+  }
+  var failBox = null;
+  function showFail(o) {   /* o: title, why, fix, code, soft (true = "Try anyway" is offered) */
+    if (failBox) { if (failBox.soft && !o.soft) { failBox.el.parentNode.removeChild(failBox.el); failBox = null; } else return; }
+    function put(tag, css, text, to) { var e = document.createElement(tag); e.style.cssText = css; if (text) e.textContent = text; if (to) to.appendChild(e); return e; }
+    var F = '"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif';
+    var w = put('div', 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:rgba(20,23,27,.93);overflow:auto;padding:24px 14px;text-align:center;cursor:auto;touch-action:auto;-webkit-user-select:text;user-select:text');
+    w.setAttribute('role', 'alertdialog'); w.setAttribute('aria-label', o.title);
+    var b = put('div', 'display:inline-block;box-sizing:border-box;width:100%;max-width:480px;margin:6vh auto 0;padding:26px 22px 22px;border-radius:14px;border:1px solid #6b737c;text-align:left;color:#1b1f24;font:16px/1.5 ' + F +
+      ';background:#d5d9de;background:linear-gradient(180deg,#f3f5f7,#c9ced4 60%,#b4bac1);box-shadow:0 10px 30px rgba(0,0,0,.5)', '', w);
+    put('div', 'font:900 23px/1.25 ' + F + ';color:#2c3238;margin:0 0 12px', o.title, b);
+    put('div', 'margin:0 0 12px', o.why, b);
+    put('div', 'font-weight:800;margin:0 0 2px', 'What to do', b);
+    put('div', 'margin:0 0 16px', o.fix, b);
+    put('div', 'font-size:13px;line-height:1.45;color:#3a4149;background:rgba(255,255,255,.55);border-radius:8px;padding:8px 10px;margin:0 0 16px;word-wrap:break-word;overflow-wrap:anywhere',
+      'Still stuck? Send Noah this: ' + (GAMES[gid] ? GAMES[gid].title : 'Arcade') + ' / ' + device() + ' / ' + o.code, b);
+    var bt = 'display:inline-block;font:700 15px ' + F + ';padding:11px 16px;margin:0 8px 8px 0;border-radius:10px;border:1px solid #6b737c;text-decoration:none;cursor:pointer;';
+    var a = put('a', bt + 'background:#c2701f;border-color:#7d4410;color:#fff', gid ? 'Back to the arcade' : 'Reload', b);
+    a.href = gid ? home + 'index.html' : location.pathname;
+    if (gid || o.soft) {
+      var t = put('button', bt + 'background:#eef1f4;color:#2f353c', o.soft ? 'Try anyway' : 'Try again', b);
+      t.onclick = function () { if (o.soft) { w.parentNode.removeChild(w); failBox = null; } else location.reload(); };
+    }
+    /* games listen for taps and keys on the whole window; keep them away from the message */
+    ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'click', 'keydown', 'wheel'].forEach(function (ev) { w.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    failBox = { el: w, soft: !!o.soft };
+    (document.body || document.documentElement).appendChild(w);
+  }
+  CA.showFail = showFail; CA.device = device;
+
+  function watchStart() {
+    var T = GAMES[gid] ? GAMES[gid].title : 'This game', up = false, old = false;
+    var UPDATE = 'Update this device (Settings, then Software Update), or update its browser. If there are no more updates for it, use a newer tablet or a computer.';
+    addEventListener('error', function (e) {
+      var el = e.target, msg = String(e.message || '');
+      if (el && el !== window && el.tagName === 'SCRIPT') {
+        showFail({ title: T + " didn't finish downloading", code: 'missing file ' + String(el.src).split('/').pop().split('?')[0],
+          why: 'Part of the game never arrived. The internet connection dropped, or a filter on this device or network (parental controls, school Wi-Fi, an ad blocker) blocked it.',
+          fix: 'Check the Wi-Fi and try again. If it happens every time, ask a parent to allow ' + String(el.src).split('/')[2] + '.' });
+      } else if (/SyntaxError|Unexpected token|Unexpected identifier/.test(msg)) {
+        old = true;
+        showFail({ title: 'This browser is too old for ' + T, code: msg.slice(0, 120), why: "The game uses features this device's browser doesn't have, so it can't start.", fix: UPDATE + ' Older games in the arcade may still work here.' });
+      } else if (!up && msg && !/ResizeObserver|^Script error/.test(msg)) {
+        showFail({ title: T + " couldn't start", code: msg.slice(0, 160), soft: true, why: 'Something in the game broke while it was opening.', fix: 'Try again. If it keeps happening, send Noah the line below so he can fix it.' });
+      }
+    }, true);
+
+    /* If this same game was still opening when the page last died, the device most likely ran out of memory. */
+    var K = 'ca.opening', crashed = ss(K) === gid;
+    ss(K, gid);
+    addEventListener('pagehide', function () { ss(K, null); });
+
+    addEventListener('load', function () {
+      setTimeout(function () { up = true; }, 1500);
+      setTimeout(function () { ss(K, null); }, 20000);
+      if (failBox) return;
+      var src = '', i, S = document.scripts;
+      for (i = 0; i < S.length; i++) src += S[i].src ? ' src:' + S[i].src : S[i].text;
+      if (window.THREE || /WebGLRenderer|src:\S*(three|wheels-up)/.test(src)) {
+        var gl = null;
+        try { var c = document.createElement('canvas'); gl = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'); } catch (e) {}
+        if (!gl) return showFail({ title: "This device can't show 3D games", code: 'no WebGL', why: T + ' is drawn in 3D, and 3D graphics are turned off or missing in this browser.',
+          fix: 'Try the Chrome, Edge or Safari app, or update this device. On a computer, turn on "graphics acceleration" in the browser settings.' });
+        var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+      }
+      if (!window.PointerEvent && /pointerdown/.test(src))
+        return showFail({ title: 'This browser is too old for ' + T, code: 'no PointerEvent', soft: true, why: "The game may open, but it won't feel your taps.", fix: UPDATE });
+      if (crashed)
+        return showFail({ title: T + ' closed by itself', code: 'closed while opening', soft: true, why: 'It shut down while it was opening last time. That usually means this device ran out of memory.',
+          fix: 'Close other apps and browser tabs, then try again. If it keeps closing, this device is probably too small for this game.' });
+      if (GAMES[gid] && GAMES[gid].computer && window.matchMedia && matchMedia('(any-pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches)
+        showFail({ title: T + ' needs a computer', code: 'touch screen only', soft: true, why: "It's played with a keyboard and mouse, a controller or a wheel, and there are no touch buttons.", fix: 'Open the arcade on a computer to play it. If you have a keyboard or controller connected here, try anyway.' });
+    });
+  }
+
+  if (gid && (!LS || !SP)) watchStart();
   if (!gid || !LS || !SP) return;
   CA.game = gid;
   var prof = CA.active();
-  var home = (me.getAttribute('src') || '').replace(/profiles\.js.*$/, '') || '../';
   if (!prof) {
     /* nobody picked: keep any save attempts away from real data, then go pick */
     prof = { id: '_none' };
@@ -205,6 +302,7 @@
     IP.deleteDatabase = function (n) { var a = [].slice.call(arguments); a[0] = idbName(n, prof); return rawDelDb.apply(this, a); };
   }
   if (prof.id === '_none') return;
+  watchStart();
 
   /* stats: read-modify-write each time so two open tabs don't clobber each other */
   function withStats(fn) {

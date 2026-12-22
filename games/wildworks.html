@@ -9,8 +9,8 @@
 :root{color-scheme:dark;--ground:#20302a;--line:#8d969c;--sun:#f2c14e;--ink:#f3f5f0;--quiet:#b9c6bd}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:var(--ink);font:600 16px/1.4 "Segoe UI",system-ui,Arial,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;background:var(--ground)}
-#load{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:var(--ground)}
+#canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;outline:none;background:var(--ground)}
+#load{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:var(--ground)}
 #load[hidden]{display:none}
 #load h1{margin:0;font-size:clamp(42px,10vw,84px);line-height:1;letter-spacing:.04em}
 #load p{margin:0;max-width:44ch;color:var(--quiet);font-weight:500}
