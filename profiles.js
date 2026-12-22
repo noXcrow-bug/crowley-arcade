@@ -56,6 +56,8 @@
                         save: ['wordden'] },
     'what-if-lab':    { title: 'What-If Lab',    kind: 'learn', subject: 'Science',
                         save: ['whatif.sum', 'whatif.dares', 'whatif.hole', 'whatif.shoot', 'whatif.light', 'whatif.layout', 'whatif.sound', 'whatif.nerd'] },
+    'counterweight':  { title: 'Counterweight',  kind: 'learn', subject: 'Science',
+                        save: ['counterweight.v1'] },
     'gear-jammer':    { title: 'Gear Jammer Truck School', kind: 'learn', subject: 'Driving',
                         save: ['gearjammer.v1'] },
     'foxhole':        { title: 'Foxhole',        kind: 'fun', subject: 'Just for fun',
