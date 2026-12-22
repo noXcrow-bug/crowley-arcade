@@ -68,6 +68,8 @@
                         save: ['ironvale-save-v3', 'ironvale-save-v2', 'ironvale-save-v1', 'ironvale-gfx', 'ironvale-hint'] },
     'hungry-corners': { title: 'Hungry Corners', kind: 'fun', subject: 'Just for fun',
                         save: ['hungry-corners.v1'] },
+    'dispatch-dynasty': { title: 'Dispatch Dynasty', kind: 'fun', subject: 'Just for fun',
+                        save: ['dispatchdynasty.v1'] },
     'nitro-united':   { title: 'Nitro United',   kind: 'fun', subject: 'Just for fun',
                         save: ['nitro-united.v1'] },
     'wheels-up':      { title: 'Wheels Up',      kind: 'fun', subject: 'Just for fun',

@@ -12,6 +12,10 @@ Free browser games by Noah Crowley. No accounts, no downloads.
 
   (Foxhole is the exception: `foxhole.html` is its page and `games/foxhole/` holds the Godot build,
   made by `tools/make_web.sh` in the Foxhole project. It's World 1 only.)
+- **Dispatch Dynasty** (`games/dispatch-dynasty.html`) is the trucking company game, built on Gear Jammer's driving and lessons.
+  It shares lesson stars with Gear Jammer (`gearjammer.v1`); the company is saved in `dispatchdynasty.v1`, one per driver.
+  Prices are in `PRICE`, repair costs in `REP`, contracts and pay in `KINDS`. The wheel setup is saved for the whole computer
+  in `ca.wheel.truck`, and can start from Nitro United's `ca.wheel`.
 - **Wheels Up** (`games/wheels-up.html`, code in `games/wheels-up/`) is a Cessna 172 flight simulator in plain
   JavaScript with three.js and JSBSim (compiled to WebAssembly). `aircraft.js` holds the airplane's numbers, `testcard.js`
   the automatic handbook tests, `scene.js` the world, `panel.js` the instruments, `controls.js` the joystick and pedal setup, `game.js` the rest.
