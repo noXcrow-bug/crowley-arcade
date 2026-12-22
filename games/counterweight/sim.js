@@ -78,7 +78,7 @@ export class Siege {
     this.guards = castle.guards.map(([x, y, kind]) => this.guard(castle.at + x, y, kind || 'guard'));
     for (let i = 0; i < 150; i++) this.step();
     for (const t of this.items) { t.body.sleep(); this.mark(t); this.mark(t); }
-    for (const g of this.guards) g.home = g.body.translation().y;
+    for (const g of this.guards) { const p = g.body.translation(); g.home = p.y; g.homeX = p.x; g.homeR = g.body.rotation(); }
     w.gravity = { x: 0, y: -this.g }; this.live = true;
   }
   put(t, desc, col) {
@@ -152,6 +152,7 @@ export class Siege {
     if (b.mat === 'powder') this.boom(p.x, p.y);
     const loose = [...this.items].filter(t => t.bit); for (let i = 0; i < loose.length - 80; i++) this.drop(loose[i]);
   }
+  fallen(g) { return Math.abs(Math.sin((g.r - g.homeR) / 2)) > .13 || Math.hypot(g.x - g.homeX, g.y - g.home) > .4; }
   knock(g, how) { if (g.ko || !this.live) return; g.ko = true; if (this.on.ko) this.on.ko(g, how); }
   /* ---- fire: eats wood, jumps to wood nearby, and makes guards hop off */
   flames() {
@@ -180,9 +181,11 @@ export class Siege {
       for (const [t, o] of [[a, b], [b, a]]) {
         if (!t) continue; const shot = o?.kind === 'ball' && !o.pops;
         if (t.kind === 'guard') { const F = FOES[t.who], quick = shot && Math.hypot(o.vx, o.vy) > 8;
-          /* a shield stops anything flying in flat from the front */
-          if (t.who === 'shield' && shot && o.vx > 0 && Math.abs(o.vy) < o.vx * 1.05 && Math.abs(t.r) < .5) { if (this.on.clang) this.on.clang(t); continue; }
-          if (J > 9 * this.tough * F.tough || quick && t.who !== 'baron') this.knock(t, shot ? 'shot' : 'rubble'); }
+          /* a shield stops anything flying in flat from the front, as long as its owner keeps his feet */
+          if (t.who === 'shield' && shot && o.vx > 0 && Math.abs(o.vy) < o.vx * 1.05 && Math.abs(t.r) < .2) { t.body.setLinvel({ x: 0, y: 0 }, true); t.body.setAngvel(0, true); if (this.on.clang) this.on.clang(t); continue; }
+          /* any knock counts: a shot, flying rubble, or a wall leaning on them. Only the floor shaking under their feet is forgiven. */
+          const floor = !o || o.kind === 'block' && !o.bit && o.y < t.y - t.h * .4, loose = o?.kind === 'ball' || o?.bit;
+          if (J > (floor ? 9 * this.tough * F.tough : loose ? .4 : 1.5) || quick) this.knock(t, shot ? 'shot' : 'rubble'); }
         else if (t.kind === 'block') { const M = MATS[t.mat]; if (J > M.hold) { t.hp -= (J - M.hold) * (shot ? 1.35 : 1); if (t.hp <= 0) broke.set(t, o); } }
       }
     });
@@ -192,12 +195,11 @@ export class Siege {
     if (this.live) this.flames(); for (const t of this.later) this.smash(t, { x: 0, y: 0 });
     let moving = 0;
     for (const t of this.items) {
-      this.mark(t); if (t.body.isSleeping()) continue;
+      this.mark(t);
+      /* standing means upright and where they were posted. Anything else is out, even if they have come to rest. */
+      if (t.kind === 'guard' && !t.ko && this.live) { t.tilt = this.fallen(t) ? t.tilt + DT : 0; if (t.tilt > .1) this.knock(t, 'fell'); }
+      if (t.body.isSleeping()) continue;
       const v = t.body.linvel(), s = Math.hypot(v.x, v.y); if (s > .25 && Math.abs(t.x) < 300) moving++;
-      if (t.kind === 'guard' && !t.ko && this.live) {
-        t.tilt = Math.abs(Math.sin(t.r / 2)) > .42 ? t.tilt + DT : 0;
-        if (t.tilt > .25) this.knock(t, 'fell over'); else if (t.home - t.y > 1.5) this.knock(t, 'fell');
-      }
     }
     this.calm = moving || this.hot || this.queue.length ? 0 : this.calm + DT;
   }

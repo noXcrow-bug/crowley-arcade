@@ -1,5 +1,5 @@
 /* Counterweight: the field, the light, the people and the shared drawing kit. */
-import { MAN } from "./sim.js?v=3";
+import { MAN } from "./sim.js?v=4";
 export const T = window.THREE, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k, rad = d => d * Math.PI / 180, $ = id => document.getElementById(id);
 export let gl;
 try { gl = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { $('go').textContent = 'This browser can’t draw 3D'; throw e; }

@@ -1,6 +1,6 @@
 /* Counterweight: how each engine and each kind of ammo looks, and how the engines move. */
-import { ENGINES, TREB } from './sim.js?v=3';
-import { T, add, box, ball, cyl, cone, mat, paint, col, oak, dark, iron, rope, rock, bronze, clamp, lerp, rad } from './field.js?v=3';
+import { ENGINES, TREB } from './sim.js?v=4';
+import { T, add, box, ball, cyl, cone, mat, paint, col, oak, dark, iron, rope, rock, bronze, clamp, lerp, rad } from './field.js?v=4';
 
 const D = d => ({ x: Math.cos(rad(d)), y: Math.sin(rad(d)) });
 const beam = (g, x0, y0, x1, y1, z, th, m = oak) => { const o = add(box, m, (x0 + x1) / 2, (y0 + y1) / 2, z, Math.hypot(x1 - x0, y1 - y0), th, th, g); o.rotation.z = Math.atan2(y1 - y0, x1 - x0); return o; };

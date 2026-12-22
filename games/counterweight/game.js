@@ -1,9 +1,9 @@
 /* Counterweight: the game. Physics is in sim.js, castles in castles.js, looks in field.js and engines.js. */
-import { Siege, ENGINES, AMMO, FOES, WORLDS, EARTH, MAN, DT, arc, allowed, plain } from './sim.js?v=3';
-import { REALMS, CASTLES, shotsFor, starsFor } from './castles.js?v=3';
-import { T, $, gl, scene, cam, col, mat, paint, add, box, ball, cyl, cone, small, rnd, setSky, steel, white, dark, rock, gem, goldStar, person, clamp, lerp, rad } from './field.js?v=3';
-import { buildEngine, ammoMesh, ammoIcons, PAINTS } from './engines.js?v=3';
-import { snd } from './sound.js?v=3';
+import { Siege, ENGINES, AMMO, FOES, WORLDS, EARTH, MAN, DT, arc, allowed, plain } from './sim.js?v=4';
+import { REALMS, CASTLES, shotsFor, starsFor } from './castles.js?v=4';
+import { T, $, gl, scene, cam, col, mat, paint, add, box, ball, cyl, cone, small, rnd, setSky, steel, white, dark, rock, gem, goldStar, person, clamp, lerp, rad } from './field.js?v=4';
+import { buildEngine, ammoMesh, ammoIcons, PAINTS } from './engines.js?v=4';
+import { snd } from './sound.js?v=4';
 const calmMotion = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(pointer:coarse)').matches;
 
 /* ---- difficulty: how much arc you see, how tough defenders are, how hard they shoot back, how strong the wind gets */

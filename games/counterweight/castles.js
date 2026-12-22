@@ -60,7 +60,7 @@ export const REALMS = [
   ] }
 ];
 /* stones for 3 stars, set from hundreds of simulated sieges */
-const PAR = { lookout: 1, twins: 2, palisade: 2, barn: 2, bridge: 2, stilts: 2, watch: 2, corner: 4, gate: 4, granary: 4, yard: 3, keep: 4, drum: 3, sisters: 3, light: 4, smoke: 3, rival: 3, crown: 5, double: 3, highlow: 3, gallery: 4, store: 2, duel: 4, iron: 6, causeway: 5, ward: 4, magazine: 3, drums: 7, inner: 5, baron: 6 };
+const PAR = { lookout: 1, twins: 2, palisade: 1, barn: 1, bridge: 2, stilts: 2, watch: 1, corner: 2, gate: 3, granary: 2, yard: 2, keep: 2, drum: 1, sisters: 2, light: 1, smoke: 2, rival: 2, crown: 3, double: 3, highlow: 2, gallery: 3, store: 2, duel: 3, iron: 3, causeway: 3, ward: 3, magazine: 2, drums: 4, inner: 4, baron: 4 };
 export const CASTLES = REALMS.flatMap((r, i) => r.castles.map((c, j) => Object.assign(c, { realm: i, spot: j, par: PAR[c.id] || 3 })));
 export const shotsFor = (c, level) => ({ easy: c.par * 2 + 3, medium: c.par + 4, hard: c.par + 2 })[level];
 export const starsFor = (c, used) => used <= c.par ? 3 : used <= c.par + 2 ? 2 : 1;
