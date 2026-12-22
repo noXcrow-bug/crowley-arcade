@@ -40,7 +40,9 @@ dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:sp
 .say{left:50%;top:15%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .3s}.say.on{opacity:1}.say b{display:block;font-size:46px;line-height:1.1}.say span{font-size:20px;color:#cfe0ec}
 .shop{left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,92vw);padding:18px 20px;background:rgba(9,17,25,.94);border:1px solid #4a6073;text-shadow:none}.shop h3{margin:0 0 8px;font-size:26px}.rows{list-style:none;margin:0;padding:0}.rows li{display:grid;grid-template-columns:120px 1fr 110px 50px;gap:12px;padding:7px 10px;align-items:baseline}.rows li.on{background:#24384a;box-shadow:inset 4px 0 0 var(--ember)}.rows b{font-size:20px}.rows span,.rows i{color:var(--quiet);font-style:normal;font-size:15px}.rows em{font-style:normal;font-weight:700;color:#e8c987;text-align:right}.rows .poor em{color:#ff7d62}.shop p{margin:10px 0 0;color:var(--quiet);font-size:15px}
 @media (max-height:760px){.sheet{justify-content:flex-start;gap:11px}h1{font-size:clamp(40px,7vw,68px)}}
-.use{white-space:pre;text-align:center}.half{zoom:.66}#hud.half{bottom:50%}#hud2.half{top:50%;border-top:4px solid #05090e}
+.use{white-space:pre;text-align:center}.kills{color:#e8c987;font-size:14px}.shop .note{margin:0 0 8px;color:#e8c987}.rows .shut{opacity:.55}.rows li{grid-template-columns:120px 1fr 130px 50px}
+.scope{inset:0;opacity:0;background:radial-gradient(circle closest-side,transparent 30%,transparent 0),linear-gradient(#0b0d0f,#0b0d0f) 50% 50%/2px 100% no-repeat,linear-gradient(#0b0d0f,#0b0d0f) 50% 50%/100% 2px no-repeat,linear-gradient(#ff5b3d,#ff5b3d) 50% 50%/6px 6px no-repeat,radial-gradient(circle closest-side,transparent 88%,rgba(4,6,8,.75) 91%,#040608 93%)}
+.half{zoom:.66}#hud.half{bottom:50%}#hud2.half{top:50%;border-top:4px solid #05090e}
 .pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pick button{font-size:16px;padding:8px 16px}.pick button[aria-pressed=true]{border-color:var(--ember);box-shadow:inset 0 0 0 1px var(--ember)}
 .xp{width:min(420px,86vw)}.xp b{font-size:20px}.xp span{color:var(--ember);font-weight:700}.xp i{display:block;height:9px;margin:4px 0;background:rgba(8,14,20,.75);border:1px solid #5a7082}.xp u{display:block;height:100%;background:var(--ice)}.xp small{color:var(--quiet);font-size:14px}.sheet .gain{color:#e8c987;font-weight:700;font-size:20px}
 #locker{--w:min(560px,88vw);justify-content:flex-start;gap:14px;background:linear-gradient(90deg,rgba(6,11,17,.96) 0,rgba(6,11,17,.94) calc(7vw + 520px),rgba(6,11,17,0) calc(7vw + 700px))}
@@ -54,12 +56,12 @@ dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:sp
 <body>
 <canvas id="c" aria-label="Whiteout Station game"></canvas>
 <div id="hud" hidden>
-  <div class="frost"></div><div class="blood"></div><div class="dir"></div><div class="cross"></div><div class="mark"></div><div class="pop"></div>
+  <div class="scope"></div><div class="frost"></div><div class="blood"></div><div class="dir"></div><div class="cross"></div><div class="mark"></div><div class="pop"></div>
   <div class="stat"><div class="wave"></div><div class="left"></div><div class="heatw">Furnace<div class="bar"><div class="heat"></div></div></div></div>
   <div class="money"><div class="scrap"></div>scrap</div>
-  <div class="ammo"><div><span class="mag"></span><span class="res"></span></div><div class="gname"></div><div class="cal"></div></div>
+  <div class="ammo"><div><span class="mag"></span><span class="res"></span></div><div class="gname"></div><div class="cal"></div><div class="kills"></div></div>
   <div class="use"></div><div class="say" role="status"></div>
-  <div class="shop" hidden><h3>Workbench</h3><ul class="rows"></ul><p>Up and down to choose, E or click to buy, Q to close. The fight doesn't stop while you shop.</p></div>
+  <div class="shop" hidden><h3>Workbench</h3><p class="note"></p><ul class="rows"></ul><p>Up and down to choose, E or click to buy, Q to close. The fight doesn't stop while you shop.</p></div>
 </div>
 <div class="sheet" id="menu">
   <h1>Whiteout <span>Station</span></h1>
@@ -86,13 +88,13 @@ dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:sp
   <p class="fine">Click anything to try it on. Every level earns 2 points, and it's all just for looks.</p>
   <div id="lguns" role="group" aria-label="Gun to show"></div>
 </div>
-<script src="whiteout-station/three.min.js?v=7"></script>
-<script src="whiteout-station/sound.js?v=7"></script>
-<script src="whiteout-station/guns.js?v=7"></script>
-<script src="whiteout-station/station.js?v=7"></script>
-<script src="whiteout-station/game.js?v=7"></script>
-<script src="whiteout-station/locker.js?v=7"></script>
-<script src="whiteout-station/heavy.js?v=7"></script>
-<script src="whiteout-station/menus.js?v=7"></script>
+<script src="whiteout-station/three.min.js?v=8"></script>
+<script src="whiteout-station/sound.js?v=8"></script>
+<script src="whiteout-station/guns.js?v=8"></script>
+<script src="whiteout-station/station.js?v=8"></script>
+<script src="whiteout-station/game.js?v=8"></script>
+<script src="whiteout-station/locker.js?v=8"></script>
+<script src="whiteout-station/heavy.js?v=8"></script>
+<script src="whiteout-station/menus.js?v=8"></script>
 </body>
 </html>
