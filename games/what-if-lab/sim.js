@@ -123,6 +123,8 @@ export const PLANS = {
   needle: () => box(2, 9, 2, { cap: 1 }),
   wide: () => box(5, 3, 3, { cap: 1 }),
   wall: () => box(1, 2, 6, { blind: 1 }),
+  sky: () => box(3, 11, 3, { cap: 1 }),
+  shop: () => box(4, 5, 3, { cap: 1 }).filter(b => b.p[1] > 1.5 || Math.abs(b.p[0]) > 2 && Math.abs(b.p[2]) > 1),
   arch: () => { const a = [];
     for (const z of [-4, 4]) for (let y = 0; y < 4; y++) for (const x of [-1, 1]) a.push({ p: [x, y * 2 + 1, z], s: [1, 1, 1], c: 0, win: false });
     for (let z = -4; z <= 4; z += 2) for (const x of [-1, 1]) a.push({ p: [x, 9, z], s: [1, 1, 1], c: 1, win: false }); return a; }

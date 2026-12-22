@@ -37,8 +37,8 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   gzipped into `.bin` files the page unpacks. Its zoo is saved as `wildworks.v1`. After a rebuild, update `V` and
   `SIZES` in the page.
 - **What-If Lab** (`games/what-if-lab.html`, code in `games/what-if-lab/`) is a physics playground with a lab picker.
-  Each lab has its physics on its own (`sim.js` for Tidal Wave, `hole-sim.js` for Black Hole, `shoot-sim.js` for Shoot Through Stuff, `light-sim.js` for Light Bender, `moon-sim.js` for Moon Smasher) and its drawing and controls
-  in `tidal.js`, `hole.js`, `shoot.js`, `light.js` and `smash.js`. `blocks.js` draws buildings and `toys.js` holds the shared models. It uses three.js and Rapier (Apache 2.0). To add a lab,
+  Each lab has its physics on its own (`sim.js` for Tidal Wave, `hole-sim.js` for Black Hole, `shoot-sim.js` for Shoot Through Stuff, `light-sim.js` for Light Bender, `moon-sim.js` for Moon Smasher, `quake-sim.js` for Earthquake Table) and its drawing and controls
+  in `tidal.js`, `hole.js`, `shoot.js`, `light.js`, `smash.js` and `quake.js`. `blocks.js` draws buildings and `toys.js` holds the shared models. It uses three.js and Rapier (Apache 2.0). To add a lab,
   add a card to the picker, a `<template id="t-name">` and a `name.js`.
 - **Counterweight** (`games/counterweight.html`, code in `games/counterweight/`) is a siege game in plain JavaScript with
   three.js and Rapier 2D (Apache 2.0). Physics, engines and ammo numbers are in `sim.js`, the 30 castles and their star targets

@@ -21,7 +21,7 @@ const colour = b => { const k = b.mat + b.hue + b.c; return cc[k] || (cc[k] = li
 export function drawBlocks(tank) {
   for (const k in bricks) bricks[k].count = 0; const o = {};
   for (const G of tank.groups) { const r = G.body.rotation(); Q.set(r.x, r.y, r.z, r.w);
-    for (const b of G.blocks) { const I = bricks[b.mat + (b.win ? 1 : 0)]; if (I.count >= CAP) continue; tank.where(b, o); M4.compose(V.set(o.x, o.y, o.z), Q, S.set(b.s[0] * .995, b.s[1] * .995, b.s[2] * .995)); I.setMatrixAt(I.count, M4);
+    for (const b of G.blocks) { const I = bricks[b.mat + (b.win ? 1 : 0)]; if (I.count >= CAP) continue; tank.where(b, o); M4.compose(V.set(o.x, o.y, o.z), Q, S.set(b.s[0] * .995, b.s[1] * .995, b.s[2] * .995)); /* a swaying floor leans: slide its top sideways */ if (G.shear) M4.elements[4] += G.shear * b.s[1]; I.setMatrixAt(I.count, M4);
       C3.copy(colour(b)).multiplyScalar(b.tint); if (b.stress > .3 && G.fixed) C3.lerp(cRed, clamp(b.stress - .3, 0, .6)); I.setColorAt(I.count++, C3); } }
   for (const k in bricks) { bricks[k].instanceMatrix.needsUpdate = true; bricks[k].instanceColor.needsUpdate = true; }
 }
