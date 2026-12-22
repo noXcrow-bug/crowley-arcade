@@ -619,9 +619,11 @@ function physics(dt){
    if(blocked)break;
   }
   for(const sg of signs)if(!sg.down&&inObb(o,sg.x,sg.y)){sg.down=true;mistake('sign','You knocked over a STOP sign! Give corners more room.')}
-  for(const c of cars)if(overlap(o,carObb(c))){blocked=true;c.v=0;if(Math.abs(S.v)>.6){mistake('crash','Crash! Watch out for other cars and leave space.');sfx('crash')}}
+  for(const c of cars)if(overlap(o,carObb(c))){blocked=true;c.v=0;c.hit=(c.hit||0)+dt;if(Math.abs(S.v)>.6){mistake('crash','Crash! Watch out for other cars and leave space.');sfx('crash')}}
   if(blocked)break;
  }
+ // after a crash the other driver pulls away, so nobody stays stuck together
+ for(let i=cars.length-1;i>=0;i--)if(cars[i].hit>1.2){const n=spawnCar();if(n)cars[i]=n;else cars.splice(i,1)}
  if(blocked){Object.assign(S,prev);if(Math.abs(S.v)>1&&!S.cool.crash||Math.abs(S.v)>1&&S.cool.crash<S.t)mistake('bump','Bump! Watch the curbs, pumps and buildings.');S.v=0}
 }
 
