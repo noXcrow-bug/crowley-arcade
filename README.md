@@ -30,6 +30,8 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   The engine is real V8 recordings built into the file (`ENG`, freesound.org #133831 and #585215, both CC0), mixed by revs in
   `tickEngines`; `VOICE` gives each car its own pitch. Car speed, pull, turning and grip are in `CARS`; steering is in `step`, brakes and
   reverse in `drive`. Untouched wheel pedals read 0 in browsers, so always read them through `pedal()`.
+  Downtown keeps its streets clear: put ramps inside blocks, never on a road. The Serpent grind rail is shaped by `serpentPath`; `stick:true` on a
+  platform lets fast cars roll onto it from a ramp instead of flying over.
 - **Crowley GT** (`games/crowley-gt.html`, code in `games/crowley-gt/`) is a realistic racing game in plain JavaScript with
   three.js. Cars, parts, prices, events and rivals are in `data.js`; tracks in `track.js`; car physics in `phys.js`; computer
   drivers in `driver.js`; race rules in `race.js` (none of those five need a screen, so they can be tested in Node).

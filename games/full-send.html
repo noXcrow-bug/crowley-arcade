@@ -267,7 +267,7 @@ input[type=range]{flex:1;accent-color:var(--hot);min-height:32px}
 <div class="screen" id="controls" style="display:none">
   <div class="card panel">
     <h2>How to play</h2>
-    <div style="margin-bottom:6px">Drive fast off ramps. In the air, <b>turn the wheel to barrel roll</b>, press <b>brake to backflip</b>, hold <b>handbrake + turn to spin</b>. Land on your wheels to bank the points. <b>Hop</b> onto rails to grind and turn to keep your balance. Fill the <b>Superboost</b> with tricks, then hold it to rocket forward and smash buildings. Hunt for <b>C-R-A-S-H</b> letters, named <b>gaps</b> and hidden <b>secret tapes</b>.</div>
+    <div style="margin-bottom:6px">Drive fast off ramps. In the air, <b>turn the wheel to barrel roll</b>, press <b>brake to backflip</b>, <b>let off the gas and press it again to frontflip</b>, hold <b>handbrake + turn to spin</b>. Land on your wheels to bank the points. <b>Hop</b> onto rails to grind and turn to keep your balance. Fill the <b>Superboost</b> with tricks, then hold it to rocket forward and smash buildings. Hunt for <b>C-R-A-S-H</b> letters, named <b>gaps</b> and hidden <b>secret tapes</b>. Downtown, take the green ramp in Mega Ramp Park to ride <b>The Serpent</b>.</div>
     <div class="ctl" id="ctlBody"></div>
     <div class="row" style="margin-top:14px;justify-content:flex-start"><button class="go" id="ctlBack">Done</button><button id="ctlCal">Wheel setup</button><button id="ctlGears">Gears setup</button></div>
   </div>
@@ -375,7 +375,7 @@ function addPlatform(cx,cz,w,d,h,color=0xa8a39a,o={}){
   else mm=mat(color);
   const m=W(new THREE.Mesh(box,mm));m.scale.set(w,th,d);m.position.set(cx,bot+th/2,cz);
   if(!o.noEdge){const e=W(new THREE.Mesh(box,mat(o.edge||0xffc23d)));e.scale.set(w+.2,.4,d+.2);e.position.set(cx,h-.2,cz)}
-  const pl={minx:cx-w/2,maxx:cx+w/2,minz:cz-d/2,maxz:cz+d/2,h,bot,name:o.name||''};platforms.push(pl);return pl;
+  const pl={minx:cx-w/2,maxx:cx+w/2,minz:cz-d/2,maxz:cz+d/2,h,bot,name:o.name||'',stick:!!o.stick};platforms.push(pl);return pl;
 }
 function addPillars(x0,x1,z0,z1,h,step=12){const pm=mat(0x8d8a84);for(let x=x0;x<=x1+.1;x+=step)for(let z=z0;z<=z1+.1;z+=step){const c=W(new THREE.Mesh(box,pm));c.scale.set(1,h,1);c.position.set(x,h/2,z)}}
 function addNeon(x,y,z,w,h,d,color){const m=W(new THREE.Mesh(box,new THREE.MeshBasicMaterial({color})));m.scale.set(w,h,d);m.position.set(x,y,z);return m}
@@ -479,13 +479,9 @@ function buildDowntown(){
     if(isPark(i,j)||SPECIAL.some(q=>q[0]==i&&q[1]==j))continue;const cx=i*CELL,cz=j*CELL;
     for(let a=0;a<2;a++)for(let b=0;b<2;b++){if(rnd()<0.25)continue;addBuilding(cx-17.5+a*35,cz-17.5+b*35,20+rnd()*10,20+rnd()*10,10+Math.pow(rnd(),1.6)*50)}
   }
-  addRamp(-20,-25,0,10,10,4);
+  addRamp(-36,32,Math.PI*.75,13,9,4.5,0x8dff3d,0,'serpentkick'); // faces the corner, so you can hit it from either street
   addRamp(10,-30,0,26,14,12,0xff7a3d,0,'mega');
-  addRamp(-25,25,Math.PI,10,10,4);
-  addRamp(25,15,-Math.PI/2,10,8,3.5);
-  addRail(-20,-12,-20,22,4.5,'sky');
-  addRail(-30,-30,-30,30,1.1);
-  addRail(28,-5,28,28,1.1);
+  addRail(30,-28,30,28,1.1);
   addRamp(180-25,-90,Math.PI/2,12,10,5);
   addRamp(180+25,-90,-Math.PI/2,12,10,5);
   addRail(180-10,-110,180+10,-70,1.1);
@@ -501,17 +497,18 @@ function buildDowntown(){
   addRamp(-90,-180+25,Math.PI,14,12,6);
   addRail(-110,-200,-110,-160,1.1);
   for(let k=-N;k<N;k++){const c=k*CELL+CELL/2;
-    if(k!==1)addRamp(c,-60+k*20,0,9,8,3.5,0xffc23d);
-    addRamp(-40-k*25,c,Math.PI/2,9,8,3.5,0xffc23d);
-    addRail(c,100,c,140,1.1);
-    addRail(-140,c,-100,c,1.1);
+    addRail(c+10.6,62,c+10.6,118,1.1);
+    addRail(-118,c+10.6,-62,c+10.6,1.1);
   }
-  [[-1,-1],[1,1],[-2,0],[2,1],[0,-2],[-1,2],[2,-2],[-2,-2]].forEach(([a,b])=>propSpots.push(['tower',a*CELL+CELL/2+5,b*CELL+CELL/2+5]));
+  [[-1,-1],[1,1],[-2,0],[2,1],[0,-2],[-1,2],[2,-2],[-2,-2]].forEach(([a,b])=>propSpots.push(['tower',a*CELL+CELL/2+11,b*CELL+CELL/2+11]));
   PARKS.forEach(([i,j])=>{for(let k=0;k<10;k++){const a=k/10*TAU+.3;propSpots.push(['tree',i*CELL+Math.cos(a)*31,j*CELL+Math.sin(a)*31])}});
-  addLetters([[45,4,60],[10,18,24],[-20,7.5,24],[180,9,-90],[-180,18,194]]);
+  addLetters([[45,4,60],[10,18,24],[-16,6.6,12],[180,9,-90],[-180,18,194]]);
   makeCPs([[45,60,0],[45,135,0],[135,135,0],[135,-45,0],[10,-45,0],[10,22,16],[10,45,0],[45,45,0],[45,-20,0]]);
   for(let k=-N;k<N;k++){const c=k*CELL+CELL/2;for(let t=-N*CELL;t<=N*CELL;t+=CELL){addLamp(c-11,t+20);addLamp(t+20,c+11)}}
   buildDowntownLayers();
+  // keep trees out of every ramp's run-up and landing
+  for(let i=propSpots.length-1;i>=0;i--){const q=propSpots[i];if(q[0]!=='tree')continue;
+    if(ramps.some(r=>{if(r.base>0)return false;const dx=q[1]-r.x,dz=q[2]-r.z,lz=dx*r.s+dz*r.c,lx=dx*r.c-dz*r.s;return lz>-25&&lz<r.L+30&&Math.abs(lx)<r.W/2+2.5}))propSpots.splice(i,1)}
 }
 function buildDowntownLayers(){
   // ---- Parking garage (-90,90): three decks you drive up inside, roof h21
@@ -556,18 +553,55 @@ function buildDowntownLayers(){
   // ---- Full Send Arena (2,2): unbreakable stadium halfpipe
   addPipe(150,210,180,14,10,6);
   [[154,12,0x2f7bff],[148,14,0xff4d1f],[206,12,0x2f7bff],[212,14,0xff4d1f]].forEach(([z,h,c])=>addPlatform(180,z,60,6,h,c,{edge:0xffffff,name:'stands'}));
-  addRamp(200,125,0,20,10,14,0xffc23d,0,'standramp');
+  [154,206].forEach(z=>{addPlatform(213.5,z,7.4,8,12,0x8d949c,{bot:11.2,edge:0xffd23f,name:'gate'});addNeon(213.5,12.05,z,6,.05,.6,0xff4d1f)});
   [[147,147],[213,147],[147,213],[213,213]].forEach(([x,z])=>addLamp(x,z,30));
   {const sg=textSprite('FULL SEND ARENA','#ff4d1f',512);sg.material.depthTest=true;sg.scale.set(30,3.6,1);sg.position.set(180,24,144);W(sg)}
   addTape(180,27,196.5,'arena');
   // ---- Dough Bros giant donut (park 1,2)
-  addRamp(58,205,Math.PI/2,12,10,6,0xff7ab6,0,'donutkick');addDonut(100,12.5,205,Math.PI/2,7.5,2.8,'donut');
-  addBooster(54,205,Math.PI/2,40,8,6);
-  {const sg=textSprite('DOUGH BROS','#ff7ab6',384);sg.material.depthTest=true;sg.scale.set(18,3,1);sg.position.set(100,25,205);W(sg)}
+  addRamp(62,203,Math.PI/2,12,10,6,0xff7ab6,0,'donutkick');addDonut(100,12.5,203,Math.PI/2,7.5,2.8,'donut');
+  {const sg=textSprite('DOUGH BROS','#ff7ab6',384);sg.material.depthTest=true;sg.scale.set(18,3,1);sg.position.set(100,25,203);W(sg)}
   buildDowntownExpansion();
 }
 
+const TOYV=50;
+/* The Serpent: one very long twisting grind. Rail pieces join end to end, so a grind carries straight on. */
+function serpentPath(){
+  const q=[],P=(x,y,z)=>q.push(new V3(x,y,z)),spin=(cx,cz,r,y0,y1,turns)=>{const n=Math.round(turns*12);for(let i=1;i<=n;i++){const a=i/n*turns*TAU;P(cx-r*Math.cos(a),y0+(y1-y0)*i/n,cz+r*Math.sin(a))}};
+  P(-24,4.7,20);P(-18,4.7,14);P(-12,4.9,8);
+  for(let i=0;i<=31;i++){const a=Math.PI/4-i/31*TAU*2.625;P(-14+10*Math.cos(a),5+20*i/31,-4+10*Math.sin(a))} // corkscrew up out of the park
+  P(-24.5,25.5,8);P(-25,25,22);P(-28,23,34);P(-36,20,43);
+  for(let i=0;i<=8;i++)P(-48-i*9,17+4*Math.cos(i*.9),45+6*Math.sin(i*1.05)); // snake west above 45 Street
+  P(-129,18,49);P(-138,18,60);
+  for(let i=0;i<=5;i++)P(-135+6*Math.cos(i*1.2+2.2),18+2.5*Math.sin(i),71+i*10);
+  P(-143,17,129);P(-144,17,135);
+  spin(-135,135,9,17,37,2.25);                             // second corkscrew over the crossing
+  P(-126,37.5,143);
+  for(let i=0;i<=22;i++)P(-114+i*11,30+7.5*Math.cos(i*.62),135+7*Math.cos(i*.8)); // rollercoaster east
+  P(139,27,133);P(151,25,137);P(161,22,146);P(167,19,156);P(170,17,166);           // drop into the Arena
+  return new THREE.CatmullRomCurve3(q,false,'centripetal');
+}
+function buildSerpent(){
+  const cv=serpentPath(),L=cv.getLength(),n=Math.round(L/2.6);cv.arcLengthDivisions=1200;cv.updateArcLengths();const pts=cv.getSpacedPoints(n);
+  const skin=new THREE.MeshBasicMaterial({color:0x7dff3a}),belly=mat(0x1f5a1a);
+  // drawn in 8 pieces so far-away parts can be hidden
+  for(let k=0;k<8;k++){const a=Math.floor(n*k/8),b=Math.floor(n*(k+1)/8),c=new THREE.CatmullRomCurve3(pts.slice(a,b+1));
+    W(new THREE.Mesh(new THREE.TubeGeometry(c,(b-a)*2,.28,7),skin));const u=W(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(a,b+1).map(p=>new V3(p.x,p.y-.55,p.z))),(b-a)*2,.2,5),belly))}
+  let D=0;for(let i=0;i<n;i++){const a=pts[i],b=pts[i+1],len=a.distanceTo(b);rails.push({a,b,len,dir:b.clone().sub(a).normalize(),y:a.y,tag:'serpent'})}
+  // supports stand on the curb and reach over, so the streets stay clear
+  const pm=mat(0x59616b),near=v=>{let m=1e9,c=0;for(let k=-N;k<N;k++){const q=k*CELL+CELL/2;if(Math.abs(v-q)<Math.abs(m)){m=v-q;c=q}}return [m,c]};
+  const post=(x,y,z)=>{const m=W(new THREE.Mesh(box,pm));m.scale.set(.5,y,.5);m.position.set(x,y/2,z)};
+  for(let i=4;i<n-6;i+=9){const p=pts[i],[mx,cx]=near(p.x),[mz,cz]=near(p.z),ix=Math.abs(mx)<11,iz=Math.abs(mz)<11;if(ix&&iz)continue;
+    const x=ix?cx+(mx<0?-11:11):p.x,z=iz?cz+(mz<0?-11:11):p.z,y=p.y-.6;if(platforms.some(b=>x>b.minx-1&&x<b.maxx+1&&z>b.minz-1&&z<b.maxz+1)||(x>2&&x<18&&z>-32&&z<-2))continue;
+    post(x,y,z);const l=Math.hypot(x-p.x,z-p.z);if(l>.6){const m=W(new THREE.Mesh(box,pm));m.scale.set(.35,.35,l);m.position.set((x+p.x)/2,y,(z+p.z)/2);m.lookAt(p.x,y,p.z)}}
+  // the head, over the start
+  const h=new THREE.Group(),g=mat(0x3fbf2a),e=new THREE.MeshBasicMaterial({color:0xffe14a}),bk=new THREE.MeshBasicMaterial({color:0x101010});
+  const add=(m,sx,sy,sz,x,y,z)=>{const o=new THREE.Mesh(box,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);h.add(o)};
+  add(g,5,2,6,0,0,0);add(g,3.6,1.2,3,0,-.3,-4);add(e,1,1,.3,-1.5,.6,-3.05);add(e,1,1,.3,1.5,.6,-3.05);add(bk,.3,.9,.1,-1.5,.6,-3.25);add(bk,.3,.9,.1,1.5,.6,-3.25);add(new THREE.MeshBasicMaterial({color:0xff2b4a}),.4,.1,3,0,-.8,-6.4);
+  const hx=-27.5,hz=23.5,q=4.6;h.position.set(hx,14,hz);h.rotation.y=Math.PI*.75;W(h);post(hx-q,13.2,hz-q);post(hx+q,13.2,hz+q);{const m=W(new THREE.Mesh(box,pm));m.scale.set(.5,.5,q*2.9);m.position.set(hx,12.8,hz);m.rotation.y=Math.PI/4}
+  const sg=textSprite('THE SERPENT','#2f8a1c',384);sg.material.depthTest=true;sg.scale.set(15,2.5,1);sg.position.set(hx,18,hz);W(sg);
+}
 function buildDowntownExpansion(){
+  buildSerpent();
   // ---- Radio Tower (2,0): a satellite dish 50 m up
   addPlatform(180,0,60,60,50,0x8a6fdf,{look:'tower',name:'radio',edge:0x00e5ff});
   addDish(180,0,16,7,13,50);
@@ -578,31 +612,29 @@ function buildDowntownExpansion(){
   {const sg=textSprite('RADIO TOWER','#8a6fdf',384);sg.material.depthTest=true;sg.scale.set(20,3.3,1);sg.position.set(180,54,-31);W(sg)}
   // ---- Toy Store Track (0,2): orange track up the store, a rooftop loop, back down to Dough Bros
   addPlatform(0,180,60,60,10,0xffd23f,{look:'tower',name:'toystore',edge:0xff6a00});
-  addRamp(-15,125,0,25,10,10,0xff6a00,0,'toyramp');
-  addBooster(-15,156,0,36,8,8,10);
-  addLoop(-15,170,0,8,9,19,'toyloop',8,10,12);
-  ribbon([new V3(-6,10.05,204),new V3(-6,10.05,172)],8,new V3(1,0,0));
-  ribbon([new V3(-10,10.05,205),new V3(30,10.05,205)],8,new V3(0,0,1));
-  addBooster(14,205,Math.PI/2,34,8,8,10);
-  addRamp(50,205,-Math.PI/2,20,10,10,0xff6a00,0,'toydown');
-  addRail(-29,152,-29,208,11.1,'toyrail',{postBase:10,color:0xff6a00});addRail(29,152,29,196,11.1,'toyrail',{postBase:10,color:0xff6a00});
-  [[18,160],[22,166],[16,172],[20,178],[-24,195],[-22,200]].forEach(([x,z])=>propSpots.push(['block',x,z,10]));
-  [[-40,150],[-44,150],[-42,154],[38,140],[42,140]].forEach(([x,z])=>propSpots.push(['block',x,z]));
+  addRamp(-90,184,Math.PI/2,32,10,10,0xff6a00,0,'toyramp');
+  addPlatform(-44,184,28.2,12,10,0xff6a00,{bot:9.2,edge:0xffd23f,name:'toybridge',stick:true});
+  addBooster(-96,184,Math.PI/2,30,8,8);addBooster(-26,184,Math.PI/2,36,8,8,10);
+  addLoop(-6,184,Math.PI/2,8,-19,19,'toyloop',8,10,24);
+  addBooster(10,203,Math.PI/2,TOYV,8,8,10);
+  addRamp(20,203,Math.PI/2,10,10,3,0xff6a00,10,'toykick');
+  addRail(-29,152,-29,175,11.1,'toyrail',{postBase:10,color:0xff6a00});addRail(29,152,29,192,11.1,'toyrail',{postBase:10,color:0xff6a00});
+  [[18,160],[22,166],[16,172],[20,178],[-24,160],[-20,154]].forEach(([x,z])=>propSpots.push(['block',x,z,10]));
+  [[-61,150],[-65,150],[-63,154],[61,150],[65,150]].forEach(([x,z])=>propSpots.push(['block',x,z]));
   {const sg=textSprite('TOY STORE','#ff6a00',384);sg.material.depthTest=true;sg.scale.set(20,3.3,1);sg.position.set(0,14,149);W(sg)}
   // ---- Ring Road: elevated highway at 12 m around the city
-  const ring=(ax,fixed,a0,a1)=>{const len=a1-a0,mid=(a0+a1)/2;if(ax==='z')addPlatform(fixed,mid,16,len,12,0x8d949c,{bot:11.2,edge:0xffd23f,name:'ring'});else addPlatform(mid,fixed,len,16,12,0x8d949c,{bot:11.2,edge:0xffd23f,name:'ring'})};
+  const ring=(ax,fixed,a0,a1)=>{const len=a1-a0,mid=(a0+a1)/2;if(ax==='z')addPlatform(fixed,mid,16,len,12,0x8d949c,{bot:11.2,edge:0xffd23f,name:'ring',stick:true});else addPlatform(mid,fixed,len,16,12,0x8d949c,{bot:11.2,edge:0xffd23f,name:'ring',stick:true})};
   ring('z',225,-260,-80);ring('z',225,-40,260);addRamp(225,-80,0,40,14,12,0x8d949c);
   ring('z',-225,-260,40);ring('z',-225,80,260);addRamp(-225,80,Math.PI,40,14,12,0x8d949c);
   ring('x',225,-260,40);ring('x',225,80,260);addRamp(80,225,-Math.PI/2,40,14,12,0x8d949c);
   ring('x',-225,-260,-80);ring('x',-225,-40,260);addRamp(-80,-225,Math.PI/2,40,14,12,0x8d949c);
   for(let t=-250;t<=250;t+=50){[[225,t],[-225,t],[t,225],[t,-225]].forEach(([x,z])=>{const c=W(new THREE.Mesh(box,mat(0x6e747c)));c.scale.set(2,11.2,2);c.position.set(x,5.6,z)})}
   for(let t=-240;t<=240;t+=60){[[225,t],[-225,t],[t,225],[t,-225]].forEach(([x,z])=>addNeon(x,12.06,z,1.2,.05,6,0xffffff))}
-  addRamp(229,180,-Math.PI/2,8,8,2,0xff7a3d,12,'ringkick');addRamp(-229,-90,Math.PI/2,8,8,2,0xff7a3d,12,'ringkick');
   addBooster(225,0,0,55,8,10,12);addBooster(-225,0,Math.PI,55,8,10,12);addBooster(0,225,-Math.PI/2,55,8,10,12);addBooster(0,-225,Math.PI/2,55,8,10,12);
   // ---- named areas (banners + minimap)
   addArea('Hidden Tunnel',0,90,14,-1,7);addArea('Radio Tower',180,0,32,44);addArea('Toy Store Track',0,180,34,7);addArea('Sky Box',180,90,18,40);
   [[225,0,1],[-225,0,1],[0,225,0],[0,-225,0]].forEach(([x,z,v])=>areas.push({name:'Ring Road',b:v?[x-9,x+9,-262,262]:[-262,262,z-9,z+9],ymin:10}));
-  addArea('Full Send Arena',180,180,40);addArea('Parking Garage',-90,90,30);addArea('Dough Bros',95,205,22);addArea('Mega Ramp Park',0,0,35);addArea('Skate Park',180,-90,35);addArea('Big Air Park',-180,180,35);
+  addArea('Full Send Arena',180,180,40);addArea('Parking Garage',-90,90,30);addArea('Dough Bros',95,205,22);addArea('Mega Ramp Park',0,0,35,-1,14);addArea('Skate Park',180,-90,35);addArea('Big Air Park',-180,180,35);
 }
 function buildSite(){
   LIMIT=360;ground.material.color.setHex(0x8a6a46);
@@ -642,7 +674,7 @@ function buildSite(){
      if(p.ballT>0)return;const dx=p.pos.x-wp.x,dz=p.pos.z-wp.z,d=Math.hypot(dx,dz);
      if(d<4.2&&Math.abs(p.pos.y+1-wp.y)<3.5){p.ballT=1.2;const tx=Math.cos(t0())*0,sp=26;
        p.vel.x=dx/(d||1)*sp;p.vel.z=dz/(d||1)*sp;p.air=true;p.vy=12;p.airT=0;p.rollAcc=p.pitchAcc=p.yawAcc=0;takeoff(p,false);
-       hurt(p,18);pop(p,'WRECKING BALL!','bad');noise(.8,.6,180);p.shake=1.4}}});}
+       hurt(p,8);pop(p,'WRECKING BALL!','bad');noise(.8,.6,180);p.shake=1.4}}});}
   // girder grid (unfinished frame)
   {const gx=100,gz=90,cm=mat(0x8a3324);
    for(const x of[gx-20,gx,gx+20])for(const z of[gz-20,gz,gz+20]){const c=W(new THREE.Mesh(box,cm));c.scale.set(.8,14,.8);c.position.set(x,7,z)}
@@ -872,10 +904,10 @@ function groundH(x,z,y){let h=H(x,z,y);for(const b of buildings){if(b.broken||y<
 
 /* ---------- cars ---------- */
 const CARS=[
- {name:'Blaze',desc:'Muscle car. Good at everything.',color:0xff4d1f,top:54,acc:31,turn:2.6,air:7.5,smash:34,grip:11,hop:8.5,kind:'muscle'},
- {name:'Bolt',desc:'Sports car. Fastest top speed.',color:0x2f7bff,top:64,acc:34,turn:2.5,air:6.5,smash:37,grip:10.5,hop:8,kind:'sport'},
- {name:'Tank',desc:'Monster truck. Smashes everything.',color:0x3fbf4a,top:47,acc:28,turn:2.35,air:6,smash:18,grip:11.5,hop:10.5,kind:'monster'},
- {name:'Buzz',desc:'Tiny and twisty. Flips super fast.',color:0xffc61a,top:50,acc:36,turn:3.0,air:10,smash:36,grip:12,hop:9,kind:'mini'},
+ {name:'Blaze',desc:'Muscle car. Good at everything.',color:0xff4d1f,top:54,acc:31,turn:2.6,air:7.5,smash:34,grip:11,hop:10,kind:'muscle'},
+ {name:'Bolt',desc:'Sports car. Fastest top speed.',color:0x2f7bff,top:64,acc:34,turn:2.5,air:6.5,smash:37,grip:10.5,hop:9.5,kind:'sport'},
+ {name:'Tank',desc:'Monster truck. Smashes everything.',color:0x3fbf4a,top:47,acc:28,turn:2.35,air:6,smash:18,grip:11.5,hop:11.5,kind:'monster'},
+ {name:'Buzz',desc:'Tiny and twisty. Flips super fast.',color:0xffc61a,top:50,acc:36,turn:3.0,air:10,smash:36,grip:12,hop:10.5,kind:'mini'},
 ];
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 const PAINTS=[null,0xff4d1f,0x2f7bff,0x3fbf4a,0xffc61a,0x8a3cff,0xff5ab4,0x15171a,0xf2f2f2,0x00c9b7];
@@ -971,7 +1003,7 @@ function readSrc(p,dt){
     if(pad&&c){
       const btn=i=>i!=null&&pad.buttons[i]&&pad.buttons[i].pressed;
       if(c.std){
-        const ax=pad.axes[0]||0;s.steer=Math.abs(ax)>.1?clamp(ax*1.1,-1,1):0;
+        const ax=pad.axes[0]||0;s.steer=Math.abs(ax)>.1?clamp(ax*1.1,-1,1):0;{const ay=pad.axes[1]||0;s.pitch=Math.abs(ay)>.35?-ay:0}
         s.gas=pad.buttons[7]?pad.buttons[7].value:0;s.brake=pad.buttons[6]?pad.buttons[6].value:0;
         if(btn(12))s.gas=1;if(btn(13))s.brake=1;
         s.hop=btn(0);s.boost=btn(5);s.hb=btn(2);s.reset=btn(3);s.pause=btn(9);s.up=btn(1);s.down=btn(4);s.cam=btn(8);
@@ -1135,6 +1167,7 @@ const GAPS={
   {id:'flyer',n:'Park Flyer',pts:400,t:(o,l)=>o.ramp==='flyer'&&l.z>205},
   {id:'r2r',n:'Roof to Roof',pts:600,t:(o,l)=>o.roof&&l.roof&&o.roof!==l.roof},
   {id:'rail2roof',n:'Rail to Roof',pts:500,t:(o,l)=>o.rail&&l.roof},
+  {id:'serpent',n:'Rode The Serpent',pts:2500,t:()=>false},
   {id:'skyrail',n:'Skyrail',pts:350,g:r=>r.tag==='sky'},
   {id:'drop',n:'Big Drop',pts:300,t:(o,l)=>o.maxY-l.y>16},
   {id:'long',n:'Long Jump',pts:500,t:(o,l)=>Math.hypot(l.x-o.x,l.z-o.z)>70},
@@ -1152,7 +1185,7 @@ const GAPS={
   {id:'radiodive',n:'Radio Dive',pts:1200,t:(o,l)=>o.y>48&&l.y<20},
   {id:'dishair',n:'Rooftop Dish Air',pts:900,t:(o,l)=>o.bowl&&o.maxY>64},
   {id:'ringexit',n:'Ring Road Exit',pts:500,t:(o,l)=>o.plat&&o.plat.name==='ring'&&!(l.plat&&l.plat.name==='ring')&&Math.hypot(l.x-o.x,l.z-o.z)>20},
-  {id:'ringarena',n:'Ring to Arena',pts:900,t:(o,l)=>o.ramp==='ringkick'&&inBox(l.x,l.z,[145,215,140,220])},
+  {id:'ringarena',n:'Ring to Arena',pts:900,t:(o,l)=>o.plat&&o.plat.name==='ring'&&inBox(l.x,l.z,[145,215,140,220])},
   {id:'toydrop',n:'Toy Box Drop',pts:300,t:(o,l)=>o.plat&&o.plat.name==='toystore'&&l.y<2},
  ],
  airport:[
@@ -1224,7 +1257,7 @@ function bank(p){
 function bail(p){
   p.to=null;
   p.grind=null;p.h.bal.style.display='none';
-  p.combo={names:[],pts:0};drawCombo(p);pop(p,'BAIL!','bad');noise(.5,.5,500);p.shake=1;hurt(p,14);
+  p.combo={names:[],pts:0};drawCombo(p);pop(p,'BAIL!','bad');noise(.5,.5,500);p.shake=1;hurt(p,4);
   p.pitch=0;p.roll=0;p.vel.multiplyScalar(.25);p.vy=0;p.air=false;p.pos.y=groundH(p.pos.x,p.pos.z,p.pos.y);p.bailT=.8;
 }
 
@@ -1240,12 +1273,12 @@ function airTricks(p){
   p.stats.maxAir=Math.max(p.stats.maxAir,p.airT);
   p.rollAcc=p.pitchAcc=p.yawAcc=0;p.airT=0;
 }
-const upright=p=>{const t=opt.assist?1.0:.65;return Math.abs(wrap(p.roll))<t&&Math.abs(wrap(p.pitch))<t};
+const upright=p=>{const t=opt.assist?1.25:.75;return Math.abs(wrap(p.roll))<t&&Math.abs(wrap(p.pitch))<t};
 function startGrind(p,r,t){
   for(const g of GAPS[MAP])if(g.g&&g.g(r))awardGap(p,g);if(r.tag==='jib')p.stats.jib++;p.to=null;
   airTricks(p);
   const d=p.vel.x*r.dir.x+p.vel.z*r.dir.z;
-  p.grind={r,t,dir:d>=0?1:-1,speed:Math.max(16,Math.abs(d)),bal:(Math.random()-.5)*.2,dist:0};
+  p.grind={r,t,dir:d>=0?1:-1,speed:Math.max(16,Math.abs(d)),bal:(Math.random()-.5)*.2,dist:0,off:p.pos.clone().sub(r.a.clone().lerp(r.b,t))};
   p.air=false;p.vy=0;p.roll=0;p.pitch=0;p.yaw=Math.atan2(r.dir.x*p.grind.dir,r.dir.z*p.grind.dir);
   p.h.bal.style.display='block';noise(.15,.25,2000);
 }
@@ -1257,7 +1290,7 @@ function endGrind(p,vy,side){
   takeoff(p,true);p.air=true;p.vy=vy;p.airT=0;checkGoals(p);
 }
 function smashBuilding(p,b){
-  b.broken=true;p.stats.wrecked++;hurt(p,p.def.kind==='monster'?2:5);
+  b.broken=true;p.stats.wrecked++;hurt(p,p.def.kind==='monster'?.5:1.5);
   for(const m of b.chunks){
     const out=new V3(m.position.x-p.pos.x,0,m.position.z-p.pos.z).normalize();
     debris.push({m,v:new V3(p.vel.x*.5+out.x*8+(Math.random()-.5)*6,4+Math.random()*10,p.vel.z*.5+out.z*8+(Math.random()-.5)*6),av:new V3(Math.random()*4-2,Math.random()*4-2,Math.random()*4-2),life:9,hy:Math.min(m.scale.y,m.scale.x,m.scale.z)/2});
@@ -1291,15 +1324,15 @@ function collide(p){
     if(smash||(b.need&&(hs>b.need||p.def.kind==='monster'&&hs>b.need*.6))){smashBuilding(p,b);p.vel.multiplyScalar(.85);continue}
     let d=Math.sqrt(d2);if(d<1e-4){dx=p.pos.x-(b.minx+b.maxx)/2;dz=p.pos.z-(b.minz+b.maxz)/2;d=Math.hypot(dx,dz)||1}
     const nx=dx/d,nz=dz/d;p.pos.x=cx+nx*R;p.pos.z=cz+nz*R;
-    const vn=p.vel.x*nx+p.vel.z*nz;if(vn<0){p.vel.x-=nx*vn*1.3;p.vel.z-=nz*vn*1.3;if(vn<-8){p.vel.multiplyScalar(.7);noise(.3,.4,300);p.shake=.4;pop(p,'Bonk!','bad');hurt(p,Math.min(25,-vn*.6))}}
+    const vn=p.vel.x*nx+p.vel.z*nz;if(vn<0){p.vel.x-=nx*vn*1.3;p.vel.z-=nz*vn*1.3;if(vn<-8){p.vel.multiplyScalar(.7);noise(.3,.4,300);p.shake=.4;pop(p,'Bonk!','bad');if(vn<-14)hurt(p,Math.min(7,(-vn-10)*.16))}}
   }
   for(const b of platforms){
-    if(p.pos.y>b.h-0.5||(b.bot&&p.pos.y+1.6<=b.bot+.05))continue;
+    if(p.pos.y>b.h-0.95||(b.bot&&p.pos.y+1.6<=b.bot+.05))continue;
     const cx=clamp(p.pos.x,b.minx,b.maxx),cz=clamp(p.pos.z,b.minz,b.maxz);
     let dx=p.pos.x-cx,dz=p.pos.z-cz,d2=dx*dx+dz*dz;if(d2>R*R)continue;
     let d=Math.sqrt(d2);if(d<1e-4){dx=p.pos.x-(b.minx+b.maxx)/2;dz=p.pos.z-(b.minz+b.maxz)/2;d=Math.hypot(dx,dz)||1}
     const nx=dx/d,nz=dz/d;p.pos.x=cx+nx*R;p.pos.z=cz+nz*R;
-    const vn=p.vel.x*nx+p.vel.z*nz;if(vn<0){p.vel.x-=nx*vn*1.3;p.vel.z-=nz*vn*1.3;if(vn<-8){p.vel.multiplyScalar(.7);noise(.3,.4,300);p.shake=.4;pop(p,'Bonk!','bad');hurt(p,Math.min(25,-vn*.6))}}
+    const vn=p.vel.x*nx+p.vel.z*nz;if(vn<0){p.vel.x-=nx*vn*1.3;p.vel.z-=nz*vn*1.3;if(vn<-8){p.vel.multiplyScalar(.7);noise(.3,.4,300);p.shake=.4;pop(p,'Bonk!','bad');if(vn<-14)hurt(p,Math.min(7,(-vn-10)*.16))}}
   }
   for(const m of movers)if(m.hit)m.hit(p);
   for(const t of props){
@@ -1368,12 +1401,17 @@ function step(p,dt){
 
   if(p.grind){
     const g=p.grind;
-    g.bal+=(g.bal*1.6+(Math.random()-.5)*1.2)*dt-inp.steer*2.4*dt;
+    {const e=opt.assist?(g.r.tag==='serpent'?.45:.6):1;g.bal+=(g.bal*1.6*e+(Math.random()-.5)*1.2*e)*dt-inp.steer*2.4*dt}
+    if(g.r.tag==='serpent')g.speed=clamp(g.speed-g.r.dir.y*g.dir*G*.5*dt+(inp.gas||0)*5*dt-inp.brake*14*dt,20,58);
     if(p.boosting)g.speed=Math.min(60,g.speed+20*dt);
-    const ds=g.speed*dt;g.t+=g.dir*ds/g.r.len;g.dist+=ds;
-    p.pos.copy(g.r.a).lerp(g.r.b,clamp(g.t,0,1));
+    let ds=g.speed*dt;g.t+=g.dir*ds/g.r.len;g.dist+=ds;
+    // short joined pieces: carry the leftover distance into the next piece
+    if(g.r.tag==='serpent')for(let k=0;k<4&&(g.t<0||g.t>1);k++){const i=rails.indexOf(g.r)+g.dir,nx=rails[i];if(!nx||nx.tag!=='serpent')break;const over=(g.t>1?g.t-1:-g.t)*g.r.len;g.r=nx;g.t=g.dir>0?over/nx.len:1-over/nx.len}
+    if(g.r.tag==='serpent'){p.yaw+=wrap(Math.atan2(g.r.dir.x*g.dir,g.r.dir.z*g.dir)-p.yaw)*Math.min(1,14*dt);g.pt=(g.pt||0)+(-Math.asin(clamp(g.r.dir.y*g.dir,-1,1))-(g.pt||0))*Math.min(1,12*dt);
+      if(g.dist>450&&!p.gapsRun.serpent)awardGap(p,GAPS.downtown.find(q=>q.id==='serpent'))}
+    p.pos.copy(g.r.a).lerp(g.r.b,clamp(g.t,0,1));if(g.off){g.off.multiplyScalar(Math.exp(-11*dt));p.pos.add(g.off);if(g.off.lengthSq()<.0004)g.off=null}
     p.vel.set(g.r.dir.x*g.dir*g.speed,0,g.r.dir.z*g.dir*g.speed);
-    p.roll=g.bal*.5;p.pitch=0;
+    p.roll=g.bal*.5;p.pitch=g.pt||0;
     p.h.balb.style.left=(50+clamp(g.bal,-1,1)*48)+'%';
     if(Math.random()<.7)spark(p.pos);
     if(inp.hop)endGrind(p,9,0);
@@ -1388,6 +1426,7 @@ function step(p,dt){
   }
 
   if(!p.air){
+    p.wr=p.wp=p.wy=p.sr=p.sp=0;p.airGas=false;
     const rx=-fz,rz=fx;
     let vf=p.vel.x*fx+p.vel.z*fz,vr=p.vel.x*rx+p.vel.z*rz;
     vf=drive(p,vf,dt,ctrl);
@@ -1417,9 +1456,12 @@ function step(p,dt){
       else{const R0=pi.tube.R,th=pi.nz*Math.acos(clamp((R0-p.pos.y)/R0,-1,1));p.tube={pp:pi.tube,th,sg:pi.nz,v:vo,vx:p.vel.x,start:th};noise(.3,.3,700);return}}}
     if(pi&&!pi.tube&&pi.frac>pi.lip){const vo=p.vel.x*pi.nx+p.vel.z*pi.nz;if(vo>3){takeoff(p,false);p.vel.x-=pi.nx*vo;p.vel.z-=pi.nz*vo;p.air=true;p.vy=vo*.97;p.pipeAir={nx:pi.nx,nz:pi.nz};p.pos.y=Math.max(p.pos.y,h);p.airT=0;p.rollAcc=p.pitchAcc=p.yawAcc=0;collide(p);return}}
     checkBoosters(p);
+    // the Serpent's ramp rolls you straight onto the rail at any speed
+    if(MAP==='downtown'&&p.pos.y>2.6&&p.pos.y<6&&fx*.707-fz*.707>.6&&vf>6&&Math.hypot(p.pos.x+24,p.pos.z-20)<7&&rampAt(p.pos.x,p.pos.z,p.pos.y)==='serpentkick'){takeoff(p,false);startGrind(p,rails.find(r=>r.tag==='serpent'),0);pop(p,'THE SERPENT!','good');return}
     if(!pi&&h-p.pos.y>1.0){p.pos.x=ox;p.pos.z=oz;p.vel.multiplyScalar(-.3);h=groundH(ox,oz,p.pos.y);noise(.2,.3,300)}
     const yMom=p.pos.y+p.vy*dt-.5*G*dt*dt;
-    if(h>=yMom-.02||(pi&&p.pos.y-h<1.5)){p.vy=h-p.pos.y>.35&&!pi?0:Math.min((h-p.pos.y)/dt,hs*(pi?4:1.3));p.pos.y=h}
+    const deck=p.pos.y-h<1.2&&platforms.some(b=>b.stick&&Math.abs(b.h-h)<.05&&p.pos.x>=b.minx&&p.pos.x<=b.maxx&&p.pos.z>=b.minz&&p.pos.z<=b.maxz);
+    if(h>=yMom-.02||deck||(pi&&p.pos.y-h<1.5)){p.vy=h-p.pos.y>.35&&!pi?0:Math.min((h-p.pos.y)/dt,hs*(pi?4:1.3));p.pos.y=h}
     else{takeoff(p,false);p.air=true;p.pos.y=yMom;p.vy-=G*dt;p.airT=0;p.rollAcc=p.pitchAcc=p.yawAcc=0}
     if(inp.hop&&p.bailT<=0){if(!p.air)takeoff(p,false);p.air=true;p.vy=Math.max(p.vy,0)+D.hop;p.airT=0;p.rollAcc=p.pitchAcc=p.yawAcc=0}
     const y=p.pos.y,sl=Math.atan2(groundH(p.pos.x+fx*1.6,p.pos.z+fz*1.6,y)-groundH(p.pos.x-fx*1.6,p.pos.z-fz*1.6,y),3.2);
@@ -1431,12 +1473,19 @@ function step(p,dt){
     if(p.boosting){p.vel.x+=fx*22*dt;p.vel.z+=fz*22*dt;p.vy+=6*dt}
     for(const b of platforms){if(!b.bot)continue;if(p.pos.x>=b.minx&&p.pos.x<=b.maxx&&p.pos.z>=b.minz&&p.pos.z<=b.maxz&&p.pos.y+1.6>b.bot&&p.pos.y<b.bot){p.pos.y=b.bot-1.6;if(p.vy>0)p.vy=0}}
     if(p.pipeAir){const pa=p.pipeAir,ty=Math.atan2(-pa.nx,-pa.nz);p.yaw+=wrap(ty-p.yaw)*Math.min(1,2.2*dt);if(Math.abs(p.vel.x*pa.nx+p.vel.z*pa.nz)>.5)p.pipeAir=null}
-    let dr=0,dy=0;
-    if(inp.hb)dy=-inp.steer*6.5*dt;else dr=inp.steer*D.air*dt;
-    const dp=-inp.brake*5.5*dt;
+    // Tricks answer fast and stop fast. Turn = roll, brake = backflip, lift off the gas and press it again = frontflip.
+    if(inp.gas<.15)p.airGas=true;
+    const asg=a=>Math.abs(a)<.1?0:Math.sign(a)*Math.pow((Math.abs(a)-.1)/.9,.6),st=asg(inp.steer),pt=inp.pitch?asg(inp.pitch):inp.brake>.1?-asg(inp.brake):p.airGas&&inp.gas>.2?asg(inp.gas):0;
+    const near=opt.assist&&p.vy<0&&p.pos.y+p.vy*.28<groundH(p.pos.x,p.pos.z,p.pos.y),ok=a=>Math.abs(wrap(a))<1.5;
+    const ir=inp.hb||(near&&ok(p.roll))?0:st,ip=near&&ok(p.pitch)?0:pt,iy=inp.hb?-st:0,k=Math.min(1,18*dt);
+    // let go and the car finishes the turn it started, then levels out
+    const settle=(a,dir,mx)=>{if(!opt.assist){const w=wrap(a);return Math.abs(w)<.9?-w*2:0}const n=dir>0?Math.ceil((a-1.1)/TAU):dir<0?Math.floor((a+1.1)/TAU):Math.round(a/TAU);return clamp((n*TAU-a)*(dir||near?9:2),-mx,mx)};
+    if(ir)p.sr=Math.sign(ir);if(ip)p.sp=Math.sign(ip);
+    const mr=D.air*1.5,mp=8.8;
+    p.wr=(p.wr||0)+((ir?ir*mr:settle(p.roll,p.sr||0,mr))-(p.wr||0))*k;p.wp=(p.wp||0)+((ip?ip*mp:settle(p.pitch,p.sp||0,mp))-(p.wp||0))*k;p.wy=(p.wy||0)+(iy*9-(p.wy||0))*k;
+    if(!ir&&Math.abs(wrap(p.roll))<.12)p.sr=0;if(!ip&&Math.abs(wrap(p.pitch))<.12)p.sp=0;
+    const dr=p.wr*dt,dp=p.wp*dt,dy=p.wy*dt;
     p.roll+=dr;p.rollAcc+=dr;p.pitch+=dp;p.pitchAcc+=dp;p.yaw+=dy;p.yawAcc+=dy;
-    if(opt.assist&&Math.abs(inp.steer)<.15){const w=wrap(p.roll);if(Math.abs(w)<1.3)p.roll-=w*Math.min(1,2.5*dt)}
-    if(opt.assist&&inp.brake<.1){const w=wrap(p.pitch);if(Math.abs(w)<1.3)p.pitch-=w*Math.min(1,1.5*dt)}
     if(p.vy<0&&upright(p))for(const r of rails){
       const ax=p.pos.x-r.a.x,az=p.pos.z-r.a.z;const t=clamp((ax*r.dir.x+az*r.dir.z)/r.len,0,1);
       const px=r.a.x+r.dir.x*r.len*t,pz=r.a.z+r.dir.z*r.len*t;
@@ -1445,7 +1494,7 @@ function step(p,dt){
     const h=groundH(p.pos.x,p.pos.z,p.pos.y);
     if(p.pos.y<=h&&p.vy<=0){
       const lpi=curveInfo(p.pos.x,p.pos.z,p.pos.y);
-      if(lpi&&lpi.frac>.15&&Math.abs(wrap(p.roll))<(opt.assist?1.0:.65)){
+      if(lpi&&lpi.frac>.15&&Math.abs(wrap(p.roll))<(opt.assist?1.25:.75)){
         const fall=-p.vy;p.pos.y=h;p.vy=0;p.air=false;p.roll=0;p.pitch=0;
         const vn=p.vel.x*lpi.nx+p.vel.z*lpi.nz;p.vel.x-=lpi.nx*vn;p.vel.z-=lpi.nz*vn;
         const vin=Math.max(6,fall*.95);p.vel.x-=lpi.nx*vin;p.vel.z-=lpi.nz*vin;p.yaw=Math.atan2(p.vel.x,p.vel.z);
@@ -1453,7 +1502,7 @@ function step(p,dt){
         if(p.pipeAir&&p.airT>.5)addTrick(p,p.to&&p.to.maxY-h>12?'Mega Pipe Air':'Pipe Air',Math.round(150+p.airT*100));
         p.pipeAir=null;checkGaps(p);if(p.airT>.25)airTricks(p);else p.airT=0;p.bankT=0;
       }else if(upright(p)){
-        p.pipeAir=null;if(p.vy<-24)hurt(p,6);p.pos.y=h;p.vy=0;p.air=false;p.roll=wrap(p.roll);p.pitch=wrap(p.pitch);
+        p.pipeAir=null;if(p.vy<-32)hurt(p,2);p.pos.y=h;p.vy=0;p.air=false;p.roll=wrap(p.roll);p.pitch=wrap(p.pitch);
         [fx,fz]=fwdOf(p);const hs=Math.hypot(p.vel.x,p.vel.z),d=p.vel.x*fx+p.vel.z*fz,sg=d>=0?1:-1;
         p.vel.set(fx*sg*hs*.95,0,fz*sg*hs*.95);
         if(h<-20)p.stats.quarry++;
@@ -2091,7 +2140,7 @@ function loop(now){
 }
 updatePadStat();updateCoins();loadMap(MAP);
 if(window.CA){$('bHome').hidden=false;$('bHome').onclick=()=>{location.href='../index.html#fun'}}
-window.__fs={get players(){return players},get cal(){return cal},get cfgs(){return cfgs},get engs(){return engs},get ac(){return ac},norender(){renderer.render=()=>{}},get resK(){return resK}};
+window.__fs={get players(){return players},get cal(){return cal},get cfgs(){return cfgs},get engs(){return engs},get ac(){return ac},norender(v=true){if(!renderer._r)renderer._r=renderer.render;renderer.render=v?()=>{}:renderer._r},get resK(){return resK}};
 requestAnimationFrame(loop);
 }
 </script>
