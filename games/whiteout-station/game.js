@@ -219,11 +219,11 @@ function rumble(s, w, ms) { try { if (pad && pad.vibrationActuator) pad.vibratio
 const low = b => b.fl || b.y1 - b.y0 <= 1.45, gap2 = (b, x, z) => { const a = x - clamp(x, b.x0, b.x1), c = z - clamp(z, b.z0, b.z1); return a * a + c * c; };
 const free = (x, z) => { const y = P.pos.y, q = 0.3; if (hf(x, z) > y + 0.5) return false; for (const b of boxes) { if (b.y1 <= y + 0.05 || (b.y1 <= y + 0.46 && low(b)) || b.y0 >= y + 1.7 || (b.door && b.door.open)) continue; const n = gap2(b, x, z); if (n < q * q) { const o = gap2(b, P.pos.x, P.pos.z); if (o >= q * q || n < o) return false; } } return true; };
 /* what is under your feet: the floor, or the top of whatever you jumped onto */
-function footing() { let y = hf(P.pos.x, P.pos.z); for (const b of boxes) if (!b.fl && low(b) && b.y1 > y && b.y1 <= P.pos.y + 0.3 && !(b.door && b.door.open) && gap2(b, P.pos.x, P.pos.z) < 0.07) y = b.y1; return y; }
+function footing() { let y = hf(P.pos.x, P.pos.z); for (const b of boxes) if (!b.fl && low(b) && b.y1 > y && b.y1 <= P.pos.y + 0.46 && !(b.door && b.door.open) && gap2(b, P.pos.x, P.pos.z) < 0.07) y = b.y1; return y; }
 /* standing still it is a jump; on the move it is a low, fast dash the way you are going */
 function jump() {
-  if (P.down || P.shop || P.air) return; P.air = true; const v = Math.hypot(P.mx || 0, P.mz || 0); if (v < 0.35 || G.time < (P.dashT || 0) || P.carry) { P.fall = -4.3; Snd.step(); S.vp -= 0.5; return; }
-  P.dashT = G.time + 0.9; P.fall = -3; P.dx = P.mx / v * 7.6; P.dz = P.mz / v * 7.6; const side = P.dx * Math.cos(P.yaw) - P.dz * Math.sin(P.yaw); S.vroll -= side * 0.55; S.fov = Math.min(6, S.fov + 4); Snd.dash(); rumble(0.3, 0.5, 90);
+  if (P.down || P.shop || P.air) return; P.air = true; const v = Math.hypot(P.mx || 0, P.mz || 0); if (v < 0.35 || G.time < (P.dashT || 0) || P.carry) { P.fall = -4.7; Snd.step(); S.vp -= 0.5; return; }
+  P.dashT = G.time + 0.9; P.fall = -3.85; P.dx = P.mx / v * 7.6; P.dz = P.mz / v * 7.6; const side = P.dx * Math.cos(P.yaw) - P.dz * Math.sin(P.yaw); S.vroll -= side * 0.55; S.fov = Math.min(6, S.fov + 4); Snd.dash(); rumble(0.3, 0.5, 90);
 }
 /* 1 = right in front of the player's eyes, -1 = directly behind */
 const facingMe = p => { const x = p.x - P.pos.x, z = p.z - P.pos.z, d = Math.hypot(x, z) || 1; return (-Math.sin(P.yaw) * x - Math.cos(P.yaw) * z) / d; };
