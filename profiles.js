@@ -76,6 +76,8 @@
                         save: ['dispatchdynasty.v1'] },
     'homestead-dynasty': { title: 'Homestead Dynasty', kind: 'fun', subject: 'Just for fun',
                         save: ['hd-profiles', 'hd-tags', 'hn-phone'], savePrefix: 'hd-save:' },
+    'crowley-gt':     { title: 'Crowley GT',     kind: 'fun', subject: 'Just for fun',
+                        save: ['crowleygt.v1', 'crowleygt.opt', 'crowleygt.quick'] },
     'full-send':      { title: 'Full Send',      kind: 'fun', subject: 'Just for fun',
                         save: [], savePrefix: 'fullsend.' },
     'nitro-united':   { title: 'Nitro United',   kind: 'fun', subject: 'Just for fun',
