@@ -73,6 +73,8 @@
                         save: ['foxhole.v1', 'foxhole.settings'] },
     'caravan-kings':  { title: 'Caravan Kings',  kind: 'fun', subject: 'Just for fun',
                         save: ['caravan-kings.v1'] },
+    'merryfield':     { title: 'Merryfield',     kind: 'fun', subject: 'Just for fun',
+                        save: ['merryfield.v1'], savePrefix: 'merryfield.park:' },
     'wildworks':      { title: 'Wildworks',      kind: 'fun', subject: 'Just for fun',
                         save: ['wildworks.v1'] },
     'reef-riot':      { title: 'Reef Riot',      kind: 'fun', subject: 'Just for fun',

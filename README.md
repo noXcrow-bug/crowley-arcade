@@ -41,6 +41,12 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   Bump the `?v=` numbers in its page and imports when those files change. After changing
   `aircraft.js`, rerun the test card from the game's menu. The airplane data comes from JSBSim's c172p model, which is
   GPL and marked "not to be sold". Credits are in the game's menu and need to stay there.
+- **Merryfield** (`games/merryfield.html`, code in `games/merryfield/`) is a theme park tycoon in plain JavaScript with
+  three.js r128. Rides, stalls, scenery, parks, goals, wages and difficulty are in `data.js`; the rules (guests, queues, money,
+  staff, research, saving) are in `sim.js`, which needs no screen and can be tested in Node; `models.js` builds every ride and
+  prop, `view.js` draws, `sound.js` makes the sound and music, `game.js` is the menus and tools. Progress is saved in
+  `merryfield.v1` and each park in `merryfield.park:<id>` (cleared through `savePrefix`). When files change, bump `?v=` in its page.
+  Next phase: build-your-own coasters (the `Track` class in `models.js` already runs trains on any line of points).
 - **Wildworks** (`games/wildworks.html`, build in `games/wildworks/`) is a Godot 4.3 "Web" export with threads off,
   gzipped into `.bin` files the page unpacks. Its zoo is saved as `wildworks.v1`. After a rebuild, update `V` and
   `SIZES` in the page.
