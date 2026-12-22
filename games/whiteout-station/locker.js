@@ -1,0 +1,42 @@
+/* Whiteout Station XP and Locker. Looks only: nothing in here changes damage, speed, scrap or odds. */
+const XP = { drifter: 10, skitter: 8, bulwark: 25, caller: 150, head: 5, wave: w => 40 + w * 10, rescue: 600 };
+const need = l => 250 + l * 125, TITLES = ['Greenhorn', 'Shoveller', 'Trapper', 'Lineman', 'Plow Driver', 'Bush Pilot', 'Ice Roader', 'Night Watch', 'Storm Chaser', 'Station Chief', 'Legend of the North'];
+function rank(xp) { let l = 1; while (xp >= need(l)) { xp -= need(l); l++; } return { l, xp, need: need(l), title: TITLES[Math.min(TITLES.length - 1, Math.floor((l - 1) / 3))] }; }
+const points = () => (rank(save.xp).l - 1) * 2 - save.spent;
+const LOCKER = {
+  finish: { name: 'Gun finish', items: { factory: ['Factory', 0], birch: ['Birchbark', 2], rust: ['Barn Find', 2], pine: ['Pine Needle', 3], copper: ['Copper Kettle', 3], black: ['Blackout', 4], frost: ['Hoarfrost', 5], maple: ['Sugar Bush', 5], lights: ['Northern Lights', 8] } },
+  sleeve: { name: 'Parka', items: { red: ['Relay Red', 0], green: ['Hunter Green', 1], plaid: ['Buffalo Check', 2], orange: ['Road Crew', 2], cream: ['Point Blanket', 4], night: ['Midnight', 3] } },
+  shatter: { name: 'Shatter', items: { ice: ['Ice', 0], ember: ['Embers', 3], confetti: ['Confetti', 4], leaves: ['Autumn', 4], pucks: ['Pucks', 6] } },
+  tracer: { name: 'Tracers', items: { warm: ['Lamplight', 0], green: ['Signal Green', 1], blue: ['Ice Blue', 1], pink: ['Flare Pink', 2] } },
+  fire: { name: 'Furnace flame', items: { ember: ['Ember', 0], copper: ['Copper Green', 2], cobalt: ['Cobalt', 2], violet: ['Violet', 3] } }
+};
+save.xp = save.xp || (save.kills * 10 + save.heads * 5); save.spent = save.spent || 0; save.own = save.own || {}; save.wear = { finish: 'factory', sleeve: 'red', shatter: 'ice', tracer: 'warm', fire: 'ember', ...save.wear };
+const FX = {}, skinTex = f => tex(256, 256, f, [1, 1]), met = (color, metalness, roughness, o) => new T.MeshStandardMaterial({ color, metalness, roughness, envMapIntensity: 1.5, ...o });
+function finishMats(k) {
+  if (FX[k]) return FX[k]; const mk = { birch: () => ({ steel: met(0xffffff, 0.15, 0.6, { map: skinTex((g, w, h) => { g.fillStyle = '#e6e0d2'; g.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(40,32,26,${rnd(0.4, 0.9)})`; g.fillRect(rnd(0, w), rnd(0, h), rnd(8, 60), rnd(1, 5)); } }) }), grip: met(0x3a2a20, 0, 0.8) }),
+    rust: () => ({ steel: met(0xffffff, 0.45, 0.75, { map: skinTex((g, w, h) => { g.fillStyle = '#5f5a55'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { g.fillStyle = `hsla(${rnd(14, 28)},65%,${rnd(22, 40)}%,${rnd(0.3, 0.8)})`; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(4, 32), rnd(3, 18), rnd(0, 3), 0, 7); g.fill(); } }) }), grip: met(0x6a5a48, 0, 0.95) }),
+    pine: () => ({ steel: met(0x2f4a3a, 0.55, 0.45), grip: met(0x1c2a22, 0, 0.7) }), copper: () => ({ steel: met(0xc8703c, 0.95, 0.24), grip: met(0x3e2417, 0, 0.45) }), black: () => ({ steel: met(0x17181b, 0.7, 0.4), dark: met(0x0b0c0e, 0.6, 0.5), grip: met(0x101113, 0.1, 0.8) }),
+    frost: () => ({ steel: met(0xd9f1fb, 0.35, 0.18, { emissive: 0x17445a }), dark: met(0x7fb6cc, 0.4, 0.3), grip: met(0xeaf5fa, 0.1, 0.5) }), maple: () => ({ steel: met(0x7a1f1a, 0.75, 0.3), grip: met(0xd08a2e, 0.1, 0.4) }),
+    lights: () => ({ live: true, steel: met(0x15323a, 0.7, 0.25, { emissive: 0xffffff, emissiveIntensity: 0.55, emissiveMap: skinTex((g, w, h) => { g.fillStyle = '#04080c'; g.fillRect(0, 0, w, h); g.filter = 'blur(5px)'; for (let i = 0; i < 9; i++) { g.strokeStyle = ['#19e08c', '#23b6d8', '#8a4be0', '#19e08c'][i % 4]; g.lineWidth = rnd(4, 14); g.beginPath(); const y = rnd(0, h); g.moveTo(-10, y); g.bezierCurveTo(w * 0.3, y + rnd(-60, 60), w * 0.6, y + rnd(-60, 60), w + 10, y + rnd(-20, 20)); g.stroke(); } }) }), dark: met(0x10151f, 0.7, 0.35), grip: met(0x141a26, 0.2, 0.5) }) }[k]; return FX[k] = mk ? mk() : {};
+}
+function sleeveMat(k) {
+  if (FX['s' + k]) return FX['s' + k]; const c = { red: null, green: 0x2c4a30, orange: 0xe0661a, night: 0x171b2c }[k], cloth = f => new T.MeshStandardMaterial({ map: skinTex(f), roughness: 1 }); return FX['s' + k] = k === 'red' ? M.sleeve : k === 'plaid' ? cloth((g, w, h) => { g.fillStyle = '#8e2019'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(12,10,10,.62)'; for (let i = 0; i < 4; i++) { g.fillRect(i * 64, 0, 32, h); g.fillRect(0, i * 64, w, 32); } }) : k === 'cream' ? cloth((g, w, h) => { g.fillStyle = '#e8dfc8'; g.fillRect(0, 0, w, h); ['#c23a2c', '#d9b13b', '#2f6a4a'].forEach((q, i) => { g.fillStyle = q; g.fillRect(0, 60 + i * 44, w, 20); }); }) : new T.MeshStandardMaterial({ color: c, roughness: 0.95 });
+}
+/* put the chosen finish and sleeves on a gun; player 2 keeps the blue parka so you can tell each other apart */
+function dress(root, second) { const f = finishMats(save.wear.finish), s = second ? BLUE : sleeveMat(save.wear.sleeve), map = new Map([[M.steel, f.steel], [M.dark, f.dark], [M.wood, f.grip], [M.pale, f.grip], [M.sleeve, s]]); root.traverse(o => { const m = o.isMesh && map.get(o.material); if (m) { o.userData.was = o.material; o.material = m; } }); }
+const SHAT = { ember: { c: [0xff6a1a, 0xffa53a, 0xd8331a], basic: 1 }, confetti: { c: [0xff5d5d, 0xffd34d, 0x5dd39e, 0x5aa9ff, 0xd78bff, 0xffffff], g: () => new T.BoxGeometry(0.07, 0.008, 0.05), basic: 1 }, leaves: { c: [0xc8361e, 0xe07a1f, 0xe6b32e, 0x8a3a1a], g: () => new T.CircleGeometry(0.06, 5), two: 1 }, pucks: { c: [0x131417], g: () => new T.CylinderGeometry(0.05, 0.05, 0.022, 14) } };
+function wearAll() {
+  const k = save.wear.shatter, im = shards.im, s = SHAT[k]; if (!FX.ice) FX.ice = { g: im.geometry, m: im.material }; if (!FX['x' + k]) FX['x' + k] = s ? { g: s.g ? s.g() : FX.ice.g, m: new T[s.basic ? 'MeshBasicMaterial' : 'MeshStandardMaterial']({ color: 0xffffff, side: s.two || s.g ? T.DoubleSide : 0 }) } : FX.ice; im.geometry = FX['x' + k].g; im.material = FX['x' + k].m; const c = new T.Color(); for (let i = 0; i < im.count; i++) im.setColorAt(i, c.set(s ? s.c[i % s.c.length] : 0xffffff)); im.instanceColor.needsUpdate = true; im.material.needsUpdate = true;
+  tracers.forEach(o => o.material.color.set({ warm: 0xffd9a0, green: 0x7dff9a, blue: 0x7fd0ff, pink: 0xff7ac8 }[save.wear.tracer])); FLAME.set({ ember: 0xffffff, copper: 0x50ff9a, cobalt: 0x5a9aff, violet: 0xc07aff }[save.wear.fire]); const coat = sleeveMat(save.wear.sleeve); players[0].coat.forEach(o => o.material = coat); players[0].hatchet.traverse(o => { if (o.userData.sl) o.material = coat; });
+}
+const FLAME = new T.Color(0xffffff);
+function gain(n) { save.xp += n; G.xp = (G.xp || 0) + n; }
+/* ---------- the Locker screen ---------- */
+const show3d = { on: false, g: null, id: 'trapline' };
+function preview() { if (show3d.g) vs.remove(show3d.g.root); const g = show3d.g = makeGun(show3d.id); g.p.lh.visible = g.p.rh.visible = false; dress(g.root, false); g.root.position.set(0.3, 0.02, -0.8); vs.add(g.root); }
+function locker(open) { show3d.on = open; if (open) { preview(); drawLocker(); show('locker'); } else { if (show3d.g) vs.remove(show3d.g.root); show3d.g = null; settings(); show('menu'); } }
+function xpBar(el, xp) { const r = rank(xp); el.innerHTML = `<b>Level ${r.l}</b> <span>${r.title}</span><i><u style="width:${Math.round(r.xp / r.need * 100)}%"></u></i><small>${r.xp} of ${r.need} XP to level ${r.l + 1}</small>`; }
+function drawLocker() {
+  const p = points(); xpBar($('lxp'), save.xp); $('lpts').textContent = `${p} ${p === 1 ? 'point' : 'points'} to spend`; $('shelves').innerHTML = Object.entries(LOCKER).map(([k, s]) => `<section><h3>${s.name}</h3><div class="pick">${Object.entries(s.items).map(([i, [n, c]]) => { const own = !c || save.own[k + ':' + i], on = save.wear[k] === i; return `<button data-item="${k}:${i}" aria-pressed="${on}" class="${own ? '' : p >= c ? 'buy' : 'far'}">${n}${own ? '' : `<em>${c}</em>`}</button>`; }).join('')}</div></section>`).join('');
+  $('shelves').querySelectorAll('button').forEach(b => b.onclick = () => { const [k, i] = b.dataset.item.split(':'), c = LOCKER[k].items[i][1], id = k + ':' + i; if (c && !save.own[id]) { if (points() < c) { Snd.init(); Snd.no(); $('lpts').textContent = `${LOCKER[k].items[i][0]} costs ${c}. You have ${points()}.`; return; } save.own[id] = 1; save.spent += c; Snd.init(); Snd.buy(); } save.wear[k] = i; store(); wearAll(); preview(); drawLocker(); const n = $('shelves').querySelector(`[data-item="${id}"]`); n && n.focus(); });
+}

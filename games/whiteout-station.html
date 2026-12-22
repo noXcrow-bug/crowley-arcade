@@ -42,6 +42,8 @@ dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:sp
 @media (max-height:760px){.sheet{justify-content:flex-start;gap:11px}h1{font-size:clamp(40px,7vw,68px)}}
 .use{white-space:pre;text-align:center}.half{zoom:.66}#hud.half{bottom:50%}#hud2.half{top:50%;border-top:4px solid #05090e}
 .pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pick button{font-size:16px;padding:8px 16px}.pick button[aria-pressed=true]{border-color:var(--ember);box-shadow:inset 0 0 0 1px var(--ember)}
+.xp{width:min(420px,86vw)}.xp b{font-size:20px}.xp span{color:var(--ember);font-weight:700}.xp i{display:block;height:9px;margin:4px 0;background:rgba(8,14,20,.75);border:1px solid #5a7082}.xp u{display:block;height:100%;background:var(--ice)}.xp small{color:var(--quiet);font-size:14px}.sheet .gain{color:#e8c987;font-weight:700;font-size:20px}
+#locker{justify-content:flex-start;background:linear-gradient(90deg,rgba(6,11,17,.95) 0,rgba(6,11,17,.9) 44%,rgba(6,11,17,0) 66%)}#shelves{display:grid;gap:12px;max-width:min(520px,86vw)}#shelves h3{margin:0 0 6px;font-size:18px}#shelves em{font-style:normal;margin-left:8px;color:#e8c987}#shelves .far{opacity:.62}
 </style>
 </head>
 <body>
@@ -59,18 +61,25 @@ dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:sp
   <p>Northern Ontario, 1956. The storm took the road, then the relay crew. Now the Rimed are walking in from the trees. Hold the shutters, feed the furnace and make every round count.</p>
   <div class="pick" role="group" aria-label="Station"><button data-pick="station:0" aria-pressed="true">Relay Post</button><button data-pick="station:1" aria-pressed="false">Kettle Lake Boathouse</button></div>
   <div class="pick" role="group" aria-label="Players"><button data-pick="n:1" aria-pressed="true">1 player</button><button data-pick="n:2" aria-pressed="false">2 players, splitscreen</button></div>
-  <div class="row"><button class="hot" id="start">Start the night</button><a class="b" href="../index.html#mature">Back to the arcade</a></div>
+  <div class="row"><button class="hot" id="start">Start the night</button><button id="lopen">Locker</button><a class="b" href="../index.html#mature">Back to the arcade</a></div>
+  <div class="xp" id="mxp"></div>
   <p id="best"></p>
   <div class="keys"><span><b>WASD</b>Move</span><span><b>Mouse</b>Look and shoot</span><span><b>Right click</b>Aim</span><span><b>Shift</b>Sprint</span><span><b>R</b>Reload</span><span><b>E</b>Use, hold to repair</span><span><b>V</b>Hatchet</span><span><b>Q</b>Swap guns</span><span><b>G</b>Throw a flare</span><span><b>N</b>Start wave early</span></div>
   <div class="set"><label for="s1">Look speed</label><input id="s1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="s2">Volume</label><input id="s2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="s3">Field of view</label><input id="s3" data-s="fov" type="range" min="65" max="100" step="1"><label for="s4">Screen shake</label><input id="s4" data-s="shake" type="range" min="0" max="1" step=".1"><label for="s5">Shadows and sharp picture</label><input id="s5" data-s="high" type="checkbox"></div>
   <p>Needs a computer. An Xbox-style controller works too, with rumble. For two players, plug in one controller for player 2, or two so both of you use one. On a controller: X use and reload, Y swap, LB flare, RB hatchet.</p>
 </div>
-<div class="sheet" id="paused" hidden><h2>Paused</h2><div class="row"><button class="hot" id="back">Back to it</button><button id="quit">Quit to title</button></div>
+<div class="sheet" id="paused" hidden><h2>Paused</h2><div class="row"><button class="hot" id="back">Back to it</button><button id="quit">Main menu</button></div>
   <div class="set"><label for="p1">Look speed</label><input id="p1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="p2">Volume</label><input id="p2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="p4">Screen shake</label><input id="p4" data-s="shake" type="range" min="0" max="1" step=".1"></div></div>
-<div class="sheet" id="over" hidden><h2 id="ot"></h2><dl id="sum"></dl><div class="row"><button class="hot" id="again">Go again</button><a class="b" href="../index.html#mature">Back to the arcade</a></div></div>
-<script src="whiteout-station/three.min.js?v=3"></script>
-<script src="whiteout-station/sound.js?v=3"></script>
-<script src="whiteout-station/guns.js?v=3"></script>
-<script src="whiteout-station/game.js?v=3"></script>
+<div class="sheet" id="over" hidden><h2 id="ot"></h2><dl id="sum"></dl><p class="gain" id="ogain"></p><div class="xp" id="oxp"></div><div class="row"><button class="hot" id="again">Go again</button><button id="omenu">Main menu</button><button id="olocker">Locker</button><a class="b" href="../index.html#mature">Back to the arcade</a></div></div>
+<div class="sheet" id="locker" hidden><h2>Locker</h2><div class="xp" id="lxp"></div><p class="gain" id="lpts" role="status"></p><p>Every level earns 2 points. These are just for looks and don't help you in the game.</p>
+  <div class="pick" role="group" aria-label="Gun to show"><button data-gun="trapline" aria-pressed="true">Trapline</button><button data-gun="harrow" aria-pressed="false">Harrow</button><button data-gun="moosejaw" aria-pressed="false">Moosejaw</button><button data-gun="tinsmith" aria-pressed="false">Tinsmith</button><button data-gun="warden" aria-pressed="false">Warden</button></div>
+  <div id="shelves"></div><div class="row"><button class="hot" id="lback">Main menu</button></div></div>
+<script src="whiteout-station/three.min.js?v=4"></script>
+<script src="whiteout-station/sound.js?v=4"></script>
+<script src="whiteout-station/guns.js?v=4"></script>
+<script src="whiteout-station/station.js?v=4"></script>
+<script src="whiteout-station/game.js?v=4"></script>
+<script src="whiteout-station/locker.js?v=4"></script>
+<script src="whiteout-station/menus.js?v=4"></script>
 </body>
 </html>

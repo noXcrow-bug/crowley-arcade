@@ -45,7 +45,7 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   Both are Godot "Web" exports with threads off, gzipped into `.bin` files the page unpacks.
   Whiteout Station (`games/whiteout-station.html`, code in `games/whiteout-station/`) is plain JavaScript with
   three.js: gun numbers and models are in `guns.js`, sounds in `sound.js`, the rest in `game.js`
-  (stations are text maps in `STATIONS`, radio gamble odds and prizes are `BUST` and `PRIZES`). Bump the
+  (floor plans in metres are in `station.js`, XP and cosmetic skins in `locker.js`, menus in `menus.js`; radio gamble odds and prizes are `BUST` and `PRIZES`). Bump the
   `?v=` numbers in its page when those files change.
   Their pages send anyone who hasn't unlocked the tab back to it. The unlock lasts until the browser closes.
 
