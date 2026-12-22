@@ -274,6 +274,29 @@ body.touch.ezb .gearpad{grid-template-rows:1fr 1fr}
 .ezb #pC{opacity:.35}
 @media (orientation:portrait){body.touch #topbar{max-width:calc(100% - 90px)}body.touch #goal{top:calc(104px + env(safe-area-inset-top));max-width:70%}body.touch #toasts{bottom:104px}}
 @media (orientation:landscape) and (max-height:600px){body.touch.co #goal{display:block;left:96px;top:6px;max-width:calc(100% - 176px);font-size:12px;padding:5px 8px;line-height:1.2}body.touch.co #goal b{font-size:11px}body.touch #toasts{bottom:auto;top:92px}body.touch #coach{font-size:13px;padding:5px 10px}}
+.disp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.disp h3,#yardp>h3,#garage>h3{margin:14px 0 8px;font:400 19px/1.1 Bungee,sans-serif}.disp h3:first-child,#yardp>h3:first-child{margin-top:0}
+#yardp>p{margin:0 0 10px;font-weight:600;color:#33383d}
+.cwrap{margin-bottom:8px;display:grid;gap:4px}.cwrap .sbt{justify-self:start;min-height:40px;background:#3a3f45}
+.dcard{width:100%;text-align:left;border:2px solid #5d6268;border-radius:12px;background:#f4f5f6;color:var(--ink);padding:10px 12px;display:grid;gap:2px;font-weight:600}
+.dcard b{font:400 18px/1.1 Bungee,sans-serif}.dcard.sel{border-color:#111;box-shadow:0 0 0 3px var(--amber)}.dcard:disabled{background:#dcdfe2;color:#22262b;cursor:default}
+.dcard .rdy{color:#1f6b33;font-weight:800}
+.pbar{display:block;height:10px;border-radius:5px;background:#2a2d31;overflow:hidden;margin-top:4px}.pbar i{display:block;height:100%;background:var(--green)}
+.cand{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid #5d6268;border-radius:12px;background:#d9dce0;padding:10px 12px;margin-bottom:8px;font-weight:600}.cand .sbt{flex:none}
+#stand,#dboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}#stand .t,#dboard .t{font-size:15px}#stand .p,#dboard .p{font-size:19px}
+.jobc.drop{outline:4px solid var(--amber);background:#fff}
+.dghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;background:var(--amber);border:2px solid #111;border-radius:10px;padding:6px 14px;font:400 17px Bungee,sans-serif}
+.gcar.urow{grid-template-columns:minmax(0,1fr) auto}.gcar.deal{background:#ffe3a8;margin-bottom:14px}
+.custs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.cust{border:2px solid #5d6268;border-radius:12px;background:#f4f5f6;padding:10px 12px;display:grid;gap:3px;font-weight:600}.cust b{font:400 16px/1.1 Bungee,sans-serif}
+.mt{overflow-x:auto}.slip th{padding:5px 12px;text-align:right;font-weight:800}#yardp .slip td:not(:first-child){text-align:right}
+.sbt.sell{background:#7a2318}
+#broker{z-index:12}#broker .card{width:min(560px,100%)}#broker h2{margin:0;font:400 32px/1.1 Bungee,sans-serif;color:var(--red)}.fq{font-size:21px;font-weight:700;margin:6px 0}
+#broker p{font-size:18px;font-weight:600}
+@media(max-width:640px){.disp{grid-template-columns:minmax(0,1fr)}.gcar.urow{grid-template-columns:minmax(0,1fr)}.tab{flex:1 1 30%;font-size:16px}.slip td,.slip th{padding:5px 7px}#yardp .slip{font-size:16px}}
+.cwrap{position:relative}.cwrap .sbt{min-height:36px;padding:2px 12px;font-size:15px}
+.hirebox{grid-column:1/-1}.disp.first .hirebox{order:-1}.hirebox h3{margin-top:4px!important}
+#cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}#cands .cand{margin:0}
+.dcard{cursor:grab}
 </style></head><body>
 <div id="app">
  <div id="view">
@@ -334,12 +357,14 @@ body.touch.ezb .gearpad{grid-template-rows:1fr 1fr}
  <div class="mhead"><div class="brand"><h1>Dispatch Dynasty</h1><p id="rank"></p></div><div class="plate" id="cashBig"></div></div>
  <div class="drivers" id="drivers"></div>
  <div class="row" style="margin:0"><button class="btn" id="resumeBtn" hidden>Keep driving</button><button class="btn alt" id="dropBtn" hidden>Give up this contract</button><button class="btn alt" id="yardBtn" hidden>Back to the yard</button></div>
- <div class="tabs" id="tabs"><button class="tab" data-t="c">Contracts</button><button class="tab" data-t="g">Garage</button><button class="tab" data-t="s">Truck school</button><button class="tab" data-t="w">Wheel and controls</button></div>
+ <div class="tabs" id="tabs"><button class="tab" data-t="c">Contracts</button><button class="tab" data-t="d">Dispatch</button><button class="tab" data-t="g">Garage</button><button class="tab" data-t="y">Company</button><button class="tab" data-t="s">Truck school</button><button class="tab" data-t="w">Controls</button></div>
  <div class="pane" id="pane-c">
   <div class="lvlrow" id="lvl"><span>Driving:</span><button class="drv" data-l="easy">Easy</button><button class="drv" data-l="help">Helper</button><button class="drv" data-l="real">Real</button></div>
   <p id="lvlNote"></p>
   <div class="board" id="board"></div>
  </div>
+ <div class="pane" id="pane-d" hidden><p class="wstat" id="dTip"></p><div class="disp"><div><h3>Your crew</h3><div id="crew"></div></div><div><h3>One-time contracts</h3><div id="dboard"></div><h3>Steady work</h3><div id="stand"></div><p class="note" id="standNote"></p></div><div class="hirebox"><h3>Looking for work</h3><div id="cands"></div><p class="note" id="candNote"></p></div></div></div>
+ <div class="pane" id="pane-y" hidden><div id="yardp"></div></div>
  <div class="pane" id="pane-g" hidden><div class="gar" id="garage"></div></div>
  <div class="pane" id="pane-s" hidden>
   <div class="brand"><h1 style="font-size:28px">Gear Jammer Truck School</h1><p>Finish a truck's first lesson to earn its licence. Lessons always teach shifting, even if you drive on Easy.</p></div>
@@ -373,6 +398,12 @@ body.touch.ezb .gearpad{grid-template-rows:1fr 1fr}
 <div id="wz" class="overlay" hidden><div class="card metal">
  <h2>Set up your wheel</h2><div id="wzT"></div><p id="wzH"></p><div id="wzAx"></div>
  <div class="row"><button class="btn" id="wzNitro" hidden>Use my Nitro United pedals</button><button class="btn alt" id="wzSkip">Skip this step</button><button class="btn alt" id="wzRe">Start over</button><button class="btn alt" id="wzX">Cancel</button></div>
+</div></div>
+
+<div id="broker" class="overlay" hidden><div class="card metal">
+ <h2>Fast Freddie</h2><p class="fq">“Tough times, eh? I can make your bills go away.”</p>
+ <div id="brT"></div>
+ <div class="row"><button class="btn alt" id="brNo">No thanks</button><button class="btn" id="brYes">Take the deal</button></div>
 </div></div>
 
 <div id="result" class="overlay" hidden><div class="card metal">
@@ -482,7 +513,7 @@ const L=()=>LESSONS[li];
 const limit=()=>mode==='lesson'?L().limit||50:mode==='co'&&T===TRUCKS.lowboy&&!S.empty?40:50;
 function trailerSync(){if(!T.trailer)return;const tr=T.trailer,hx=S.x-tr.hitch*Math.cos(S.h),hy=S.y-tr.hitch*Math.sin(S.h);S.ax=hx-tr.L*Math.cos(S.th);S.ay=hy-tr.L*Math.sin(S.th)}
 function reset(){
- T=TRUCKS[mode==='free'?prof().free:mode==='co'?CO().truck:L().tk];DZ=DUMPZ;
+ T=TRUCKS[mode==='free'?prof().free:mode==='co'?typeOf(CO().truck):L().tk];DZ=DUMPZ;
  const st=mode==='free'?[60,244,0]:mode==='co'?YARD:L().st;
  S={x:st[0],y:st[1],h:st[2],th:st[2],ax:0,ay:0,v:0,steer:0,rpm:0,running:false,gear:'N',hi:false,ae:0,eng:0,shiftT:0,
   fuel:mode==='co'?CO().own[CO().truck].fuel*T.tank:mode==='free'?T.tank*.3:L().fuelStart?T.tank*L().fuelStart:T.tank,sig:0,t:0,counts:{},total:0,cool:{},cpi:0,done:false,started:true,
@@ -509,7 +540,7 @@ function sfx(n){
  if(n==='grind'){noise(.5,2600,.5);tone(95,.45,'sawtooth',.1)}else if(n==='clunk')tone(150,.08,'square',.09,70);else if(n==='stall')tone(80,.4,'sawtooth',.16,30);
  else if(n==='ding'){tone(880,.15,'sine',.15);setTimeout(()=>tone(1320,.2,'sine',.15),120)}else if(n==='bad')tone(220,.18,'square',.06);else if(n==='tick')tone(1500,.025,'square',.04);
  else if(n==='crank')noise(.45,350,.25);else if(n==='air')noise(.6,3800,.22);else if(n==='crash'){noise(.5,900,.6);tone(60,.4,'sawtooth',.2)}
- else if(n==='horn'){const big=T.tq>1000;tone(big?220:410,.5,'sawtooth',.09);tone(big?277:520,.5,'sawtooth',.07)}
+ else if(n==='horn'){crewWave();const big=T.tq>1000;tone(big?220:410,.5,'sawtooth',.09);tone(big?277:520,.5,'sawtooth',.07)}
  else if(n==='win')[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'sine',.14),i*140));
  else if(n==='gravel')noise(1.4,500,.35);
 }
@@ -635,14 +666,14 @@ function wcfg(){if(WH)return WH;if(NW&&NW.steer)return{...BDEF,steer:NW.steer,ga
 function hat(g){const v=g.axes.length>9?g.axes[9]:9;if(!(v>=-1.05&&v<=1.05)||v===0)return{};const i=Math.round((v+1)*3.5);return{up:i===0||i===1||i===7,right:i>=1&&i<=3,down:i>=3&&i<=5,left:i>=5&&i<=7}}
 function steerOf(g,c){if(!c.steer)return clamp(Math.abs(g.axes[0])>.03?g.axes[0]*2.5:0,-1,1);
  const s=c.steer,v=(g.axes[s.a]||0)-s.c,Rr=s.r-s.c,Ll=s.l-s.c;let t=(v*Rr>0?v/Rr:-v/Ll)*(DATA.sens||1);t=Math.abs(t)<.02?0:t;return clamp(Math.sign(t)*Math.pow(Math.abs(t),1.15),-1,1)}
-const topLayer=()=>['wz','payday','result','menu'].map(i=>$('#'+i)).find(e=>!e.hidden);
+const topLayer=()=>['wz','broker','payday','result','menu'].map(i=>$('#'+i)).find(e=>!e.hidden);
 function navTo(el){document.querySelectorAll('.pf').forEach(x=>x.classList.remove('pf'));if(el){el.classList.add('pf');el.scrollIntoView({block:'nearest'})}}
 function navMove(d){const L0=topLayer();if(!L0)return;const list=[...L0.querySelectorAll('button:not(:disabled),input[type=checkbox]')].filter(b=>b.offsetParent);if(!list.length)return;
  const cur=list.find(b=>b.classList.contains('pf'));if(!cur){navTo(list.find(b=>b.matches('.jobc'))||list[0]);return}
  let nx=null;if(d==='left'||d==='right'){nx=list[(list.indexOf(cur)+(d==='right'?1:-1)+list.length)%list.length]}
  else{const r=cur.getBoundingClientRect(),up=d==='up';let best=1e9;for(const b of list){const q=b.getBoundingClientRect(),dy=up?r.top-q.bottom:q.top-r.bottom;if(b===cur||dy<-4)continue;const c=dy+Math.abs(q.left+q.width/2-r.left-r.width/2)*.4;if(c<best){best=c;nx=b}}}
  if(nx)navTo(nx);sfx('tick')}
-function navPick(){const L0=topLayer(),c=L0&&L0.querySelector('.pf');if(c&&c.offsetParent&&!c.disabled){const t=c.closest('.tabs,.lvlrow,.drivers,.gar'),sel=c.dataset;c.click();
+function navPick(){const L0=topLayer(),c=L0&&L0.querySelector('.pf');if(c&&c.offsetParent&&!c.disabled){const t=c.closest('.tabs,.lvlrow,.drivers,.gar,.disp,#yardp'),sel=c.dataset;c.click();
   if(t&&!t.contains(document.querySelector('.pf'))){const again=[...t.querySelectorAll('button')].find(b=>Object.keys(sel).every(k=>b.dataset[k]===sel[k]));if(again&&!again.disabled)navTo(again)}}else navMove('right')}
 // one button does the right thing for the moment
 function actBtn(){if(!$('#dumpBtn').hidden)startDump();else if(!$('#towBtn').hidden)$('#towBtn').click();else if(T.range&&!ez())toggleRange();else sfx('horn')}
@@ -1147,7 +1178,7 @@ function drawCar(c,now){
  ctx.fillStyle='rgba(0,0,0,.3)';rr(ctx,-1.9,-.7,4.4,1.9,.5);ctx.fill();
  ctx.fillStyle=c.col;rr(ctx,-2.2,-.95,4.4,1.9,.55);ctx.fill();ctx.fillStyle='rgba(0,0,0,.25)';rr(ctx,-1.1,-.78,2.3,1.56,.35);ctx.fill();
  ctx.fillStyle='#2c3e50';ctx.fillRect(.95,-.72,.45,1.44);ctx.fillRect(-1.25,-.68,.3,1.36);
- lights(ctx,2.2,-2.22,.95,c.v<.5||c.ph==='stop',c.turn&&(c.ph==='cross'||c.ph==='stop')?c.turn:0,now);ctx.restore();
+ if(c.crew){ctx.fillStyle='#fff';ctx.fillRect(-2.1,-.16,3.2,.32)}lights(ctx,2.2,-2.22,.95,c.v<.5||c.ph==='stop',c.turn&&(c.ph==='cross'||c.ph==='stop')?c.turn:0,now);ctx.restore();if(c.crew){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(S.h+Math.PI/2);label(c.crew,0,-2.6,1.7,'#fff');ctx.restore()}
 }
 function drawArrow(W){
  const t=target();if(!t)return;const d=Math.hypot(t[0]-S.x,t[1]-S.y);if(d<10)return;
@@ -1374,12 +1405,16 @@ const RANKS=['One-Truck Outfit','Two-Truck Team','Hauling Crew','Freight Company
 const money=n=>(n<0?'−':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-CA');
 const CKEY='dispatchdynasty.v1';let CD=jget(CKEY);if(!CD||!CD.co)CD={co:{}};
 const coSave=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CD))}catch(e){}};
-function CO(){const i=DATA.active;let c=CD.co[i];if(!c||!c.own||!c.own.pickup)c=CD.co[i]={cash:250,truck:'pickup',own:{pickup:{fuel:.6,cond:88}},done:0,earned:0,board:[],n:0};return c}
+// a truck's id is its type ('box') or, for extra ones, type + number ('box2') with .tk set
+const typeOf=id=>{const o=CO().own[id];return o&&o.tk||id},hasType=k=>{const c=CO();return Object.keys(c.own).some(i=>(c.own[i].tk||i)===k)},cur=()=>CO().own[CO().truck];
+const CAP=[3,5,8,12];
+function coFix(c){if(!c.v3){c.v3=1;c.crew=c.crew||[];c.rep=c.rep||{};c.day=c.day||1;c.dayT=c.dayT||0;c.cand=[];c.lost={};c.out={};c.up={yard:Math.max(0,CAP.findIndex(n=>n>=Object.keys(c.own).length)),tank:0,shop:0};c.sum={you:0,crew:0,bills:0};c.last=null;c.deal=null;c.metDay=0;c.board.forEach(j=>{j.cu=custOf(j.k)})}return c}
+function CO(){const i=DATA.active;let c=CD.co[i];if(!c||!c.own||!c.own.pickup)c=CD.co[i]={cash:250,truck:'pickup',own:{pickup:{fuel:.6,cond:88}},done:0,earned:0,board:[],n:0};return coFix(c)}
 const licensed=k=>k==='pickup'||prof().easy||(prof().stars[firstLesson(k)]||0)>0;
 const ownN=()=>Object.keys(CO().own).length;
-function coSpend(a,why){const c=CO(),was=c.cash;c.cash=Math.max(DEBT,c.cash-a);if(job&&J)J.spent=(J.spent||0)+(why==='fuel'?0:a);cashTag();if(was>=0&&c.cash<0)toast('You are overdrawn. Your next payday covers it.','bad')}
+function coSpend(a,why){const c=CO(),was=c.cash;if(c.deal&&why!=='bill')return;c.cash=Math.max(DEBT,c.cash-a);if(job&&J)J.spent=(J.spent||0)+(why==='fuel'?0:a);cashTag();if(was>=0&&c.cash<0)toast('You are overdrawn. Your next payday covers it.','bad')}
 function cashTag(){const t=$('#cashTag'),c=CO().cash;t.textContent=money(c);t.classList.toggle('owe',c<0)}
-function coSync(){if(mode!=='co'||!S.started)return;const o=CO().own[tkey()];if(o)o.fuel=clamp(S.fuel/T.tank,0,1);coSave()}
+function coSync(){if(mode!=='co'||!S.started)return;const o=cur();if(o)o.fuel=clamp(S.fuel/T.tank,0,1);coSave()}
 
 // --- contracts ---
 let J=null;   // progress on the current contract
@@ -1402,17 +1437,17 @@ const KINDS={
  freight:{tk:'semi',mk(){const n=1+(Math.random()*2|0),a=coStops(n,1,GATE),s=[...SHOPS].sort(()=>Math.random()-.5);return{title:'Store freight',cargo:pick(['snow tires','bikes','groceries','TVs']),d:`Warehouse to ${n} store${n>1?'s':''}`,steps:[at(GATE,'Load at the warehouse gate',{load:1}),...a.map((q,i)=>at(q,'Deliver to '+s[i]))],pay:3700+850*n}}},
  docked:{tk:'semi',mk(){const a=coStops(1,1,DOCKB);return{title:'Dock pickup',cargo:'a full trailer of toys',d:'Back the trailer into the dock. For pros',steps:[{t:'tdock',x:422,y:181,h:-H,lab:'Back your trailer into the middle dock',load:1},at(a[0],'Deliver to '+pick(SHOPS))],pay:5600}}},
  digger:{tk:'lowboy',mk(){const to=pick([{t:'lot',x:62,y:92,h:-H,lab:'Bring the excavator into the job site'},at({t:'stop',x:300,y:124,h:0},'Bring the excavator to the truck dealer'),at({t:'stop',x:60,y:116,h:Math.PI},'Bring the excavator to the job site gate')]);return{title:'Move an excavator',cargo:'a 28-tonne excavator',d:'Wide load: 40 km/h limit',steps:[at(PITR,'Load the excavator beside the gravel pit',{load:1}),to],pay:to.t==='lot'?9600:8800}}}};
-function makeJob(k){const c=CO(),q=KINDS[k],o=q.mk();return{id:++c.n,k,tk:q.tk,...o,pay:Math.round(o.pay*(.94+Math.random()*.12)/10)*10}}
-function fillBoard(){const c=CO();c.board=c.board.filter(j=>c.own[j.tk]&&KINDS[j.k]);const n=ownN(),want=n===1?4:n===2?3:2;
- for(const tk of TORDER){if(!c.own[tk])continue;const ks=Object.keys(KINDS).filter(k=>KINDS[k].tk===tk);
+function makeJob(k){const c=CO(),q=KINDS[k],o=q.mk();return{id:++c.n,k,tk:q.tk,...o,cu:custOf(k),pay:Math.round(o.pay*(1+.03*stars(custOf(k)))*(.94+Math.random()*.12)/10)*10}}
+function fillBoard(){const c=CO();c.board=c.board.filter(j=>hasType(j.tk)&&KINDS[j.k]&&!(c.lost[custOf(j.k)]));const n=TORDER.filter(hasType).length,want0=n===1?4:n===2?3:2;
+ for(const tk of TORDER){if(!hasType(tk))continue;const ks=Object.keys(KINDS).filter(k=>KINDS[k].tk===tk&&!c.lost[custOf(k)]),want=ks.length?want0+Object.keys(c.own).filter(i=>typeOf(i)===tk).length-1:0;
   while(c.board.filter(j=>j.tk===tk).length<want){const have=c.board.filter(j=>j.tk===tk),cnt=k=>have.filter(j=>j.k===k).length;c.board.push(makeJob(ks.reduce((a,b)=>cnt(b)<cnt(a)?b:a)))}}
  c.board.sort((a,b)=>TORDER.indexOf(a.tk)-TORDER.indexOf(b.tk)||a.id-b.id)}
 function parTime(j){let x=S.x,y=S.y,d=0;for(const s of j.steps){d+=Math.abs(s.x-x)+Math.abs(s.y-y);x=s.x;y=s.y}
  const slow={pickup:1,box:1.1,dump:1.2,semi:1.35,lowboy:1.7}[j.tk]*(prof().easy?1:1.15);return Math.round((d/6.5+j.steps.length*24+35+(/dock/.test(j.steps[0].t)?60:0))*slow)}
-function goTruck(tk){if(mode==='co'&&S.started&&tkey()===tk)return;if(mode==='co')coSync();mode='co';CO().truck=tk;job=null;J=null;reset();S.empty=!!T.trailer}
+function goTruck(tk){if(mode==='co'&&S.started&&CO().truck===tk)return;if(mode==='co')coSync();mode='co';CO().truck=tk;job=null;J=null;reset();S.empty=!!T.trailer}
 function startJob(j){
- const o=CO().own[j.tk];if(o.cond<8){toast(TRUCKS[j.tk].name+' is worn out. Repair it in the Garage first.','bad');tab('g');return}
- goTruck(j.tk);job=j;S.done=false;S.load=0;S.dumping=false;dumpPile=0;S.holdT=0;S.counts={};S.total=0;if(T.trailer)S.empty=true;
+ const id=freeTruck(j.tk,1),o=CO().own[id];if(!id){toast('Your '+TRUCKS[j.tk].name.toLowerCase()+' is out with a driver.','bad');return}if(o.cond<8){toast(TRUCKS[j.tk].name+' is worn out. Repair it in the Garage first.','bad');tab('g');return}
+ goTruck(id);job=j;S.done=false;S.load=0;S.dumping=false;dumpPile=0;S.holdT=0;S.counts={};S.total=0;if(T.trailer)S.empty=true;
  const d=j.steps.find(s=>s.t==='dump');DZ=d?[d.x,d.y]:DUMPZ;
  J={i:0,done:[],t:0,go:false,par:parTime(j),cargo:100,tix:0,straight:true,fuel0:S.fuel,pump0:0,pumpT:0,cond0:o.cond,late:false,tg:0,cool:0};
  pickTarget();renderGoal();coSave();startDrive();toast(j.title+': '+stepNow().lab+'.','good');
@@ -1424,7 +1459,7 @@ function coGoal(){
  const n=job.steps.length,k=job.any?J.done.filter(Boolean).length:J.i;
  $('#goal').innerHTML=`<b>${job.title} · ${money(job.pay)}</b><span class="gtx" style="display:block">${stepNow().lab}</span><em id="need">Step ${Math.min(n,k+1)} of ${n}</em><em id="jstat"></em>`}
 const COST={speed:40,stop:40,sign:80,fuel:60},HURT={bump:6,crash:16,jack:10,curb:3,sign:3,off:2},WEAR={bump:1.5,crash:5,jack:3,grind:.6,rev:.8,sign:2};
-function coMistake(k){const o=CO().own[tkey()];if(WEAR[k])o.cond=Math.max(0,o.cond-WEAR[k]);if(!job)return;if(COST[k])J.tix+=COST[k];if(HURT[k]&&(!job.steps[0].load||J.i>0))J.cargo=Math.max(40,J.cargo-HURT[k])}
+function coMistake(k){const o=cur();if(WEAR[k])o.cond=Math.max(0,o.cond-WEAR[k]);if(!job)return;if(COST[k])J.tix+=COST[k];if(HURT[k]&&(!job.steps[0].load||J.i>0))J.cargo=Math.max(40,J.cargo-HURT[k])}
 function coDone(msg){
  const s=stepNow();S.holdT=0;sfx('ding');
  if(s.t==='stop'&&!(inBox(s.x,s.y,s.h,S.x,S.y,9,1.3)&&Math.abs(wrap(S.h-s.h))<.14))J.straight=false;
@@ -1433,7 +1468,7 @@ function coDone(msg){
  toast(msg||(s.load?'Loaded up!':'Delivered!'),'good');renderGoal()}
 let statT=0,saveT=0;
 function coRules(dt,still){
- const c=CO(),o=c.own[tkey()];o.cond=Math.max(0,o.cond-(S.odo-(S.odo0||0))/1000*WEARKM);S.odo0=S.odo;S.pw=o.cond<25?.75:1;
+ crewTick(dt);const c=CO(),o=cur();o.cond=Math.max(0,o.cond-(S.odo-(S.odo0||0))/1000*WEARKM);S.odo0=S.odo;S.pw=o.cond<25?.75:1;
  if(S.filling&&!S.wasFill){S.wasFill=true}else if(!S.filling)S.wasFill=false;
  saveT+=dt;if(saveT>10){saveT=0;coSync()}
  const dec=((S.pv||0)-S.v)/dt;S.pv=S.v;S.dec=(S.dec||0)+((dec>0&&dec<9&&S.gear!=='R'?dec:0)-(S.dec||0))*Math.min(1,dt*6);
@@ -1456,23 +1491,24 @@ function coRules(dt,still){
 function coTarget(){if(S.fuel<T.tank*.12&&!S.inBay)return STATION;if(!job)return S.fuel<T.tank*.25&&!S.inBay?STATION:null;const s=stepNow();return[s.x,s.y]}
 function coCoach(){
  if(!job)return S.fuel<T.tank*.15?null:Math.abs(S.v)<.2&&S.running?['Contract done. Open the Menu for the next one.','']:null;
- if(CO().own[tkey()].cond<25&&Math.abs(S.v)<.3&&!S.holdT)return['This truck needs a repair and is losing power. Fix it in the Garage.','warn'];
+ if(cur().cond<25&&Math.abs(S.v)<.3&&!S.holdT)return['This truck needs a repair and is losing power. Fix it in the Garage.','warn'];
  const s=stepNow(),d=Math.hypot(s.x-S.x,s.y-S.y);
  if(S.holdT>0)return[s.load?'Loading… hold still.':'Unloading… hold still.',''];
  if(s.t==='stop'&&d<9&&Math.abs(S.v)<1)return[inBox(s.x,s.y,s.h,S.x,S.y,4.8,3.6)?'Stop here.':'Almost! Stop fully inside the box.',''];
  if((s.t==='dock'||s.t==='tdock')&&d<48&&S.gear!=='R')return[s.t==='dock'?'Pull past the dock, stop, then back straight in.':'Line up with your trailer pointing at the dock, then back in slowly.',''];
  return null}
 function payday(){
- const c=CO(),j=job,o=c.own[j.tk],late=J.late||J.t>J.par,clean=J.tix===0,zone=j.steps.some(s=>s.t==='dump');
+ const c=CO(),j=job,o=cur(),late=J.late||J.t>J.par,clean=J.tix===0,zone=j.steps.some(s=>s.t==='dump');
  const hurt=Math.round(j.pay*(100-J.cargo)/100),tick=Math.min(J.tix,Math.round(j.pay*.25)),tip=(on,p)=>on?Math.round(j.pay*p/5)*5:0;
  const rows=[['Contract pay',j.pay],['On-time tip',tip(!late,j.rush?.2:.1)],['Perfect cargo tip',tip(J.cargo>=99,.1)],[zone?'Clean driving tip':'Parked straight tip',tip(zone?clean:J.straight,.1)]];
- const plus=rows.reduce((a,r)=>a+r[1],0),total=plus-hurt-tick;
+ const plus=rows.reduce((a,r)=>a+r[1],0),gross=plus-hurt-tick,cut=c.deal?Math.round(gross/2):0,total=gross-cut;
+ const dr=c.lost[j.cu]?0:repAdd(j.cu,J.cargo<80?-8:(J.cargo>=99?8:5)+(late?0:2)-(J.tix>0?1:0));let dealMsg='';if(c.deal&&--c.deal.left<=0){c.deal=null;dealMsg='Your deal with Fast Freddie is over. '}c.sum.you+=total;
  const used=Math.max(0,J.fuel0+J.pumpT-S.fuel)*(T.fuel==='gas'?1.45:1.62),wear=(J.cond0-o.cond)*REP[j.tk];
  const before=c.cash;c.cash+=total;c.earned+=total;c.done++;c.board=c.board.filter(q=>q.id!==j.id);job=null;J=null;fillBoard();coSync();playing=false;sfx('win');
  $('#pdSub').textContent=`${j.title} · contract number ${c.done}`;
- $('#pdSlip').innerHTML=rows.map((r,i)=>`<tr class="${i&&!r[1]?'no':''}"><td>${r[0]}</td><td>${r[1]?(i?'+':'')+money(r[1]):'missed'}</td></tr>`).join('')+(hurt?`<tr class="bad"><td>Damaged cargo</td><td>−${money(hurt)}</td></tr>`:'')+(tick?`<tr class="bad"><td>Tickets</td><td>−${money(tick)}</td></tr>`:'')+`<tr class="tot"><td>You earned</td><td>${money(total)}</td></tr>`;
- $('#pdCost').textContent=`This run used about ${money(used)} of fuel and ${money(wear)} of wear. You have ${money(c.cash)} in the bank.`;
- const nx=TORDER.find(k=>!c.own[k]);$('#pdNews').textContent=!nx?'':c.cash>=PRICE[nx]&&before<PRICE[nx]?(licensed(nx)?`You can afford the ${TRUCKS[nx].name}!`:`You can afford the ${TRUCKS[nx].name}! Earn its licence at the truck school first.`):c.cash<PRICE[nx]?`${money(PRICE[nx]-c.cash)} to go for the ${TRUCKS[nx].name}.`:'';
+ $('#pdSlip').innerHTML=rows.map((r,i)=>`<tr class="${i&&!r[1]?'no':''}"><td>${r[0]}</td><td>${r[1]?(i?'+':'')+money(r[1]):'missed'}</td></tr>`).join('')+(hurt?`<tr class="bad"><td>Damaged cargo</td><td>−${money(hurt)}</td></tr>`:'')+(tick?`<tr class="bad"><td>Tickets</td><td>−${money(tick)}</td></tr>`:'')+(cut?`<tr class="bad"><td>Fast Freddie's half</td><td>−${money(cut)}</td></tr>`:'')+`<tr class="tot"><td>You earned</td><td>${money(total)}</td></tr>`;
+ $('#pdCost').textContent=`This run used about ${money(used)} of fuel and ${money(wear)} of wear. You have ${money(c.cash)} in the bank. ${CUST[j.cu].n}: ${starTxt(j.cu)}${dr>0?', going up':dr<0?', not happy':''}.`;
+ const nx=TORDER.find(k=>!hasType(k));$('#pdNews').textContent=dealMsg+(!nx?'':c.cash>=PRICE[nx]&&before<PRICE[nx]?(licensed(nx)?`You can afford the ${TRUCKS[nx].name}!`:`You can afford the ${TRUCKS[nx].name}! Earn its licence at the truck school first.`):c.cash<PRICE[nx]?`${money(PRICE[nx]-c.cash)} to go for the ${TRUCKS[nx].name}.`:'');
  $('#payday').hidden=false;cashTag();renderGoal();if(padOn)navTo($('#pdNext'));
 }
 $('#pdNext').onclick=()=>{$('#payday').hidden=true;tab('c');openMenu();if(padOn)navTo($('#board .jobc'))};$('#pdGarage').onclick=()=>{$('#payday').hidden=true;tab('g');openMenu()};$('#pdDrive').onclick=()=>startDrive();
@@ -1496,34 +1532,21 @@ function coMarks3(X,g,glass){
 }
 // --- office screens ---
 let curTab='c';
-function tab(t){curTab=t;document.querySelectorAll('#tabs .tab').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-pressed',b.dataset.t===t)});for(const k of'cgsw')$('#pane-'+k).hidden=k!==t;if(t==='s')document.querySelectorAll('#chapters canvas').forEach(c=>preview(c,c.dataset.tk));if(t==='g')buildGarage();if(t==='w')wheelStat()}
+function tab(t){curTab=t;document.querySelectorAll('#tabs .tab').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-pressed',b.dataset.t===t)});for(const k of'cdgysw')$('#pane-'+k).hidden=k!==t;if(t==='s')document.querySelectorAll('#chapters canvas').forEach(c=>preview(c,c.dataset.tk));if(t==='g')buildGarage();if(t==='d')buildDisp();if(t==='y')buildYard();if(t==='w')wheelStat()}
 const LV={easy:'The truck shifts by itself. You steer, press the gas and brake. No licences needed.',help:'You pick the gears and the truck works the clutch for you.',real:'Clutch and shifter, just like a real truck. Bigger trucks need a licence from the truck school.'};
 const lvl=()=>prof().easy?'easy':prof().auto?'help':'real';
 function buildCo(){
- const c=CO();fillBoard();$('#rank').textContent=`${prof().name}'s company · ${RANKS[ownN()-1]}`;
+ const c=CO();fillBoard();$('#rank').textContent=`${prof().name}'s company · ${RANKS[Math.min(4,ownN()-1)]} · Day ${c.day}`;
  $('#cashBig').innerHTML=`${money(c.cash)}<small>${c.cash<0?'overdrawn, next payday covers it':c.done+' contract'+(c.done===1?'':'s')+' done'}</small>`;$('#cashBig').classList.toggle('owe',c.cash<0);cashTag();
  document.querySelectorAll('#lvl .drv').forEach(b=>b.classList.toggle('on',b.dataset.l===lvl()));$('#lvlNote').textContent=LV[lvl()];$('#sens').value=DATA.sens||1;
  $('#dropBtn').hidden=!job;$('#yardBtn').hidden=!(mode==='co'&&S.started&&(S.t>0||job));$('#resumeBtn').textContent=job?'Keep driving: '+job.title:'Keep driving';
- const nx=TORDER.find(k=>!c.own[k]);
- $('#board').innerHTML=c.board.map(j=>`<button class="jobc" data-j="${j.id}"${job?' disabled':''}><span class="k"><i style="background:${TRUCKS[j.tk].col}"></i>${TRUCKS[j.tk].name}</span><span class="t">${j.title}</span><span class="d">${j.cargo[0].toUpperCase()+j.cargo.slice(1)}. ${j.d}.</span><span class="p">${money(j.pay)}</span></button>`).join('')
+ const nx=TORDER.find(k=>!hasType(k));meetBroker();
+ $('#board').innerHTML=c.board.map(j=>`<button class="jobc" data-j="${j.id}"${job||!freeTruck(j.tk,1)?' disabled':''}><span class="k"><i style="background:${TRUCKS[j.tk].col}"></i>${TRUCKS[j.tk].name}</span><span class="t">${j.title}</span><span class="d">${j.cargo[0].toUpperCase()+j.cargo.slice(1)}. ${j.d}.${job||freeTruck(j.tk,1)?'':' Truck is out.'}</span><span class="p">${money(j.pay)}</span></button>`).join('')
   +(nx?`<button class="jobc" disabled><span class="k"><i style="background:${TRUCKS[nx].col}"></i>${TRUCKS[nx].name}</span><span class="t">Bigger jobs</span><span class="d">Buy a ${TRUCKS[nx].name.toLowerCase()} for ${money(PRICE[nx])} to open these.</span></button>`:'');
  buildGarage();tab(curTab)}
-function buildGarage(){
- const c=CO();$('#garage').innerHTML=TORDER.map(k=>{const t=TRUCKS[k],o=c.own[k];
-  if(!o){const lic=licensed(k),can=c.cash>=PRICE[k];return`<div class="gcar no"><canvas data-tk="${k}"></canvas><div><h3>${t.name}</h3><p>${t.desc}</p><p>${lic?can?'Ready to buy.':money(PRICE[k]-c.cash)+' to go.':'Needs a licence: finish “'+LESSONS[firstLesson(k)].t+'” at the truck school.'}</p></div><div class="gbt"><button class="sbt buy" data-a="buy" data-k="${k}"${lic&&can?'':' disabled'}>Buy ${money(PRICE[k])}</button></div></div>`}
-  const f=mode==='co'&&S.started&&tkey()===k?S.fuel/T.tank:o.fuel,rc=Math.round((100-o.cond)*REP[k]),fc=Math.round((1-f)*t.tank*YARDFUEL),cur=c.truck===k;
-  return`<div class="gcar${cur?' cur':''}"><canvas data-tk="${k}"></canvas><div><h3>${t.name}</h3><div class="bars"><span>Shape</span><div><i class="${o.cond<25?'lo':''}" style="width:${o.cond}%"></i></div><span>${Math.round(o.cond)}%</span><span>Fuel</span><div><i class="${f<.15?'lo':''}" style="width:${f*100}%"></i></div><span>${Math.round(f*100)}%</span></div></div>
-  <div class="gbt"><button class="sbt" data-a="use" data-k="${k}"${job?' disabled':''}>${cur?'Take it for a drive':'Drive this truck'}</button><button class="sbt" data-a="fix" data-k="${k}"${rc<1||c.cash-rc<DEBT?' disabled':''}>Repair ${money(rc)}</button><button class="sbt" data-a="fill" data-k="${k}"${fc<1||c.cash-fc<DEBT?' disabled':''}>Fill up ${money(fc)}</button></div></div>`}).join('')+`<p class="note">Fuel delivered to your yard costs ${money(YARDFUEL*100).replace(/(\d\d)$/,'.$1')} a litre. It is cheaper at the gas station in town.</p>`;
- document.querySelectorAll('#garage canvas').forEach(x=>preview(x,x.dataset.tk))}
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)};
 $('#lvl').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const P=prof(),l=b.dataset.l;P.easy=l==='easy';P.auto=l!=='real';S.wantR=S.gear==='R';lever.seen='N';save();buildShifter();buildMenu()};
 $('#board').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||b.disabled)return;const j=CO().board.find(q=>q.id===+b.dataset.j);if(j)startJob(j)};
-$('#garage').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const k=b.dataset.k,c=CO(),o=c.own[k],a=b.dataset.a,here=mode==='co'&&S.started&&tkey()===k;
- if(a==='buy'){if(c.cash<PRICE[k]||!licensed(k))return;c.cash-=PRICE[k];c.own[k]={fuel:.8,cond:100};sfx('win');toast(`The ${TRUCKS[k].name} is yours! You are now a ${RANKS[ownN()-1]}.`,'good')}
- else if(a==='fix'){coSpend((100-o.cond)*REP[k],'fix');o.cond=100;sfx('ding')}
- else if(a==='fill'){const f=here?S.fuel/T.tank:o.fuel,L1=(1-f)*TRUCKS[k].tank;coSpend(L1*YARDFUEL,'fuel');o.fuel=1;if(here){S.fuel=T.tank;if(J)J.pumpT+=L1}sfx('ding')}
- else if(a==='use'){goTruck(k);renderGoal();startDrive();return}
- coSave();buildMenu()};
 $('#dropBtn').onclick=()=>{job=null;J=null;DZ=DUMPZ;S.holdT=0;if(T.trailer)S.empty=true;renderGoal();buildMenu();toast('Contract given up. It is still on the board.','good')};
 $('#yardBtn').onclick=()=>{Object.assign(S,{x:YARD[0],y:YARD[1],h:YARD[2],th:YARD[2],v:0,steer:0,rpm:S.running?T.idle:0,int:null,stopKey:null,holdT:0});if(S.gear!=='N')S.gear='N';S.wantR=false;trailerSync();if(J)J.late=true;startDrive();toast(J?'Back at the yard. No on-time tip for this one.':'Back at the yard.','good')};
 function leaveCo(){if(mode==='co'){coSync();job=null;J=null}$('#cashTag').hidden=true}
@@ -1531,6 +1554,117 @@ $('#sens').oninput=e=>{DATA.sens=+e.target.value;save()};
 $('#wzGo').onclick=wzOpen;$('#wzRe').onclick=wzOpen;$('#wzX').onclick=wzClose;
 $('#wzSkip').onclick=()=>{if(WZS[wz.step]&&WZS[wz.step].k==='g1')wz.step=WZS.findIndex(q=>q.k==='eng')-1;wzNext()};
 $('#wzNitro').onclick=()=>{wz.nitro=true;$('#wzNitro').hidden=true;$('#wzT').textContent='Great, keeping those. Feet off the pedals, then press any button on the wheel.'};
+
+// ---------- phase 3: crew, dispatch, yard, reputation, broker ----------
+// To tune: CUST (who pays for what), RUN (seconds, fuel $ and wear % for a hired run), BILLS (daily insurance), UPS (yard)
+const CUST={lake:{n:'Lakeside Parcel',k:['parcel','rush']},rossi:{n:'Rossi Movers',k:['move']},maple:{n:'Maple Shops',k:['shop','freight','docked']},stone:{n:'Stonefield Gravel',k:['gravel','topsoil']},north:{n:'Northgate Builders',k:['digger']}};
+const custOf=k=>Object.keys(CUST).find(q=>CUST[q].k.includes(k));
+const RUN={pickup:{s:230,f:45,w:5,p:560},box:{s:240,f:90,w:6,p:1150},dump:{s:270,f:220,w:5,p:2050},semi:{s:280,f:380,w:4,p:4500},lowboy:{s:300,f:560,w:4,p:9100}};
+const BILLS={pickup:20,box:40,dump:90,semi:190,lowboy:420},DAYS=480,CAPC=[0,6000,28000,75000],UPS={tank:4000,shop:7000};
+const SK={careful:{n:'Careful',d:'Rarely damages anything.'},fast:{n:'Fast',d:'Finishes a fifth sooner, with more bumps.'},rough:{n:'Off-road',d:'Earns 15% more on gravel and excavator jobs.'}};
+const NAMES=['Maya','Gus','Priya','Hank','Lena','Omar','Josie','Theo','Rosa','Walt','Ingrid','Dev','Bea','Marcel','Tess','Yusuf','Kit','Nadia'];
+const stars=q=>Math.max(0,Math.min(5,Math.floor((CO().rep[q]||0)/20))),starTxt=q=>{const n=stars(q);return n?n+(n===1?' star':' stars'):'no stars yet'};
+const yfuel=()=>CO().up.tank?1.3:YARDFUEL,rep$=k=>REP[k]*(CO().up.shop?.7:1),room=()=>CAP[CO().up.yard];
+const xpNeed=d=>3*d.lvl,mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+let selD=null,sure=null;
+function repAdd(q,n){const c=CO(),v=clamp((c.rep[q]||0)+n,-20,100);c.rep[q]=v;
+ if(v<=-15&&q!=='lake'){c.lost[q]=c.day+1;c.rep[q]=0;c.crew.forEach(d=>{if(d.std&&d.std.split(':')[0]===q)d.std=null});toast(CUST[q].n+' is fed up with damage. No work from them until tomorrow.','bad')}return n}
+const isOut=id=>CO().crew.some(d=>d.run&&d.run.id===id);
+// a truck of this type that can go now. me=1: for you (prefers the one you are in); else for a driver (never the one you are in)
+function freeTruck(tk,me){const c=CO(),l=Object.keys(c.own).filter(i=>typeOf(i)===tk&&!isOut(i)&&(me||i!==c.truck));if(me&&l.includes(c.truck))return c.truck;return l.sort((a,b)=>c.own[b].cond-c.own[a].cond)[0]||null}
+function newCand(){const c=CO(),used=[...c.crew,...c.cand].map(d=>d.n),n=pick(NAMES.filter(x=>!used.includes(x))),lvl=1+(c.day>3&&Math.random()<.4?1:0)+(c.day>8&&Math.random()<.3?1:0);return{n,sk:pick(Object.keys(SK)),lvl,xp:0,fee:200+250*lvl}}
+function hire(i){const c=CO(),d=c.cand[i];if(!d||c.cash<d.fee||c.crew.length>=room()-1)return false;c.cash-=d.fee;c.cand.splice(i,1);c.crew.push({id:'d'+(++c.n),n:d.n,sk:d.sk,lvl:d.lvl,xp:0,run:null,std:null,jobs:0,made:0});selD=c.crew[c.crew.length-1].id;sfx('win');return true}
+// steady work: a customer with 2 stars offers one repeating run per truck type you own
+function standList(){const c=CO(),out=[];for(const q in CUST){if(c.lost[q])continue;for(const tk of new Set(CUST[q].k.map(k=>KINDS[k].tk)))if(hasType(tk))out.push({key:q+':'+tk,q,tk,open:stars(q)>=2,pay:Math.round(RUN[tk].p*.85*(1+.03*stars(q))/10)*10})}return out}
+function sendCrew(did,w){ // w: contract id, or a steady-work key
+ const c=CO(),d=c.crew.find(x=>x.id===did);if(!d||d.run)return'That driver is busy.';
+ let tk,pay,k,title,std=null;if(typeof w==='string'){const s=standList().find(x=>x.key===w);if(!s||!s.open)return'That work is not open yet.';if(c.crew.some(x=>x!==d&&x.std===w))return'Another driver already has that run.';tk=s.tk;pay=s.pay;title=CUST[s.q].n+' run';k=CUST[s.q].k.find(q=>KINDS[q].tk===tk);std=w}
+ else{const j=c.board.find(x=>x.id===w);if(!j||job&&job.id===w)return'That contract is taken.';tk=j.tk;pay=j.pay;k=j.k;title=j.title}
+ const id=freeTruck(tk);if(!id)return c.truck&&typeOf(c.truck)===tk&&!isOut(c.truck)?`You are using the ${TRUCKS[tk].name.toLowerCase()}. Switch trucks in the Garage, or buy a second one.`:`No ${TRUCKS[tk].name.toLowerCase()} is free.`;
+ if(c.own[id].cond<20)return`The ${TRUCKS[tk].name.toLowerCase()} needs a repair first.`;
+ if(!std){c.board=c.board.filter(x=>x.id!==w)}
+ const s=RUN[tk].s*(d.sk==='fast'?.8:1)*(1-.05*(d.lvl-1));d.std=std;d.run={id,tk,k,q:custOf(k),title,pay:Math.round(pay*(d.sk==='rough'&&(tk==='dump'||tk==='lowboy')?1.15:1)),s,t:0};if(!std)fillBoard();paintCrew();return null}
+function crewBack(d){
+ const c=CO(),r=d.run,o=c.own[r.id],R0=RUN[r.tk],oops=Math.random()<Math.max(.01,(d.sk==='careful'?.05:d.sk==='fast'?.2:.14)-.02*(d.lvl-1));
+ const pay=Math.round(r.pay*(oops?.75:1)),fuel=c.deal?0:R0.f,wear=R0.w*(d.sk==='careful'?.7:1)+(oops?6:0);
+ const wage=Math.max(0,Math.round((pay-fuel-wear*rep$(r.tk))/2)),net=pay-fuel-wage;
+ if(o)o.cond=Math.max(0,o.cond-wear);c.cash+=net;c.earned+=net;c.sum.crew+=net;d.made+=net;d.jobs++;d.run=null;repAdd(r.q,oops?-6:4);
+ let up='';if(d.lvl<5&&++d.xp>=xpNeed(d)){d.lvl++;d.xp=0;up=` ${d.n} is now level ${d.lvl}!`}
+ toast(`${d.n} is back: +${money(net)}${oops?' (bumped the load)':''}.${up}`,oops?'bad':'good');if(!oops)sfx('ding');
+ if(d.std){const e=sendCrew(d.id,d.std);if(e){d.std=null;toast(`${d.n} is waiting: ${e}`,'bad')}}
+ paintCrew();cashTag();coSave()}
+let paintT=0;function crewTick(dt){const c=CO();if((paintT+=dt)>2){paintT=0;paintCrew()}for(const d of[...c.crew])if(d.run&&(d.run.t+=dt)>=d.run.s)crewBack(d);
+ c.dayT+=dt;if(c.dayT>=DAYS)newDay()}
+function bills(){const c=CO();return Object.keys(c.own).reduce((a,i)=>a+BILLS[typeOf(i)],0)-BILLS.pickup}   // your first pickup is free
+function newDay(){const c=CO(),b=bills();c.dayT=0;c.day++;if(b>0){coSpend(b,'bill');c.sum.bills+=b}for(const q in c.lost)if(c.lost[q]<=c.day)delete c.lost[q];
+ c.last=c.sum;c.sum={you:0,crew:0,bills:0};c.cand=[];fillCand();toast(`Day ${c.day}.${b>0?' Insurance bill: '+money(b)+'.':''} New drivers are looking for work.`,'good');coSave()}
+function fillCand(){const c=CO();while(c.cand.length<3)c.cand.push(newCand())}
+// your crew drives around town too: up to 3 of the traffic cars are theirs
+function paintCrew(){const out=CO().crew.filter(d=>d.run);cars.forEach((q,i)=>{const d=out[i];if(i<3&&d){q.crew=d.n;q.col=TRUCKS[d.run.tk].col}else delete q.crew})}
+let waveT=0;function crewWave(){if(mode!=='co'||!playing||S.t<waveT)return;const q=cars.find(x=>x.crew&&Math.hypot(x.x-S.x,x.y-S.y)<28);if(q){waveT=S.t+6;setTimeout(()=>{tone(370,.3,'sawtooth',.06);tone(466,.3,'sawtooth',.05)},450);toast(q.crew+' honks back!','good')}}
+// --- dispatch screen ---
+function buildDisp(){
+ const c=CO();fillCand();if(selD&&!c.crew.some(d=>d.id===selD&&!d.run))selD=null;const idle=c.crew.filter(d=>!d.run);if(!selD&&idle.length)selD=idle[0].id;const sd=c.crew.find(d=>d.id===selD);
+ $('#dTip').textContent=!c.crew.length?(ownN()<2?'Hire a driver and buy a second truck. They earn while you drive.':'Hire a driver. They earn while you drive, and you keep half the profit.'):sd?`Pick a job for ${sd.n}, or drag ${sd.n} onto one.`:'Everyone is out working. Go drive!';
+ $('#crew').innerHTML=c.crew.map(d=>{const r=d.run;return`<div class="cwrap"><button class="dcard${d.id===selD?' sel':''}" data-d3="${d.id}"${r?' disabled':''}><b>${d.n}</b><span>${SK[d.sk].n}, level ${d.lvl}. ${d.jobs} run${d.jobs===1?'':'s'}, ${money(d.made)} for you.</span>${r?`<span>${TRUCKS[r.tk].name}: ${r.title}. Back in ${mmss(r.s-r.t)} of driving.</span><i class="pbar"><i style="width:${r.t/r.s*100}%"></i></i>`:'<span class="rdy">Ready</span>'}</button>${r?d.std?`<button class="sbt" data-stop="${d.id}">Stop after this run</button>`:'':`<button class="sbt" data-fire="${d.id}">${sure==='f'+d.id?'Sure? Let go':'Let go'}</button>`}</div>`}).join('')||'<p class="note">No drivers yet.</p>';
+ const full=c.crew.length>=room()-1;
+ $('#cands').innerHTML=c.cand.map((d,i)=>`<div class="cand"><div><b>${d.n}</b>, level ${d.lvl}<br>${SK[d.sk].n}: ${SK[d.sk].d}</div><button class="sbt buy" data-hire="${i}"${full||c.cash<d.fee?' disabled':''}>Hire ${money(d.fee)}</button></div>`).join('');$('#candNote').textContent=full?`Your yard has room for ${room()-1} drivers. Make it bigger on the Company tab.`:'New faces every day. A driver keeps half the profit of each run.';document.querySelector('.disp').classList.toggle('first',!c.crew.length);
+ const why=tk=>freeTruck(tk)?'':typeOf(c.truck)===tk&&!isOut(c.truck)?'You are using this truck.':'Truck is out.';
+ const sl=standList(),shut=[...new Set(sl.filter(s=>!s.open).map(s=>CUST[s.q].n))];$('#standNote').textContent=shut.length?`A customer offers steady work at 2 stars. Not there yet: ${shut.join(', ')}.`:'';
+ $('#stand').innerHTML=sl.filter(s=>s.open).map(s=>{const by=c.crew.find(d=>d.std===s.key),w=by?by.n+' has this run.':why(s.tk);return`<button class="jobc" data-send="${s.key}"${w||!sd?' disabled':''}><span class="k"><i style="background:${TRUCKS[s.tk].col}"></i>${TRUCKS[s.tk].name}</span><span class="t">${CUST[s.q].n}</span><span class="d">${w||'Repeats until you stop it.'}</span><span class="p">${money(s.pay)}</span></button>`}).join('');
+ $('#dboard').innerHTML=c.board.filter(j=>!job||j.id!==job.id).map(j=>{const w=why(j.tk);return`<button class="jobc" data-send="${j.id}"${w||!sd?' disabled':''}><span class="k"><i style="background:${TRUCKS[j.tk].col}"></i>${TRUCKS[j.tk].name}</span><span class="t">${j.title}</span>${w?`<span class="d">${w}</span>`:''}<span class="p">${money(j.pay)}</span></button>`}).join('')}
+function trySend(did,w){const e=sendCrew(did,/:/.test(w)?w:+w);if(e){toast(e,'bad');sfx('bad')}else{const d=CO().crew.find(x=>x.id===did);toast(`${d.n} is on the way.`,'good');sfx('clunk');selD=null}coSave();buildMenu()}
+$('#pane-d').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=b.dataset,c=CO();
+ if(q.d3){selD=q.d3;sure=null;buildDisp()}
+ else if(q.hire!=null){if(hire(+q.hire)){toast(c.crew[c.crew.length-1].n+' joined your crew!','good');coSave();buildMenu()}}
+ else if(q.send)trySend(selD,q.send);
+ else if(q.stop){c.crew.find(d=>d.id===q.stop).std=null;coSave();buildDisp()}
+ else if(q.fire){if(sure!=='f'+q.fire){sure='f'+q.fire;buildDisp();return}sure=null;c.crew=c.crew.filter(d=>d.id!==q.fire);coSave();buildMenu()}};
+// drag a driver onto a job with the mouse (touch and wheel: tap the driver, then the job)
+let drag=null,noClick=false;
+$('#crew').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-d3]');if(!b||b.disabled||e.pointerType==='touch')return;drag={id:b.dataset.d3,n:b.querySelector('b').textContent,x:e.clientX,y:e.clientY,el:null}});
+addEventListener('pointermove',e=>{if(!drag)return;if(!drag.el&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){if(selD!==drag.id){selD=drag.id;buildDisp()}drag.el=document.createElement('div');drag.el.className='dghost';drag.el.textContent=drag.n;document.body.appendChild(drag.el)}
+ if(drag.el){drag.el.style.transform=`translate(${e.clientX+10}px,${e.clientY+10}px)`;const t=document.elementFromPoint(e.clientX,e.clientY),b=t&&t.closest('[data-send]');document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));if(b&&!b.disabled)b.classList.add('drop')}});
+addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(!d.el)return;d.el.remove();document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));const t=document.elementFromPoint(e.clientX,e.clientY),b=t&&t.closest('[data-send]');if(b&&!b.disabled)trySend(d.id,b.dataset.send)});
+addEventListener('pointercancel',()=>{if(drag&&drag.el)drag.el.remove();drag=null});
+// --- company screen ---
+function buildYard(){const c=CO(),b=bills(),y=c.up.yard,left=Math.max(0,DAYS-c.dayT),up=(k,t,d,cost,done)=>`<div class="gcar no urow"><div><h3>${t}</h3><p>${d}</p></div><div class="gbt">${done?'<b>Built</b>':`<button class="sbt buy" data-up="${k}"${c.cash<cost?' disabled':''}>Build ${money(cost)}</button>`}</div></div>`,sm=(t,s)=>`<tr><td>${t}</td><td>${money(s.you)}</td><td>${money(s.crew)}</td><td>${s.bills?'−'+money(s.bills):'$0'}</td><td>${money(s.you+s.crew-s.bills)}</td></tr>`;
+ $('#yardp').innerHTML=(c.deal?`<div class="gcar urow deal"><div><h3>Fast Freddie's deal</h3><p>He pays your fuel and repairs. He takes half of your next ${c.deal.left} contract${c.deal.left===1?'':'s'}.</p></div><div class="gbt"><button class="sbt" data-up="payoff"${c.cash<c.deal.left*150?' disabled':''}>Pay him off ${money(c.deal.left*150)}</button></div></div>`:'')
+ +`<h3>Your yard</h3><p>Room for ${room()} trucks and ${room()-1} drivers. You have ${ownN()} and ${c.crew.length}.</p><div class="gar">`
+ +(y<3?`<div class="gcar no urow"><div><h3>Bigger yard</h3><p>Room for ${CAP[y+1]} trucks and ${CAP[y+1]-1} drivers.</p></div><div class="gbt"><button class="sbt buy" data-up="yard"${c.cash<CAPC[y+1]?' disabled':''}>Build ${money(CAPC[y+1])}</button></div></div>`:'')
+ +up('tank','Fuel tank','Fuel at the yard drops from $1.95 to $1.30 a litre, cheaper than in town.',UPS.tank,c.up.tank)+up('shop','Repair shop','Every repair costs 30% less.',UPS.shop,c.up.shop)+`</div>
+ <h3>Customers</h3><p>Good work earns stars. Each star adds 3% to their pay, and 2 stars opens steady work for your crew. Damage loses stars.</p><div class="custs">${Object.keys(CUST).map(q=>{const n=stars(q);return`<div class="cust"><b>${CUST[q].n}</b><span class="stars" role="img" aria-label="${n} of 5 stars">${[1,2,3,4,5].map(i=>star(n>=i)).join('')}</span><span>${c.lost[q]?'Not hiring you today':[...new Set(CUST[q].k.map(k=>TRUCKS[KINDS[k].tk].name))].join(', ')}</span></div>`}).join('')}</div>
+ <h3>Money</h3><p>Day ${c.day}. The next one starts in ${mmss(left)} of driving. ${b>0?`Insurance then: ${money(b)}, for every truck but your first pickup. A parked truck still costs you.`:'No insurance to pay with just the pickup.'}</p>
+ <div class="mt"><table class="slip"><tr><th></th><th>You</th><th>Crew</th><th>Bills</th><th>Total</th></tr>${sm('Today',c.sum)}${c.last?sm('Yesterday',c.last):''}</table></div>`}
+$('#yardp').onclick=e=>{const b=e.target.closest('[data-up]');if(!b||b.disabled)return;const c=CO(),k=b.dataset.up;
+ if(k==='yard'){const p=CAPC[c.up.yard+1];if(c.cash<p)return;c.cash-=p;c.up.yard++;toast(`Room for ${room()} trucks now!`,'good')}
+ else if(k==='payoff'){const p=c.deal.left*150;if(c.cash<p)return;c.cash-=p;c.deal=null;toast('Freddie is paid off. All your profit is yours again.','good')}
+ else{if(c.cash<UPS[k])return;c.cash-=UPS[k];c.up[k]=1;toast(k==='tank'?'Your fuel tank is ready!':'Your repair shop is open!','good')}
+ sfx('win');coSave();buildMenu()};
+// --- garage: every truck you own, then the dealer ---
+function buildGarage(){
+ const c=CO(),ids=Object.keys(c.own).sort((a,b)=>TORDER.indexOf(typeOf(a))-TORDER.indexOf(typeOf(b))||(a.length-b.length)||(a<b?-1:1)),full=ownN()>=room();
+ $('#garage').innerHTML=ids.map(k=>{const tk=typeOf(k),t=TRUCKS[tk],o=c.own[k],d=c.crew.find(x=>x.run&&x.run.id===k),me=mode==='co'&&S.started&&c.truck===k,f=me?S.fuel/T.tank:o.fuel,rc=Math.round((100-o.cond)*rep$(tk)),fc=Math.round((1-f)*t.tank*yfuel()),is=c.truck===k,num=k===tk?'':' '+k.slice(tk.length),sell=Math.round(PRICE[tk]*.4*(.5+o.cond/200)/100)*100||400;
+  return`<div class="gcar${is?' cur':''}"><canvas data-tk="${tk}"></canvas><div><h3>${t.name}${num}</h3><div class="bars"><span>Shape</span><div><i class="${o.cond<25?'lo':''}" style="width:${o.cond}%"></i></div><span>${Math.round(o.cond)}%</span><span>Fuel</span><div><i class="${f<.15?'lo':''}" style="width:${f*100}%"></i></div><span>${Math.round(f*100)}%</span></div>${d?`<p>Out with ${d.n}.</p>`:''}</div>
+  <div class="gbt"><button class="sbt" data-a="use" data-k="${k}"${job||d?' disabled':''}>${is?'Take it for a drive':'Drive this truck'}</button><button class="sbt" data-a="fix" data-k="${k}"${d||rc<1||!c.deal&&c.cash-rc<DEBT?' disabled':''}>Repair ${c.deal?'(Freddie pays)':money(rc)}</button><button class="sbt" data-a="fill" data-k="${k}"${d||fc<1||!c.deal&&c.cash-fc<DEBT?' disabled':''}>Fill up ${c.deal?'(Freddie pays)':money(fc)}</button>${k==='pickup'||is||d?'':`<button class="sbt sell" data-a="sell" data-k="${k}" data-v="${sell}">${sure==='s'+k?'Sure? Sell it':'Sell '+money(sell)}</button>`}</div></div>`}).join('')
+ +`<h3>Truck dealer</h3>${full?`<p class="note">Your yard is full (${ownN()} of ${room()} trucks). Make it bigger on the Company tab.</p>`:''}`
+ +TORDER.map(k=>{const t=TRUCKS[k],lic=licensed(k),p=PRICE[k]||4000,can=c.cash>=p;return`<div class="gcar no"><canvas data-tk="${k}"></canvas><div><h3>${t.name}</h3><p>${t.desc}</p><p>${!lic?'Needs a licence: finish “'+LESSONS[firstLesson(k)].t+'” at the truck school.':hasType(k)?'Another one, for your crew.':can?'Ready to buy.':money(p-c.cash)+' to go.'}</p></div><div class="gbt"><button class="sbt buy" data-a="buy" data-k="${k}"${lic&&can&&!full?'':' disabled'}>Buy ${money(p)}</button></div></div>`}).join('')
+ +`<p class="note">Fuel at your yard costs $${yfuel().toFixed(2)} a litre. The gas station in town charges $1.45 for gas and $1.62 for diesel.</p>`;
+ document.querySelectorAll('#garage canvas').forEach(x=>preview(x,x.dataset.tk))}
+$('#garage').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const k=b.dataset.k,c=CO(),o=c.own[k],a=b.dataset.a,here=mode==='co'&&S.started&&c.truck===k,was=sure;sure=null;
+ if(a==='buy'){const p=PRICE[k]||4000;if(c.cash<p||!licensed(k)||ownN()>=room())return;c.cash-=p;let id=k,n=1;while(c.own[id])id=k+(++n);c.own[id]={tk:k,fuel:.8,cond:100};sfx('win');toast(`The ${TRUCKS[k].name} is yours! ${ownN()===2&&!c.crew.length?'Hire a driver on the Dispatch tab to keep both busy.':''}`,'good')}
+ else if(a==='fix'){coSpend((100-o.cond)*rep$(typeOf(k)),'fix');o.cond=100;sfx('ding')}
+ else if(a==='fill'){const t=TRUCKS[typeOf(k)],f=here?S.fuel/T.tank:o.fuel,L1=(1-f)*t.tank;coSpend(L1*yfuel(),'fuel');o.fuel=1;if(here){S.fuel=T.tank;if(J)J.pumpT+=L1}sfx('ding')}
+ else if(a==='sell'){if(was!=='s'+k){sure='s'+k;buildGarage();return}c.cash+=+b.dataset.v;delete c.own[k];sfx('ding')}
+ else if(a==='use'){goTruck(k);renderGoal();startDrive();return}
+ coSave();buildMenu()};
+// --- the shady broker: shows up once a day when you are overdrawn ---
+function meetBroker(){const c=CO();if(c.cash>=0||c.deal||job||c.metDay===c.day||!$('#payday').hidden)return;c.metDay=c.day;coSave();
+ const now=Object.keys(c.own).reduce((a,i)=>a+(isOut(i)?0:(100-c.own[i].cond)*rep$(typeOf(i))),0),avg=Math.round(c.board.reduce((a,j)=>a+j.pay,0)/Math.max(1,c.board.length)/50)*50;
+ $('#brT').innerHTML=`<table class="slip"><tr><td>He pays</td><td>All your fuel and repairs</td></tr><tr><td>Repairs you need now</td><td>${money(now)}</td></tr><tr><td>He takes</td><td>Half of your next 10 contracts</td></tr><tr><td>Your contracts pay about</td><td>${money(avg)} each</td></tr></table><p><b>Do the math before you sign.</b> You owe the bank ${money(-c.cash)}, and one or two good jobs might fix that without him.</p>`;
+ $('#broker').hidden=false;if(padOn)navTo($('#brNo'))}
+$('#brNo').onclick=()=>{$('#broker').hidden=true;toast('“Suit yourself. I’ll be around.”','good')};
+$('#brYes').onclick=()=>{const c=CO();c.deal={left:10};for(const i in c.own)if(!isOut(i)){c.own[i].cond=100;c.own[i].fuel=1}if(mode==='co'&&S.started)S.fuel=T.tank;$('#broker').hidden=true;coSave();buildMenu();toast('Deal. Every truck in the yard is repaired and full.','good')};
 
 $('#drivers').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;if(mode==='co'){coSync();S.started=false;job=null}DATA.active=+b.dataset.d;save();buildMenu()};
 $('#nm').oninput=e=>{prof().name=e.target.value.trim()||'Driver '+(DATA.active+1);save();document.querySelectorAll('.drv')[DATA.active].textContent=prof().name};
@@ -1550,7 +1684,7 @@ function finish(){
  $('#rTitle').textContent=st===3?'Excellent driving!':st===2?'Lesson complete!':'You made it!';
  $('#rStars').innerHTML=star(st>0)+star(st>1)+star(st>2);
  $('#rTime').textContent=`${P.name} · Lesson ${li+1}: ${L().t} · ${Math.floor(S.t/60)}:${String(Math.floor(S.t%60)).padStart(2,'0')}`;
- const nx=LESSONS[li+1];$('#rUnlock').textContent=nx&&!nextOpenBefore&&nx.tk!==L().tk?`Next up: ${TRUCKS[nx.tk].name} lessons.`:'';if(lic)$('#rUnlock').textContent=`You earned your ${T.name} licence!`+(CO().own[tkey()]?'':` Buy one in the Garage for ${money(PRICE[tkey()])}.`);
+ const nx=LESSONS[li+1];$('#rUnlock').textContent=nx&&!nextOpenBefore&&nx.tk!==L().tk?`Next up: ${TRUCKS[nx.tk].name} lessons.`:'';if(lic)$('#rUnlock').textContent=`You earned your ${T.name} licence!`+(hasType(tkey())?'':` Buy one in the Garage for ${money(PRICE[tkey()])}.`);
  const ks=Object.keys(S.counts);
  $('#rList').innerHTML=ks.length?ks.map(k=>`<li>${MNAMES[k]}: ${S.counts[k]}</li>`).join(''):'<li>Perfect drive! No mistakes.</li>';
  $('#rNext').hidden=li>=LESSONS.length-1;$('#result').hidden=false;
@@ -1571,7 +1705,7 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__gj={get S(){return S},get cars(){return cars},get T(){return T},get job(){return job},get mode(){return mode},get playing(){return playing},get CAM(){return CAM},CO,LESSONS,TRUCKS,surf,near,approach,makeJob,startJob,coStops,step(dt){pollPad(dt);if(playing){inputs(dt);for(let k=0;k<3;k++)physics(dt/3);updateCars(dt);rules(dt)}},set cars(v){cars=v}};
+window.__gj={get S(){return S},get cars(){return cars},get T(){return T},get job(){return job},get mode(){return mode},get playing(){return playing},get CAM(){return CAM},CO,LESSONS,TRUCKS,surf,near,approach,makeJob,startJob,crewTick,sendCrew,hire,standList,freeTruck,coStops,step(dt){pollPad(dt);if(playing){inputs(dt);for(let k=0;k<3;k++)physics(dt/3);updateCars(dt);rules(dt)}},set cars(v){cars=v}};
 }
 </script>
 </body></html>

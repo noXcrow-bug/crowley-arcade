@@ -14,7 +14,8 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   made by `tools/make_web.sh` in the Foxhole project. It's World 1 only.)
 - **Dispatch Dynasty** (`games/dispatch-dynasty.html`) is the trucking company game, built on Gear Jammer's driving and lessons.
   It shares lesson stars with Gear Jammer (`gearjammer.v1`); the company is saved in `dispatchdynasty.v1`, one per driver.
-  Prices are in `PRICE`, repair costs in `REP`, contracts and pay in `KINDS`. The wheel setup is saved for the whole computer
+  Prices are in `PRICE`, repair costs in `REP`, contracts and pay in `KINDS`. Crew runs are in `RUN`, customers in `CUST`,
+  daily insurance in `BILLS`, yard upgrades in `CAPC` and `UPS`. The wheel setup is saved for the whole computer
   in `ca.wheel.truck`, and can start from Nitro United's `ca.wheel`.
 - **Homestead Dynasty** (`games/homestead-dynasty.html`, code in `games/homestead-dynasty/`) is a farming sim in plain
   JavaScript, ported from the Claude artifact of the same name. The farm list is saved in `hd-profiles` and each farm in
