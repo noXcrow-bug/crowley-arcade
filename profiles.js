@@ -60,6 +60,8 @@
                         save: ['foxhole.v1', 'foxhole.settings'] },
     'caravan-kings':  { title: 'Caravan Kings',  kind: 'fun', subject: 'Just for fun',
                         save: ['caravan-kings.v1'] },
+    'wildworks':      { title: 'Wildworks',      kind: 'fun', subject: 'Just for fun',
+                        save: ['wildworks.v1'] },
     'reef-riot':      { title: 'Reef Riot',      kind: 'fun', subject: 'Just for fun',
                         save: ['reef-riot.v1'] },
     'ironvale':       { title: 'Ironvale',       kind: 'fun', subject: 'Just for fun',

@@ -17,6 +17,9 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   the automatic handbook tests, `scene.js` the world, `panel.js` the instruments, `game.js` the rest. After changing
   `aircraft.js`, rerun the test card from the game's menu. The airplane data comes from JSBSim's c172p model, which is
   GPL and marked "not to be sold". Credits are in the game's menu and need to stay there.
+- **Wildworks** (`games/wildworks.html`, build in `games/wildworks/`) is a Godot 4.3 "Web" export with threads off,
+  gzipped into `.bin` files the page unpacks. Its zoo is saved as `wildworks.v1`. After a rebuild, update `V` and
+  `SIZES` in the page.
 - **Mature tab** (`index.html#mature`) is locked with a parent password and holds the violent games:
   Drop Zone (`games/drop-zone/`, Godot 4.3) and Invasion Run (`games/invasion-run/`, Godot 4.4.1).
   Both are Godot "Web" exports with threads off, gzipped into `.bin` files the page unpacks.
