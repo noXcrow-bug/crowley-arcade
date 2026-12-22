@@ -59,6 +59,10 @@ details{color:var(--quiet)}summary{cursor:pointer;color:var(--ink);padding:4px 0
 .dep{inset:0;pointer-events:auto;text-shadow:none;background:rgba(9,13,15,.8);display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;padding:11vh 4vw 4vh;overflow:auto}.dep h3{margin:0;font-size:34px;line-height:1}.dep h3 small{font-size:18px;margin-left:8px}.dl{display:grid;gap:12px;align-content:start}
 .cls{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.cls button{padding:9px 4px 7px;text-align:center}.cls svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 3px}.cls b{font-size:15px}
 .gl{display:grid;gap:6px}.gl button{display:grid;grid-template-columns:230px 1fr;column-gap:14px;text-align:left;padding:7px 12px;align-items:center}.gl img{grid-row:span 3;width:230px;height:68px;object-fit:contain}.gl b{font-size:20px;line-height:1.1}.gl i{font-style:normal;color:var(--go);font-size:14px}.gl span{color:var(--quiet);font-size:14px;line-height:1.25}.tip{font-size:14px}.dr{display:grid;place-items:center;align-content:center;gap:10px;min-width:0}.dmap{width:100%;max-height:66vh;object-fit:contain;cursor:pointer}
+.ven{left:2.4vw;bottom:calc(3vh + 200px);width:230px;border-left:4px solid #ff5238;padding:2px 0 4px 10px;background:linear-gradient(90deg,rgba(60,8,4,.72),rgba(60,8,4,0))}.ven b{display:block;color:#ff7a62;font-size:22px;line-height:1.1;animation:vn .8s infinite alternate}.ven span{font-size:15px}.ven i{display:block;height:5px;background:rgba(10,14,16,.7);margin-top:4px}.ven u{display:block;height:100%;background:var(--us)}@keyframes vn{to{color:#ffc4b8}}
+.badge{left:25%;top:36%;width:300px;margin-left:-150px;text-align:center;opacity:0;transition:opacity .22s}.badge.on{opacity:1}.badge svg{display:block;width:84px;height:84px;margin:0 auto 4px;fill:rgba(12,16,18,.72);stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 2px 5px rgba(0,0,0,.8))}.badge.on svg{animation:bd .34s ease-out}.badge b{display:block;font-size:30px;line-height:1.05}.badge span{font-size:17px}@keyframes bd{0%{transform:scale(1.7);opacity:0}70%{transform:scale(.95)}100%{transform:none;opacity:1}}
+.bds{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:15px}.bds svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;vertical-align:-6px;margin-right:4px}.bds b{color:var(--go)}
+@media (prefers-reduced-motion:reduce){.badge.on svg,.ven b{animation:none}}
 @media (max-height:760px){h1{font-size:clamp(44px,7vw,74px)}#menu>div{gap:9px}.sheet{padding-top:2.5vh}.dep{padding-top:9vh}}
 @media (max-width:900px){#maps{grid-template-columns:repeat(2,1fr)}.dep{grid-template-columns:1fr}.top{grid-template-columns:110px 90px 110px}.keys{grid-template-columns:1fr}.gl button{grid-template-columns:130px 1fr}.gl img{width:130px}}
 </style>
@@ -72,6 +76,7 @@ details{color:var(--quiet)}summary{cursor:pointer;color:var(--ink);padding:4px 0
     <div class="ammo"><div class="pips"></div><div><span class="mag"></span><span class="res"></span></div><div class="gname"></div><div class="cal"></div><div class="nade"></div></div>
     <div class="capw"><span class="capn"></span><div><span class="capb"></span></div></div><div class="use"></div><div class="who"></div><div class="cd"></div></div>
   <div class="icons"></div><div class="mark"></div><div class="pops"></div>
+  <div class="ven" style="display:none"><b class="vt"></b><span class="vn"></span><i><u class="vb"></u></i></div><div class="badge" role="status"></div>
   <div class="kcam"></div><div class="dep" hidden></div>
   <div class="top"><div class="l"><b class="s1 us"></b><i><u class="b1"></u></i></div><div class="sk"></div><div class="r"><b class="s2 them"></b><i><u class="b2"></u></i></div></div>
   <div class="rf" style="display:none"><b class="n1 us"></b><i><u class="w1"></u></i><span class="rt"></span><i><u class="w2"></u></i><b class="n2 them"></b></div>
@@ -92,25 +97,26 @@ details{color:var(--quiet)}summary{cursor:pointer;color:var(--ink);padding:4px 0
   <p id="kd"></p>
   <div class="row"><button class="hot" id="start">Fight</button><a class="b" href="../index.html#mature">Back to the arcade</a></div>
   <div class="rk" id="mrank"></div><p id="best"></p>
-  <details><summary>Controls</summary><div class="keys"><span><b>W A S D</b>Move</span><span><b>Mouse</b>Look and shoot</span><span><b>Right click</b>Aim</span><span><b>Shift</b>Sprint, or hold your breath</span><span><b>Space</b>Jump, climb a ledge</span><span><b>C or Ctrl</b>Crouch</span><span><b>R</b>Reload</span><span><b>Q, 1 to 3, wheel</b>Swap guns</span><span><b>G</b>Grenade</span><span><b>F</b>Hatchet</span><span><b>T</b>Drop medic or ammo box</span><span><b>X</b>Call support you've earned</span><span><b>E</b>Climb a ladder, take the Kodiak</span><span><b>B</b>Call reinforcements</span><span><b>V</b>Camera behind you</span><span><b>Esc</b>Pause</span></div><p>With a bolt-action, keep the trigger held after a shot to watch it land. Let go and you work the bolt.</p><p>On a controller: A jump, B crouch, X reload or take, Y swap, LB grenade, RB hatchet, left stick click to sprint or hold breath, D-pad up for support, down for your box, right for the camera, left to call reinforcements. For two players, plug in one controller for player 2, or two so both of you use one.</p></details>
+  <details><summary>Controls</summary><div class="keys"><span><b>W A S D</b>Move</span><span><b>Mouse</b>Look and shoot</span><span><b>Right click</b>Aim</span><span><b>Shift</b>Sprint, or hold your breath</span><span><b>Space</b>Jump, climb a ledge</span><span><b>C or Ctrl</b>Crouch</span><span><b>R</b>Reload</span><span><b>Q, 1 to 3, wheel</b>Swap guns</span><span><b>G</b>Grenade</span><span><b>F</b>Hatchet</span><span><b>T</b>Drop medic or ammo box</span><span><b>X</b>Call support you've earned</span><span><b>E</b>Climb a ladder, take the Kodiak</span><span><b>B</b>Call reinforcements</span><span><b>V</b>Camera behind you</span><span><b>Esc</b>Pause</span></div><p>With a bolt-action, keep the trigger held after a shot to watch it land. Let go and you work the bolt.</p><p>Kill six from one spot and you earn a Vendetta: everyone fighting you sees you on their map until they die. Get 20 metres clear to lose them.</p><p>On a controller: A jump, B crouch, X reload or take, Y swap, LB grenade, RB hatchet, left stick click to sprint or hold breath, D-pad up for support, down for your box, right for the camera, left to call reinforcements. For two players, plug in one controller for player 2, or two so both of you use one.</p></details>
   <details><summary>Settings</summary><div class="set"><label for="s1">Look speed</label><input id="s1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="s2">Volume</label><input id="s2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="s3">Field of view</label><input id="s3" data-s="fov" type="range" min="65" max="100" step="1"><label for="s4">Screen shake</label><input id="s4" data-s="shake" type="range" min="0" max="1" step=".1"><label for="s5">Sharp picture and shadows</label><input id="s5" data-s="high" type="checkbox"><span>Start with camera</span><div class="pk"><button data-o="third:false">In your eyes</button><button data-o="third:true">Behind you</button></div></div></details>
 </div></div>
 <div class="sheet" id="paused" hidden><h2>Paused</h2><div class="row"><button class="hot" id="back">Back to it</button><button id="quit">Leave the battle</button></div><div class="set"><label for="p1">Look speed</label><input id="p1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="p2">Volume</label><input id="p2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="p3">Field of view</label><input id="p3" data-s="fov" type="range" min="65" max="100" step="1"><label for="p4">Screen shake</label><input id="p4" data-s="shake" type="range" min="0" max="1" step=".1"></div></div>
 <div class="sheet" id="over" hidden><h2 id="ot"></h2><div class="row"><button class="hot" id="again">Fight again</button><button id="omenu">Main menu</button><a class="b" href="../index.html#mature">Back to the arcade</a></div><div class="rk" id="orank"></div><div id="sum"></div><div id="board"></div></div>
 <div id="load">Loading the field</div>
-<script src="cold-front/three.min.js?v=3"></script>
+<script src="cold-front/three.min.js?v=5"></script>
 <script src="whiteout-station/sound.js?v=8"></script>
 <script src="whiteout-station/guns.js?v=8"></script>
-<script src="cold-front/world.js?v=3"></script>
-<script src="cold-front/maps.js?v=3"></script>
-<script src="cold-front/arms.js?v=3"></script>
-<script src="cold-front/audio.js?v=3"></script>
-<script src="cold-front/foley.js?v=3"></script>
-<script src="cold-front/recs.js?v=4"></script>
-<script src="cold-front/troops.js?v=3"></script>
-<script src="cold-front/front.js?v=3"></script>
-<script src="cold-front/fx.js?v=3"></script>
-<script src="cold-front/game.js?v=3"></script>
-<script src="cold-front/ui.js?v=3"></script>
+<script src="cold-front/world.js?v=5"></script>
+<script src="cold-front/maps.js?v=5"></script>
+<script src="cold-front/arms.js?v=5"></script>
+<script src="cold-front/audio.js?v=5"></script>
+<script src="cold-front/foley.js?v=5"></script>
+<script src="cold-front/recs.js?v=5"></script>
+<script src="cold-front/troops.js?v=5"></script>
+<script src="cold-front/front.js?v=5"></script>
+<script src="cold-front/vendetta.js?v=5"></script>
+<script src="cold-front/fx.js?v=5"></script>
+<script src="cold-front/game.js?v=5"></script>
+<script src="cold-front/ui.js?v=5"></script>
 </body>
 </html>

@@ -80,6 +80,7 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   collision and walking map; `maps.js` the four maps; `troops.js` the soldiers and how they think (`SKILL`, and `nerves` for how close fighting rattles them);
   Its gun, bolt, reload and spent-case sounds are recordings: `games/cold-front/sounds.mp3` is one long strip, cut up by `CLIPS` in `recs.js`,
   made from The Free Firearm Sound Library (Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney; CC0). `foley.js` and `audio.js` are the coded fallback;
+  `vendetta.js` badges and the Vendetta rule (`VEN` holds its numbers); soldiers are hit on the joints they are drawn with (`seg` in `troops.js`);
   `front.js` the Reinforcements mode (`WAVE` holds its timings; pillboxes and lines come from `works` in `maps.js`); `foley.js` the bolts, magazines and brass; `audio.js`, `fx.js`,
   `game.js` (rules and players) and `ui.js` (screens and loop) are the rest. Saved as `cold-front.v1`. Bump `?v=` when files change.
   Their pages send anyone who hasn't unlocked the tab back to it. The unlock lasts until the browser closes.
