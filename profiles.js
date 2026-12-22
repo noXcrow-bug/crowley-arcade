@@ -103,6 +103,8 @@
                         save: [] },
     'whiteout-station': { title: 'Whiteout Station', computer: true, kind: 'fun', subject: 'Mature',
                         save: ['whiteout-station.v1'] },
+    'cold-front':     { title: 'Cold Front', computer: true,     kind: 'fun', subject: 'Mature',
+                        save: ['cold-front.v1'] },
     'mochi-life':     { title: 'Mochi Life',     kind: 'fun', subject: 'Just for fun',
                         save: ['mochiLife'] },
     'pawprint':       { title: 'Pawprint',       kind: 'fun', subject: 'Just for fun',

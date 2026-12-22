@@ -74,6 +74,11 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   three.js: gun numbers and models are in `guns.js`, sounds in `sound.js`, the rest in `game.js`
   (floor plans in metres are in `station.js`, XP and cosmetic skins in `locker.js`, the chainsaw, torch and their quests in `heavy.js`, menus in `menus.js`; radio gamble odds and prizes are `BUST` and `PRIZES`). Bump the
   `?v=` numbers in its page when those files change.
+  Cold Front (`games/cold-front.html`, code in `games/cold-front/`) is a big-team shooter in plain JavaScript with its own
+  build of three.js (r169). It loads `guns.js` and `sound.js` from Whiteout Station, so a change to a gun there shows up here too
+  (then test both games). `arms.js` rebalances those guns (`WAR`) and adds the sniper rifles and scopes; `world.js` is the building kit,
+  collision and walking map; `maps.js` the four maps; `troops.js` the soldiers and how they think (`SKILL`); `audio.js`, `fx.js`,
+  `game.js` (rules and players) and `ui.js` (screens and loop) are the rest. Saved as `cold-front.v1`. Bump `?v=` when files change.
   Their pages send anyone who hasn't unlocked the tab back to it. The unlock lasts until the browser closes.
 
 ## Players
