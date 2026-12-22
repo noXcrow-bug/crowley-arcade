@@ -25,6 +25,9 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   Construction Site and the Airport, each built in its own `build…()` function. Saves use keys starting with `fullsend.`
   (cleared through `savePrefix`). The wheel and gear setup is shared by every player on the computer in `ca.fullsend.pads`
   and `ca.fullsend.sens`. The master copy is the Claude artifact "Full Send"; copy it here and add the profiles line.
+  The engine is real V8 recordings built into the file (`ENG`, freesound.org #133831 and #585215, both CC0), mixed by revs in
+  `tickEngines`; `VOICE` gives each car its own pitch. Car speed, pull, turning and grip are in `CARS`; steering is in `step`, brakes and
+  reverse in `drive`. Untouched wheel pedals read 0 in browsers, so always read them through `pedal()`.
 - **Crowley GT** (`games/crowley-gt.html`, code in `games/crowley-gt/`) is a realistic racing game in plain JavaScript with
   three.js. Cars, parts, prices, events and rivals are in `data.js`; tracks in `track.js`; car physics in `phys.js`; computer
   drivers in `driver.js`; race rules in `race.js` (none of those five need a screen, so they can be tested in Node).
