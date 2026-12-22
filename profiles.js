@@ -75,6 +75,8 @@
                         save: ['caravan-kings.v1'] },
     'wildworks':      { title: 'Wildworks',      kind: 'fun', subject: 'Just for fun',
                         save: ['wildworks.v1'] },
+    'black-land':     { title: 'Black Land',     kind: 'fun', subject: 'Just for fun',
+                        save: ['blackland-1'] },
     'reef-riot':      { title: 'Reef Riot',      kind: 'fun', subject: 'Just for fun',
                         save: ['reef-riot.v1'] },
     'ironvale':       { title: 'Ironvale', computer: true,       kind: 'fun', subject: 'Just for fun',
