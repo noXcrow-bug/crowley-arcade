@@ -44,7 +44,8 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 @media(max-height:480px){.tray,#drive{bottom:104px}#wave{width:80px;height:80px;font-size:18px}.tool{min-height:54px}#drive .chip{width:62px;height:62px}#call,#say{top:62px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #pick{position:fixed;inset:0;overflow:auto;padding:max(24px,4vh) 16px 32px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;touch-action:pan-y}#pick h1{font:400 clamp(44px,11vw,84px)/1 "Lilita One",Nunito,sans-serif;margin:0 0 24px;text-align:center}
-#pick>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px;width:min(860px,100%)}#pick button{background:var(--paper);border:4px solid var(--line);border-radius:24px;box-shadow:0 7px 0 var(--line);overflow:hidden;text-align:left;padding:0 0 14px;touch-action:manipulation}#pick button:active{transform:translateY(5px);box-shadow:0 2px 0 var(--line)}#pick button svg{width:100%;height:auto;aspect-ratio:16/10;display:block;stroke:none;stroke-width:0;border-bottom:4px solid var(--line)}#pick b{display:block;font:400 30px/1 "Lilita One",Nunito,sans-serif;margin:14px 16px 4px}#pick span{margin:0 16px;display:block}#home{color:var(--ink);margin-top:24px;padding:10px}
+#pick>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px;width:min(1080px,100%)}#pick button{background:var(--paper);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;border:4px solid var(--line);border-radius:24px;box-shadow:0 7px 0 var(--line);overflow:hidden;text-align:left;padding:0 0 14px;touch-action:manipulation}#pick button:active{transform:translateY(5px);box-shadow:0 2px 0 var(--line)}#pick button svg{width:100%;height:auto;aspect-ratio:16/10;display:block;stroke:none;stroke-width:0;border-bottom:4px solid var(--line)}#pick b{display:block;font:400 30px/1 "Lilita One",Nunito,sans-serif;margin:14px 16px 4px}#pick span{margin:0 16px;display:block}#home{color:var(--ink);margin-top:24px;padding:10px}
+.shoot #load{background:#e8457a}.shoot #wave{background:var(--red)}.shoot #wave i{background:#8d1420}.shoot #wave.busy{background:#d99a92}
 .hole #load{background:#2a1747}.hole #wave{background:#7a3fd0}.hole #wave.busy{background:#a48cc4}
 </style>
 </head>
@@ -52,6 +53,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 <main id="pick"><h1>What-If Lab</h1><div>
 <button data-lab="tidal"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><path fill="#ffc92e" d="M0 0h320v200H0z"/><path fill="#7fce5b" d="M150 160h170v40H150z"/><g stroke="#10314a" stroke-width="3"><path fill="#ff7a63" d="M205 50h36v110h-36z"/><path fill="#e0a765" d="m252 78 30 8-22 82-30-8z"/><path fill="#5cc0e8" d="M275 120h40v40h-40z"/></g><path fill="#24506e" d="M211 60h9v12h-9zm15 0h9v12h-9zm-15 24h9v12h-9zm15 0h9v12h-9zm-15 24h9v12h-9zm15 0h9v12h-9z"/><path fill="#0c8fb0" d="M0 200V62c50-34 104-22 122 12 8 16 2 32-12 32 20 4 40 40 90 94z"/><path fill="#fff" d="M0 62c50-34 104-22 122 12 8 16 2 32-12 32 4-26-36-46-110-24z"/></svg><b>Tidal Wave</b><span>Let the sea loose on a toy town.</span></button>
 <button data-lab="hole"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><path fill="#2a1747" d="M0 0h320v200H0z"/><g fill="#fff"><circle cx="40" cy="30" r="2"/><circle cx="90" cy="160" r="1.6"/><circle cx="270" cy="40" r="2.4"/><circle cx="296" cy="150" r="1.6"/><circle cx="150" cy="18" r="1.5"/></g><circle cx="165" cy="100" r="62" fill="none" stroke="#ff9d3a" stroke-width="12"/><circle cx="165" cy="100" r="50"/><ellipse cx="165" cy="106" rx="132" ry="20" fill="none" stroke="#ffd36b" stroke-width="11"/><path d="M116 90a50 50 0 0 1 98 0z"/><g fill="#48c26a" stroke="#10314a" stroke-width="3"><circle cx="52" cy="62" r="20" fill="#27a6d8"/><path stroke="none" d="M40 52c10-6 14 2 10 10s-10 4-10-10zm20 12c8-2 8 8 2 12z"/></g></svg><b>Black Hole</b><span>Fling planets. Watch space eat them.</span></button>
+<button data-lab="shoot"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><path fill="#ff8a70" d="M0 0h320v200H0z"/><path fill="#fff1d6" d="M0 158h320v42H0z"/><g stroke="#10314a" stroke-width="3"><path fill="#39444d" d="m20 116 62-26 10 24-62 26z"/><circle cx="42" cy="146" r="18" fill="#ffc92e"/><path fill="#27a6d8" fill-opacity=".85" d="M118 58h44v100h-44z"/><path fill="#ffb01f" fill-opacity=".9" d="M172 58h44v100h-44z"/><path fill="#e8457a" fill-opacity=".85" d="M226 58h44v100h-44z"/></g><path stroke="#fff" stroke-width="7" stroke-dasharray="1 15" stroke-linecap="round" d="M100 100h140"/><circle cx="248" cy="101" r="13" fill="#24323d"/></svg><b>Shoot Through Stuff</b><span>Honey, jelly, sand. What stops a cannonball?</span></button>
 </div><a id="home" href="../index.html" hidden>Back to the arcade</a></main>
 <template id="t-tidal"><canvas id="c" aria-label="A glass tank with a sea and a toy town"></canvas>
 <div id="top">
@@ -105,6 +107,31 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
   <button id="wave"><i></i><span>ROCKS<small>hold for lots</small></span></button></div>
 <div class="sheet" id="sheet" hidden><div></div></div>
 <div id="load"><h1>Black<br>Hole</h1><p id="lmsg">Folding space…</p></div>
+</template>
+<template id="t-shoot"><canvas id="c" aria-label="A cannon range with slabs of water, honey and jelly"></canvas>
+<div id="top">
+  <button class="chip" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button class="chip" id="dares"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg><span id="dcount">0/7</span></button>
+  <div class="gap"></div>
+  <button class="chip" id="world"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M4 10c5 3 11-3 16 1M6 17c4-2 8 1 12-1"/></svg><span id="wname">Earth</span></button>
+  <button class="chip" id="slow" aria-label="Slow motion"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="hide">Slow-mo</span></button>
+  <button class="chip" id="again" aria-label="Rebuild"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 3v5.5h5.5"/></svg><span class="hide">Rebuild</span></button>
+</div>
+<div id="nerd" hidden></div>
+<div id="call" hidden><b>Call it! What happens next?</b><div>
+  <button class="chip" data-g="0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Hits it</button>
+  <button class="chip" data-g="1"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>Gets stuck</button>
+  <button class="chip" data-g="2"><svg viewBox="0 0 24 24"><path d="M3 5c8-1 13 4 15 13M13 14l5 5 3-6"/></svg>Misses</button></div></div>
+<div id="say" role="status"></div>
+<div class="tray" id="tray" hidden><div class="row" id="items"></div></div>
+<div id="bottom"><div id="tools">
+  <button class="chip tool on" data-t="aim"><svg viewBox="0 0 24 24"><circle cx="8" cy="17" r="4"/><path d="M5 13 15 5l5 6-9 7M19 3l2-1M21 6h2"/></svg>Shoot</button>
+  <button class="chip tool" data-t="stuff"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/></svg>Stuff</button>
+  <button class="chip tool" data-t="target"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Target</button>
+  <button class="chip tool" data-t="look"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Look</button></div>
+  <button id="wave"><i></i><span>FIRE<small>hold for power</small></span></button></div>
+<div class="sheet" id="sheet" hidden><div></div></div>
+<div id="load"><h1>Shoot<br>Through<br>Stuff</h1><p id="lmsg">Loading the cannon…</p></div>
 </template>
 <script src="what-if-lab/three.min.js"></script>
 <script type="module">

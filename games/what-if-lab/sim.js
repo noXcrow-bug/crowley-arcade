@@ -138,14 +138,16 @@ export const THINGS = {
 
 /* ------------------------------------------------ the tank */
 export class Tank {
-  constructor(R) {
-    this.R = R; this.water = new Water(); this.g = 9.81; this.time = 0;
+  /* flat: a dry, open floor with no sea or glass, used by the cannon range */
+  constructor(R, flat = false) {
+    this.flat = flat; this.R = R; this.water = new Water(); this.g = 9.81; this.time = 0;
     this.blocks = new Set(); this.groups = new Set(); this.things = new Set(); this.byCol = new Map();
     this.on = {}; this.peak = 0; this.push = 0; this._o = {}; this._f = {};
     const w = this.world = new R.World({ x: 0, y: -9.81, z: 0 }); this.q = new R.EventQueue(true);
     const fixed = this.ground = w.createRigidBody(R.RigidBodyDesc.fixed());
     const slab = (xa, ya, xb, yb) => { const p = []; for (const z of [Z0, Z1]) p.push(xa, ya, z, xb, yb, z, xa, -10, z, xb, -10, z);
       w.createCollider(R.ColliderDesc.convexHull(new Float32Array(p)).setFriction(.9).setCollisionGroups(0x0001ffff), fixed); };
+    if (flat) { slab(X0, 1, X1, 1); return; }
     slab(X0, -6, -24, -6); slab(-24, -6, 2, 1); slab(2, 1, X1, 1);
     /* glass sides stop everything except cannonballs, which are fired in from outside */
     for (const z of [Z0 - .5, Z1 + .5]) w.createCollider(R.ColliderDesc.cuboid(NX / 2, 9, .5).setTranslation(X0 + NX / 2, 3, z).setFriction(.1).setCollisionGroups(0x0002fffb), fixed);
@@ -281,7 +283,7 @@ export class Tank {
 
   /* ---- one tick */
   step(dt) {
-    this.time += dt; this.drive(dt); this.cover(); this.water.step(dt, this.g); this.soak(dt); this.plough(dt);
+    this.time += dt; this.drive(dt); if (!this.flat) { this.cover(); this.water.step(dt, this.g); this.soak(dt); } this.plough(dt);
     /* a boosting truck bulldozes loose rubble out of its way */
     const tk = this.truck; if (tk && tk.boost && tk.gas > 0 && tk.f) { const p = tk.body.translation(), f = tk.f, o = {};
       for (const G of this.groups) if (!G.fixed && G.blocks.length < 9) { const c = G.body.worldCom(), dx = c.x - p.x, dy = c.y - p.y, dz = c.z - p.z, a = dx * f.x + dz * f.z, b = dx * f.z - dz * f.x; if (a > -3 && a < 5.5 && Math.abs(b) < 3.2 && dy > -3 && dy < 4) { const v = G.body.linvel(), w = Math.max(12, Math.abs(tk.sp) * 1.15), q = Math.min(1, dt * 14), sd = (b < 0 ? -1 : 1) * 7; G.body.setLinvel({ x: v.x + (f.x * w + f.z * sd - v.x) * q, y: v.y + (4 - v.y) * q * .5, z: v.z + (f.z * w - f.x * sd - v.z) * q }, true); } } }
@@ -374,7 +376,7 @@ export class Tank {
       const q = t.body.translation(), nose = t.car && t.f ? (t.sp > 0 ? 1.7 : -1.7) : 0, p = nose ? { x: q.x + t.f.x * nose, y: q.y - .3, z: q.z + t.f.z * nose } : q, n = Math.max(1, Math.ceil(sp * dt / 1.2)), hits = new Map(); let M = t.m, E = .5 * M * sp * sp + (shove ? 2700 : 0), cnt = 0; /* boosting adds the engine's own shove */
       for (let s = 1; s <= n + 1; s++) { const x = p.x + v.x * dt * s / n, y = p.y + v.y * dt * s / n, z = p.z + v.z * dt * s / n;
         for (const G of this.groups) { if (G.blocks.length < 2) continue;
-          for (const b of G.blocks) { this.where(b, o); const R = t.r + .95, dx = o.x - x, dy = o.y - y, dz = o.z - z; if (dx * dx + dy * dy + dz * dz > R * R * 1.25 || Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) > R) continue;
+          for (const b of G.blocks) { this.where(b, o); const R = (t.reach || t.r) + .95, dx = o.x - x, dy = o.y - y, dz = o.z - z; if (dx * dx + dy * dy + dz * dz > R * R * 1.25 || Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) > R) continue;
             if (t.car && (dy > 3 || dx * v.x + dz * v.z < 0)) continue; if (hits.get(G)?.has(b)) continue;
             const e = MATS[b.mat].energy * b.v / 8; if (E < e) continue; E -= e; M += b.v * MATS[b.mat].rho * .28; cnt++; let h = hits.get(G); if (!h) hits.set(G, h = new Set()); h.add(b); } } }
       if (!cnt) continue; const k = Math.min(1, t.m / M) * Math.sqrt(clamp(E / (.5 * t.m * sp * sp), .2, 1));

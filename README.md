@@ -26,8 +26,8 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   gzipped into `.bin` files the page unpacks. Its zoo is saved as `wildworks.v1`. After a rebuild, update `V` and
   `SIZES` in the page.
 - **What-If Lab** (`games/what-if-lab.html`, code in `games/what-if-lab/`) is a physics playground with a lab picker.
-  Each lab has its physics on its own (`sim.js` for Tidal Wave, `hole-sim.js` for Black Hole) and its drawing and controls
-  in `tidal.js` and `hole.js`. `toys.js` holds the shared models. It uses three.js and Rapier (Apache 2.0). To add a lab,
+  Each lab has its physics on its own (`sim.js` for Tidal Wave, `hole-sim.js` for Black Hole, `shoot-sim.js` for Shoot Through Stuff) and its drawing and controls
+  in `tidal.js`, `hole.js` and `shoot.js`. `blocks.js` draws buildings and `toys.js` holds the shared models. It uses three.js and Rapier (Apache 2.0). To add a lab,
   add a card to the picker, a `<template id="t-name">` and a `name.js`.
 - **Mature tab** (`index.html#mature`) is locked with a parent password and holds the violent games:
   Drop Zone (`games/drop-zone/`, Godot 4.3) and Invasion Run (`games/invasion-run/`, Godot 4.4.1).

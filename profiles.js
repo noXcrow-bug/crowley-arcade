@@ -55,7 +55,7 @@
     'word-den':       { title: 'Word Den',       kind: 'learn', subject: 'Reading',
                         save: ['wordden'] },
     'what-if-lab':    { title: 'What-If Lab',    kind: 'learn', subject: 'Science',
-                        save: ['whatif.sum', 'whatif.dares', 'whatif.hole', 'whatif.layout', 'whatif.sound', 'whatif.nerd'] },
+                        save: ['whatif.sum', 'whatif.dares', 'whatif.hole', 'whatif.shoot', 'whatif.layout', 'whatif.sound', 'whatif.nerd'] },
     'gear-jammer':    { title: 'Gear Jammer Truck School', kind: 'learn', subject: 'Driving',
                         save: ['gearjammer.v1'] },
     'foxhole':        { title: 'Foxhole',        kind: 'fun', subject: 'Just for fun',
