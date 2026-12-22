@@ -15,7 +15,8 @@ Free browser games by Noah Crowley. No accounts, no downloads.
 - **Dispatch Dynasty** (`games/dispatch-dynasty.html`) is the trucking company game, built on Gear Jammer's driving and lessons.
   It shares lesson stars with Gear Jammer (`gearjammer.v1`); the company is saved in `dispatchdynasty.v1`, one per driver.
   Prices are in `PRICE`, repair costs in `REP`, contracts and pay in `KINDS`. Crew runs are in `RUN`, customers in `CUST`,
-  daily insurance in `BILLS`, yard upgrades in `CAPC` and `UPS`. The wheel setup is saved for the whole computer
+  daily insurance in `BILLS`, yard upgrades in `CAPC` and `UPS`. Block length is `BL`, brakes and pull are in `TRUCKS`,
+  directions are under `directions`, and the engine sound is `engineLoop`/`makeEngine`. The wheel setup is saved for the whole computer
   in `ca.wheel.truck`, and can start from Nitro United's `ca.wheel`.
 - **Full Send** (`games/full-send.html`) is a 3D stunt-driving game in one file (three.js r128). Three maps: Downtown, the
   Construction Site and the Airport, each built in its own `build…()` function. Saves use keys starting with `fullsend.`
