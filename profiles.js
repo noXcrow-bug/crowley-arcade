@@ -353,6 +353,36 @@
     withStats(function (g) { g.secs += TICK; g.days[d] = (g.days[d] || 0) + TICK; g.last = Date.now(); });
   }, TICK * 1000);
 
+  /* "Arcade" button for games whose own menu has none. MENU says where it goes:
+     [selector, 'before' it | 'end' of it | 'corner' of the box it is in]. It lives inside the menu, so it hides with it.
+     A game that has its own arcade button stays off this list. */
+  var MENU = {
+    'critter-cafe': ['header.top h1', 'before'], 'lily-leap': ['header.top h1', 'before'], 'maple-run': ['header.top h1', 'before'],
+    'slime-patrol': ['header.top h1', 'before'], 'word-den': ['header.top h1', 'before'], 'jumble-jar': ['#game', 'end'],
+    'postcard-rover': ['header.top h1', 'before'], 'paw-studio': ['header.top > *', 'before'],
+    'decimal-depths': ['.tgu', 'end'], 'frontier-fort': ['.tgu', 'end'], 'sky-couriers': ['.tgu', 'end'],
+    'sum-speedway': ['.screen #play', 'corner'], 'times-trails': ['.screen #play', 'corner'],
+    'runewright': ['#title', 'end'], 'ironvale': ['#title .menu', 'end']
+  };
+  function arcadeButton() {
+    var m = MENU[gid]; if (!m) return;
+    setInterval(function () {
+      var el = document.querySelector(m[0]); if (!el) return;
+      var box = m[1] === 'end' ? el : el.parentNode;
+      if (box.querySelector('[data-arcade]')) return;
+      var a = document.createElement('a'), g = GAMES[gid] || {};
+      a.setAttribute('data-arcade', ''); a.href = '../index.html' + (g.kind === 'fun' || g.kind === 'mature' ? '#' + g.kind : '');
+      a.textContent = '\u2190 Arcade'; a.setAttribute('aria-label', 'Back to the arcade');
+      a.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;align-self:center;justify-self:center;box-sizing:border-box;min-height:40px;margin:4px 8px 4px 0;padding:4px 14px;' +
+        'font:700 16px "Segoe UI",system-ui,Arial,sans-serif;letter-spacing:0;text-transform:none;text-decoration:none;text-shadow:none;white-space:nowrap;flex:none;' +
+        'color:#23272d;background:#fff;border:2px solid #23272d;border-radius:99px;cursor:pointer;pointer-events:auto';
+      ['pointerdown', 'mousedown', 'click', 'keydown'].forEach(function (ev) { a.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+      if (m[1] === 'corner') a.style.cssText += ';position:absolute;left:14px;top:14px;z-index:5;margin:0';
+      if (m[1] === 'before') box.insertBefore(a, el); else box.appendChild(a);
+    }, 500);
+  }
+  if (document.body) arcadeButton(); else addEventListener('DOMContentLoaded', arcadeButton);
+
   /* short "Playing as" tag so kids can see whose game this is */
   function tag() {
     var t = document.createElement('div');

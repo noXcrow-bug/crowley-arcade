@@ -356,7 +356,7 @@ body.touch.ezb .gearpad{grid-template-rows:1fr 1fr}
 <div id="menu" class="overlay"><div class="card metal">
  <div class="mhead"><div class="brand"><h1>Dispatch Dynasty</h1><p id="rank"></p></div><div class="plate" id="cashBig"></div></div>
  <div class="drivers" id="drivers"></div>
- <div class="row" style="margin:0"><button class="btn" id="resumeBtn" hidden>Keep driving</button><button class="btn alt" id="dropBtn" hidden>Give up this contract</button><button class="btn alt" id="yardBtn" hidden>Back to the yard</button></div>
+ <div class="row" style="margin:0"><button class="btn" id="resumeBtn" hidden>Keep driving</button><button class="btn alt" id="dropBtn" hidden>Give up this contract</button><button class="btn alt" id="yardBtn" hidden>Back to the yard</button><button class="btn alt" id="arcBtn" hidden>Back to arcade</button></div>
  <div class="tabs" id="tabs"><button class="tab" data-t="c">Contracts</button><button class="tab" data-t="d">Dispatch</button><button class="tab" data-t="g">Garage</button><button class="tab" data-t="y">Company</button><button class="tab" data-t="s">Truck school</button><button class="tab" data-t="w">Controls</button></div>
  <div class="pane" id="pane-c">
   <div class="lvlrow" id="lvl"><span>Driving:</span><button class="drv" data-l="easy">Easy</button><button class="drv" data-l="help">Helper</button><button class="drv" data-l="real">Real</button></div>
@@ -374,14 +374,14 @@ body.touch.ezb .gearpad{grid-template-rows:1fr 1fr}
  <div class="pane" id="pane-w" hidden>
   <p class="wstat" id="wStat"></p>
   <div class="row" style="margin:0 0 12px"><button class="btn" id="wzGo">Set up my wheel</button></div>
-  <label class="tog">Steering sensitivity <input type="range" id="sens" min=".5" max="2" step=".1"></label>
+  <label class="tog">Steering sensitivity <input type="range" id="sens" min=".5" max="2" step=".1"></label><label class="tog">Brake: firm push <input type="range" id="brk" min=".4" max="1.1" step=".05" aria-label="How light the brake is"> light push</label><p class="note" id="wLive"></p>
   <div class="opts"><label class="tog">Name <input type="text" id="nm" maxlength="14"></label><label class="tog"><input type="checkbox" id="optCoach"> Coach tips and ghost shifter</label></div>
   <div class="opts"><span class="tog">Screen controls:</span><div class="chips ctlc" id="ctlChips"><button class="chip" data-c="auto">Auto</button><button class="chip" data-c="touch">Touch screen</button><button class="chip" data-c="keys">Keyboard, wheel or controller</button></div></div>
   <p class="note" id="rotHint">Tip: turn your phone sideways for the biggest road view.</p>
   <details open><summary>All the controls</summary>
   <div class="ctl">
-   <div><h4>Wheel</h4><p>Wheel, gas, brake, clutch and H-shifter work like a real truck. Your buttons are the ones you picked in setup. In menus, the two signal paddles move and START picks. On Easy, leave the shifter alone, and put it in R to back up. No shifter? The paddles change gears and the D-pad signals.</p></div>
-   <div><h4>Keyboard</h4><p><kbd>W</kbd>/<kbd>↑</kbd> gas (hold <kbd>Shift</kbd> for full), <kbd>S</kbd>/<kbd>↓</kbd> brake, <kbd>Space</kbd> clutch, <kbd>A</kbd><kbd>D</kbd> steer, <kbd>1</kbd>–<kbd>6</kbd> gears, <kbd>R</kbd> reverse, <kbd>N</kbd> neutral, <kbd>T</kbd> range switch (semis), <kbd>Q</kbd>/<kbd>E</kbd> signals, <kbd>Enter</kbd> engine, <kbd>H</kbd> horn, <kbd>V</kbd> view, <kbd>U</kbd> dump, <kbd>Esc</kbd> menu, <kbd>M</kbd> sound.</p></div>
+   <div><h4>Wheel</h4><p>Wheel, gas, brake, clutch and H-shifter work like a real truck. Your buttons are the ones you picked in setup. In the cab view, hold the D-pad left or right to look around. In menus, the two signal paddles move and START picks. On Easy, leave the shifter alone, and put it in R to back up. No shifter? The paddles change gears and the D-pad signals.</p></div>
+   <div><h4>Keyboard</h4><p><kbd>W</kbd>/<kbd>↑</kbd> gas (hold <kbd>Shift</kbd> for full), <kbd>S</kbd>/<kbd>↓</kbd> brake, <kbd>Space</kbd> clutch, <kbd>A</kbd><kbd>D</kbd> steer, <kbd>1</kbd>–<kbd>6</kbd> gears, <kbd>R</kbd> reverse, <kbd>N</kbd> neutral, <kbd>T</kbd> range switch (semis), <kbd>Q</kbd>/<kbd>E</kbd> signals, <kbd>Enter</kbd> engine, <kbd>H</kbd> horn, <kbd>V</kbd> view, <kbd>Z</kbd>/<kbd>X</kbd> look left and right in the cab, <kbd>U</kbd> dump, <kbd>Esc</kbd> menu, <kbd>M</kbd> sound.</p></div>
    <div><h4>Controller</h4><p>RT gas, LT brake, LB clutch, left stick steers. Right stick moves the shifter, or Y up and X down. RB range switch, D-pad signals, A engine, Back dump, Start menu. On Easy, X backs up and Y goes forward. In menus, D-pad moves and A picks.</p></div>
    <div><h4>Touch screen</h4><p>Slide on the steering pad. Hold the clutch with your left thumb and tap a gear with your right. Press pedals lower for harder. Tap the middle of the wheel to honk.</p></div>
   </div></details>
@@ -611,7 +611,7 @@ addEventListener('keydown',e=>{
  if(!playing){if(c==='Escape'){if(!$('#wz').hidden)wzClose();else if(!$('#menu').hidden&&S.started&&!S.done)startDrive()}return}
  if(c.startsWith('Digit')){const n=c.slice(5);if(n==='0')shiftTo('N');else if(T.range&&+n<=5)shiftSlot(n);else shiftTo(n)}
  else if(c==='KeyR')shiftTo('R');else if(c==='KeyN')shiftTo('N');else if(c==='KeyT')toggleRange();
- else if(c==='KeyQ')setSig(-1);else if(c==='KeyE')setSig(1);else if(c==='KeyH')sfx('horn');else if(c==='KeyV')setCam(CAM==='driver'?'top':'driver');else if(c==='KeyU')startDump();
+ else if(c==='KeyQ')setSig(-1);else if(c==='KeyE')setSig(1);else if(c==='KeyH')sfx('horn');else if(c==='KeyV')setCam(CAM==='driver'?'top':'driver');else if(c==='KeyZ')lookKey=-1;else if(c==='KeyX')lookKey=1;else if(c==='KeyU')startDump();
  else if(c==='Enter')toggleEngine();else if(c==='Escape')openMenu();else if(c==='KeyM')toggleMute();
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -680,16 +680,22 @@ $('#sigL').onclick=()=>setSig(-1);$('#sigR').onclick=()=>setSig(1);$('#engBtn').
 const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let WH=jget('ca.wheel.truck'),NW=jget('ca.wheel'),wheelOn=false,padOn=false,padPrev={},padIdle=0;
 const lever={on:false,raw:'N',seen:'N',t:0,want:null};
+addEventListener('keyup',e=>{if(e.code==='KeyZ'&&lookKey<0||e.code==='KeyX'&&lookKey>0)lookKey=0});addEventListener('blur',()=>{lookKey=0});
 const isWheel=g=>/wheel|g920|g923|g29|g27|driving force|c262|c24f|c26e/i.test(g.id)||g.mapping!=='standard';
 const padList=()=>{try{return[...navigator.getGamepads()].filter(g=>g&&g.connected!==false&&g.axes.length)}catch(e){return[]}};
 const awake={};   // pedals read 0 until first touched; ignore them until then
-function unit(g,m){if(!m)return 0;if(m.b!=null){const b=g.buttons[m.b];return b?Math.max(b.value||0,b.pressed?1:0):0}
+function unit(g,m){if(!m)return 0;if(m.h!=null)return Math.abs((g.axes[m.h]||0)-m.v)<.12?1:0;if(m.b!=null){const b=g.buttons[m.b];return b?Math.max(b.value||0,b.pressed?1:0):0}
  const v=g.axes[m.a]||0,k=g.index+':'+m.a;if(v!==0)awake[k]=1;if(!awake[k])return 0;const t=(v-m.r)/(m.f-m.r);return t<.05?0:Math.min(1,(t-.05)/.87)}
 const BDEF={eng:{b:0},act:{b:1},view:{b:2},horn:{b:3},sigR:{b:4},sigL:{b:5},menu:{b:6}};
 function wcfg(){if(WH)return WH;if(NW&&NW.steer)return{...BDEF,steer:NW.steer,gas:NW.gas,brake:NW.brake,clutch:NW.slide,part:1};return{...BDEF,part:1}}
-function hat(g){const v=g.axes.length>9?g.axes[9]:9;if(!(v>=-1.05&&v<=1.05)||v===0)return{};const i=Math.round((v+1)*3.5);return{up:i===0||i===1||i===7,right:i>=1&&i<=3,down:i>=3&&i<=5,left:i>=5&&i<=7}}
+const hatAx={};
+function hat(g){if(g.mapping==='standard'){const p=i=>!!(g.buttons[i]&&g.buttons[i].pressed),used=WH&&WH.gears&&Object.values(WH.gears).some(m=>m.b>11&&m.b<16);return used?{}:{up:p(12),down:p(13),left:p(14),right:p(15)}}
+ g.axes.forEach((q,i)=>{if(Math.abs(q)>1.05)hatAx[g.index]=i});const ha=hatAx[g.index]===undefined?9:hatAx[g.index],v=g.axes.length>ha?g.axes[ha]:9;if(!(v>=-1.05&&v<=1.05)||v===0)return{};const i=Math.round((v+1)*3.5);return{up:i===0||i===1||i===7,right:i>=1&&i<=3,down:i>=3&&i<=5,left:i>=5&&i<=7}}
 function steerOf(g,c){if(!c.steer)return clamp(Math.abs(g.axes[0])>.03?g.axes[0]*2.5:0,-1,1);
  const s=c.steer,v=(g.axes[s.a]||0)-s.c,Rr=s.r-s.c,Ll=s.l-s.c;let t=(v*Rr>0?v/Rr:-v/Ll)*(DATA.sens||1);t=Math.abs(t)<.02?0:t;return clamp(Math.sign(t)*Math.pow(Math.abs(t),1.15),-1,1)}
+// Brake: ignores the first bit of travel (a resting foot or a pedal that does not quite return),
+// then reaches full braking at DATA.brk of the travel. Lower = lighter push needed.
+const brakeFeel=u=>clamp((u-.07)/.93/(DATA.brk||.55),0,1);
 const topLayer=()=>['wz','broker','payday','result','menu'].map(i=>$('#'+i)).find(e=>!e.hidden);
 function navTo(el){document.querySelectorAll('.pf').forEach(x=>x.classList.remove('pf'));if(el){el.classList.add('pf');el.scrollIntoView({block:'nearest'})}}
 function navMove(d){const L0=topLayer();if(!L0)return;const list=[...L0.querySelectorAll('button:not(:disabled),input[type=checkbox]')].filter(b=>b.offsetParent);if(!list.length)return;
@@ -717,9 +723,10 @@ function pollPad(dt){
  if(was!==wheelOn&&S.started!==undefined){lever.on=false;buildShifter();if(!$('#menu').hidden)wheelStat()}
  pad.direct=false;if(!gp){pad.gas=pad.brake=pad.clT=pad.steer=0;lever.on=false;padPrev={};return}
  if(!$('#wz').hidden){wzTick(dt,list);pad.gas=pad.brake=pad.clT=pad.steer=0;padPrev={all:1};return}
+ if(wheelOn)pedalLive(gp,wcfg());
  const now={},c=wheelOn?wcfg():null,b=i=>{const q=gp.buttons[i];return q?(q.value||(q.pressed?1:0)):0};
  if(wheelOn){
-  pad.direct=true;pad.steer=steerOf(gp,c);pad.gas=unit(gp,c.gas);pad.brake=unit(gp,c.brake);pad.clT=unit(gp,c.clutch);
+  pad.direct=true;pad.steer=steerOf(gp,c);pad.gas=unit(gp,c.gas);pad.brake=brakeFeel(unit(gp,c.brake));pad.clT=unit(gp,c.clutch);
   for(const k of['eng','act','view','horn','sigL','sigR','menu'])now[k]=unit(gp,c[k])>.5;Object.assign(now,hat(gp));
  }else{
   pad.gas=b(7);pad.brake=b(6);pad.clT=b(4)>.5?1:0;const x=gp.axes[0]||0;pad.steer=Math.abs(x)>.12?(x-Math.sign(x)*.12)/.88:0;
@@ -733,7 +740,8 @@ function pollPad(dt){
   else if(!$('#fuelPanel').hidden&&(pr('left')||pr('sigL')||pr('right')||pr('sigR')))pickFuel(pr('left')||pr('sigL')?'gas':'diesel');
   else{
    if(pr('eng'))engBtn();if(pr('act'))actBtn();if(pr('horn'))sfx('horn');if(pr('view'))setCam(CAM==='driver'?'top':'driver');
-   if(pr('left'))setSig(-1);if(pr('right'))setSig(1);
+   const lk=wheelOn&&CAM==='driver'&&c.gears;if(!lk){if(pr('left'))setSig(-1);if(pr('right'))setSig(1)}
+   lookPad=wheelOn&&CAM==='driver'?(unit(gp,c.lookR)>.5||lk&&now.right?1:0)-(unit(gp,c.lookL)>.5||lk&&now.left?1:0):0;
    if(wheelOn){const step=d=>ez()?S.wantR!==(d<0)&&(S.wantR=d<0,toast(S.wantR?'Reverse: stop, then back up.':'Drive: stop, then go forward.','good')):shiftStep(d);
     if(c.gears){if(pr('sigL'))setSig(-1);if(pr('sigR'))setSig(1)}else{if(pr('sigL'))step(-1);if(pr('sigR'))step(1)}}
    else{if(ez()){if(pr('upg')&&S.wantR)shiftTo('1');if(pr('dn')&&!S.wantR)shiftTo('R')}else{if(pr('upg'))shiftStep(1);if(pr('dn'))shiftStep(-1);if(pr('N'))shiftTo('N')}if(pr('rng'))toggleRange();
@@ -766,7 +774,8 @@ const WZS=[{k:'base',t:'Hold the wheel straight with your feet off the pedals. T
  {k:'gR',g:'R',t:'Put the shifter in REVERSE and hold it there.',h:'Push the shifter down, then pull it into R.'},
  {k:'eng',t:'Shifter back to the middle. Then press the button for START.',h:'It starts the engine, and picks things in menus. Try A.',bt:1},{k:'act',t:'Press the button for ACTION.',h:'It dumps gravel, calls a tow, and flips the range on semis. Try B.',bt:1},
  {k:'sigL',t:'Press the LEFT paddle behind the wheel.',h:'Left turn signal.',bt:1},{k:'sigR',t:'Press the RIGHT paddle behind the wheel.',h:'Right turn signal.',bt:1},
- {k:'view',t:'Press the button to change the VIEW.',h:'Try X.',bt:1,skip:1},{k:'horn',t:'Press the button for the HORN.',h:'Try Y.',bt:1,skip:1},{k:'menu',t:'Press the button for the MENU.',h:'Try the small menu button.',bt:1}];
+ {k:'view',t:'Press the button to change the VIEW.',h:'Try X.',bt:1,skip:1},{k:'horn',t:'Press the button for the HORN.',h:'Try Y.',bt:1,skip:1},{k:'menu',t:'Press the button for the MENU.',h:'Try the small menu button.',bt:1},
+ {k:'lookL',t:'Push the D-pad LEFT and hold it.',h:'Looks left in the cab view. You can use any free button.',lk:1,skip:1},{k:'lookR',t:'Push the D-pad RIGHT and hold it.',h:'Looks right in the cab view.',lk:1,skip:1}];
 const wz={step:99};
 function wzOpen(){$('#wz').hidden=false;Object.assign(wz,{step:0,idx:-1,id:'',cfg:{},base:[],cand:-1,full:0,hold:0,last:0,phase:0,wait:.4,bh:{},hit:-1,nitro:false});wzDraw()}
 function wzClose(){wz.step=99;$('#wz').hidden=true;padPrev={all:1};if(!$('#menu').hidden)buildMenu()}
@@ -783,13 +792,16 @@ function wzTick(dt,list){
  else $('#wzAx').innerHTML='<div>No wheel found yet</div>';
  if(wz.wait>0)return;
  if(!s){if(dg&&unit(dg,WH.eng)>.5&&wz.wait<-.3)wzClose();return}
- if(s.k==='base'){for(const p of list)if(p.buttons.some(b=>b.pressed)){wz.idx=p.index;wz.id=p.id;wz.base=[...p.axes];wz.bh={};p.buttons.forEach((b,i)=>wz.bh[i]=b.pressed);
+ if(s.k==='base'){for(const p of list)if(p.buttons.some(b=>b.pressed)){wz.idx=p.index;wz.id=p.id;wz.base=[...p.axes];wz.rest=null;wz.bh={};p.buttons.forEach((b,i)=>wz.bh[i]=b.pressed);
    if(wz.nitro){Object.assign(wz.cfg,{steer:NW.steer,gas:NW.gas,brake:NW.brake,clutch:NW.slide&&NW.slide.a!=null?NW.slide:null});wz.step=wz.cfg.clutch?5:4}wzNext();return}return}
  if(!g){$('#wzH').textContent='The wheel was unplugged. Plug it back in and press a button.';return}
  const C=wz.cfg,usedB=i=>['eng','act','sigL','sigR','view','horn','menu'].some(k=>C[k]&&C[k].b===i)||C.gears&&Object.values(C.gears).some(m=>m.b===i);
  if(s.g||s.bt){g.buttons.forEach((b,i)=>{const p=b.pressed||b.value>.6;if(p&&!wz.bh[i]){if(usedB(i)){if(!s.g)$('#wzH').textContent='That button already has a job. Pick another one.'}else{wz.hit=i;wz.hold=0}}wz.bh[i]=p});
   if(wz.hit<0)return;if(!wz.bh[wz.hit]&&s.g){wz.hit=-1;return}wz.hold+=dt;if(s.g&&wz.hold<.35)return;
   if(s.g)(C.gears=C.gears||{})[s.g]={b:wz.hit};else C[s.k]={b:wz.hit};wzNext();return}
+ if(s.lk){let m=null;g.buttons.forEach((b,i)=>{const p=b.pressed||b.value>.6;if(p&&!wz.bh[i]&&!usedB(i)&&!(C.lookL&&C.lookL.b===i))m={b:i};wz.bh[i]=p});
+  if(!wz.rest)wz.rest=[...g.axes];const ped=[C.steer,C.gas,C.brake,C.clutch].filter(Boolean).map(q=>q.a);g.axes.forEach((v,i)=>{if(!ped.includes(i)&&Math.abs(v-wz.rest[i])>.2&&!(C.lookL&&C.lookL.h===i&&Math.abs(C.lookL.v-v)<.12))m={h:i,v}});
+  if(m){if(m.h!=null){if(wz.hit===m.v)wz.hold+=dt;else{wz.hit=m.v;wz.hold=0}if(wz.hold<.25)return}C[s.k]=m;wzNext()}return}
  const used=[C.steer,C.gas,C.brake].filter(Boolean).map(m=>m.a);
  if(s.k==='left'||s.k==='right'){let a=s.k==='right'?wz.sa:-1;if(a<0){let m=.06;g.axes.forEach((v,i)=>{const d=Math.abs(v-wz.base[i]);if(d>m&&i<9){m=d;a=i}})}
   if(a<0)return;const v=g.axes[a],d=v-wz.base[a];if(Math.abs(d)<.06||s.k==='right'&&d*wz.lv>0){wz.hold=0;return}
@@ -800,6 +812,7 @@ function wzTick(dt,list){
  else{const v=g.axes[wz.cand];if(Math.abs(v-wz.full)<.4){wz.hold=0;if(Math.abs(v-wz.base[wz.cand])>Math.abs(wz.full-wz.base[wz.cand]))wz.full=v;return}if(Math.abs(v-wz.last)<.02)wz.hold+=dt;else wz.hold=0;wz.last=v;
   if(wz.hold>.3){C[s.k]={a:wz.cand,r:v,f:wz.full};awake[g.index+':'+wz.cand]=1;wz.base[wz.cand]=v;wzNext()}}
 }
+function pedalLive(gp,c){const e=$('#wLive');if(!e||!e.offsetParent)return;const p=v=>Math.round(v*100)+'%';e.textContent=gp?`Right now: gas ${p(unit(gp,c.gas))}, brake pedal ${p(unit(gp,c.brake))}, clutch ${p(unit(gp,c.clutch))}. With your feet off, all three should say 0%.`:''}
 function wheelStat(){const l=padList(),w=l.find(isWheel);$('#wStat').textContent=w?(WH?'Your wheel is connected and set up.'+(WH.gears?'':' No shifter: the paddles change gears.'):NW&&NW.steer?'Wheel found. Steering and pedals come from Nitro United. Set it up here to add the clutch and shifter.':'Wheel found, but it is not set up yet. It takes about a minute.'):l.length?'Controller connected.':'No wheel found yet. Plug it in and press any button on it.';
  $('#wzGo').textContent=WH?'Set up my wheel again':'Set up my wheel'}
 function inputs(dt){
@@ -845,9 +858,9 @@ function physics(dt){
   const x=clamp((S.rpm-T.idle*.75)/(T.red-T.idle*.75),0,1),Tm=T.tq*(.62+.38*Math.sin(Math.PI*x));
   Te=S.rpm>T.red?0:throttle*Tm*S.pw;
   if(S.rpm<T.idle)Te=Math.max(Te,Math.min(T.tq*.33,(T.idle-S.rpm)*T.tq*.0014));
-  Tf=T.tq*(.036+.1*S.rpm/T.red);
+  Tf=T.tq*(.036+.1*S.rpm/T.red)*(S.locked&&throttle<.05?.45:1);
  }else Tf=T.tq*(.08+.2*S.rpm/T.red);
- const off=surf(S.x,S.y)<2,R=(off?.13:.015)*m*9.81+brake*Math.min(T.brake,m*7.2),aero=.45*(T.tq>1000?2.2:1)*S.v*Math.abs(S.v);
+ const off=surf(S.x,S.y)<2,R=(off?.13:throttle<.05&&brake<.02&&S.locked?.008:.015)*m*9.81+brake*Math.min(T.brake,m*7.2),aero=.45*(T.tq>1000?2.2:1)*S.v*Math.abs(S.v);
  let Fd=0,effM=m;S.locked=false;
  if(inG&&eng>0){
   const slip=S.rpm-rpmW;
@@ -957,6 +970,8 @@ function rules(dt){
  if(T.tq>800){if(Math.abs(S.v)>1.5)S.wasMoving=true;if(S.wasMoving&&Math.abs(S.v)<.05){S.wasMoving=false;sfx('air')}}
  // speeding
  const lim=limit();S.spdT=kmh>lim+5?S.spdT+dt:0;if(S.spdT>1.5){mistake('speed',`Slow down! The speed limit is ${lim} km/h.`);S.spdT=0}
+ // blinker: off once you have turned and the wheel comes back
+ if(S.sig){if(S.sigFor!==S.sig){S.sigFor=S.sig;S.sigH=S.h;S.sigM=0}S.sigM=Math.max(S.sigM,wrap(S.h-S.sigH)*S.sig);if(S.sigM>.6&&S.steer*S.sig<.15)S.sig=0}else S.sigFor=0;
  // stop signs + intersections
  const ap=approach();S.ap=ap;
  if(ap&&ap.stop&&Math.abs(S.v)<.3&&ap.dist>-1&&ap.dist<20)S.stopKey=ap.key;
@@ -973,8 +988,8 @@ function rules(dt){
    if(Math.abs(d)>.9){const want=d>0?1:-1,before=S.total;
     if(S.int.sig!==want)mistake('signal',`Forgot to signal ${want>0?'RIGHT':'LEFT'} before that turn!`);
     if(S.int.maxV>T.turnV)mistake('fast','Too fast in that turn! Slow to a crawl before you turn.');
-    if(S.total===before)toast('Nice safe turn!','good');S.sig=0}
-   S.int=null;
+    if(S.total===before)toast('Nice safe turn!','good')}
+   if(S.sig===S.int.sig)S.sig=0;S.int=null;
   }
  }
  // lanes
@@ -1247,10 +1262,12 @@ function loadThree(cb){
  sc.onload=()=>{threeLoading=false;cb()};sc.onerror=()=>{threeLoading=false;toast('Cab view needs an internet connection to load.','bad');setCam('top')};document.head.appendChild(sc);
 }
 function setCam(c){
+ if(c==='driver'&&playing&&CAM!==c)toast(wheelOn?(WH&&(WH.gears||WH.lookL)?'Hold the D-pad left or right to look around.':'Run the wheel setup to pick look buttons.'):TOUCH?'Drag the view to look around.':'Hold Z or X to look around.','good');
  CAM=c;DATA.cam=c;save();$('#camBtn').textContent=c==='driver'?'Top view':'Cab view';document.body.classList.toggle('fps',c==='driver');
  if(c==='driver')loadThree(()=>{try{if(!G3)build3D();$('#gl').style.display='block';fit()}catch(err){toast('Cab view is not supported on this device.','bad');CAM='top';document.body.classList.remove('fps');$('#camBtn').textContent='Cab view'}});
  else $('#gl').style.display='none';
 }
+{const v=$('#view');let x0=null;v.addEventListener('pointerdown',e=>{if(CAM==='driver'&&playing&&!e.target.closest('button,.panel'))x0=e.clientX});addEventListener('pointermove',e=>{if(x0!==null)lookDrag=clamp((x0-e.clientX)/v.clientWidth*3.2,-1.5,1.5)||0});const up=()=>{x0=null;lookDrag=0};addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 $('#camBtn').onclick=()=>setCam(CAM==='driver'?'top':'driver');
 function build3D(){
  const X=window.THREE,gl=$('#gl');
@@ -1350,6 +1367,10 @@ function buildMarkers(){
   for(const sd of[-1,1]){const post=new X.Mesh(G3.box,G3.M('#ffb020'));post.scale.set(.25,4.2,.25);post.position.set(fx-Math.sin(fh)*3.9*sd,2.1,fy+Math.cos(fh)*3.9*sd);g.add(post)}
   const ban=new X.Mesh(G3.box,G3.M('#ffb020'));ban.scale.set(.3,.6,7.8);ban.position.set(fx,4,fy);ban.rotation.y=-fh;g.add(ban)}
 }
+// Hold to look left or right. The view also leans into a turn by itself when you signal or steer at low speed.
+let lookA=0,lookT=0,lookKey=0,lookPad=0,lookDrag=0;
+function look3(now){const dt=clamp((now-lookT)/1000,0,.1);lookT=now;const man=lookKey||lookPad,slow=clamp(1-Math.abs(S.v)/9,0,1),rv=S.gear==='R';
+ const want=lookDrag||(man?man*1.25:rv?0:slow*clamp(S.steer*.45+(S.sig||0)*.3,-.6,.6));lookA+=(want-lookA)*Math.min(1,dt*(man?9:4));return lookA}
 function render3D(now,W,Hh){
  const X=G3.X,k=tkey();if(G3.rigKey!==k)buildRig();
  const mkKey=mode+'|'+li+'|'+S.cpi+coKey()+navKey();if(rg0(k))buildRig();if(G3.mkKey!==mkKey){G3.mkKey=mkKey;buildMarkers()}
@@ -1361,7 +1382,7 @@ function render3D(now,W,Hh){
  while(G3.cars.length<cars.length){const g=new X.Group(),body=new X.Mesh(G3.box,G3.M('#ffffff'));body.scale.set(4.4,1,1.9);body.position.y=.65;const cab=new X.Mesh(G3.box,G3.M('#2c3e50'));cab.scale.set(2.3,.75,1.65);cab.position.set(-.2,1.5,0);g.add(body,cab);G3.scene.add(g);G3.cars.push(g)}
  G3.cars.forEach((g,i)=>{const c=cars[i];g.visible=!!c;if(!c)return;g.children[0].material=G3.M(c.col);g.position.set(c.x,0,c.y);g.rotation.y=-c.h});
  const[ex,eh]=EYE[k],cs=Math.cos(S.h),sn=Math.sin(S.h),lat=-T.wid*.2,px=S.x+cs*ex-sn*lat,pz=S.y+sn*ex+cs*lat;
- G3.cam.position.set(px,eh,pz);G3.cam.lookAt(px+cs*30,eh-2.2,pz+sn*30);
+ G3.cam.position.set(px,eh,pz);const la=S.h+look3(now),dn=2.2-Math.min(1.6,Math.abs(lookA)*1.6);G3.cam.lookAt(px+Math.cos(la)*30,eh-dn,pz+Math.sin(la)*30);
  const r=G3.renderer;r.setScissorTest(false);r.setViewport(0,0,W,Hh);r.render(G3.scene,G3.cam);
  if(S.gear==='R'){let bx,bz,bh;
   if(T.trailer){const q=T.trailer,hx=S.x-q.hitch*cs,hz=S.y-q.hitch*sn;bx=hx-Math.cos(S.th)*(q.len-1);bz=hz-Math.sin(S.th)*(q.len-1);bh=S.th}else{bx=S.x-cs*T.len/2;bz=S.y-sn*T.len/2;bh=S.h}
@@ -1577,7 +1598,7 @@ $('#board').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||b.disabled)r
 $('#dropBtn').onclick=()=>{job=null;J=null;DZ=DUMPZ;S.holdT=0;if(T.trailer)S.empty=true;renderGoal();buildMenu();toast('Contract given up. It is still on the board.','good')};
 $('#yardBtn').onclick=()=>{Object.assign(S,{x:YARD[0],y:YARD[1],h:YARD[2],th:YARD[2],v:0,steer:0,rpm:S.running?T.idle:0,int:null,stopKey:null,holdT:0});if(S.gear!=='N')S.gear='N';S.wantR=false;trailerSync();if(J)J.late=true;startDrive();toast(J?'Back at the yard. No on-time tip for this one.':'Back at the yard.','good')};
 function leaveCo(){if(mode==='co'){coSync();job=null;J=null}$('#cashTag').hidden=true}
-$('#sens').oninput=e=>{DATA.sens=+e.target.value;save()};
+$('#sens').oninput=e=>{DATA.sens=+e.target.value;save()};$('#brk').value=1.4-(DATA.brk||.55);$('#brk').oninput=e=>{DATA.brk=Math.round((1.4-e.target.value)*100)/100;save()};
 $('#wzGo').onclick=wzOpen;$('#wzRe').onclick=wzOpen;$('#wzX').onclick=wzClose;
 $('#wzSkip').onclick=()=>{if(WZS[wz.step]&&WZS[wz.step].k==='g1')wz.step=WZS.findIndex(q=>q.k==='eng')-1;wzNext()};
 $('#wzNitro').onclick=()=>{wz.nitro=true;$('#wzNitro').hidden=true;$('#wzT').textContent='Great, keeping those. Feet off the pedals, then press any button on the wheel.'};
@@ -1742,6 +1763,7 @@ $('#resumeBtn').onclick=startDrive;
 function startDrive(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();initAudio();if(AC&&AC.state==='suspended')AC.resume();$('#menu').hidden=true;$('#result').hidden=true;$('#payday').hidden=true;$('#cashTag').hidden=mode!=='co';playing=true}
 function openMenu(){playing=false;if(mode==='co')coSync();buildMenu();$('#menu').hidden=false}
 $('#menuBtn').onclick=openMenu;
+if(window.CA){$('#arcBtn').hidden=false;$('#arcBtn').onclick=()=>{if(mode==='co')coSync();coSave();save();location.href='../index.html#fun'}}
 function toggleMute(){DATA.muted=!DATA.muted;save();$('#muteBtn').textContent=DATA.muted?'Sound off':'Sound on'}
 $('#muteBtn').onclick=toggleMute;$('#muteBtn').textContent=DATA.muted?'Sound off':'Sound on';
 function finish(){
@@ -1771,7 +1793,7 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__gj={get S(){return S},get cars(){return cars},get T(){return T},get job(){return job},get mode(){return mode},get playing(){return playing},get CAM(){return CAM},CO,LESSONS,TRUCKS,surf,near,approach,makeEngine,get nav(){return nav},limit,makeJob,startJob,crewTick,sendCrew,hire,standList,freeTruck,coStops,step(dt){pollPad(dt);if(playing){inputs(dt);for(let k=0;k<3;k++)physics(dt/3);updateCars(dt);rules(dt)}},set cars(v){cars=v}};
+window.__gj={get S(){return S},get cars(){return cars},get T(){return T},get job(){return job},get mode(){return mode},get playing(){return playing},get CAM(){return CAM},CO,LESSONS,TRUCKS,surf,near,approach,makeEngine,get nav(){return nav},limit,makeJob,startJob,crewTick,sendCrew,hire,standList,freeTruck,coStops,get look(){return lookA},get sig(){return S.sig},step(dt){pollPad(dt);if(playing){inputs(dt);for(let k=0;k<3;k++)physics(dt/3);updateCars(dt);rules(dt)}},set cars(v){cars=v}};
 }
 </script>
 </body></html>
