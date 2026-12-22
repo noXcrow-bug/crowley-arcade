@@ -58,6 +58,13 @@ const Snd = {
   casing(shell) { if (!this.ctx) return; const f = shell ? 900 : 3300 + Math.random() * 900; for (let i = 0; i < 3; i++) this.tone(this.ctx.currentTime + i * (0.075 - i * 0.012), shell ? 'triangle' : 'sine', f * (1 + i * 0.03), f, 0.07 / (i + 1), shell ? 0.03 : 0.09, [this.bus, this.room]); },
   ping() { if (!this.ctx) return; const t = this.ctx.currentTime + 0.03; [2480, 3710, 5290].forEach((f, i) => this.tone(t, 'sine', f, f * 0.995, 0.2 / (i + 1), 0.55, [this.bus, this.room])); },
   step(snow) { if (!this.ctx) return; const t = this.ctx.currentTime; this.hiss(t, 'lowpass', snow ? 1800 : 520, 160, 0.7, 0.16, 0.08, [this.bus]); },
+  dash() { if (!this.ctx) return; const t = this.ctx.currentTime; this.hiss(t, 'bandpass', 500, 1500, 0.9, 0.4, 0.2, [this.bus]); this.hiss(t, 'lowpass', 700, 200, 0.7, 0.3, 0.09, [this.bus]); },
+  /* the tell before a blow: ice creaking as the arms go back, then a rising rasp. Louder and sharper from behind, and it comes from that side */
+  strike(pan, behind, pitch) {
+    if (!this.ctx) return; const c = this.ctx, t = c.currentTime, out = c.createGain(), v = behind ? 1.15 : 0.4, L = behind ? 0.6 : 0.4; out.gain.value = v; if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan * 0.9)); out.connect(p); p.connect(this.bus); p.connect(this.room); } else out.connect(this.bus);
+    for (let i = 0; i < (behind ? 5 : 3); i++) { const k = t + i * 0.045 + Math.random() * 0.02; this.hiss(k, 'bandpass', 2600 + Math.random() * 1800, 1500, 5, 0.75, 0.035, [out]); this.tone(k, 'triangle', 1100 + Math.random() * 700, 700, 0.16, 0.04, [out]); }
+    this.hiss(t + 0.05, 'bandpass', 420, 2100, 2.2, 0.7, L, [out]); const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(pitch * 0.9, t); o.frequency.exponentialRampToValueAtTime(pitch * 2.3, t + L); f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(1700, t + L); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9, t + L * 0.8); g.gain.linearRampToValueAtTime(0.0001, t + L + 0.06); o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + L + 0.1);
+  },
   groan(dist, pitch) {
     if (!this.ctx) return; const c = this.ctx, t = c.currentTime, v = 0.34 / (1 + dist * 0.28), o = c.createOscillator(), g = c.createGain(), L = 0.7 + Math.random() * 0.7;
     o.type = 'sawtooth'; o.frequency.setValueAtTime(pitch * (0.9 + Math.random() * 0.3), t); o.frequency.linearRampToValueAtTime(pitch * 1.25, t + L * 0.4); o.frequency.linearRampToValueAtTime(pitch * 0.6, t + L);
