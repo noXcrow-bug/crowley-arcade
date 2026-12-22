@@ -47,6 +47,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 #pick>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;width:min(820px,100%)}#pick button{background:var(--paper);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;border:4px solid var(--line);border-radius:24px;box-shadow:0 7px 0 var(--line);overflow:hidden;text-align:left;padding:0 0 14px;touch-action:manipulation}#pick button:active{transform:translateY(5px);box-shadow:0 2px 0 var(--line)}#pick button svg{width:100%;height:auto;aspect-ratio:16/10;display:block;stroke:none;stroke-width:0;border-bottom:4px solid var(--line)}#pick b{display:block;font:400 30px/1 "Lilita One",Nunito,sans-serif;margin:14px 16px 4px}#pick span{margin:0 16px;display:block}#home{color:var(--ink);margin-top:24px;padding:10px}
 .shoot #load{background:#e8457a}.shoot #wave{background:var(--red)}.shoot #wave i{background:#8d1420}.shoot #wave.busy{background:#d99a92}
 .light #load{background:#0d3b3f}.light #call{top:auto;bottom:138px}@media(max-width:560px){.light #call{bottom:116px;padding:6px 8px 9px}.light #call .chip{min-height:48px}}.light #wave{background:#e0457b}.light #wave i{background:#ffc92e}
+.smash #load{background:#101c46}.smash #wave{background:#e8622c}.smash #wave i{background:#ffc92e}.smash #wave.busy{background:#c9a08d}
 .hole #load{background:#2a1747}.hole #wave{background:#7a3fd0}.hole #wave.busy{background:#a48cc4}
 </style>
 </head>
@@ -54,6 +55,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 <main id="pick"><h1>What-If Lab</h1><div>
 <button data-lab="tidal"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><path fill="#ffc92e" d="M0 0h320v200H0z"/><path fill="#7fce5b" d="M150 160h170v40H150z"/><g stroke="#10314a" stroke-width="3"><path fill="#ff7a63" d="M205 50h36v110h-36z"/><path fill="#e0a765" d="m252 78 30 8-22 82-30-8z"/><path fill="#5cc0e8" d="M275 120h40v40h-40z"/></g><path fill="#24506e" d="M211 60h9v12h-9zm15 0h9v12h-9zm-15 24h9v12h-9zm15 0h9v12h-9zm-15 24h9v12h-9zm15 0h9v12h-9z"/><path fill="#0c8fb0" d="M0 200V62c50-34 104-22 122 12 8 16 2 32-12 32 20 4 40 40 90 94z"/><path fill="#fff" d="M0 62c50-34 104-22 122 12 8 16 2 32-12 32 4-26-36-46-110-24z"/></svg><b>Tidal Wave</b><span>Let the sea loose on a toy town.</span></button>
 <button data-lab="hole"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><path fill="#2a1747" d="M0 0h320v200H0z"/><g fill="#fff"><circle cx="40" cy="30" r="2"/><circle cx="90" cy="160" r="1.6"/><circle cx="270" cy="40" r="2.4"/><circle cx="296" cy="150" r="1.6"/><circle cx="150" cy="18" r="1.5"/></g><circle cx="165" cy="100" r="62" fill="none" stroke="#ff9d3a" stroke-width="12"/><circle cx="165" cy="100" r="50"/><ellipse cx="165" cy="106" rx="132" ry="20" fill="none" stroke="#ffd36b" stroke-width="11"/><path d="M116 90a50 50 0 0 1 98 0z"/><g fill="#48c26a" stroke="#10314a" stroke-width="3"><circle cx="52" cy="62" r="20" fill="#27a6d8"/><path stroke="none" d="M40 52c10-6 14 2 10 10s-10 4-10-10zm20 12c8-2 8 8 2 12z"/></g></svg><b>Black Hole</b><span>Fling planets. Watch space eat them.</span></button>
+<button data-lab="smash"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><path fill="#101c46" d="M0 0h320v200H0z"/><g fill="#fff"><circle cx="30" cy="34" r="2"/><circle cx="300" cy="170" r="2"/><circle cx="70" cy="170" r="1.6"/><circle cx="200" cy="20" r="1.8"/></g><circle cx="176" cy="108" r="66" fill="#2f9fe0"/><path fill="#49c46b" d="M196 58c22 6 40 28 40 50-14 4-26-6-30-20s-22-14-10-30zM160 130c18-4 34 6 30 22-10 12-30 10-38 0s-4-20 8-22z"/><path fill="#ffb02e" d="m112 84 34-22 8 22 22 2-14 18 6 20-24-8-18 16-2-24-20-8z"/><path fill="#fff3cf" d="m124 88 18-10 4 12 12 2-8 9 2 11-12-4-9 7-1-12z"/><circle cx="84" cy="60" r="30" fill="#c9ccd6"/><circle cx="74" cy="52" r="7" fill="#a6aab8"/><circle cx="94" cy="70" r="5" fill="#a6aab8"/><g fill="#ff7a1a"><circle cx="112" cy="138" r="6"/><circle cx="96" cy="118" r="4"/><circle cx="150" cy="46" r="5"/><circle cx="136" cy="30" r="3.5"/></g></svg><b>Moon Smasher</b><span>Crash worlds together. Build new ones.</span></button>
 <button data-lab="shoot"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><path fill="#ff8a70" d="M0 0h320v200H0z"/><path fill="#fff1d6" d="M0 158h320v42H0z"/><g stroke="#10314a" stroke-width="3"><path fill="#39444d" d="m20 116 62-26 10 24-62 26z"/><circle cx="42" cy="146" r="18" fill="#ffc92e"/><path fill="#27a6d8" fill-opacity=".85" d="M118 58h44v100h-44z"/><path fill="#ffb01f" fill-opacity=".9" d="M172 58h44v100h-44z"/><path fill="#e8457a" fill-opacity=".85" d="M226 58h44v100h-44z"/></g><path stroke="#fff" stroke-width="7" stroke-dasharray="1 15" stroke-linecap="round" d="M100 100h140"/><circle cx="248" cy="101" r="13" fill="#24323d"/></svg><b>Shoot Through Stuff</b><span>Honey, jelly, sand. What stops a cannonball?</span></button>
 <button data-lab="light"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><path fill="#0d3b3f" d="M0 0h320v200H0z"/><path stroke="#fff" stroke-width="8" d="M0 132 126 100"/><g stroke-width="7" fill="none"><path stroke="#ff3b30" d="m186 98 134 6"/><path stroke="#ff9d1f" d="m187 101 133 16"/><path stroke="#ffe02e" d="m188 104 132 27"/><path stroke="#35d05a" d="m189 107 131 38"/><path stroke="#29b6f6" d="m190 110 130 50"/><path stroke="#5b4be0" d="m191 113 129 62"/><path stroke="#b14be0" d="m192 116 128 75"/></g><path d="m158 34 62 108H96z" fill="#bff3ff" fill-opacity=".45" stroke="#e8fbff" stroke-width="5" stroke-linejoin="round"/><path d="M126 100l60-2 6 18z" fill="#fff" fill-opacity=".6"/></svg><b>Light Bender</b><span>Bend lasers, make rainbows, pop balloons.</span></button>
 </div><a id="home" href="../index.html" hidden>Back to the arcade</a></main>
@@ -158,6 +160,30 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
   <button id="wave"><i></i><span>ZAP<small>hold to burn</small></span></button></div>
 <div class="sheet" id="sheet" hidden><div></div></div>
 <div id="load"><h1>Light<br>Bender</h1><p id="lmsg">Turning the lights off…</p></div>
+</template>
+<template id="t-smash"><canvas id="c" aria-label="A small world in space"></canvas>
+<div id="top">
+  <button class="chip" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button class="chip" id="dares"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg><span id="dcount">0/7</span></button>
+  <div class="gap"></div>
+  <button class="chip" id="slow" aria-label="Slow motion"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="hide">Slow-mo</span></button>
+  <button class="chip" id="again" aria-label="Start over"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 3v5.5h5.5"/></svg><span class="hide">Start over</span></button>
+</div>
+<div id="nerd" hidden></div>
+<div id="call" hidden><b>Call it! What happens?</b><div>
+  <button class="chip" data-g="0"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M8 7c1 3 5 3 6 0"/></svg>Just a dent</button>
+  <button class="chip" data-g="1"><svg viewBox="0 0 24 24"><path d="M13 5a8 8 0 1 0 7 8l-4-1-1-4z"/><circle cx="19" cy="6" r="1.8" fill="currentColor"/></svg>Loses a chunk</button>
+  <button class="chip" data-g="2"><svg viewBox="0 0 24 24"><path d="M12 12 5 5M12 12l8-6M12 12l-8 6M12 12l7 7M12 12V3M12 12v9"/></svg>Blown apart</button></div></div>
+<div id="say" role="status"></div>
+<div class="tray" id="tray" hidden><div class="row" id="items"></div></div>
+<div id="bottom"><div id="tools">
+  <button class="chip tool on" data-t="fling"><svg viewBox="0 0 24 24"><circle cx="7" cy="17" r="4"/><path d="M10 14 20 4M13 4h7v7"/></svg>Fling</button>
+  <button class="chip tool" data-t="spin"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M3 12a9 4 0 0 0 15 3M21 12a9 4 0 0 0-15-3M18 19v-4h-4M6 5v4h4"/></svg>Spin</button>
+  <button class="chip tool" data-t="world"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3.5"/></svg>World</button>
+  <button class="chip tool" data-t="look"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Look</button></div>
+  <button id="wave"><i></i><span>SMASH<small>hold for fast</small></span></button></div>
+<div class="sheet" id="sheet" hidden><div></div></div>
+<div id="load"><h1>Moon<br>Smasher</h1><p id="lmsg">Piling up a planet…</p></div>
 </template>
 <script src="what-if-lab/three.min.js"></script>
 <script type="module">
