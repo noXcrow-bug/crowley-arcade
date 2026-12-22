@@ -65,12 +65,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:32px;border-radius:6px;bac
 #fire:active{transform:translateY(4px);box-shadow:inset 0 2px #ff9d8a,0 1px #4e0a0c}
 #deck.busy .set{opacity:.55}#fire:disabled{background:#4b5257;box-shadow:inset 0 2px #fff3,0 5px #2b3034;font-size:22px}
 #arms{grid-column:1/-1;display:grid;gap:5px}#arms div{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
-#arms button{flex:none;min-height:36px;padding:0 11px;border-radius:8px;background:#e9e2d0;font-size:16px;white-space:nowrap;line-height:1.1}#arms button[aria-pressed=true]{background:linear-gradient(#ffd870,#e0a526);box-shadow:0 0 0 2px #5b3c05 inset}#arms button:disabled{opacity:.45}#arms .eng{background:#33393d;color:#fff}#arms .eng[aria-pressed=true]{color:var(--ink)}#arms u{text-decoration:none;opacity:.75}
+#arms button{flex:none;min-height:36px;padding:0 11px;border-radius:8px;background:#e9e2d0;font-size:16px;white-space:nowrap;line-height:1.1}#arms button[aria-pressed=true]{background:linear-gradient(#ffd870,#e0a526);box-shadow:0 0 0 2px #5b3c05 inset}#arms button:disabled{opacity:.45}#arms .eng{background:#33393d;color:#fff}#arms .eng[aria-pressed=true]{color:var(--ink)}#arms u{text-decoration:none;opacity:.75}#arms img{width:28px;height:28px;margin:-6px 6px -6px -4px;vertical-align:middle}
 #foot{grid-column:1/-1;display:flex;gap:6px;align-items:center}.mini{flex:none;min-height:34px;border-radius:7px;background:#33393d;color:#fff;padding:0 11px;font-size:16px}.mini[aria-pressed=true]{background:var(--gold);color:var(--ink)}#callBox{display:flex;align-items:center;gap:5px;flex:none}#callBox b{min-width:3.2em;text-align:center}
 #log{flex:1;display:flex;gap:6px;overflow-x:auto;min-height:26px;align-items:center;font-size:16px}
 #log button{flex:none;min-height:32px;background:#e9e2d0;border-radius:6px;padding:0 9px;white-space:nowrap}
 #log span{flex:none}
-@media(max-width:640px){#deck{grid-template-columns:1fr 1fr;gap:4px 12px;padding:8px 20px 12px}.set input{display:none}.row{grid-template-columns:1fr 1fr}.set label{font-size:16px}.set output{font-size:22px}#fire{grid-column:1/-1;height:50px}#top{flex-wrap:wrap}#left{order:5;width:100%;margin:0}#say{top:138px;font-size:17px;width:92vw}.tool{padding:0 9px}#menu{margin-left:0}#mute{margin-left:auto}#foot{flex-wrap:wrap}#arms button{min-height:38px;padding:0 9px;font-size:15px}#hp b{width:70px}#hp{order:6;padding:2px 8px 5px;font-size:13px}#left{width:auto!important}#top::after{content:"";order:4;width:100%}}
+@media(max-width:640px){#deck{grid-template-columns:1fr 1fr;gap:4px 12px;padding:8px 20px 12px}.set input{display:none}.row{grid-template-columns:1fr 1fr}.set label{font-size:16px}.set output{font-size:22px}#fire{grid-column:1/-1;height:50px}#top{flex-wrap:wrap}#sign{max-width:calc(100% - 186px);padding-inline:12px}#sign b{font-size:21px}#sign span{white-space:normal}#left{order:5;width:100%;margin:0}#say{top:138px;font-size:17px;width:92vw}.tool{padding:0 9px}#menu{margin-left:0}#mute{margin-left:auto}#foot{flex-wrap:wrap}#arms button{min-height:38px;padding:0 9px;font-size:15px}#hp b{width:70px}#hp{order:6;padding:2px 8px 5px;font-size:13px}#left{width:auto!important}#top::after{content:"";order:4;width:100%}}
 @media(max-height:480px){#deck{padding-block:4px 6px}#foot{display:none}#fire{height:58px}#say{top:64px}#sign b{font-size:19px}}
 </style>
 <section id="deck" class="iron" hidden aria-label="Trebuchet controls">
@@ -133,6 +133,6 @@ select{font:inherit;color:var(--ink);background:var(--bone);border:0;border-radi
 <section id="bookS" class="sheet over" hidden role="dialog" aria-labelledby="bookT"><div class="card" id="bookC"><h2 id="bookT">Range book</h2><div class="bar"><select id="bookE" aria-label="Engine"></select></div><svg id="plot" role="img" aria-label="Distance against power for your past shots"></svg><div id="rows"></div><button class="plain" id="bookX">Close</button></div></section>
 
 <script src="counterweight/three.min.js"></script>
-<script type="module" src="counterweight/game.js?v=2"></script>
+<script type="module" src="counterweight/game.js?v=3"></script>
 </body>
 </html>

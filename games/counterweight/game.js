@@ -1,9 +1,9 @@
 /* Counterweight: the game. Physics is in sim.js, castles in castles.js, looks in field.js and engines.js. */
-import { Siege, ENGINES, AMMO, FOES, WORLDS, EARTH, MAN, DT, arc, allowed, plain } from './sim.js?v=2';
-import { REALMS, CASTLES, shotsFor, starsFor } from './castles.js?v=2';
-import { T, $, gl, scene, cam, col, mat, paint, add, box, ball, cyl, cone, small, rnd, setSky, steel, white, dark, rock, gem, goldStar, person, clamp, lerp, rad } from './field.js?v=2';
-import { buildEngine, ammoMesh, PAINTS } from './engines.js?v=2';
-import { snd } from './sound.js?v=2';
+import { Siege, ENGINES, AMMO, FOES, WORLDS, EARTH, MAN, DT, arc, allowed, plain } from './sim.js?v=3';
+import { REALMS, CASTLES, shotsFor, starsFor } from './castles.js?v=3';
+import { T, $, gl, scene, cam, col, mat, paint, add, box, ball, cyl, cone, small, rnd, setSky, steel, white, dark, rock, gem, goldStar, person, clamp, lerp, rad } from './field.js?v=3';
+import { buildEngine, ammoMesh, ammoIcons, PAINTS } from './engines.js?v=3';
+import { snd } from './sound.js?v=3';
 const calmMotion = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(pointer:coarse)').matches;
 
 /* ---- difficulty: how much arc you see, how tough defenders are, how hard they shoot back, how strong the wind gets */
@@ -88,6 +88,15 @@ const setDots = (m, list, r) => { m.count = Math.min(list.length, m.instanceMatr
 /* wind flag, call marker, and your crew */
 add(cyl, dark, -9, 4.5, 3, .09, 9, .09); const flag = new T.Group(); flag.position.set(-9, 8.4, 3); scene.add(flag); const cloth = [0, 1, 2, 3, 4].map(i => add(box, mat(i % 2 ? '#f3bd3c' : '#a8211f'), 0, 0, 0, .62, 1.2 - i * .16, .06, flag));
 const peg = new T.Group(); add(cyl, white, 0, 1.6, 0, .08, 3.2, .08, peg); { const f = add(cone, mat('#e0301f'), .5, 2.8, 0, .45, 1, .08, peg); f.rotation.z = -Math.PI / 2; } peg.position.z = 3.4; peg.visible = false; scene.add(peg);
+/* the aiming arrow: it points where the shot leaves, and its length is the power. Drag the gold knob, or drag anywhere to nudge it. */
+const glow = c => new T.MeshBasicMaterial({ color: col(c), depthTest: false, transparent: true, fog: false }), arrow = new T.Group(), rim = add(box, glow('#5b3c05'), 0, 0, 0, 1, 1, .1, arrow, false), shaft = add(box, glow('#ffd23f'), 0, 0, 0, 1, 1, .1, arrow, false), knobRim = add(ball, glow('#5b3c05'), 0, 0, 0, 1, 1, .1, arrow, false), knob = add(ball, glow('#ffd23f'), 0, 0, 0, 1, 1, .1, arrow, false), chev = add(cone, glow('#5b3c05'), 0, 0, 0, 1, 1, .1, arrow, false); [rim, shaft, knobRim, knob, chev].forEach((o, i) => o.renderOrder = 20 + i); arrow.position.z = 3; arrow.visible = false; scene.add(arrow);
+/* what you have left, laid out beside the engine. The one in the sling is not in its pile. */
+const rack = new T.Group(); scene.add(rack); let piles = [], rackKey = ''; const halo = add(cyl, new T.MeshBasicMaterial({ color: col('#ffd23f') }), 0, .05, 0, .9, .06, .9, scene, false); halo.visible = false;
+function drawRack() {
+  const list = [plain(eng), ...Object.keys(stock).filter(a => allowed(eng, a) && stock[a] > 0)], loaded = mode !== 'swing' && mode !== 'fly', key = [eng, ammo, loaded, ...list.map(a => a + (stock[a] ?? ''))].join(); if (key === rackKey) return; rackKey = key; while (rack.children.length) rack.remove(rack.children[0]); piles = [];
+  const far = clamp((highX() + 18) / 52, 1, 1.6), step = Math.min(2.4 * far, 9.2 / Math.max(1, list.length - 1)); list.forEach((a, i) => { const x = -1.8 - i * step, all = stock[a] === undefined || stock[a] > 90, tight = step < 2.2 * far, n = all ? tight ? 1 : 3 : Math.min(tight ? 1 : 3, stock[a] - (a === ammo && loaded ? 1 : 0)), size = Math.min(tight ? step * .42 : 9, .5 * far * (tight ? 1.25 : 1));
+    for (let j = 0; j < n; j++) { const g = ammoMesh(a, size); g.position.set(x + (n > 1 ? [-1.04, 1.04, 0][j] * size : 0), a === 'bolt' ? .15 + j * .18 : j === 2 ? size * 2.6 : size, 6.3); if (a === 'bolt') g.position.x = x; rack.add(g); } piles.push({ a, x }); if (a === ammo) { halo.position.set(x, .05, 6.3); halo.scale.set(tight ? step * .5 : size * 2.4, .06, size * 1.5); } });
+}
 let crew = []; function dressCrew() { crew.forEach(p => scene.remove(p.g)); const pair = [save.tunic, save.players === 2 || duel ? (save.tunic === 'blue' ? 'red' : 'blue') : save.tunic]; crew = [[-8.6, 3], [6, 3.4]].map(([x, z], i) => { const c = TUNICS[pair[i]], p = person(c[1], c[2], false); p.g.position.set(x, MAN.h / 2, z); p.g.scale.setScalar(1.1); scene.add(p.g); return p; }); }
 let engine = null; function setEngine(type) { const tint = TUNICS[save.tunic][1]; if (engine && engine.type === type && engine.paint === save.paint && engine.tunic === tint) return; if (engine) scene.remove(engine.g); engine = buildEngine(type, save.paint, tint); scene.add(engine.g); }
 
@@ -117,8 +126,8 @@ function hud() {
   const left = sim.left; $('left').innerHTML = sim.guards.map((_, i) => `<i class="${i < left ? '' : 'out'}"></i>`).join(''); $('left').setAttribute('aria-label', `${left} of ${sim.guards.length} defenders still standing`);
   show('hp', hpMax > 0 && !free); $('hp').querySelector('i').style.width = clamp(hp / hpMax * 100, 0, 100) + '%'; $('hp').classList.toggle('low', hp <= hpMax * .35); $('hp').setAttribute('aria-label', `Your engine has ${Math.max(0, hp)} of ${hpMax} strength left`);
   const busy = mode !== 'aim', two = save.players === 2 && kind === 'campaign'; $('deck').classList.toggle('busy', busy); $('fire').disabled = busy; $('fire').textContent = busy ? 'Watch…' : ENGINES[eng].gun ? 'Fire!' : 'Loose!';
-  const arms = $('arms'), slid = [...arms.children].map(d => d.scrollLeft); arms.textContent = ''; const E = engines.map(e => press(el('button', { className: 'eng', textContent: ENGINES[e].name, disabled: busy, onclick: () => { snd.tick(); pickEngine(e); } }), e === eng)); const row = el('div'); if (E.length > 1) arms.append(el('div', {}, ...E)); arms.append(row);
-  for (const a of [plain(eng), ...Object.keys(stock).filter(a => allowed(eng, a))]) { const n = stock[a], b = press(el('button', { title: AMMO[a].does, disabled: busy || n === 0, onclick: () => { snd.tick(); pickAmmo(a); } }, AMMO[a].name), a === ammo); if (n !== undefined && n < 90) b.append(el('u', { textContent: ' ×' + n })); row.append(b); }
+  const arms = $('arms'), slid = [...arms.children].map(d => d.scrollLeft); arms.textContent = ''; const E = engines.map(e => press(el('button', { className: 'eng', textContent: ENGINES[e].name, disabled: busy, onclick: () => { snd.tick(); pickEngine(e); } }), e === eng)); const row = el('div'); if (E.length > 1) arms.append(el('div', {}, ...E)); arms.append(row); drawRack();
+  for (const a of [plain(eng), ...Object.keys(stock).filter(a => allowed(eng, a))]) { const n = stock[a], b = press(el('button', { title: AMMO[a].does, disabled: busy || n === 0, onclick: () => { snd.tick(); pickAmmo(a); } }, ...(icons[a] ? [el('img', { src: icons[a], alt: '' })] : []), AMMO[a].name), a === ammo); if (n !== undefined && n < 90) b.append(el('u', { textContent: ' ×' + n })); row.append(b); }
   [...arms.children].forEach((d, i) => d.scrollLeft = slid[i] || 0); for (const e of $('deck').querySelectorAll('.set input,.set button,#call,#callBox button')) e.disabled = busy;
   $('deck').querySelectorAll('.set label').forEach((l, i) => { let s = l.querySelector('small'); if (!s) l.prepend(s = el('small')); s.hidden = !two; s.textContent = `Player ${(turn + i) % 2 + 1}: `; });
   press($('call'), called !== null); show('callBox', called !== null); $('callO').textContent = called + ' m'; peg.visible = called !== null; if (called !== null) peg.position.x = called;
@@ -136,7 +145,7 @@ const hooks = {
   burst(k, x, y) { if (k === 'boom') { snd.bang(); shake = 1; poof(x, y, 14, C.flame, 5, { glow: true, wide: 16, rise: 3 }); poof(x, y + 1, 10, C.smoke, 5, { wide: 9, rise: 4, len: 1.6 }); } else if (k === 'fire') { snd.fizz(); poof(x, y, 9, C.flame, 2.6, { glow: true, rise: 2 }); } else if (k === 'tar') { snd.splat(); poof(x, y, 9, C.tar, 2.2, { len: .5 }); } else if (k === 'pumpkin') { snd.splat(); poof(x, y, 12, C.pumpkin, 1.7, { wide: 9, len: .6 }); shout('Splat!', x, y + 2.5, '#ff9a3c'); } else if (k === 'bees') { snd.buzz(); swarm = { x, y, t: 3 }; } },
   ko(m) { snd.ko(); shout(m.who === 'baron' ? 'Baron down!' : 'KO!', m.x, m.y + 2.4); if (kind === 'campaign' && !bonus) earned += m.who === 'baron' ? 40 : m.who === 'guard' ? 3 : 5; save.kos++; const l = looks.get(m); if (l) { const h = l.hat.clone(); l.hat.visible = false; h.visible = true; h.position.set(m.x, m.y + .7, 1); h.scale.setScalar(m.k); scene.add(h); hats.push({ o: h, vx: (Math.random() - .3) * 5, vy: 6 + Math.random() * 3, r: (Math.random() - .5) * 14 }); } hud(); }
 };
-let clangT = 0, swarm = null;
+let clangT = 0, swarm = null, icons = {};
 const breeze = () => { sim.wind = kind === 'campaign' && L.wind ? Math.round((Math.random() * 2 - 1) * L.wind * 10) / 10 : 0; };
 function begin(first) {
   hush(); mode = 'aim'; log = []; downs = 0; bonus = false; ended = false; path = []; trail.count = 0; cheer = 0; slow = 1; called = null; callGood = 0; earned = 0; volley.forEach(v => scene.remove(v.o)); volley = []; swarm = null; st = { k: null, free: null, back: null }; aims = {}; ammo = plain(first); show('home', false); show('end', false); show('yard', false); playing(true); breeze(); pickEngine(first); dressCrew();
@@ -146,7 +155,7 @@ function campaign(c) {
   engines = c.engines; stock = { ...c.ammo }; for (const p in PACKS) if (save.own.includes(p)) stock[p] = (stock[p] || 0) + 2; shots = limit = shotsFor(c, save.level); hpMax = c.guards.some(q => q[2] === 'archer' || q[2] === 'rival') ? L.hp : 0; hp = hpMax; turn = 0; begin(engines[0]);
   view = { x: c.at, y: 0, w: 36 }; scoutT = calmMotion ? 0 : 2.4; const first = 'realm' + c.realm;
   const cards = []; if (!save.seen.includes(first) && c.spot === 0) cards.push([REALMS[c.realm].name, LORE[c.realm], first]); for (const e of engines) if (!save.seen.includes(e)) cards.push([ENGINES[e].name, NOTES[e], e]);
-  const tip = () => { scoutT = calmMotion ? 0 : 2; say(c.tip + (c.realm + c.spot === 0 ? touch || W < 720 ? ' Pull back on the field to aim.' : ' Pull back on the field to aim, or use the sliders or arrow keys.' : '')); }, deal = () => { const q = cards.shift(); if (!q) return tip(); save.seen.push(q[2]); keep(); note(q[0], q[1], deal, cards.length ? 'Next' : 'To the siege!'); }; deal();
+  const tip = () => { scoutT = calmMotion ? 0 : 2; say(c.tip + (c.realm + c.spot === 0 ? ' Drag the gold knob: point it to aim, stretch it for more power.' : '')); }, deal = () => { const q = cards.shift(); if (!q) return tip(); save.seen.push(q[2]); keep(); note(q[0], q[1], deal, cards.length ? 'Next' : 'To the siege!'); }; deal();
 }
 function sandbox(c, world) {
   kind = 'sandbox'; duel = null; castle = c; g = WORLDS[world]; setSky(REALMS[c.realm ?? 0].sky, world); raze(); wear(new Siege(R, c, { tough: .8, g })); sim.on = hooks; engines = Object.keys(ENGINES); stock = Object.fromEntries(Object.keys(AMMO).filter(a => a !== 'stone' && a !== 'bolt').map(a => [a, 99])); hpMax = 0; begin('treb'); scoutT = calmMotion ? 0 : 2; say(world === 'Moon' ? 'One sixth of the gravity. Go gently.' : world === 'Jupiter' ? 'Two and a half times the gravity. Everything drops like a brick.' : 'Every engine, all the ammo, no limits.');
@@ -257,9 +266,12 @@ $('ang').oninput = e => setAim(+e.target.value, aim().p); $('wt').oninput = e =>
 /* tap for one step, hold to run */
 function hold(b, go) { let h; const stop = () => { clearTimeout(h); clearInterval(h); }; b.onpointerdown = () => { snd.wake(); snd.tick(); go(); h = setTimeout(() => h = setInterval(go, 60), 380); }; b.onpointerup = b.onpointerleave = b.onpointercancel = stop; b.onclick = e => { if (!e.detail) go(); }; }
 for (const b of $('deck').querySelectorAll('[data-k]')) hold(b, () => { if (mode !== 'aim') return; const q = aim(); b.dataset.k === 'a' ? setAim(q.a + +b.dataset.d, q.p) : setAim(q.a, q.p + b.dataset.d * ENGINES[eng].p[2]); });
-/* pull back anywhere on the field, like a slingshot. In the builder, the same finger places pieces. */
-{ let from = null; const c = $('c'); c.onpointerdown = e => { snd.wake(); if (mode === 'build') return hover(e); if (mode === 'aim') { from = { x: e.clientX, y: e.clientY }; c.setPointerCapture(e.pointerId); scoutT = 0; } };
-  c.onpointermove = e => { if (mode === 'build') return hover(e); if (!from || mode !== 'aim') return; const dx = from.x - e.clientX, dy = e.clientY - from.y, d = Math.hypot(dx, dy), P = ENGINES[eng].p; if (d < 14) return; setAim(Math.atan2(dy, Math.max(dx, 1)) / Math.PI * 180, P[0] + (d - 14) / Math.min(300, innerWidth * .55) * (P[1] - P[0])); }; c.onpointerup = e => { if (mode === 'build') { hover(e); place(); } from = null; }; c.onpointercancel = () => from = null; }
+/* drag the arrow's knob. In the builder, the same finger places pieces. Tap a pile to load it. */
+const heart = () => ({ x: 0, y: ENGINES[eng].size ? 5 * ENGINES[eng].size : 2.4 }), reach = () => { const P = ENGINES[eng].p, hi = Math.max(5, Math.min(view.w * .3, seen.h * .86 - heart().y)), lo = hi * .3; return { P, lo, hi }; };
+function knobAt() { const { P, lo, hi } = reach(), q = aim(), l = lo + (q.p - P[0]) / (P[1] - P[0]) * (hi - lo), o = heart(); return { x: o.x + l * Math.cos(rad(q.a)), y: o.y + l * Math.sin(rad(q.a)), l, o }; }
+{ let from = null; const c = $('c'); c.onpointerdown = e => { snd.wake(); if (mode === 'build') return hover(e); if (mode === 'aim') { const k = knobAt(); from = { x: e.clientX, y: e.clientY, kx: k.x, ky: k.y, far: false }; c.setPointerCapture(e.pointerId); scoutT = 0; } };
+  c.onpointermove = e => { if (mode === 'build') return hover(e); if (!from || mode !== 'aim') return; const dx = e.clientX - from.x, dy = from.y - e.clientY; if (!from.far && Math.hypot(dx, dy) < 5) return; from.far = grabbed = true; const { P, lo, hi } = reach(), o = heart(), x = from.kx + dx * seen.px - o.x, y = from.ky + dy * seen.px - o.y; setAim(Math.atan2(y, Math.max(x, .01)) * 180 / Math.PI, P[0] + (Math.hypot(x, y) - lo) / (hi - lo) * (P[1] - P[0])); };
+  c.onpointerup = e => { if (mode === 'build') { hover(e); place(); } else if (from && !from.far && mode === 'aim') { let best = 34, hit = null; for (const p of piles) { const v = new T.Vector3(p.x, .6, 6.3).project(cam), d = Math.hypot((v.x + 1) / 2 * W - e.clientX, (1 - v.y) / 2 * H - e.clientY); if (d < best) { best = d; hit = p.a; } } if (hit && hit !== ammo) { snd.tick(); pickAmmo(hit); } } from = null; }; c.onpointercancel = () => from = null; }
 const covered = () => ['home', 'end', 'note', 'bookS'].some(i => !$(i).hidden);
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('bookS').hidden) show('bookS', false); else if (mode !== 'home' && $('note').hidden) $('menu').click(); return; } if (covered() || e.target.type === 'range' && e.key.startsWith('Arrow')) return; const s = ENGINES[eng].p[2], k = { ArrowUp: [1, 0], ArrowDown: [-1, 0], ArrowRight: [0, s], ArrowLeft: [0, -s], w: [1, 0], s: [-1, 0], d: [0, s], a: [0, -s] }[e.key]; if (k && mode === 'aim') { e.preventDefault(); scoutT = 0; const q = aim(); setAim(q.a + k[0], q.p + k[1]); } else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (!e.repeat) fire(); } });
 /* gamepad: left stick or d-pad aims, A fires, X changes ammo, Y changes engine */
@@ -270,10 +282,10 @@ let padT = 0, was = []; function pad(dt) { const p = navigator.getGamepads?.()[0
 /* ---------------------------------------------------------------- every frame */
 let W = 0, H = 0; function size() { if (W === innerWidth && H === innerHeight) return; W = innerWidth; H = innerHeight; gl.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.6 : 2)); gl.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
 /* put `w` metres across the screen, with the ground sitting just above the controls */
-let footH = 0, footT = 0; function frame(dt) {
+const seen = { h: 17, px: .05 }; let grabbed = false; let footH = 0, footT = 0; function frame(dt) {
   if ((footT -= dt) < 0) { footT = .25; footH = !$('deck').hidden ? $('deck').offsetHeight + 46 : !$('yard').hidden ? $('yard').offsetHeight + 40 : H * .2; footH = Math.min(footH, H * .5); }
   const th = Math.tan(rad(cam.fov / 2)), foot = footH, k = 1 - Math.exp(-dt * 3.2); for (const p of ['x', 'y', 'w']) view[p] = lerp(view[p], look[p], k);
-  const room = (H - foot) / H, dist = Math.min(700, Math.max(view.w / 2 / (th * cam.aspect), Math.max(17, view.y + 5) / (2 * th * room))), tall = 2 * dist * th; scene.fog.near = dist + 60; scene.fog.far = dist + 460; const cy = tall * (.5 - foot / H); shake = Math.max(0, shake - dt * 1.7); const q = calmMotion ? 0 : shake * shake * .7;
+  const room = (H - foot) / H, dist = Math.min(700, Math.max(view.w / 2 / (th * cam.aspect), Math.max(17, view.y + 5) / (2 * th * room))), tall = 2 * dist * th; seen.h = tall * room; seen.px = tall / H; scene.fog.near = dist + 60; scene.fog.far = dist + 460; const cy = tall * (.5 - foot / H); shake = Math.max(0, shake - dt * 1.7); const q = calmMotion ? 0 : shake * shake * .7;
   cam.position.set(view.x + (Math.random() - .5) * q, cy + dist * .13 + (Math.random() - .5) * q, dist); cam.lookAt(view.x, cy, 0);
 }
 let flameT = 0;
@@ -295,6 +307,8 @@ function tick(dt) {
   for (const p of dust) if (p.s.visible) { p.t += gdt; const k = p.t / p.len; if (k >= 1) { p.s.visible = false; continue; } p.s.position.x += p.vx * gdt * (1 - k); p.s.position.y += p.vy * gdt * (1 - k); p.s.scale.setScalar(p.size * (.5 + k * 1.2)); p.s.material.opacity = 1 - k; }
   for (const s of [...signs]) { s.t += dt; s.s.position.y += dt * 1.3; s.s.material.opacity = clamp(3 - s.t * 2, 0, 1); if (s.t > 1.5) { scene.remove(s.s); signs.splice(signs.indexOf(s), 1); } }
   for (const h of hats) if (h.vy !== null) { h.vy -= g * gdt; h.o.position.x += h.vx * gdt; h.o.position.y += h.vy * gdt; h.o.rotation.z += h.r * gdt; if (h.o.position.y < .2) { h.o.position.y = .2; h.vy = null; } }
+  arrow.visible = mode === 'aim' && !!sim && scoutT <= 0; rack.visible = !!sim && mode !== 'home' && mode !== 'build'; halo.visible = rack.visible && mode === 'aim';
+  if (arrow.visible) { const k = knobAt(), u = seen.px, a = Math.atan2(k.y - k.o.y, k.x - k.o.x), beat = grabbed || calmMotion ? 1 : 1 + Math.sin(now * 5) * .14, big = 15 * u * beat, mx = (k.x + k.o.x) / 2, my = (k.y + k.o.y) / 2; for (const [o, t] of [[rim, 9], [shaft, 5]]) { o.position.set(mx, my, 0); o.rotation.z = a; o.scale.set(k.l + (t - 5) * u, t * u, .1); } knobRim.position.set(k.x, k.y, 0); knobRim.scale.set(big + 3 * u, big + 3 * u, .1); knob.position.set(k.x, k.y, 0); knob.scale.set(big, big, .1); chev.position.set(k.x + Math.cos(a) * u, k.y + Math.sin(a) * u, 0); chev.rotation.z = a - Math.PI / 2; chev.scale.set(big * .5, big * .9, .1); }
   /* camera */
   scoutT -= dt; const mid = castle.at, half = (highX() - lowX()) / 2 + 6, all = { x: (highX() + 5 - 13) / 2, y: 0, w: highX() + 5 + 13 };
   if (mode === 'home') look = W < 720 ? { x: mid - 2, y: 0, w: half * 2 } : { x: mid - 13, y: 0, w: 46 };
@@ -305,7 +319,7 @@ function tick(dt) {
 }
 let then = 0;
 function loop(n) { const dt = Math.min(.05, (n - then) / 1000 || 0); then = n; size(); pad(dt); tick(dt); frame(dt); gl.render(scene, cam); requestAnimationFrame(loop); }
-size(); setEngine('rope'); dressCrew(); home('campaign'); requestAnimationFrame(loop);
+size(); icons = ammoIcons(Object.keys(AMMO)); setEngine('rope'); dressCrew(); home('campaign'); requestAnimationFrame(loop);
 import('./rapier.js').then(async m => { R = m.default; await R.init(); const c = CASTLES.find(c => c.id === save.castle); realm = c.realm; backdrop(open(c) ? c : CASTLES[0]); go('campaign'); }).catch(e => { console.error(e); $('page').textContent = 'The physics didn’t load. Refresh to try again.'; });
 /* for testing */
-window.__cw = { can: allowed, sizeOf(b) { const l = looks.get(b); if (!l) return 0; const s = new T.Box3().setFromObject(l.g).getSize(new T.Vector3()); return Math.max(s.x, s.y); }, get sim() { return sim; }, get mode() { return mode; }, get save() { return save; }, get kind() { return kind; }, get hp() { return hp; }, set: setAim, pickEngine, pickAmmo, campaign: id => campaign(CASTLES.find(c => c.id === id)), sandbox: (id, w) => sandbox(CASTLES.find(c => c.id === id), w), fire, tick, shot() { size(); footT = -1; frame(.0001); Object.assign(view, look); frame(.0001); gl.render(scene, cam); }, project(x, y) { const v = new T.Vector3(x, y, 0).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; } };
+window.__cw = { can: allowed, sizeOf(b) { const l = looks.get(b); if (!l) return 0; const s = new T.Box3().setFromObject(l.g).getSize(new T.Vector3()); return Math.max(s.x, s.y); }, get sim() { return sim; }, get mode() { return mode; }, get save() { return save; }, get kind() { return kind; }, get hp() { return hp; }, set: setAim, pickEngine, pickAmmo, campaign: id => campaign(CASTLES.find(c => c.id === id)), sandbox: (id, w) => sandbox(CASTLES.find(c => c.id === id), w), fire, tick, shot() { size(); footT = -1; frame(.0001); Object.assign(view, look); frame(.0001); gl.render(scene, cam); }, knob() { const k = knobAt(), v = new T.Vector3(k.x, k.y, 3).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }, aim, project(x, y) { const v = new T.Vector3(x, y, 0).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; } };

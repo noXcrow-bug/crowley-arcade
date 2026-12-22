@@ -1,5 +1,5 @@
 /* Counterweight: the field, the light, the people and the shared drawing kit. */
-import { MAN } from "./sim.js?v=2";
+import { MAN } from "./sim.js?v=3";
 export const T = window.THREE, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k, rad = d => d * Math.PI / 180, $ = id => document.getElementById(id);
 export let gl;
 try { gl = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { $('go').textContent = 'This browser can’t draw 3D'; throw e; }
@@ -32,7 +32,6 @@ let seed = 7; export const rnd = () => (seed = seed * 16807 % 2147483647) / 2147
   /* the camp behind the trebuchet */
   const stripes = c => paint(128, 32, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#fbf1dc' : c; g.fillRect(i * w / 8, 0, w / 8, h); } });
   for (const [x, z, r, c] of [[-13, -12, 4, '#a8211f'], [-4, -17, 3.2, '#d79410'], [-24, -8, 3.6, '#a8211f'], [7, -21, 2.8, '#2f6f8f']]) { const m = new T.MeshStandardMaterial({ map: stripes(c), roughness: 1, side: T.DoubleSide }), g = new T.CylinderGeometry(1, 1.1, 1, 24, 1, true), h = new T.ConeGeometry(1, 1, 24, 1, true); add(g, m, x, r * .5, z, r, r, r); add(h, m, x, r * 1.45, z, r * 1.16, r * .95, r * 1.16); add(cyl, bark, x, r * 2.2, z, .07, r * .8, .07); add(box, mat(c), x + .7, r * 2.45, z, 1.4, .7, .05); }
-  for (let i = 0; i < 9; i++) add(ball, mat('#8d8a80'), -8.5 + (i % 5) * 1.2 + (i > 4 ? .6 : 0), i > 4 ? 1.45 : .55, 4.4, .58, .58, .58);
   /* distance boards every 10 metres: read these to judge a shot */
   for (let d = 10; d <= 110; d += 10) { const t = paint(128, 80, (g, w, h) => { g.fillStyle = '#f0e2bf'; g.fillRect(0, 0, w, h); g.lineWidth = 8; g.strokeStyle = '#6b4526'; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#4a2410'; g.font = '700 54px Georgia'; g.textAlign = 'center'; g.fillText(d, w / 2, 59); }); add(box, new T.MeshStandardMaterial({ map: t }), d, .62, 6.4, 1.9, 1.2, .15); }
   const puff = new T.SpriteMaterial({ map: paint(128, 64, (g, w, h) => { for (const [x, y, r] of [[36, 40, 20], [62, 30, 26], [92, 40, 20]]) { const s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, '#fff'); s.addColorStop(.6, '#fffc'); s.addColorStop(1, '#fff0'); g.fillStyle = s; g.fillRect(0, 0, w, h); } }), fog: false, transparent: true, depthWrite: false });

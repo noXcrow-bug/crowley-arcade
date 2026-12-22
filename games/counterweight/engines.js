@@ -1,6 +1,6 @@
 /* Counterweight: how each engine and each kind of ammo looks, and how the engines move. */
-import { ENGINES, TREB } from './sim.js?v=2';
-import { T, add, box, ball, cyl, cone, mat, paint, col, oak, dark, iron, rope, rock, bronze, clamp, lerp, rad } from './field.js?v=2';
+import { ENGINES, TREB } from './sim.js?v=3';
+import { T, add, box, ball, cyl, cone, mat, paint, col, oak, dark, iron, rope, rock, bronze, clamp, lerp, rad } from './field.js?v=3';
 
 const D = d => ({ x: Math.cos(rad(d)), y: Math.sin(rad(d)) });
 const beam = (g, x0, y0, x1, y1, z, th, m = oak) => { const o = add(box, m, (x0 + x1) / 2, (y0 + y1) / 2, z, Math.hypot(x1 - x0, y1 - y0), th, th, g); o.rotation.z = Math.atan2(y1 - y0, x1 - x0); return o; };
@@ -25,6 +25,14 @@ export function ammoMesh(kind, r) {
 }
 
 /* ---- engines. Each gives back a group and pose(state): state.k runs 0 loaded … 1 let go; state.free is seconds since. */
+/* small pictures of each kind of ammo, for the buttons */
+export function ammoIcons(kinds) {
+  const out = {}; try {
+    const c = document.createElement('canvas'), r = new T.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true }), s = new T.Scene(), k = new T.OrthographicCamera(-1, 1, 1, -1, .1, 20); r.setSize(72, 72, false); r.outputEncoding = T.sRGBEncoding; k.position.set(-1.5, 2, 5); s.add(new T.HemisphereLight(0xffffff, 0x8a7a60, 1)); const l = new T.DirectionalLight(0xffffff, 1.1); l.position.set(-3, 5, 4); s.add(l);
+    for (const a of kinds) { const g = ammoMesh(a, .5); if (a === 'chain') { g.children[0].position.set(-.55, .35, 0); add(ball, rock, .55, -.35, 0, .42, .42, .42, g); const q = add(box, iron, 0, 0, 0, 1.1, .1, .1, g); q.rotation.z = -.57; } if (a === 'bolt') g.rotation.z = .7; s.add(g); const b = new T.Box3().setFromObject(g), m = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()), h = Math.max(z.x, z.y) * .62; k.left = k.bottom = -h; k.right = k.top = h; k.position.set(m.x - 1.5, m.y + 2, m.z + 5); k.lookAt(m); k.updateProjectionMatrix(); r.render(s, k); out[a] = c.toDataURL(); s.remove(g); }
+    r.dispose(); r.forceContextLoss();
+  } catch (e) { /* buttons still have their names */ } return out;
+}
 export const PAINTS = { oak: ['Plain oak', '#8a5a30', 0], red: ['Tournament red', '#a8211f', 60], blue: ['River blue', '#2f6f8f', 60], black: ['Black iron', '#2b2b30', 120], white: ['Birch white', '#dccfb4', 120], gold: ['Royal gold', '#e0a526', 300] };
 /* the rope crew: one little person per puller, drawn as shared parts so twenty cost no more than one */
 function pullers(g, k) {
@@ -51,8 +59,8 @@ export function buildEngine(type, paintId, tunic) {
     const team = type === 'rope' ? pullers(g, E.size) : null; if (team) { team.body.color.copy(col(tunic || '#a8211f')); add(box, dark, -TREB.short - .2, 0, 0, .25, .25, 2.6, arm); }
     const sling = [0, 1].map(() => add(box, rope, 0, 0, 0, 1, .07, .07, g)); g.scale.setScalar(E.size);
     pose = s => {
-      let phi = TREB.rest, beta = 355, on = true;
-      if (s.k !== null) { phi = lerp(TREB.rest, TREB.let, s.k ** 2.3); beta = lerp(355, s.a + 90, s.k ** 3); }
+      let phi = TREB.rest, beta = 268, on = true; /* loaded: the shot sits clear of the frame, under the end of the arm */
+      if (s.k !== null) { phi = lerp(TREB.rest, TREB.let, s.k ** 2.3); beta = lerp(268, s.a + 90, s.k ** 3); }
       if (s.free !== null) { const e = Math.exp(-s.free * 1.1); phi = 90 + (10 * Math.cos(3.4 * s.free) - 48 * Math.sin(3.4 * s.free)) * e; on = false; }
       if (s.back !== null) { const k = s.back * s.back * (3 - 2 * s.back); phi = lerp(90, TREB.rest, k); on = s.back > .96; }
       arm.rotation.z = rad(phi); const d = D(phi), tip = { x: d.x * TREB.long, y: TREB.axle + d.y * TREB.long }, end = { x: -d.x * TREB.short, y: TREB.axle - d.y * TREB.short };
