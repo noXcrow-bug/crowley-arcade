@@ -42,7 +42,7 @@ function crawlPose(E, dt) {
 /* ---------- how they fall ---------- */
 const upper = E => E.b.children.filter(o => !E.legs.includes(o));
 function dieHow(E, dir, head) {
-  const L = E.last || {}, g = L.g || cur(), d = g.def, p = E.g.position, near = Math.hypot(p.x - P.pos.x, p.z - P.pos.z), s = E.k.s; tally('k_' + g.id); if (head) tally('heads_' + g.id); if (E.crawl) tally('crawlers'); tally('kind_' + E.kind);
+  const L = E.last || {}, g = L.g || cur(), d = g.def, p = E.g.position, near = Math.hypot(p.x - P.pos.x, p.z - P.pos.z), s = E.k.s; { const w = G.axe ? 'hatchet' : E.torch && E.burn > 0 ? 'melter' : g.id; tally('k_' + w); night('k_' + w); tally('kills'); if (head) { tally('heads'); tally('heads_' + g.id); } if (d.heavy) NT.other = 1; if (E.kind === 'glazier' && E.toss > 0) tally('glass'); } if (E.crawl) tally('crawlers'); tally('kind_' + E.kind);
   if (!Snd.vox(E.kind === 'skitter' ? 'chit' : 'death', p, head ? 0.35 : 0.85, throat(E)) && E.kind === 'caller') Snd.groan(1, 30);
   if (E.kind === 'caller') { Snd.vox('death', p, 1.3, 0.45); for (let i = 0; i < 14; i++) gib(['chunk', 'arm', 'claw', 'head'][i % 4], mat.ice, T1.set(p.x + rnd(-0.4, 0.4), p.y + rnd(0.8, 2.4), p.z + rnd(-0.4, 0.4)), fling(dir, 1, 5), rnd(1, 1.9)); return 'halve'; }
   const big = L.amt > 500 && d.stop && !d.shell, close = d.shell && d.pellets > 1 && near < 7 && L.amt > E.max * 0.7;
@@ -78,7 +78,7 @@ function frostStep(dt) {
     const wall = b.t > 0.12 && b.t < b.T * 0.93 && p.y > b.y + 1.3 && solidAt(p.x, p.y, p.z); if (wall || b.t >= b.T) { b.on = b.o.visible = b.r.visible = false; if (wall) { chipOff(p, T1.set(0, 0, 0), 10, 1); Snd.vox('snap', p, 0.5, 1.4); } else frostAt(b.x, b.y, b.z); } }
   live().forEach(p => p.cold = Math.max(0, (p.cold || 0) - dt * 1.4));
   for (const f of frosts) if (f.life > 0) { f.grow = Math.min(1, f.grow + dt * 5); let melt = 1; for (const q of G.flares) if (q.stuck && Math.hypot(q.p.x - f.x, q.p.z - f.z) < FR + 0.5) melt = 5; for (const q of live()) if (q.burnL > 0) { const x = f.x - q.pos.x, z = f.z - q.pos.z, d = Math.hypot(x, z); if (d < 7 && (d < FR || (-Math.sin(q.yaw) * x - Math.cos(q.yaw) * z) / d > 0.85)) melt = 9; } f.life -= dt * melt; const k = Math.min(f.grow, clamp(f.life / 0.8, 0, 1)); f.g.scale.set(0.2 + 0.8 * k, Math.max(0.01, k), 0.2 + 0.8 * k); if (f.life <= 0) { f.g.visible = false; continue; }
-    const o = P; for (const q of up1()) if (Math.hypot(q.pos.x - f.x, q.pos.z - f.z) < FR && Math.abs(q.pos.y - f.y) < 0.3 && G.mode === 'play' && f.grow >= 1) { as(q); P.cold = Math.min(0.75, P.cold + dt * 3.4); P.hurtT = Math.min(P.hurtT, 2); if ((P.bitT = (P.bitT || 0) - dt) <= 0) { P.bitT = 0.4; P.hp -= 5; Snd.vox('snap', null, 0.4, 1.9); rumble(0.2, 0.5, 80); if (P.hp <= 0) goDown(); } } as(o); }
+    const o = P; for (const q of up1()) if (Math.hypot(q.pos.x - f.x, q.pos.z - f.z) < FR && Math.abs(q.pos.y - f.y) < 0.3 && G.mode === 'play' && f.grow >= 1) { as(q); P.cold = Math.min(0.75, P.cold + dt * 3.4); P.hurtT = Math.min(P.hurtT, 2); if ((P.bitT = (P.bitT || 0) - dt) <= 0) { P.bitT = 0.4; P.hp -= 5; NT.hit = 1; Snd.vox('snap', null, 0.4, 1.9); rumble(0.2, 0.5, 80); if (P.hp <= 0) goDown(); } } as(o); }
 }
 
 /* ---------- the two new ones ---------- */

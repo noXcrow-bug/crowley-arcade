@@ -47,11 +47,16 @@ dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:sp
 .xp{width:min(420px,86vw)}.xp b{font-size:20px}.xp span{color:var(--ember);font-weight:700}.xp i{display:block;height:9px;margin:4px 0;background:rgba(8,14,20,.75);border:1px solid #5a7082}.xp u{display:block;height:100%;background:var(--ice)}.xp small{color:var(--quiet);font-size:14px}.sheet .gain{color:#e8c987;font-weight:700;font-size:20px}
 #locker{--w:min(560px,88vw);justify-content:flex-start;gap:14px;background:linear-gradient(90deg,rgba(6,11,17,.96) 0,rgba(6,11,17,.94) calc(7vw + 520px),rgba(6,11,17,0) calc(7vw + 700px))}
 .lhead,.lbar{display:flex;align-items:center;gap:16px;width:var(--w)}#lpts{margin-left:auto;color:#e8c987;font-size:18px}#lpts b{font-size:28px}#lback{font-size:16px;padding:8px 16px}#locker .xp{width:var(--w)}
-#tabs{display:grid;grid-template-columns:repeat(5,1fr);width:var(--w);border-bottom:2px solid #2a3b4b}#tabs button{font-size:15px;padding:9px 4px;border:0;border-radius:0;background:none;color:var(--quiet);margin-bottom:-2px;border-bottom:3px solid transparent;white-space:nowrap}#tabs [aria-selected=true]{color:var(--ink);border-color:var(--ember)}
+#tabs{display:grid;grid-template-columns:repeat(7,auto);width:var(--w);border-bottom:2px solid #2a3b4b}#tabs button{font-size:15px;padding:9px 4px;border:0;border-radius:0;background:none;color:var(--quiet);margin-bottom:-2px;border-bottom:3px solid transparent;white-space:nowrap}#tabs [aria-selected=true]{color:var(--ink);border-color:var(--ember)}
 #tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:var(--w)}#tiles button{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center;text-align:left;padding:9px 10px;font-size:16px;line-height:1.2}#tiles i{grid-row:span 2;width:40px;height:40px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}#tiles small{font-size:14px;font-weight:500;color:#e8c987}#tiles small.on{color:var(--ice)}#tiles [aria-pressed=true]{border-color:var(--ember);box-shadow:inset 0 0 0 1px var(--ember);background:#1d3042}
 .lbar{justify-content:space-between;padding-top:4px}#lname{font-size:24px}#lbuy{min-width:220px}#lbuy:disabled{background:#1a2836;border-color:#33475a;color:var(--quiet);cursor:default;filter:none}.sheet .fine{font-size:14px;max-width:var(--w,52ch)}
 .perk{left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,94vw);padding:20px 22px;background:rgba(9,17,25,.94);border:1px solid #4a6073;text-shadow:none}.perk h3{margin:0 0 12px;font-size:28px}.perk p{margin:12px 0 0;color:var(--quiet);font-size:15px}.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cards li{display:flex;flex-direction:column;gap:6px;min-height:150px;padding:14px 16px;border:1px solid #33475a;background:#101d29}.cards .on{border-color:var(--ember);box-shadow:inset 0 0 0 1px var(--ember);background:#1d3042}.cards small{font-size:15px;color:var(--ember);font-weight:700}.cards b{font-size:23px;line-height:1.1}.cards span{color:#cfe0ec;font-size:16px}
-.perks{left:3vw;top:3vh;list-style:none;margin:0;padding:0;font-size:15px;font-weight:700;color:#e8c987;line-height:1.45}
+.perks{left:3vw;top:3vh;list-style:none;margin:0;padding:0;font-size:15px;font-weight:700;color:#e8c987;line-height:1.45} 
+.md{display:block;width:34px;height:34px;border-radius:50%;background:repeating-conic-gradient(from 8deg,#46525d 0 5deg,#3a454f 5deg 10deg);box-shadow:inset 0 0 0 2px #5a6976,inset 0 0 0 5px #2a343d;opacity:.8}.md.on{opacity:1;background:repeating-conic-gradient(from 8deg,#f0cf86 0 5deg,#d6a94e 5deg 10deg,#fbe6b0 10deg 13deg);box-shadow:inset 0 0 0 2px #fff0c4,inset 0 0 0 5px #a87a26,0 1px 5px rgba(0,0,0,.6)}
+#toast{position:fixed;z-index:4;left:50%;top:30%;display:flex;align-items:center;gap:14px;padding:12px 22px 12px 14px;background:linear-gradient(180deg,#2c3640,#1a222a);border:1px solid #6b7b89;opacity:0;transform:translate(-50%,-10px);transition:opacity .25s,transform .25s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}#toast .md{width:46px;height:46px}#toast b{display:block;font-size:24px;line-height:1.15;color:#f0cf86}#toast span{font-size:16px;color:#cfe0ec}
+.side{display:grid;gap:18px}@media (min-width:900px){.side{position:absolute;left:max(47vw,calc(7vw + 440px));right:3vw;top:50%;transform:translateY(-50%);max-width:520px;max-height:84vh;overflow:auto;padding:20px 22px;background:rgba(9,17,25,.93);border:1px solid #33475a}#over .goals{width:auto}#over .row,#over h2{max-width:calc(max(47vw,7vw + 440px) - 9vw)}#over h2{font-size:clamp(30px,3.7vw,56px)}}.side{order:1}.goals{width:min(560px,86vw);display:grid;gap:10px}.goals:empty{display:none}.goals h3,#mlist h3{margin:0;font-size:20px;color:var(--ink)}#mlist h3{margin:20px 0 10px;font-size:24px}#mlist h3 small{color:var(--quiet);font-size:16px;font-weight:500}.goal{display:grid;grid-template-columns:34px 1fr;column-gap:14px;align-items:center}.goal .md{grid-row:span 3}.goal b{font-size:18px}.goal span{color:var(--quiet);font-size:15px}.goal.got b{color:#f0cf86}
+u{text-decoration:none}s{text-decoration:none}.goal u,.mcard u{display:block;height:7px;margin-top:5px;background:rgba(8,14,20,.75);border:1px solid #5a7082}.goal s,.mcard s{display:block;height:100%;background:#e8c987}
+#medals{justify-content:flex-start;background:rgba(6,11,17,.95)}#medals .lhead{width:min(1180px,100%)}#mcount{margin-left:auto;color:#e8c987;font-size:28px;font-weight:700}#mback{font-size:16px;padding:8px 16px}#mlist{width:min(1180px,100%)}.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}.mcard{display:grid;grid-template-columns:34px 1fr;column-gap:14px;align-content:start;padding:12px 14px;border:1px solid #33475a;background:linear-gradient(180deg,#17232e,#111b25)}.mcard.on{border-color:#a87a26;background:linear-gradient(180deg,#2b2a24,#1c1d1c)}.mcard .md{grid-row:span 4;margin-top:3px}.mcard b{font-size:19px;line-height:1.2}.mcard.on b{color:#f0cf86}.mcard span{color:#cfe0ec;font-size:15px}.mcard small{color:var(--quiet);font-size:14px;margin-top:4px}
 #lguns{display:flex;gap:6px;flex-wrap:wrap;width:var(--w)}#lguns::before{content:'Show it on';align-self:center;color:var(--quiet);font-size:14px;margin-right:6px}#lguns button{font-size:14px;padding:6px 12px;background:rgba(10,18,27,.85)}#lguns [aria-pressed=true]{border-color:var(--ember)}
 </style>
 </head>
@@ -72,7 +77,7 @@ dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:sp
   <p>Northern Ontario, 1956. The storm took the road, then the relay crew. Now the Rimed are walking in from the trees. Hold the shutters, feed the furnace and make every round count.</p>
   <div class="pick" role="group" aria-label="Station"><button data-pick="station:0" aria-pressed="true">Relay Post</button><button data-pick="station:1" aria-pressed="false">Kettle Lake Boathouse</button></div>
   <div class="pick" role="group" aria-label="Players"><button data-pick="n:1" aria-pressed="true">1 player</button><button data-pick="n:2" aria-pressed="false">2 players, splitscreen</button></div>
-  <div class="row"><button class="hot" id="start">Start the night</button><button id="lopen">Locker</button><a class="b" href="../index.html#mature">Back to the arcade</a></div>
+  <div class="row"><button class="hot" id="start">Start the night</button><button id="mopen">Medals</button><button id="lopen">Locker</button><a class="b" href="../index.html#mature">Back to the arcade</a></div>
   <div class="xp" id="mxp"></div>
   <p id="best"></p>
   <div class="keys" id="mkeys"><span><b>W A S D</b>Move</span><span><b>Mouse</b>Look and shoot</span><span><b>Right click</b>Aim</span><span><b>Space</b>Jump, or dash on the move</span><span><b>Shift</b>Sprint</span><span><b>R</b>Reload</span><span><b>E</b>Use, hold to repair</span><span><b>Q or 1 to 4</b>Swap weapons</span><span><b>F or V</b>Hatchet</span><span><b>G</b>Throw a flare</span><span><b>N</b>Start wave early</span><span><b>Esc</b>Pause</span></div>
@@ -82,26 +87,33 @@ dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:sp
 <div class="sheet" id="paused" hidden><h2>Paused</h2><div class="row"><button class="hot" id="back">Back to it</button><button id="quit">Main menu</button></div>
   <div class="keys" id="pkeys"></div>
   <div class="set"><label for="p1">Look speed</label><input id="p1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="p2">Volume</label><input id="p2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="p4">Screen shake</label><input id="p4" data-s="shake" type="range" min="0" max="1" step=".1"></div></div>
-<div class="sheet" id="over" hidden><h2 id="ot"></h2><dl id="sum"></dl><p class="gain" id="ogain"></p><div class="xp" id="oxp"></div><div class="row"><button class="hot" id="again">Go again</button><button id="omenu">Main menu</button><button id="olocker">Locker</button><a class="b" href="../index.html#mature">Back to the arcade</a></div></div>
+<div class="sheet" id="over" hidden><h2 id="ot"></h2><dl id="sum"></dl><p class="gain" id="ogain"></p><div class="xp" id="oxp"></div><div class="side"><div class="goals" id="ogot" role="status"></div><div class="goals" id="ogoal"></div></div><div class="row"><button class="hot" id="again">Go again</button><button id="omenu">Main menu</button><button id="omedals">Medals</button><button id="olocker">Locker</button><a class="b" href="../index.html#mature">Back to the arcade</a></div></div>
+<div id="toast" role="status"></div>
+<div class="sheet" id="medals" hidden>
+  <div class="lhead"><h2>Medals</h2><div id="mcount"></div><button id="mback">Main menu</button></div>
+  <p>Each one unlocks something for the Locker that points can't buy.</p>
+  <div id="mlist"></div>
+</div>
 <div class="sheet" id="locker" hidden>
   <div class="lhead"><h2>Locker</h2><div id="lpts" role="status"></div><button id="lback">Main menu</button></div>
   <div class="xp" id="lxp"></div>
   <div id="tabs" role="tablist" aria-label="Locker sections"></div>
   <div id="tiles" role="group" aria-label="Items"></div>
   <div class="lbar"><b id="lname"></b><button class="hot" id="lbuy"></button></div>
-  <p class="fine">Click anything to try it on. Every level earns 2 points, and it's all just for looks.</p>
+  <p class="fine" id="lhow"></p>
   <div id="lguns" role="group" aria-label="Gun to show"></div>
 </div>
 <script src="whiteout-station/three.min.js?v=8"></script>
 <script src="whiteout-station/sound.js?v=8"></script>
 <script src="whiteout-station/guns.js?v=8"></script>
 <script src="whiteout-station/station.js?v=9"></script>
-<script src="whiteout-station/game.js?v=11"></script>
+<script src="whiteout-station/game.js?v=12"></script>
 <script src="whiteout-station/takes.js?v=1"></script>
-<script src="whiteout-station/locker.js?v=8"></script>
-<script src="whiteout-station/heavy.js?v=9"></script>
-<script src="whiteout-station/rimed.js?v=1"></script>
+<script src="whiteout-station/locker.js?v=9"></script>
+<script src="whiteout-station/heavy.js?v=10"></script>
+<script src="whiteout-station/rimed.js?v=2"></script>
 <script src="whiteout-station/perks.js?v=1"></script>
-<script src="whiteout-station/menus.js?v=10"></script>
+<script src="whiteout-station/medals.js?v=1"></script>
+<script src="whiteout-station/menus.js?v=11"></script>
 </body>
 </html>
