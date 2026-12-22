@@ -49,7 +49,7 @@ button.on{background:linear-gradient(#5cb8ff,#1c74d8);color:#021226;border-color
     <button class="go" data-mode="practice"><span class="r">Practice</span><small>No clock, full style bar</small></button>
   </div>
   <div class="opts" id="opts"></div>
-  <div class="row"><button id="bWheel">Set up wheel</button><button id="bCtl">Controls</button><button id="bSet">Settings</button><button id="bFull" hidden>Full screen</button><button id="bHome" hidden>Back to the Arcade</button></div>
+  <div class="row"><button id="bWheel">Set up wheel</button><button id="bBook">Combo Book</button><button id="bCtl">Controls</button><button id="bSet">Settings</button><button id="bFull" hidden>Full screen</button><button id="bHome" hidden>Back to the Arcade</button></div>
   <div id="devs"></div>
 </section>
 
@@ -73,7 +73,22 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}th,td
 #over .card{text-align:center}#over table{text-align:left}
 </style>
 <section class="screen" id="garage" hidden><h2>Pick your car</h2><div style="display:grid;gap:14px;width:100%;justify-items:center"><div id="picks"></div><div class="row"><button id="gBack">Back</button><button class="go" id="gGo" style="min-width:200px">Start match</button></div></div></section>
-<section class="screen dim" id="pause" hidden><div class="card"><h2>Paused</h2><div style="display:grid;gap:10px"><button class="go" id="pGo">Keep playing</button><button id="pRe">Restart match</button><button id="pSet">Settings</button><button id="pWheel">Set up wheel</button><button id="pCtl">Controls</button><button id="pQuit">Quit to menu</button></div></div></section>
+<section class="screen dim" id="pause" hidden><div class="card"><h2>Paused</h2><div style="display:grid;gap:10px"><button class="go" id="pGo">Keep playing</button><button id="pRe">Restart match</button><button id="pSet">Settings</button><button id="pWheel">Set up wheel</button><button id="pBook">Combo Book</button><button id="pCtl">Controls</button><button id="pQuit">Quit to menu</button></div></div></section>
+<style>
+#book .card{width:min(980px,100%)}
+#bookN{color:var(--gold);font-size:18px;margin:-4px 0 12px}
+#bookG{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;max-height:62vh;overflow:auto;padding:4px}
+#bookG button{display:block;text-align:left;min-height:104px;padding:10px 12px;line-height:1.25;cursor:default}
+#bookG b{display:block;font:400 19px "Russo One",Impact,sans-serif}
+#bookG small{display:block;font-size:14px;font-weight:600;margin-top:4px}
+#bookG i{display:block;font-style:normal;font-size:13px;color:var(--gold);margin-top:6px}
+#bookG .lock{filter:saturate(.2) brightness(.7)}#bookG .lock b{letter-spacing:2px}
+.unl{position:absolute;left:50%;top:16%;transform:translateX(-50%);text-align:center;pointer-events:none;display:none;background:linear-gradient(#ffe37aee,#f0a800ee);color:#2a1a00;border:3px solid #fff;border-radius:14px;padding:10px 26px;box-shadow:0 0 34px #ffd24a;animation:unl 3.2s ease-out forwards;white-space:nowrap}
+.unl small{display:block;font:700 14px "Chakra Petch",sans-serif}.unl b{display:block;font:400 34px/1.1 "Russo One",Impact,sans-serif}
+@keyframes unl{0%{opacity:0;transform:translateX(-50%) scale(.4)}10%{opacity:1;transform:translateX(-50%) scale(1.12)}18%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+.two .unl b{font-size:24px}
+</style>
+<section class="screen dim" id="book" hidden><div class="card"><h2>Combo Book</h2><div id="bookN"></div><div id="bookG"></div><div class="row" style="margin-top:12px"><button class="go" id="kBack">Done</button></div></div></section>
 <section class="screen dim" id="settings" hidden><div class="card"><h2>Settings</h2><div class="set" id="setRows"></div><button class="go" id="sBack">Done</button></div></section>
 <section class="screen dim" id="wz" hidden><div class="card"><h2>Set up your wheel</h2><div class="big" id="wzT"></div><p id="wzH"></p><div id="axes"></div><div class="row"><button id="wzSkip">Skip this step</button><button id="wzRe">Start over</button><button class="go" id="wzX">Close</button></div></div></section>
 <section class="screen dim" id="controls" hidden><div class="card"><h2>Controls</h2>
@@ -86,7 +101,8 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}th,td
 <tr><td>Touch screen</td><td colspan="4">Left thumb: steer (pull down to brake or reverse, and to tip the nose up in the air). Right thumb: Jump, Boost and Slide. The car drives forward by itself. The Super button lights up when the style bar is full.</td></tr>
 <tr><td>Camera</td><td>Y button</td><td>Y</td><td>C</td><td>, (comma)</td></tr></table>
 <p><b>In the air:</b> turn to barrel roll, hold the brake to lift the nose or backflip, powerslide and turn to spin flat. Jump again for a front flip, or turn and jump for a side flip. Land on your wheels to bank the style points.</p>
-<p><b>Ceiling shot:</b> boost up a wall and onto the ceiling. The wheels let go after about a second, or as soon as you lift off the gas. You keep your flip while you fall, so use it to smash the ball for 40 style points.</p>
+<p><b>Hidden combos:</b> there are secret named moves to discover. The first time you pull one off it goes into your Combo Book, which shows how to do it again.</p>
+<p><b>Ceiling shot:</b> boost up a wall and onto the ceiling. The wheels let go after about a second, or as soon as you lift off the gas. You keep your flip while you fall, so use it to smash the ball. That one is a hidden combo.</p>
 <p><b>Super strike:</b> when the style bar is full, press Super, hit the ball, then press Super again as the ring closes. Defending one? Stomp the brake as the ring closes.</p>
 <p><b>Other keys:</b> Esc pauses, M mutes, R puts the ball back in Practice.</p>
 <button class="go" id="cBack">Done</button></div></section>
@@ -245,6 +261,36 @@ function resetBall(y=BR+6){ball.pos.set(0,y,0);ball.vel.set(0,0,0);ball.spin.set
 function kickoff(){cars.forEach(place);resetBall(G.mode==='practice'?BR+2:BR+6);G.lastTouch=[];G.strike=null;G.goal=null;G.speed=1;PADS.forEach(p=>p.t=0);G.state='count';G.count=G.mode==='practice'?.01:3;G.shown=4;predict()}
 
 /* ---------- style bar ---------- */
+/* ---------- hidden combos: found by doing them, then kept in the Combo Book ---------- */
+const COMBOS=[
+ ['kickflip','Kickflip',15,'Jump, then press Jump again to front flip. Land on your wheels.','Two jumps are better than one'],
+ ['heelflip','Heelflip',15,'Jump, hold Brake, then press Jump again to backflip. Land it.','Hold something back while you double jump'],
+ ['shoveit','Shove-It',15,'Jump, turn hard, then press Jump again to side flip. Land it.','Turn while you double jump'],
+ ['rodeo','Rodeo Roll',15,'Jump and keep turning to roll all the way over. Land it.','Steer in the air'],
+ ['heli','Helicopter',20,'Jump, hold Powerslide and turn to spin flat all the way round. Land it.','Powerslide works in the air too'],
+ ['tornado','Tornado',40,'Spin flat twice in one jump. Land it.','A Helicopter, but twice as dizzy'],
+ ['loop','Loop-de-Loop',35,'Hold Brake in the air to backflip twice in one jump. Land it.','Keep flipping backward'],
+ ['mctwist','McTwist',35,'Do a roll or a flat spin and a backflip in the same jump. Land it.','Mix a roll with a flip'],
+ ['triple','Triple Threat',50,'Land three different tricks in one jump.','Three tricks, one jump'],
+ ['rocketflip','Rocket Flip',20,'Hold Boost while you flip, then land it.','Flip with fire'],
+ ['superman','Superman',25,'Fly with Boost for a second and a half without touching anything.','Fly like a hero'],
+ ['bicycle','Bicycle Kick',40,'Backflip into the ball.','Kick it upside down'],
+ ['moonwalk','Moonwalk',25,'Hit the ball while reversing fast.','Who says you have to face forward?'],
+ ['pinball','Pinball',40,'Hit the ball twice in the air before you land.','Keep it up in the air'],
+ ['wallbounce','Wall Bounce',30,'Jump off a wall and hit the ball before you land.','The walls are a launch pad'],
+ ['skyhook','Sky Hook',40,'Drop off the ceiling and hit the ball before you land.','Look up'],
+ ['tokyo','Tokyo Drift',25,'At speed, hold Brake and turn to slide round until you face backwards.','Brake and turn at full speed'],
+ ['derby','Demolition Derby',20,'Smash into an opponent at full speed to wreck them.','Full speed, no brakes'],
+ ['topshelf','Top Shelf',30,'Score just under the crossbar.','Aim high'],
+ ['showtime','Showtime',30,'Score with a super strike.','Save your best for last'],
+ ['buzzer','Buzzer Beater',40,'Score in the last 5 seconds of a match.','Watch the clock'],
+ ['golden','Golden Goal',40,'Score the winner in overtime.','Next goal wins'],
+ ['hattrick','Hat Trick',50,'Score 3 goals in one match.','Three is the magic number']].map(([id,name,pts,how,hint])=>({id,name,pts,how,hint}));
+const COMBO=Object.fromEntries(COMBOS.map(k=>[k.id,k]));
+function combo(c,id){
+  if(!c||c.human<0||G.state!=='play')return;c.cd=c.cd||{};if(c.cd[id]>G.t)return;c.cd[id]=G.t+1;
+  emit('combo',{car:c,id});const was=c.style;c.style=Math.min(100,c.style+COMBO[id].pts);if(was<100&&c.style>=100)emit('full',{car:c});c.st.combos=(c.st.combos||0)+1;
+}
 function style(c,pts,name,o={}){
   if(G.state!=='play')return;
   const rep=name&&name===c.last&&!o.free;if(name&&!o.free)c.last=name;
@@ -286,15 +332,16 @@ function stepCar(c,dt){
     else if(vf>top&&!c.boosting)vf-=5*dt;
     /* Brakes bite hard. Brake + turn at speed breaks the back loose into a screeching slide;
        once the car has stopped, holding the brake snaps straight into reverse. */
-    c.brakeSlide=br>.3&&Math.abs(I.steer)>.3&&vf>6;
-    if(br>.04){if(vf>.4)vf=Math.max(0,vf-(c.brakeSlide?42:60)*br*dt);else if(vf>-14)vf-=40*br*dt}
+    c.brakeSlide=br>.3&&Math.abs(I.steer)>.3&&(vf>6||(c.brakeSlide&&Math.hypot(vf,vr)>5&&vf>-.94*Math.hypot(vf,vr)));  // ends once the car faces backwards   // once started, the slide carries on round
+    if(br>.04){if(vf>.4)vf=Math.max(0,vf-(c.brakeSlide?42:60)*br*dt);else if(vf>-14&&!c.brakeSlide)vf-=40*br*dt}
     if(gas>.04&&vf<-.4)vf+=34*gas*dt;                           // gas while rolling backwards stops you fast
     if(gas<.04&&br<.04&&!c.boosting)vf-=sign(vf)*Math.min(Math.abs(vf),5*dt);
     const loose=Math.abs(vr)>4&&vf>-2&&Math.hypot(vf,vr)>6;         // still skidding sideways after the brakes bite
     c.sliding=(I.slide&&sp>5)||c.brakeSlide||loose;
     vr*=Math.exp(-(I.slide&&sp>5?1.6:c.brakeSlide?1.1:loose?3.2:11)*dt);
-    const rate=2.75*Math.min(1,sp/5.5)*(I.slide&&sp>5?1.5:c.brakeSlide?2.2:1)*lerp(1,.8,clamp(sp/max,0,1));
-    const yaw=-I.steer*rate*sign(vf||1)*dt;
+    const rate=2.75*Math.min(1,(c.brakeSlide?Math.hypot(vf,vr):sp)/5.5)*(I.slide&&sp>5?1.5:c.brakeSlide?2.2:1)*lerp(1,.8,clamp(sp/max,0,1));
+    const yaw=-I.steer*rate*(c.brakeSlide?1:sign(vf||1))*dt;
+    if(c.sliding&&(c.brakeSlide||c.tdA>0)){c.tdA=(c.tdA||0)+Math.abs(yaw);if(c.tdA>2.1){combo(c,'tokyo');c.tdA=-1e9}}else c.tdA=0;
     c.quat.premultiply(_q.setFromAxisAngle(_n,yaw)).normalize();
     _b.copy(_f).multiplyScalar(vf).addScaledVector(_r,vr);
     const slope=1-_n.y;                                         // gravity along the wall
@@ -307,10 +354,11 @@ function stepCar(c,dt){
         if(c.ceil>CEIL_HOLD||sp<CEIL_SPEED||(gas<.1&&!c.boosting)){c.lock=.3;c.noCeil=1.5;c.ceil=0;c.ground=false;c.air=0;c.dropped=true;c.jumpHold=0;c.vel.addScaledVector(_n,3)}}
       else{c.ceil=0;if(sp<5){c.lock=.35;c.ground=false;c.vel.addScaledVector(_n,2.5)}}
     }else{c.ride=0;c.ceil=0}
-    if(c.ground&&jumpPress(c)&&st===1){if(_n.y<CEIL){c.noCeil=1.5;c.dropped=true}c.ground=false;c.lock=.12;c.vel.addScaledVector(_n,8.2);c.jumpHold=.2;c.air=0;emit('jump',{car:c})}
+    if(c.ground&&jumpPress(c)&&st===1){c.wallJump=_n.y<.55;if(_n.y<CEIL){c.noCeil=1.5;c.dropped=true}c.ground=false;c.lock=.12;c.vel.addScaledVector(_n,8.2);c.jumpHold=.2;c.air=0;emit('jump',{car:c})}
     c.wheel+=vf*dt/.45;
   }else{
-    c.air+=dt;c.sliding=false;
+    c.air+=dt;c.sliding=false;c.tdA=0;
+    if(c.boosting){c.airBoost=(c.airBoost||0)+dt;if(c.airBoost>1.5&&c.airBoost-dt<=1.5)combo(c,'superman');if(c.flip>0)c.rf=true}
     c.vel.y-=CG*dt;
     if(c.jumpHold>0){c.jumpHold-=dt;if(I.jump){upOf(c,_u);c.vel.addScaledVector(_u,13*dt)}else c.jumpHold=0}
     fwdOf(c,_f);
@@ -326,7 +374,7 @@ function stepCar(c,dt){
     }
     let wx=0,wy=0,wz=0;
     if(c.flip>0){const use=Math.min(dt,c.flip),w=TAU/.6*c.flipDir*use/dt;c.flip-=dt;if(c.flipAxis===0)wx=w;else wz=w;
-      if(c.flip<=0)c.pend.push([c.flipName,c.flipName==='Backflip'?20:15])}
+      if(c.flip<=0)c.pend.push([c.flipName,c.flipName==='Backflip'?20:15,1])}
     else{
       const k=1-Math.exp(-7*dt),roll=I.slide?0:I.steer*6,yaw=I.slide?-I.steer*5.5:0;
       const pit=-Math.max(I.brake,0)*4.6-I.pitch*4.8*(I.pitch?1:0);
@@ -334,7 +382,7 @@ function stepCar(c,dt){
       wx=c.rot.x;wy=c.rot.y;wz=c.rot.z;
       c.acc.x+=wx*dt;c.acc.y+=wy*dt;c.acc.z+=wz*dt;
       for(const[k2,nm,pt]of[['x','Backflip',20],['y','Flat spin',10],['z','Barrel roll',15]])
-        if(Math.abs(c.acc[k2])>5.4){c.pend.push([k2==='x'&&c.acc.x>0?'Front flip':nm,pt]);c.acc[k2]-=sign(c.acc[k2])*TAU}
+        if(Math.abs(c.acc[k2])>4.9){c.pend.push([k2==='x'&&c.acc.x>0?'Front flip':nm,pt]);c.acc[k2]-=sign(c.acc[k2])*TAU}
     }
     const w=Math.hypot(wx,wy,wz);
     if(w>.001){_a.set(wx/w,wy/w,wz/w);c.quat.multiply(_q.setFromAxisAngle(_a,w*dt)).normalize()}
@@ -370,6 +418,14 @@ function stepCar(c,dt){
 }
 function land(c,vn){
   if(_n.y>CEIL)c.ceilT=9;if(c.air>.25)emit('land',{car:c,v:-vn});
+  if(c.pend.length){const P=c.pend,has=n=>P.some(p=>p[0]===n),cnt=n=>P.filter(p=>p[0]===n).length,jf=P.find(p=>p[2]);
+    if(jf)combo(c,{'Front flip':'kickflip','Backflip':'heelflip','Side flip':'shoveit'}[jf[0]]);
+    if(has('Barrel roll'))combo(c,'rodeo');if(cnt('Flat spin')>=2)combo(c,'tornado');else if(has('Flat spin'))combo(c,'heli');
+    if(P.filter(p=>p[0]==='Backflip'&&!p[2]).length>=2)combo(c,'loop');
+    if((has('Barrel roll')||has('Flat spin'))&&has('Backflip'))combo(c,'mctwist');
+    if(new Set(P.map(p=>p[0])).size>=3)combo(c,'triple');
+    if(c.rf&&jf)combo(c,'rocketflip');}
+  c.airTouch=0;c.wallJump=false;c.airBoost=0;c.rf=false;
   if(c.pend.length){const seen={};let i=0;
     for(const[nm,pt]of c.pend.slice(0,5)){style(c,pt,nm);c.st.tricks++;i++}
     if(i>1)emit('say',{car:c,text:i+'x combo!'})}
@@ -395,8 +451,11 @@ function touch(c,aerial,flipHit,strength){
   const last=G.lastTouch[0],now=G.t;
   if(!last||last.car!==c||now-last.t>.6){
     c.st.touches++;
+    if(!c.ground){c.airTouch=(c.airTouch||0)+1;if(c.airTouch>=2)combo(c,'pinball');if(c.wallJump)combo(c,'wallbounce')}
+    if(c.flip>0&&c.flipName==='Backflip')combo(c,'bicycle');
+    if(c.ground&&c.vel.dot(fwdOf(c,_f))<-7)combo(c,'moonwalk');
     if(G.threat[c.team]&&ball.pos.z*(c.team?1:-1)>18){style(c,25,'Save!',{free:true});c.st.saves++;emit('save',{car:c})}
-    else if(c.ceilT<3.5&&!c.ground)style(c,40,'Ceiling shot!');
+    else if(c.ceilT<3.5&&!c.ground)combo(c,'skyhook');
     else if(aerial)style(c,25,'Flying hit');else if(flipHit)style(c,20,'Flip shot');
     if(last&&last.car!==c&&last.car.team===c.team&&now-last.t<3&&Math.hypot(last.x-c.pos.x,last.z-c.pos.z)>8)style(last.car,10,'Nice pass',{free:true});
     G.lastTouch.unshift({car:c,t:now,x:c.pos.x,z:c.pos.z});G.lastTouch.length=Math.min(4,G.lastTouch.length);
@@ -434,7 +493,7 @@ function carCar(a,b){
   a.vel.addScaledVector(_a,-cl*.6);b.vel.addScaledVector(_a,cl*.6);
   if(cl>7){const t=va>vb?b:a;t.vel.y+=2.5;t.lock=.1;emit('bump',{car:t,v:cl})}
 }
-function wreck(c,by){if(c.dead>0)return;c.dead=2.4;c.charged=0;c.pend=[];emit('wreck',{car:c,by,pos:c.pos.clone()});if(by)style(by,15,'Wrecked!',{free:true})}
+function wreck(c,by){if(c.dead>0)return;c.dead=2.4;c.charged=0;c.pend=[];emit('wreck',{car:c,by,pos:c.pos.clone()});combo(by,'derby');if(by)style(by,15,'Wrecked!',{free:true})}
 
 /* ---------- super strikes ---------- */
 function startStrike(c){
@@ -486,6 +545,10 @@ function saved(S){
 function scoreGoal(team,worth,by){
   if(G.state!=='play')return;
   let c=by;if(!c){const t=G.lastTouch.find(t=>t.car.team===team);c=t?t.car:null}
+  if(c&&c.team===team){
+    if(worth>1)combo(c,'showtime');else if(ball.pos.y>GH-2.4)combo(c,'topshelf');
+    if(G.mode!=='practice'&&!G.overtime&&G.clock<=5)combo(c,'buzzer');if(G.overtime)combo(c,'golden');
+    if(c.st.goals+worth>=3&&G.mode!=='practice')combo(c,'hattrick')}
   G.score[team]+=worth;if(c)c.st.goals+=worth;G.strike=null;G.speed=1;
   G.goal={team,worth,car:c,t:0,pos:ball.pos.clone()};G.state='goal';ball.hidden=true;ball.scale=1;G.shake=1;
   for(const o of cars){const d=o.pos.distanceTo(ball.pos);if(d<26&&!(o.dead>0)){_a.copy(o.pos).sub(ball.pos).normalize();_a.y=Math.abs(_a.y)+.35;o.vel.addScaledVector(_a,(26-d)*1.1);o.lock=.3;o.ground=false;o.rot.set(Math.random()*6-3,0,Math.random()*8-4)}}
@@ -920,8 +983,8 @@ function soundTick(dt){if(!AC)return;const on=OP.sound&&!document.hidden?1:0,T=A
 /* ---------- head-up display ---------- */
 const hudV=[0,1].map(i=>{const e=$('v'+i);e.innerHTML=`<div class="pops"></div><div class="arrow"></div><div class="sty"><span class="r">Style</span><div class="t"><b></b></div></div>
 <svg class="gauge" viewBox="0 0 150 150"><circle cx="75" cy="75" r="60" fill="#10152ae0" stroke="#ffffff2e" stroke-width="13" stroke-dasharray="283 400" transform="rotate(135 75 75)"/><circle class="bg" cx="75" cy="75" r="60" fill="none" stroke="#ffb52e" stroke-width="13" stroke-dasharray="0 400" transform="rotate(135 75 75)"/><text x="75" y="89">0</text><text class="l" x="75" y="112">Boost</text></svg>
-<div class="ring"><i></i><u></u><span></span></div><div class="dead">Wrecked!</div><div class="tag"></div>`;
-  const q=s=>e.querySelector(s);return{e,pops:q('.pops'),arrow:q('.arrow'),sty:q('.sty'),sl:q('.sty .r'),sb:q('.sty b'),bg:q('.bg'),bt:q('.gauge text'),ring:q('.ring'),ru:q('.ring u'),rs:q('.ring span'),dead:q('.dead'),tag:q('.tag')}});
+<div class="ring"><i></i><u></u><span></span></div><div class="dead">Wrecked!</div><div class="tag"></div><div class="unl"><small>New combo unlocked!</small><b></b><small>Added to your Combo Book</small></div>`;
+  const q=s=>e.querySelector(s);return{e,unl:q('.unl'),pops:q('.pops'),arrow:q('.arrow'),sty:q('.sty'),sl:q('.sty .r'),sb:q('.sty b'),bg:q('.bg'),bt:q('.gauge text'),ring:q('.ring'),ru:q('.ring u'),rs:q('.ring span'),dead:q('.dead'),tag:q('.tag')}});
 function pop(p,t,k=''){if(p<0||p>1)return;const d=document.createElement('div');d.className='pop '+k;d.textContent=t;hudV[p].pops.append(d);while(hudV[p].pops.children.length>4)hudV[p].pops.firstChild.remove();setTimeout(()=>d.remove(),1500)}
 let bigT=0;function big(t,sub='',s=1.6,col=''){const b=$('big');b.textContent=t;b.style.color=col;if(sub){const e=document.createElement('small');e.textContent=sub;b.append(e)}bigT=s}
 let toastT=0;function toast(t,s=3){$('toast').textContent=t;$('toast').hidden=false;toastT=s}
@@ -960,6 +1023,10 @@ function events(){
       case'pad':if(me){tone(e.pad.big?420:640,e.pad.big?980:1000,.16,.12)}if(e.pad.big)burst(c.pos,gold,14,6,.7,.4);break;
       case'style':if(me){pop(h,e.name+'  +'+e.pts+(e.rep?' (repeat)':''));tone(660,880,.1,.08,'square')}break;
       case'say':if(me)pop(h,e.text);break;
+      case'combo':{const k=COMBO[e.id],B=OP.book||(OP.book={}),first=!B[e.id];B[e.id]=(B[e.id]||0)+1;saveOP();
+        if(first){const u=hudV[h].unl;u.querySelector('b').textContent=k.name;u.style.display='none';void u.offsetWidth;u.style.display='block';clearTimeout(u.t);u.t=setTimeout(()=>u.style.display='none',3300);
+          [523,659,784,1046,1318].forEach((f,i)=>tone(f,f,.22,.16,'square',i*.08));hype=Math.max(hype,.7);burst(c.pos,gold,50,12,1,.7)}
+        else{pop(h,k.name+'!  +'+k.pts,'g');[784,1046].forEach((f,i)=>tone(f,f,.12,.12,'square',i*.06))}break}
       case'full':if(me){pop(h,'Super strike ready!','g');[523,659,784,1046].forEach((f,i)=>tone(f,f,.16,.12,'square',i*.07))}break;
       case'charge':shock(c.pos,gold,6,.4);if(me)tone(200,900,.5,.16,'sawtooth');else if(!G.demo)big('','',.1),pop(0,c.name+' is charging up!','bad'),pop(1,c.name+' is charging up!','bad');break;
       case'fizzle':if(me)pop(h,'Ran out of time','bad');break;
@@ -1020,7 +1087,7 @@ function afterReplay(){REC.play=null;big('','',.01);if(G.overtime){G.goal=null;f
 
 /* ---------- screens ---------- */
 let screen_='title',backTo='title',sel=null;
-const SCR=['title','garage','pause','settings','wz','controls','over'];
+const SCR=['title','garage','pause','settings','wz','controls','over','book'];
 function show(s){screen_=s;document.body.classList.toggle('menu',!!s);SCR.forEach(i=>$(i).hidden=i!==s);$('hud').hidden=!(G.run||G.state==='over')||s==='over'||s==='title'||s==='garage';if(s==='title')drawOpts();if(s==='garage')drawPicks();
   garageOn(s==='garage');document.querySelectorAll('button.f').forEach(b=>b.classList.remove('f'));sel=null;if(s){const b=$(s).querySelector('button.go');if(b){sel=b;b.focus({preventScroll:true})}}else if(document.activeElement)document.activeElement.blur()}
 const ACT=()=>[...$(screen_).querySelectorAll('button')].filter(b=>b.offsetParent);
@@ -1034,7 +1101,7 @@ function padNav(dt){
   if(d&&(d!==wasNav||(navT-=dt)<0)){nav(d);navT=d===wasNav?.22:.45}wasNav=d;
   if(screen_==='wz'&&wz.step<WZ.length){okHeld=ok;return}
   if(ok&&!okHeld){const L2=ACT();(sel&&L2.includes(sel)?sel:L2[0])?.click()}okHeld=ok;
-  if(bk&&!backHeld){({garage:'gBack',pause:'pGo',settings:'sBack',controls:'cBack'})[screen_]&&$(({garage:'gBack',pause:'pGo',settings:'sBack',controls:'cBack'})[screen_]).click()}backHeld=bk;
+  if(bk&&!backHeld){({garage:'gBack',pause:'pGo',settings:'sBack',controls:'cBack',book:'kBack'})[screen_]&&$(({garage:'gBack',pause:'pGo',settings:'sBack',controls:'cBack',book:'kBack'})[screen_]).click()}backHeld=bk;
 }
 const LV=['Easy','Normal','Hard','Expert'];
 const OPTS=[['Players',()=>OP.players===1?'1 player':'2 players',()=>OP.players=3-OP.players],['Two-player teams',()=>OP.versus?'Versus':'Same team',()=>OP.versus=!OP.versus,()=>OP.players===2],['Team size',()=>OP.size+' on '+OP.size,()=>OP.size=OP.size%3+1],['Robot skill',()=>LV[OP.level],()=>OP.level=(OP.level+1)%4],['Match length',()=>OP.len/60+' minutes',()=>OP.len=OP.len===180?300:OP.len===300?120:180],['Arena',()=>THEME[OP.theme].name,()=>{OP.theme=OP.theme==='dome'?'winter':'dome';setTheme(OP.theme)}]];
@@ -1089,6 +1156,9 @@ function wzTick(dt){
       if(wz.hold>.3){wz.cfg[s.k]={a:wz.cand,r:v,f:wz.full};awake[g.index+':'+wz.cand]=1;wz.base[wz.cand]=v;wzNext()}}}
 }
 if(window.CA){$('bHome').hidden=false;$('bHome').onclick=()=>{location.href='../index.html#fun'}}
+function drawBook(){const B=OP.book||{},n=COMBOS.filter(k=>B[k.id]).length;$('bookN').textContent=n+' of '+COMBOS.length+' combos found'+(n<COMBOS.length?'. Locked ones show a hint.':'. You found them all!');
+  $('bookG').innerHTML=COMBOS.map(k=>B[k.id]?`<button><b>${k.name}</b><small>${k.how}</small><i>+${k.pts} style · done ${B[k.id]} time${B[k.id]>1?'s':''}</i></button>`:`<button class="lock"><b>? ? ?</b><small>Hint: ${k.hint}</small></button>`).join('')}
+$('bBook').onclick=$('pBook').onclick=()=>{backTo=screen_;drawBook();show('book')};$('kBack').onclick=()=>show(backTo);
 $('bWheel').onclick=$('pWheel').onclick=()=>{backTo=screen_;show('wz');wzStart()};$('wzRe').onclick=wzStart;$('wzSkip').onclick=wzNext;$('wzX').onclick=()=>{wz.step=99;show(backTo)};
 
 /* ---------- main loop ---------- */
