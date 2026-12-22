@@ -16,7 +16,7 @@ Object.assign(Snd, {
     for (const [id, len, f] of jobs) { try { Far.bank[id] = await one(len, f); } catch (e) { } }
   },
   /* play something out in the world: quieter, duller and later the further off it is */
-  at(id, x, y, z, vol = 1, rate = 1, o = {}) {
+  at(id, x, y, z, vol = 1, rate = 1, o = {}) { if (G.mode === 'menu') vol *= 0.22;
     const b = Far.bank[id]; if (!b || !this.ctx || Far.live > 40) return; let L = Far.ears[0], d = 1e9; for (const e of Far.ears) { const q = Math.hypot(e.x - x, e.y - y, e.z - z); if (q < d) { d = q; L = e; } } if (!L) return; const v = vol / (1 + d * (o.fall || 0.075)); if (v < 0.012 || (Far.live > 26 && v < 0.05)) return;
     const c = this.ctx, t = c.currentTime + (o.now ? 0 : Math.min(0.5, d / 343)), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = b; s.playbackRate.value = rate * (0.96 + Math.random() * 0.08); f.type = 'lowpass'; f.frequency.value = Math.max(500, 17000 * Math.exp(-d / (o.dull || 42))); g.gain.value = v; const a = Math.atan2(x - L.x, z - L.z) - L.yaw; p.pan.value = clamp(-Math.sin(a + Math.PI) * Math.min(1, d / 4), -1, 1) * 0.85; s.connect(f); f.connect(g); g.connect(p); p.connect(this.bus); if (o.wet !== 0) { const w = c.createGain(); w.gain.value = o.wet || Math.min(0.9, 0.12 + d / 90); p.connect(w); w.connect(this.storm); } Far.live++; s.onended = () => { Far.live--; }; s.start(t);
   },
