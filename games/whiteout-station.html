@@ -50,6 +50,8 @@ dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:sp
 #tabs{display:grid;grid-template-columns:repeat(5,1fr);width:var(--w);border-bottom:2px solid #2a3b4b}#tabs button{font-size:15px;padding:9px 4px;border:0;border-radius:0;background:none;color:var(--quiet);margin-bottom:-2px;border-bottom:3px solid transparent;white-space:nowrap}#tabs [aria-selected=true]{color:var(--ink);border-color:var(--ember)}
 #tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:var(--w)}#tiles button{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center;text-align:left;padding:9px 10px;font-size:16px;line-height:1.2}#tiles i{grid-row:span 2;width:40px;height:40px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}#tiles small{font-size:14px;font-weight:500;color:#e8c987}#tiles small.on{color:var(--ice)}#tiles [aria-pressed=true]{border-color:var(--ember);box-shadow:inset 0 0 0 1px var(--ember);background:#1d3042}
 .lbar{justify-content:space-between;padding-top:4px}#lname{font-size:24px}#lbuy{min-width:220px}#lbuy:disabled{background:#1a2836;border-color:#33475a;color:var(--quiet);cursor:default;filter:none}.sheet .fine{font-size:14px;max-width:var(--w,52ch)}
+.perk{left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,94vw);padding:20px 22px;background:rgba(9,17,25,.94);border:1px solid #4a6073;text-shadow:none}.perk h3{margin:0 0 12px;font-size:28px}.perk p{margin:12px 0 0;color:var(--quiet);font-size:15px}.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cards li{display:flex;flex-direction:column;gap:6px;min-height:150px;padding:14px 16px;border:1px solid #33475a;background:#101d29}.cards .on{border-color:var(--ember);box-shadow:inset 0 0 0 1px var(--ember);background:#1d3042}.cards small{font-size:15px;color:var(--ember);font-weight:700}.cards b{font-size:23px;line-height:1.1}.cards span{color:#cfe0ec;font-size:16px}
+.perks{left:3vw;top:3vh;list-style:none;margin:0;padding:0;font-size:15px;font-weight:700;color:#e8c987;line-height:1.45}
 #lguns{display:flex;gap:6px;flex-wrap:wrap;width:var(--w)}#lguns::before{content:'Show it on';align-self:center;color:var(--quiet);font-size:14px;margin-right:6px}#lguns button{font-size:14px;padding:6px 12px;background:rgba(10,18,27,.85)}#lguns [aria-pressed=true]{border-color:var(--ember)}
 </style>
 </head>
@@ -60,6 +62,8 @@ dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:sp
   <div class="stat"><div class="wave"></div><div class="left"></div><div class="heatw">Furnace<div class="bar"><div class="heat"></div></div></div></div>
   <div class="money"><div class="scrap"></div>scrap</div>
   <div class="ammo"><div><span class="mag"></span><span class="res"></span></div><div class="gname"></div><div class="cal"></div><div class="kills"></div></div>
+  <div class="perk" hidden><h3>Pick a ration</h3><ul class="cards"></ul><p>Left and right to choose, E or click to take it, or press 1, 2 or 3. It lasts the night, and the next wave waits for you.</p></div>
+  <ul class="perks" aria-label="Rations"></ul>
   <div class="use"></div><div class="say" role="status"></div>
   <div class="shop" hidden><h3>Workbench</h3><p class="note"></p><ul class="rows"></ul><p>Up and down to choose, E or click to buy, Q to close. The fight doesn't stop while you shop.</p></div>
 </div>
@@ -92,10 +96,12 @@ dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:sp
 <script src="whiteout-station/sound.js?v=8"></script>
 <script src="whiteout-station/guns.js?v=8"></script>
 <script src="whiteout-station/station.js?v=9"></script>
-<script src="whiteout-station/game.js?v=10"></script>
+<script src="whiteout-station/game.js?v=11"></script>
 <script src="whiteout-station/takes.js?v=1"></script>
 <script src="whiteout-station/locker.js?v=8"></script>
 <script src="whiteout-station/heavy.js?v=9"></script>
-<script src="whiteout-station/menus.js?v=9"></script>
+<script src="whiteout-station/rimed.js?v=1"></script>
+<script src="whiteout-station/perks.js?v=1"></script>
+<script src="whiteout-station/menus.js?v=10"></script>
 </body>
 </html>
