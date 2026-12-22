@@ -1,6 +1,6 @@
 /* Counterweight: how each engine and each kind of ammo looks, and how the engines move. */
-import { ENGINES, TREB } from './sim.js';
-import { T, add, box, ball, cyl, cone, mat, paint, col, oak, dark, iron, rope, rock, bronze, clamp, lerp, rad } from './field.js';
+import { ENGINES, TREB } from './sim.js?v=2';
+import { T, add, box, ball, cyl, cone, mat, paint, col, oak, dark, iron, rope, rock, bronze, clamp, lerp, rad } from './field.js?v=2';
 
 const D = d => ({ x: Math.cos(rad(d)), y: Math.sin(rad(d)) });
 const beam = (g, x0, y0, x1, y1, z, th, m = oak) => { const o = add(box, m, (x0 + x1) / 2, (y0 + y1) / 2, z, Math.hypot(x1 - x0, y1 - y0), th, th, g); o.rotation.z = Math.atan2(y1 - y0, x1 - x0); return o; };
@@ -26,7 +26,18 @@ export function ammoMesh(kind, r) {
 
 /* ---- engines. Each gives back a group and pose(state): state.k runs 0 loaded … 1 let go; state.free is seconds since. */
 export const PAINTS = { oak: ['Plain oak', '#8a5a30', 0], red: ['Tournament red', '#a8211f', 60], blue: ['River blue', '#2f6f8f', 60], black: ['Black iron', '#2b2b30', 120], white: ['Birch white', '#dccfb4', 120], gold: ['Royal gold', '#e0a526', 300] };
-export function buildEngine(type, paintId) {
+/* the rope crew: one little person per puller, drawn as shared parts so twenty cost no more than one */
+function pullers(g, k) {
+  const N = 20, body = mat('#a8211f'), P = [[cyl, body, 0, .78, 0, .36, .8, .32], [ball, mat('#e8b48c'), 0, 1.5, 0, .34, .34, .34], [ball, mat('#b9c0c4', { metalness: .5, roughness: .4 }), .03, 1.64, 0, .37, .27, .37], [box, mat('#1d1713'), 0, .2, 0, .34, .4, .44], [box, body, -.42, 0, 0, .75, .17, .6], [box, rope, 0, 0, 0, 1, .09, .09]].map(q => { const m = new T.InstancedMesh(q[0], q[1], N); m.castShadow = q[0] !== box; m.frustumCulled = false; g.add(m); return { m, q }; });
+  const M = new T.Matrix4(), L = new T.Matrix4(), Q = new T.Quaternion(), Z = new T.Vector3(0, 0, 1), v = new T.Vector3(), s = new T.Vector3(), put = (m, i, x, y, z, a, sx, sy, sz) => { m.setMatrixAt(i, M.compose(v.set(x / k, y / k, z / k), Q.setFromAxisAngle(Z, a), s.set(sx / k, sy / k, sz / k))); };
+  return { body, pose(n, pull, now, ex, ey) { ex *= k; ey *= k;
+    for (let i = 0; i < n; i++) { const lane = i % 4, x = 3.5 + (i >> 2) * 1.25 + lane * .31 + pull * .35, z = [1.7, -1.9, .5, -.7][lane], lean = -.12 - pull * .5 + Math.sin(now * 2 + i * 1.7) * .03, c = Math.cos(lean), n0 = Math.sin(lean), hy = lerp(2, .95, pull), at = (px, py) => [x + px * c - py * n0, px * n0 + py * c];
+      for (const { m, q } of P.slice(0, 4)) { const [a, b] = at(q[2], q[3]); put(m, i, a, b, z, lean, q[5], q[6], q[7]); }
+      const [sx, sy] = at(0, 1.1), hx = x - .62 + pull * .3, L1 = Math.hypot(hx - sx, hy - sy); put(P[4].m, i, (sx + hx) / 2, (sy + hy) / 2, z, Math.atan2(hy - sy, hx - sx), L1, .16, .55);
+      put(P[5].m, i, (hx + ex) / 2, (hy + ey) / 2, z * .55, Math.atan2(ey - hy, ex - hx), Math.hypot(ex - hx, ey - hy), .06, .06); }
+    for (const { m } of P) { m.count = n; m.instanceMatrix.needsUpdate = true; } } };
+}
+export function buildEngine(type, paintId, tunic) {
   const E = ENGINES[type], g = new T.Group(), wood = mat((PAINTS[paintId] || PAINTS.oak)[1], paintId === 'gold' ? { metalness: .45, roughness: .4 } : {}), held = new T.Group(); g.add(held); let heldKind = '';
   const hold = kind => { if (kind === heldKind) return; heldKind = kind; while (held.children.length) held.remove(held.children[0]); held.add(ammoMesh(kind, ['fire', 'tar', 'bees', 'pumpkin', 'crate', 'gravel'].includes(kind) ? .5 : kind === 'cheese' ? .8 : E.r)); };
   let pose;
@@ -37,7 +48,7 @@ export function buildEngine(type, paintId) {
     const arm = new T.Group(); arm.position.y = TREB.axle; g.add(arm); add(box, wood, TREB.long / 2, 0, 0, TREB.long, .38, .42, arm); add(box, wood, -TREB.short / 2, 0, 0, TREB.short + .5, .6, .62, arm); for (const x of [-1.6, -.7, .7, 2.2, 4]) add(box, rope, x, 0, 0, .22, x < 1 ? .68 : .46, x < 1 ? .7 : .5, arm);
     if (type === 'wolf') { add(ball, iron, TREB.long * .97, .3, 0, .45, .38, .3, arm); for (const z of [-.15, .15]) add(cone, iron, TREB.long * .9, .7, z, .1, .35, .1, arm); }
     const loads = type === 'rope' ? [] : (type === 'couillard' ? [-1, 1] : [0]).map(z => { const l = new T.Group(); g.add(l); add(box, iron, 0, -.35, 0, .16, .8, .16, l); return { l, z, c: add(box, dark, 0, -1.4, 0, 1, 1, 1, l), a: add(box, iron, 0, 0, 0, 1, 1, 1, l), b: add(box, iron, 0, 0, 0, 1, 1, 1, l) }; });
-    const pulls = type === 'rope' ? [-1.1, -.4, .4, 1.1].map(z => [z, add(box, rope, 0, 0, z, 1, .06, .06, g)]) : [];
+    const team = type === 'rope' ? pullers(g, E.size) : null; if (team) { team.body.color.copy(col(tunic || '#a8211f')); add(box, dark, -TREB.short - .2, 0, 0, .25, .25, 2.6, arm); }
     const sling = [0, 1].map(() => add(box, rope, 0, 0, 0, 1, .07, .07, g)); g.scale.setScalar(E.size);
     pose = s => {
       let phi = TREB.rest, beta = 355, on = true;
@@ -47,7 +58,7 @@ export function buildEngine(type, paintId) {
       arm.rotation.z = rad(phi); const d = D(phi), tip = { x: d.x * TREB.long, y: TREB.axle + d.y * TREB.long }, end = { x: -d.x * TREB.short, y: TREB.axle - d.y * TREB.short };
       const f = (s.p - E.p[0]) / (E.p[1] - E.p[0]), k = type === 'couillard' ? .5 + f * .4 : .6 + f * .65;
       for (const o of loads) { o.l.position.set(end.x, end.y, o.z * .75); const h = 1.15 * k; o.c.scale.set(1.5 * k, h, (o.z ? 1.1 : 1.9) * k); o.c.position.y = -.6 - h / 2; for (const [q, y] of [[o.a, .2], [o.b, .8]]) { q.position.y = -.6 - h * y; q.scale.set(1.5 * k + .1, .13, (o.z ? 1.1 : 1.9) * k + .1); } }
-      for (const [z, o] of pulls) { span(o, end.x, end.y, 3.4 + Math.abs(z) * .5, 1.5 - (s.k || 0) * .9); o.position.z = z; o.rotation.y = 0; }
+      if (team) team.pose(Math.round(s.p), s.k !== null ? s.k ** 1.5 : s.free !== null ? 1 : s.back !== null ? 1 - s.back : 0, s.now, end.x, end.y);
       const b = D(beta), p = { x: tip.x + b.x * TREB.sling, y: Math.max(E.r / E.size, tip.y + b.y * TREB.sling) }; held.visible = on; held.position.set(p.x, p.y, 0); held.scale.setScalar(1 / E.size);
       sling.forEach((r, i) => { const q = on ? { x: p.x, y: p.y + (i - .5) * .5 } : { x: tip.x + Math.sin(s.now * 3 + i) * .3 + (i - .5) * .5, y: Math.max(.1, tip.y - TREB.sling * .8) }; span(r, tip.x, tip.y, q.x, q.y); r.position.z = (i - .5) * .3; });
     };
@@ -66,8 +77,8 @@ export function buildEngine(type, paintId) {
   } else {
     add(box, wood, -.4, .7, 0, 4.2, .7, 1.7, g); for (const x of [-1.8, 1]) for (const z of [-1.1, 1.1]) { const w = add(cyl, dark, x, .75, z, .75, .28, .75, g); w.rotation.x = Math.PI / 2; const c = add(cyl, iron, x, .75, z * 1.15, .25, .1, .25, g); c.rotation.x = Math.PI / 2; }
     const tube = new T.Group(); tube.position.set(0, 1.7, 0); g.add(tube); const part = (x, r0, r1, l, m = bronze) => { const o = new T.Mesh(new T.CylinderGeometry(r1, r0, l, 20), m); o.rotation.z = -Math.PI / 2; o.position.x = x; o.castShadow = o.receiveShadow = true; tube.add(o); }; part(-.9, .62, .62, 1.6); part(1.3, .8, .74, 3); for (const x of [-1.7, -.15, 1.2, 2.75]) part(x, .88, .88, .22, iron); const mouth = new T.Mesh(new T.CircleGeometry(.5, 20), new T.MeshBasicMaterial({ color: 0 })); mouth.rotation.y = Math.PI / 2; mouth.position.x = 2.87; tube.add(mouth);
-    const fuse = add(ball, M.ember, -1.4, .75, 0, .14, .14, .14, tube, false);
-    pose = s => { tube.rotation.z = rad(s.a); const f = s.free !== null ? Math.exp(-s.free * 3) * Math.min(1, s.free * 20) : 0; g.position.x = -f * 1.3; fuse.visible = s.k !== null; fuse.scale.setScalar(.12 + Math.random() * .12); held.visible = false; };
+    const fuse = add(ball, M.ember, -1.4, .75, 0, .14, .14, .14, tube, false), bags = [...Array(8)].map((_, i) => { const x = 3.6 + (i % 4) * .85 + (i > 3 ? .4 : 0), y = i > 3 ? .95 : .38, b = new T.Group(); add(ball, M.sack, x, y, 2.6, .42, .36, .4, b); add(cyl, rope, x, y + .34, 2.6, .12, .14, .12, b); g.add(b); return b; });
+    pose = s => { bags.forEach((b, i) => b.visible = i < Math.ceil(s.p) && s.free === null); tube.rotation.z = rad(s.a); const f = s.free !== null ? Math.exp(-s.free * 3) * Math.min(1, s.free * 20) : 0; g.position.x = -f * 1.3; fuse.visible = s.k !== null; fuse.scale.setScalar(.12 + Math.random() * .12); held.visible = false; };
   }
-  return { g, pose, hold, type, paint: paintId, time: E.gun ? .7 : E.bolts ? .35 : type === 'mangonel' ? .55 : type === 'wolf' ? 1.4 : type === 'rope' ? .85 : 1.05 };
+  return { g, pose, hold, type, paint: paintId, tunic, time: E.gun ? .7 : E.bolts ? .35 : type === 'mangonel' ? .55 : type === 'wolf' ? 1.4 : type === 'rope' ? .85 : 1.05 };
 }

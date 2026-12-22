@@ -111,7 +111,7 @@ export class Siege {
     const R = this.R, E = ENGINES[eng], p = release(eng, angle), a = rad(angle), vx = v * Math.cos(a), vy = v * Math.sin(a);
     const shot = (o, dx = 0, dy = 0, kx = 0, ky = 0, spin = -3) => { const d = R.RigidBodyDesc.dynamic().setTranslation(p.x + dx, p.y + dy).setLinvel(vx + kx, vy + ky).setAngvel(spin).setCcdEnabled(true); if (o.long) d.setRotation(a);
       const c = o.long ? R.ColliderDesc.cuboid(o.long / 2, .12) : o.box ? R.ColliderDesc.cuboid(o.r, o.r * .8) : R.ColliderDesc.ball(o.r);
-      const t = this.put({ kind: 'ball', ammo, look: ammo, r: o.r, w: o.r * 2, h: o.r * 2, landed: false, vx: vx + kx, vy: vy + ky, born: this.t, ...o.more }, d, c.setMass(o.m).setFriction(o.fr ?? .7).setRestitution(o.b ?? .15)); t.col.setContactForceEventThreshold(0); this.balls.push(t); return t; };
+      const t = this.put({ kind: 'ball', ammo, look: ammo, size: o.r, w: o.r * 2, h: o.r * 2, landed: false, vx: vx + kx, vy: vy + ky, born: this.t, ...o.more }, d, c.setMass(o.m).setFriction(o.fr ?? .7).setRestitution(o.b ?? .15)); t.col.setContactForceEventThreshold(0); this.balls.push(t); return t; };
     if (ammo === 'gravel') for (let i = 0; i < 9; i++) shot({ r: .2 + this.rand() * .1, m: .2 }, (this.rand() - .5) * .8, (this.rand() - .5) * .8, (this.rand() - .5) * v * .12, (this.rand() - .5) * v * .12);
     else if (ammo === 'bolt') shot({ long: 2, r: .3, m: E.m }, 0, 0, 0, 0, 0);
     else if (ammo === 'chain') { const A = shot({ r: .42, m: E.m * .62 }, 0, .9, 0, 2.2), B = shot({ r: .42, m: E.m * .62, more: { mate: A } }, 0, -.9, 0, -2.2); this.world.createImpulseJoint(R.JointData.rope(3, { x: 0, y: 0 }, { x: 0, y: 0 }), A.body, B.body, true); }
@@ -169,7 +169,7 @@ export class Siege {
     for (const q of [...this.queue]) if (this.t >= q.t) { this.queue.splice(this.queue.indexOf(q), 1); q.go(); }
     for (const B of this.balls) if (!B.gone) { const v = B.body.linvel(); if (!B.landed && this.wind) { v.x += this.wind * DT; B.body.setLinvel(v, true); }
       if (B.ammo === 'bolt' && !B.landed) { B.body.setRotation(Math.atan2(v.y, v.x), true); B.body.setAngvel(0, true); }
-      if (B.roll > 0 && B.landed && B.y < B.r + .3) { B.roll -= DT; if (v.x < 9) B.body.setLinvel({ x: v.x + 14 * DT, y: v.y }, true); }
+      if (B.roll > 0 && B.landed && B.y < B.size + .3) { B.roll -= DT; if (v.x < 9) B.body.setLinvel({ x: v.x + 14 * DT, y: v.y }, true); }
       B.vx = v.x; B.vy = v.y; }
     this.world.step(this.q);
     const broke = new Map(), pops = new Set(); let hard = 0;

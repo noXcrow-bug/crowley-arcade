@@ -44,7 +44,7 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   three.js and Rapier 2D (Apache 2.0). Physics, engines and ammo numbers are in `sim.js`, the 30 castles and their star targets
   (`PAR`) in `castles.js`, models in `engines.js` and `field.js`, sounds in `sound.js`, the rest in `game.js` (difficulty is in
   `LEVELS`, history cards in `NOTES` and `LORE`). Saved as `counterweight.v1`. Called shots are sent to the parent area.
-  The master copy is the Claude artifact "Counterweight". Bump the `?v=` number in its page when its files change.
+  The master copy is the Claude artifact "Counterweight". When its files change, bump `?v=` in its page and in every import (keep them all the same).
 - **Mature tab** (`index.html#mature`) is locked with a parent password and holds the violent games:
   Drop Zone (`games/drop-zone/`, Godot 4.3) and Invasion Run (`games/invasion-run/`, Godot 4.4.1).
   Both are Godot "Web" exports with threads off, gzipped into `.bin` files the page unpacks.
