@@ -16,6 +16,9 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   It shares lesson stars with Gear Jammer (`gearjammer.v1`); the company is saved in `dispatchdynasty.v1`, one per driver.
   Prices are in `PRICE`, repair costs in `REP`, contracts and pay in `KINDS`. The wheel setup is saved for the whole computer
   in `ca.wheel.truck`, and can start from Nitro United's `ca.wheel`.
+- **Homestead Dynasty** (`games/homestead-dynasty.html`, code in `games/homestead-dynasty/`) is a farming sim in plain
+  JavaScript, ported from the Claude artifact of the same name. The farm list is saved in `hd-profiles` and each farm in
+  `hd-save:<id>` (cleared through `savePrefix` in `profiles.js`). Bump the `?v=` numbers in its page when its files change.
 - **Wheels Up** (`games/wheels-up.html`, code in `games/wheels-up/`) is a Cessna 172 flight simulator in plain
   JavaScript with three.js and JSBSim (compiled to WebAssembly). `aircraft.js` holds the airplane's numbers, `testcard.js`
   the automatic handbook tests, `scene.js` the world, `panel.js` the instruments, `controls.js` the joystick and pedal setup, `game.js` the rest.

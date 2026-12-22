@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script src="../profiles.js" data-game="homestead-dynasty"></script>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>Homestead Dynasty</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="homestead-dynasty/css/game.css?v=1" />
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+
+    <div id="topbar" class="metal hidden">
+      <span class="money" id="tbMoney">$0</span><span id="tbTrend" style="font-size:15px" title="Average change per day, last week"></span><span id="tbLoan" class="hidden"></span><span id="tbDate">Year 1</span
+      ><button id="tbSpeed" title="Game speed (T)">1×</button><button id="tbTags" title="Show what every machine is (L)">Tags</button><button id="tbLedger" title="Ledger (Tab)">Ledger</button>
+    </div>
+
+    <div id="menu0" class="pmenu metal hidden"></div>
+    <div id="menu1" class="pmenu metal hidden"></div>
+
+    <div id="toasts"></div>
+    <div id="loanDlg" class="hidden" role="dialog" aria-modal="true" aria-labelledby="loanH">
+      <div class="metal loanbox">
+        <header><h2 id="loanH">A neighbour at the gate</h2></header>
+        <div id="loanTxt"></div>
+        <div class="row"><button class="go" id="loanYes">Shake his hand (Y)</button><button id="loanNo">Send him off (N)</button></div>
+      </div>
+    </div>
+
+    <div id="title">
+      <div class="card metal">
+        <h1>Homestead Dynasty</h1>
+        <p>
+          Clear the bush, work the land, raise a family, and grow your one farm into a network of homesteads that lasts
+          for generations.
+        </p>
+        <p><a href="../index.html#fun" style="color:inherit;font-weight:600">← Back to the arcade</a></p>
+        <label for="famName">Family name</label><input id="famName" value="Harlow" maxlength="18" />
+        <div class="row">
+          <button class="go" id="b1p">New farm · 1 player</button><button class="go" id="b2p">New farm · 2 player split-screen</button>
+        </div>
+        <section id="profBox" class="hidden">
+          <div class="prof-head"><h2>Your farms</h2><button data-p="imp:" title="Bring in a farm you exported">Import</button></div>
+          <div id="profList"></div>
+        </section>
+        <button class="solo" id="profImport0wrap" data-p="imp:">Import a saved farm</button>
+        <div id="profDlg" class="hidden">
+          <p id="profDlgMsg"></p>
+          <textarea id="profTxt" spellcheck="false" aria-label="Save text"></textarea>
+          <div class="row">
+            <button class="go" id="profDlgGo">Copy</button><label class="btnlike" id="profFileWrap">Choose a file<input type="file" id="profFile" accept=".json,.txt,application/json,text/plain" hidden /></label><button id="profDlgClose">Close</button>
+          </div>
+        </div>
+        <div class="keys">
+          <div>
+            <b style="color: #b85a00">Player 1</b><br />WASD move · E enter/exit/yard menu · Space lower/raise implement
+            · Q change seed
+          </div>
+          <div>
+            <b style="color: #1d6fb8">Player 2</b><br />Arrows move · Enter enter/exit/yard menu · Right Shift
+            lower/raise · / change seed
+          </div>
+          <div style="grid-column: 1/-1">
+            Controllers work too (A interact · X implement · Y seed · Start ledger). Hover a machine to see what it's doing; click it for details and orders. Tab opens the Ledger · T changes
+            game speed · P pauses. The game saves automatically in this browser.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="shop" class="metal hidden">
+      <header>
+        <h2 id="shopTitle">Workshop</h2>
+        <button data-s="close" class="x" aria-label="Close workshop" title="Close">✕</button>
+      </header>
+      <div id="sbody"></div>
+    </div>
+    <div id="ledger" class="metal hidden">
+      <header>
+        <h2>Ledger</h2>
+        <nav class="tabs" aria-label="Ledger sections">
+          <button data-a="tab:family">Family</button><button data-a="tab:money">Money</button><button data-a="tab:homes">Homesteads</button
+          ><button data-a="tab:fleet">Fleet</button><button data-a="tab:logi">Logistics</button
+          ><button data-a="tab:market">Market</button><button data-a="tab:help">Help &amp; saves</button>
+        </nav>
+        <button data-a="close" class="x" aria-label="Close ledger (Tab)" title="Close (Tab)">✕</button>
+      </header>
+      <div id="lbody"></div>
+    </div>
+
+    <div id="dealer" class="hidden">
+      <header class="dl-head metal">
+        <h2>Dealership</h2>
+        <div id="dlTabs" class="seg tabs"></div>
+        <label
+          >Deliver to
+          <select id="dlTo"></select
+        ></label>
+        <span class="money" id="dlMoney"></span>
+        <button class="x" data-d="close" aria-label="Close dealership" title="Close">✕</button>
+      </header>
+      <div class="dl-main">
+        <nav id="dlRail"></nav>
+        <section id="dlBody"></section>
+      </div>
+    </div>
+
+    <div id="buildbar" class="metal hidden">
+      <div class="bb-top">
+        <h2 id="bbTitle">Build</h2>
+        <span id="bbInfo" class="muted"></span>
+      </div>
+      <div id="bbCats" class="seg"></div>
+      <div id="bbCards"></div>
+      <div id="bbMsg"></div>
+    </div>
+    <script src="homestead-dynasty/js/data.js?v=1"></script>
+    <script src="homestead-dynasty/js/catalog.js?v=1"></script>
+    <script src="homestead-dynasty/js/core.js?v=1"></script>
+    <script src="homestead-dynasty/js/buildings.js?v=1"></script>
+    <script src="homestead-dynasty/js/world.js?v=1"></script>
+    <script src="homestead-dynasty/js/save.js?v=1"></script>
+    <script src="homestead-dynasty/js/economy.js?v=1"></script>
+    <script src="homestead-dynasty/js/family.js?v=1"></script>
+    <script src="homestead-dynasty/js/days.js?v=1"></script>
+    <script src="homestead-dynasty/js/ai.js?v=1"></script>
+    <script src="homestead-dynasty/js/services.js?v=1"></script>
+    <script src="homestead-dynasty/js/livestock.js?v=1"></script>
+    <script src="homestead-dynasty/js/logistics.js?v=1"></script>
+    <script src="homestead-dynasty/js/input.js?v=1"></script>
+    <script src="homestead-dynasty/js/player.js?v=1"></script>
+    <script src="homestead-dynasty/js/menus.js?v=1"></script>
+    <script src="homestead-dynasty/js/art.js?v=1"></script>
+    <script src="homestead-dynasty/js/dealer.js?v=1"></script>
+    <script src="homestead-dynasty/js/bdraw.js?v=1"></script>
+    <script src="homestead-dynasty/js/buildmode.js?v=1"></script>
+    <script src="homestead-dynasty/js/ledger.js?v=1"></script>
+    <script src="homestead-dynasty/js/render.js?v=1"></script>
+    <script src="homestead-dynasty/js/vdraw.js?v=1"></script>
+    <script src="homestead-dynasty/js/machines.js?v=1"></script>
+    <div id="touch" class="hidden">
+      <div id="tStick"><div id="tKnob"></div></div>
+      <div id="tBtns">
+        <button id="tSeed">Seed</button><button id="tUse">Use</button><button id="tWork">Action</button>
+      </div>
+      <div id="tZoom">
+        <button id="tZoomOut" aria-label="Zoom out">−</button><button id="tZoomIn" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <script src="homestead-dynasty/js/touch.js?v=1"></script>
+    <script src="homestead-dynasty/js/loan.js?v=1"></script>
+    <script src="homestead-dynasty/js/main.js?v=1"></script>
+  </body>
+</html>

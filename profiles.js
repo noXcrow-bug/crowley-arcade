@@ -72,6 +72,8 @@
                         save: ['hungry-corners.v1'] },
     'dispatch-dynasty': { title: 'Dispatch Dynasty', kind: 'fun', subject: 'Just for fun',
                         save: ['dispatchdynasty.v1'] },
+    'homestead-dynasty': { title: 'Homestead Dynasty', kind: 'fun', subject: 'Just for fun',
+                        save: ['hd-profiles', 'hd-tags', 'hn-phone'], savePrefix: 'hd-save:' },
     'nitro-united':   { title: 'Nitro United',   kind: 'fun', subject: 'Just for fun',
                         save: ['nitro-united.v1'] },
     'wheels-up':      { title: 'Wheels Up',      kind: 'fun', subject: 'Just for fun',
@@ -151,6 +153,8 @@
     resetGame: function (id, gid) {
       var g = GAMES[gid], prof = CA.get(id); if (!g || !prof) return;
       g.save.forEach(function (k) { del(prefix(id) + k); });
+      /* games with one key per save slot list the start of those keys in savePrefix */
+      if (g.savePrefix) allKeys().forEach(function (k) { if (k.indexOf(prefix(id) + g.savePrefix) === 0) del(k); });
       if (window.indexedDB) (g.idb || []).forEach(function (n) { try { indexedDB.deleteDatabase(idbName(n, prof)); } catch (e) {} });
       var st = CA.stats(id); delete st.games[gid]; put(statsKey(id), st);
     },
