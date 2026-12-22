@@ -17,6 +17,10 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   Prices are in `PRICE`, repair costs in `REP`, contracts and pay in `KINDS`. Crew runs are in `RUN`, customers in `CUST`,
   daily insurance in `BILLS`, yard upgrades in `CAPC` and `UPS`. The wheel setup is saved for the whole computer
   in `ca.wheel.truck`, and can start from Nitro United's `ca.wheel`.
+- **Full Send** (`games/full-send.html`) is a 3D stunt-driving game in one file (three.js r128). Three maps: Downtown, the
+  Construction Site and the Airport, each built in its own `build…()` function. Saves use keys starting with `fullsend.`
+  (cleared through `savePrefix`). The wheel and gear setup is shared by every player on the computer in `ca.fullsend.pads`
+  and `ca.fullsend.sens`. The master copy is the Claude artifact "Full Send"; copy it here and add the profiles line.
 - **Homestead Dynasty** (`games/homestead-dynasty.html`, code in `games/homestead-dynasty/`) is a farming sim in plain
   JavaScript, ported from the Claude artifact of the same name. The farm list is saved in `hd-profiles` and each farm in
   `hd-save:<id>` (cleared through `savePrefix` in `profiles.js`). Bump the `?v=` numbers in its page when its files change.

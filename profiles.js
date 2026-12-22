@@ -74,6 +74,8 @@
                         save: ['dispatchdynasty.v1'] },
     'homestead-dynasty': { title: 'Homestead Dynasty', kind: 'fun', subject: 'Just for fun',
                         save: ['hd-profiles', 'hd-tags', 'hn-phone'], savePrefix: 'hd-save:' },
+    'full-send':      { title: 'Full Send',      kind: 'fun', subject: 'Just for fun',
+                        save: [], savePrefix: 'fullsend.' },
     'nitro-united':   { title: 'Nitro United',   kind: 'fun', subject: 'Just for fun',
                         save: ['nitro-united.v1'] },
     'wheels-up':      { title: 'Wheels Up',      kind: 'fun', subject: 'Just for fun',
