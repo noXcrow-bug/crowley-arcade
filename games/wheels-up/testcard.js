@@ -1,5 +1,5 @@
 // Automated test pilot: flies the Cessna 172S test card on the real physics engine.
-import {iasToCas,DT} from './fdm.js';
+import {iasToCas,DT} from './fdm.js?v=2';
 const cl=(x,a,b)=>Math.min(b,Math.max(a,x)),R=57.29578;
 export class Pilot{ // simple autopilot used only for tests
   constructor(p){this.p=p;this.i=0;this.th=null}

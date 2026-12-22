@@ -717,6 +717,7 @@ export default {
         </axis>
 
         <axis name="ROLL">
+ <function name="aero/moment/rigging-roll"><description>Fixed_trim_set_for_cruise</description><product><property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/bw-ft</property><value>0.001265</value></product></function>
             <function name="aero/coefficient/Clb">
                 <description>Roll_moment_due_to_beta</description>
                 <product>
@@ -864,12 +865,13 @@ export default {
         </axis>
 
         <axis name="YAW">
+ <function name="aero/moment/rigging-yaw"><description>Fixed_trim_set_for_cruise</description><product><property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/bw-ft</property><value>0.00106</value></product></function>
  <function name="aero/moment/slipstream"><description>Left_yaw_from_propeller_slipstream</description>
  <product><property>propulsion/engine/thrust-lbs</property>
  <table><independentVar>velocities/u-aero-fps</independentVar><tableData>
  0 -0.05
- 40 -0.25
- 80 -1.1
+ 40 -0.15
+ 80 -0.7
  125 -1.5
  175 -0.7
  210 0

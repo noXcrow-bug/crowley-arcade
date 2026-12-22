@@ -14,7 +14,8 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   made by `tools/make_web.sh` in the Foxhole project. It's World 1 only.)
 - **Wheels Up** (`games/wheels-up.html`, code in `games/wheels-up/`) is a Cessna 172 flight simulator in plain
   JavaScript with three.js and JSBSim (compiled to WebAssembly). `aircraft.js` holds the airplane's numbers, `testcard.js`
-  the automatic handbook tests, `scene.js` the world, `panel.js` the instruments, `game.js` the rest. After changing
+  the automatic handbook tests, `scene.js` the world, `panel.js` the instruments, `controls.js` the joystick and pedal setup, `game.js` the rest.
+  Bump the `?v=` numbers in its page and imports when those files change. After changing
   `aircraft.js`, rerun the test card from the game's menu. The airplane data comes from JSBSim's c172p model, which is
   GPL and marked "not to be sold". Credits are in the game's menu and need to stay there.
 - **Wildworks** (`games/wildworks.html`, build in `games/wildworks/`) is a Godot 4.3 "Web" export with threads off,

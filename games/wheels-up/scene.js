@@ -1,6 +1,6 @@
 // Wheels Up: everything you see out of the window.
 import * as T from './three.module.min.js';
-import D from './terrain.js';
+import D from './terrain.js?v=2';
 
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const H=new Uint16Array(bytes(D.h).buffer),CLS=bytes(D.cls);
@@ -97,7 +97,7 @@ export function createScene(canvas,{low=false}={}){
   const ground=new T.Mesh(gg,gm);ground.frustumCulled=false;ground.renderOrder=-5;scene.add(ground);
 
   // runway numbers
-  const flat=(tex,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=-4;return m};
+  const flat=(tex,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:tex,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,depthTest:false,depthWrite:false}));m.renderOrder=-4;return m};
   const papi=[],lightPos=[],lightCol=[];
   for(const r of RUNWAYS){const c=document.createElement('canvas');c.width=128;c.height=96;const g=c.getContext('2d');g.fillStyle='#e4e4de';g.font='bold 84px Arial';g.textAlign='center';g.fillText(r.id.replace(/\D/g,''),64,78);
     const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=flat(t,22,18);m.position.set(r.x+r.ux*68,r.el+.03,r.z+r.uz*68);m.rotation.y=-r.hdg*Math.PI/180;scene.add(m);
@@ -127,6 +127,18 @@ export function createScene(canvas,{low=false}={}){
     g.position.set(x,0,z);g.rotation.y=-brg*Math.PI/180;scene.add(g)};
   {const a=toXZ(42.3119,-83.0741);bridge(...a,140,-220,330,118,'main',0x4a6b63);const b=toXZ(42.2880,-83.0990);bridge(...b,125,-330,520,214,'stay',0xc9ccca)}
 
+  // Windsor airport buildings (positions approximate)
+  const APT=[-430,1015],ang=Math.atan2(677.5,1426.8);{const g=new T.Group(),m={w:std(0xdfe3e4),g:std(0x8fb4c6),r:std(0x7d868c),h:std(0xb9c4cb),b:std(0x3c6c94)},bx=(w,h,d,x,z,k,y=0)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m[k]);q.position.set(x,y+h/2,z);g.add(q)};
+    const ap=flat(null,430,120);ap.material.color.set(0x8d8f90);ap.position.set(0,.03,-62);g.add(ap);
+    bx(120,9,34,0,20,'w');bx(116,4.5,.6,0,2.7,'g',2);bx(126,1.4,40,0,20,'r',9);bx(9,24,9,84,16,'w');bx(12,4.6,12,84,16,'g',24);bx(13,1,13,84,16,'r',28.6);
+    for(let i=0;i<4;i++){bx(42,11,36,-190+i*(i>1?0:52)+(i>1?320+(i-2)*52:0),24,'h');bx(34,8,.6,-190+i*(i>1?0:52)+(i>1?320+(i-2)*52:0),5.6,i%2?'b':'r')}
+    for(let i=0;i<5;i++){const x=-150+i*22;bx(1.2,1.1,7,x,-40,'w',1);bx(10.5,.2,1.5,x,-41,'w',2.2);bx(3.2,.15,.9,x,-36.8,'w',1.9)}
+    g.position.set(APT[0],187.45,APT[1]);g.rotation.y=-ang;scene.add(g)}
+  const sock=new T.Group(),sleeve=new T.Group();{const pole=new T.Mesh(new T.CylinderGeometry(.09,.09,7,6),std(0xd8dadb));pole.position.y=3.5;sock.add(pole);for(let i=0;i<5;i++){const c=new T.Mesh(new T.CylinderGeometry(.62-i*.08,.70-i*.08,.95,10,1,true),std(i%2?0xffffff:0xff6a13,{side:T.DoubleSide}));c.rotation.x=-Math.PI/2;c.position.z=-.5-i*.95;sleeve.add(c)}sleeve.position.y=7;sock.add(sleeve);
+    const r=RUNWAYS.find(r=>r.icao==='CYQG'&&r.id==='25');sock.position.set(r.x+r.ux*340+r.uz*62,r.el,r.z+r.uz*340-r.ux*62);sock.scale.setScalar(1.5);scene.add(sock)}
+  // sky gates for guided flights
+  const gates=new T.Group();scene.add(gates);
+
   // houses and trees around you: these are what let you judge height and speed
   const NH=low?1400:3000,NT=low?1600:4200,hg=new T.BufferGeometry();{ // gabled box
     const v=[[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1],[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1],[0,1.7,-1],[0,1.7,1]],f=[[0,4,5],[0,5,1],[2,6,7],[2,7,3],[1,5,6],[1,6,2],[3,7,4],[3,4,0],[4,8,5],[6,9,7],[5,8,9],[5,9,6],[7,9,8],[7,8,4]],p=[],c=[];
@@ -140,7 +152,7 @@ export function createScene(canvas,{low=false}={}){
     const put=(m,i,wu,wv,sx,sy,sz,col)=>{const wx=C28*wu+S28*wv,wz=-S28*wu+C28*wv;P.set(wx,height(wx,wz),wz);S.set(sx,sy,sz);M.compose(P,Q,S);m.setMatrixAt(i,M);m.setColorAt(i,col)};
     for(let ring=0;ring<=rad;ring++)for(let a=-ring;a<=ring;a++)for(let b=-ring;b<=ring;b++){if(Math.max(Math.abs(a),Math.abs(b))!==ring)continue;
       for(let n=0;n<2;n++){const gu=cu+a,gv=cv+b*2+n,wu=gu*G+23,wv=gv*23,wx=C28*wu+S28*wv,wz=-S28*wu+C28*wv,c=groundClass(wx,wz);if(c>1)continue;const r=hash(gu,gv);
-        if(distRunway(wx,wz)<230)continue;
+        if(distRunway(wx,wz)<230||Math.hypot(wx-APT[0],wz-APT[1])<270)continue;
         if(c===1){if(h<NH&&r<.72&&Math.abs(((wv/190%1)+1)%1-.5)<.44)put(houses,h++,wu+(gu&1?-7:7),wv,5+r*3,3.4+r*2,4.6+r*2,C.setHSL(.08+r*.03,.12+r*.2,.62+hash(gv,gu)*.25));
           if(t<NT&&hash(gu+9,gv)<.55)put(trees,t++,wu+(hash(gu,gv+5)-.5)*18,wv+9,3+r*3,3.6+r*4,3+r*3,C.setHSL(.24+r*.05,.35,.22+r*.08))}
         else{const edge=Math.abs(((wu/230%1)+1)%1-.5)>.4;if(t<NT&&hash(gu+3,gv)<(edge?.30:.006))put(trees,t++,edge?Math.round(wu/230)*230+(r-.5)*9:wu,wv,3+r*3,4+r*5,3+r*3,C.setHSL(.25+r*.05,.38,.19+r*.08));
@@ -175,6 +187,9 @@ export function createScene(canvas,{low=false}={}){
   const api={R,scene,cam,calls:()=>R.info.render,
     resize(w,h){W=w;Hh=h;R.setPixelRatio(Math.min(devicePixelRatio||1,low?1.25:1.75)*scale);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h>1.2?56:68;cam.updateProjectionMatrix()},
     snap(){first=true;lastU=1e9},
+    wind(from,kt){sleeve.rotation.y=-(from+180)*Math.PI/180;sleeve.rotation.x=-(1-Math.min(1,kt/15))*1.25;sleeve.rotation.order='YXZ'},
+    gates(list){gates.clear();(list||[]).forEach((p,i,l)=>{const n=l[i+1]||p,q=l[i-1]||p,m=new T.Mesh(new T.TorusGeometry(130,6,10,48),new T.MeshBasicMaterial({color:0xff7a1a,transparent:true,fog:false}));m.position.set(...p);m.rotation.y=Math.atan2(n[0]-q[0],n[2]-q[2]);gates.add(m)})},
+    gate(k){gates.children.forEach((m,i)=>{m.visible=i>=k&&i<k+2;m.material.opacity=i===k?.95:.35;m.material.color.set(i===k?0xff7a1a:0xffffff)})},
     // s: x,y,z metres; psi,theta,phi radians; rpm,flap(deg),ail,el; view: 'cockpit'|'chase'|'tower'; look [yaw,pitch]
     draw(s,view,look,dt){
       e.set(s.theta,-s.psi,-s.phi);qa.setFromEuler(e);plane.position.set(s.x,s.y,s.z);plane.quaternion.copy(qa);
