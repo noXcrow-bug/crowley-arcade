@@ -72,9 +72,9 @@ const shut = k => !nBlk[k] && !(nDoor[k] && !doors[nDoor[k] - 1].open), stepOK =
 function hop(from, to) { if (!shut(to) || !stepOK(from, to)) return false; const a = to - from, dx = to % NW - from % NW; if (!dx || a === dx) return true; const p = from + dx, q = to - dx; return shut(p) && shut(q) && stepOK(from, p) && stepOK(from, q) && stepOK(p, to) && stepOK(q, to); }
 /* can something walk the straight line from a point to a cell? */
 function clearRun(x, z, k) { const X = (k % NW + 0.5) * NS, Z = (Math.floor(k / NW) + 0.5) * NS, n = Math.ceil(Math.hypot(X - x, Z - z) / 0.1); let c = ni(x, z); for (let i = 1; i <= n; i++) { const q = ni(x + (X - x) * i / n, z + (Z - z) * i / n); if (q !== c) { if (!hop(c, q)) return false; c = q; } } return true; }
-function flowField() {
+function flowField(seed) {
   flow.fill(1e9); const Q = [], put = (k, f) => { flow[k] = f; (Q[f] || (Q[f] = [])).push(k); };
-  up1().forEach(p => { const c = ni(p.pos.x, p.pos.z); let best = c, bd = 1e9; if (!shut(c)) for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const k = c + j * NW + i; if (shut(k) && !nSh[k] && Math.abs(nHt[k] - hf(p.pos.x, p.pos.z)) < 0.6 && i * i + j * j < bd) { bd = i * i + j * j; best = k; } } put(best, 0); });
+  if (seed !== undefined) put(seed, 0); else up1().forEach(p => { const c = ni(p.pos.x, p.pos.z); let best = c, bd = 1e9; if (!shut(c)) for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const k = c + j * NW + i; if (shut(k) && !nSh[k] && Math.abs(nHt[k] - hf(p.pos.x, p.pos.z)) < 0.6 && i * i + j * j < bd) { bd = i * i + j * j; best = k; } } put(best, 0); });
   for (let f = 0; f < Q.length; f++) { const L = Q[f]; if (!L) continue; for (let q = 0; q < L.length; q++) { const k = L[q]; if (flow[k] !== f) continue; const c = k % NW, r = (k - c) / NW; for (const [a, b, w] of NB) { const x = c + a, y = r + b; if (x < 0 || y < 0 || x >= NW || y >= NH) continue; const n = y * NW + x; if (!hop(n, k) || !shut(n)) continue; const v = f + w + (nSh[n] ? 40 : 0); if (v < flow[n]) put(n, v); } } }
 }
 /* bullets: nearest box, sloped roof or snow, with the face it struck */
