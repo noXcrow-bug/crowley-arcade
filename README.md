@@ -54,7 +54,10 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   `LEVELS`, history cards in `NOTES` and `LORE`). Saved as `counterweight.v1`. Called shots are sent to the parent area.
   The master copy is the Claude artifact "Counterweight". When its files change, bump `?v=` in its page and in every import (keep them all the same).
 - **Black Land** (`games/black-land.html`) is an Egyptian city builder in one file, drawn on a canvas with no libraries.
-  Buildings, prices and goods are in the tables at the top of the script (`GOODS`, `T`, `LV`, `NEED`). Saved as `blackland-1`.
+  Buildings, goods and houses are in the tables at the top of the script (`GOODS`, `T`, `LV`, `NEED1`, `NEED2`). Each city is one
+  entry in `CITIES`: its river, ground, trade partners, raids, guide goals and win list, so a campaign is more entries there.
+  Each city is saved under its own `key` (`blackland-1` Reedbank, `blackland-2` Memphis); a new city's key goes in `profiles.js` too.
+  `blackland-sum` is the short summary the parent area reads. `SNAP` at the end is the finished Memphis shown by the tour.
   The master copy is the Claude artifact "Black Land"; copy it here and add the profiles line.
 - **Mature tab** (`index.html#mature`) is locked with a parent password and holds the violent games:
   Drop Zone (`games/drop-zone/`, Godot 4.3) and Invasion Run (`games/invasion-run/`, Godot 4.4.1).

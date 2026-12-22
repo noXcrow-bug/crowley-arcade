@@ -76,7 +76,7 @@
     'wildworks':      { title: 'Wildworks',      kind: 'fun', subject: 'Just for fun',
                         save: ['wildworks.v1'] },
     'black-land':     { title: 'Black Land',     kind: 'fun', subject: 'Just for fun',
-                        save: ['blackland-1'] },
+                        save: ['blackland-sum', 'blackland-1', 'blackland-2'] },
     'reef-riot':      { title: 'Reef Riot',      kind: 'fun', subject: 'Just for fun',
                         save: ['reef-riot.v1'] },
     'ironvale':       { title: 'Ironvale', computer: true,       kind: 'fun', subject: 'Just for fun',
