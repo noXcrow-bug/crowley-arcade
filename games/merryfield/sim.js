@@ -37,7 +37,7 @@ class Sim {
     this.owner = new Int16Array(N * N); this.sc = new Uint8Array(N * N); this.scr = new Uint8Array(N * N);
     this.prop = new Uint8Array(N * N); this.fill = new Uint8Array(N * N); this.smash = new Uint8Array(N * N);
     this.litter = new Uint8Array(N * N); this.puke = new Uint8Array(N * N); this.beauty = new Float32Array(N * N);
-    this.qowner = new Int16Array(N * N);
+    this.qowner = new Int16Array(N * N); this.ql = new Uint8Array(N * N);   // ql: which way each queue tile was drawn
     this.b = []; this.guests = []; this.staff = []; this.nextId = 1; this.nextG = 1;
     this.t = 0; this.month = 0; this.startMonth = this.park.start; this.week = 0;
     this.cash = Math.round(this.park.cash * (this.free ? 1 : L.cash)); this.loan = this.park.loan; this.maxLoan = Math.max(10000, this.park.loan * 2);
@@ -154,9 +154,15 @@ class Sim {
     const why = this.canPath(x, z, kind); if (why) return {ok: false, why}; const i = this.idx(x, z), op = this.path[i], os = this.pstyle[i];
     if (op === kind && (kind === 2 || os === style)) return {ok: false}; const cost = op ? 3 : this.pathCost(x, z, kind); if (!this.can(cost)) return {ok: false, why: 'Not enough cash.'};
     const s = this.sc[i], sr = this.scr[i], pr = this.prop[i]; this.removeScene(i); if (kind === 2) this.dropProp(i);
-    this.path[i] = kind; this.pstyle[i] = style; this.pay(cost, 'build'); this.net();
-    this.push({n: 'path', cost, back: () => { this.path[i] = op; this.pstyle[i] = os; if (s) this.addScene(i, s - 1, sr); if (pr && !this.prop[i]) this.setProp(i, pr); this.net(); }}); return {ok: true, cost};
+    this.unlink(i); this.path[i] = kind; this.pstyle[i] = style; this.pay(cost, 'build'); this.net();
+    this.push({n: 'path', cost, back: () => { this.unlink(i); this.path[i] = op; this.pstyle[i] = os; if (s) this.addScene(i, s - 1, sr); if (pr && !this.prop[i]) this.setProp(i, pr); this.net(); }}); return {ok: true, cost};
   }
+  /* remember the order a queue was drawn in, so it can wind back and forth beside itself */
+  dirOf(a, b) { const N = this.N, dx = b % N - a % N, dz = (b / N | 0) - (a / N | 0); for (let d = 0; d < 4; d++) if (DX[d] === dx && DZ[d] === dz) return d; return -1; }
+  link(a, b) { const d = this.dirOf(a, b); if (d < 0) return; this.ql[a] |= 1 << d; this.ql[b] |= 1 << (d + 2) % 4; }
+  unlink(i) { for (let d = 0; d < 4; d++) if (this.ql[i] >> d & 1) { const j = i + DX[d] + DZ[d] * this.N; if (j >= 0 && j < this.ql.length) this.ql[j] &= ~(1 << (d + 2) % 4); } this.ql[i] = 0; }
+  ends(i) { let n = 0; for (let d = 0; d < 4; d++) n += this.ql[i] >> d & 1; return n; }
+  clearQueue(b) { const old = b.chain.slice().map(i => [i, this.ql[i], this.pstyle[i]]); old.forEach(o => { this.unlink(o[0]); this.path[o[0]] = 0; }); this.net(); if (old.length) { this.stroke = 0; this.push({n: 'queue', back: () => { old.forEach(o => { if (!this.owner[o[0]]) { this.path[o[0]] = 2; this.ql[o[0]] = o[1]; this.pstyle[o[0]] = o[2]; } }); this.net(); }}); } }
   dropProp(i) { if (this.prop[i]) { this.glow(i, -MF.SCENERY[this.prop[i] - 1].b); this.prop[i] = 0; this.fill[i] = 0; this.smash[i] = 0; this.sceneV++; } }
   setProp(i, t) { this.prop[i] = t; this.glow(i, MF.SCENERY[t - 1].b); this.sceneV++; }
   placeScene(x, z, type, rot) {
@@ -169,7 +175,7 @@ class Sim {
     if (!this.inn(x, z)) return {ok: false}; const i = this.idx(x, z); if (this.owner[i]) return {ok: false, building: this.owner[i]};
     if (this.prop[i]) { const o = this.prop[i]; this.dropProp(i); this.push({n: 'item', back: () => this.setProp(i, o)}); return {ok: true}; }
     if (this.sc[i]) { const o = this.sc[i], r = this.scr[i]; this.removeScene(i); this.push({n: 'scenery', back: () => this.addScene(i, o - 1, r)}); return {ok: true}; }
-    if (this.path[i]) { if (this.isGate(x, z)) return {ok: false, why: 'That\u2019s the way in. It has to stay.'}; const p = this.path[i], s = this.pstyle[i]; this.path[i] = 0; this.litter[i] = this.puke[i] = 0; this.dirtV++; this.net(); this.push({n: 'path', back: () => { this.path[i] = p; this.pstyle[i] = s; this.net(); }}); return {ok: true}; }
+    if (this.path[i]) { if (this.isGate(x, z)) return {ok: false, why: 'That\u2019s the way in. It has to stay.'}; const p = this.path[i], s = this.pstyle[i]; this.unlink(i); this.path[i] = 0; this.litter[i] = this.puke[i] = 0; this.dirtV++; this.net(); this.push({n: 'path', back: () => { this.path[i] = p; this.pstyle[i] = s; this.net(); }}); return {ok: true}; }
     return {ok: false};
   }
 
@@ -214,7 +220,7 @@ class Sim {
     const u = this.occupy(b, p); this.b.push(b); this.stroke = null; this.pay(p.total, 'build'); b.spent = p.total;
     const added = []; if (ride && auto !== false) this.connect(b, added); else if (!ride && b.entDoor >= 0 && !this.path[b.entDoor] && auto !== false) this.lay(b.entDoor, 1, added);
     this.net(); if (ride) { this.rate(b); b.on = b.tail >= 0 && b.exitOk; }
-    this.push({n: b.name, cost: p.total + added.reduce((s, a) => s + a[2], 0), back: () => { this.kick(b); this.vacate(b); this.b.splice(this.b.indexOf(b), 1); u.old.forEach(o => this.h[o[0]] = o[1]); u.sc.forEach(s => this.addScene(s[0], s[1] - 1, s[2], true)); added.forEach(a => { this.path[a[0]] = 0; if (a[3]) this.addScene(a[0], a[3] - 1, a[4], true); }); this.landV++; this.sceneV++; }});
+    this.push({n: b.name, cost: p.total + added.reduce((s, a) => s + a[2], 0), back: () => { this.kick(b); this.vacate(b); this.b.splice(this.b.indexOf(b), 1); u.old.forEach(o => this.h[o[0]] = o[1]); u.sc.forEach(s => this.addScene(s[0], s[1] - 1, s[2], true)); added.forEach(a => { this.unlink(a[0]); this.path[a[0]] = 0; if (a[3]) this.addScene(a[0], a[3] - 1, a[4], true); }); this.landV++; this.sceneV++; }});
     this.emit('built', {b}); return Object.assign(p, {b});
   }
   /* find the shortest free route from a door to the nearest path and lay it */
@@ -224,7 +230,7 @@ class Sim {
     for (let k = 0; k < q.length && k < 900; k++) {
       const c = q[k], x = c % N, z = (c / N) | 0; let hit = false;
       for (let d = 0; d < 4; d++) { const X = x + DX[d], Z = z + DZ[d]; if (!this.inn(X, Z)) continue; const j = this.idx(X, Z); if (this.path[j] === 1 && !(kind === 2 && this.isGate(X, Z) && Z > this.gateZ)) hit = true; else if (!prev.has(j) && ok(j)) { prev.set(j, c); q.push(j); } }
-      if (hit) { let st = 0; for (let d = 0; d < 4; d++) { const X = x + DX[d], Z = z + DZ[d]; if (this.inn(X, Z) && this.path[this.idx(X, Z)] === 1) st = this.pstyle[this.idx(X, Z)]; } for (let j = c; j !== -1; j = prev.get(j)) { const cost = this.pathCost(j % N, (j / N) | 0, kind), s = this.sc[j], sr = this.scr[j]; this.removeScene(j); this.path[j] = kind; this.pstyle[j] = st; this.pay(cost, 'build'); added.push([j, kind, cost, s, sr]); } return true; }
+      if (hit) { let st = 0; for (let d = 0; d < 4; d++) { const X = x + DX[d], Z = z + DZ[d]; if (this.inn(X, Z) && this.path[this.idx(X, Z)] === 1) st = this.pstyle[this.idx(X, Z)]; } for (let j = c; j !== -1; j = prev.get(j)) { const cost = this.pathCost(j % N, (j / N) | 0, kind), s = this.sc[j], sr = this.scr[j]; this.removeScene(j); this.path[j] = kind; this.pstyle[j] = st; if (kind === 2 && prev.get(j) !== -1) this.link(prev.get(j), j); this.pay(cost, 'build'); added.push([j, kind, cost, s, sr]); } return true; }
     }
     return false;
   }
@@ -247,7 +253,7 @@ class Sim {
       const ch = []; let c = b.entDoor, dir = b.r; const seen = new Set();
       if (c >= 0 && this.path[c] === 1) { b.chain = []; b.tail = c; }
       else {
-        while (c >= 0 && this.path[c] === 2 && !seen.has(c) && !this.qowner[c]) { seen.add(c); ch.push(c); this.qowner[c] = b.id; const x = c % N, z = (c / N) | 0; let nx = -1; for (const k of [0, 1, 3, 2]) { const e = (dir + k) % 4, X = x + DX[e], Z = z + DZ[e]; if (!this.inn(X, Z)) continue; const j = this.idx(X, Z); if (this.path[j] === 2 && !seen.has(j) && !this.qowner[j]) { nx = j; dir = e; break; } } c = nx; }
+        while (c >= 0 && this.path[c] === 2 && !seen.has(c) && !this.qowner[c]) { seen.add(c); ch.push(c); this.qowner[c] = b.id; const x = c % N, z = (c / N) | 0; let nx = -1; for (const pass of [0, 1]) if (nx < 0) for (const k of [0, 1, 3, 2]) { const e = (dir + k) % 4; if (pass ? this.ql[c] && this.ends(c) > (ch.length > 1 ? 1 : 0) : !(this.ql[c] >> e & 1)) continue; const X = x + DX[e], Z = z + DZ[e]; if (!this.inn(X, Z)) continue; const j = this.idx(X, Z); if (this.path[j] === 2 && !seen.has(j) && !this.qowner[j] && (!pass || this.ends(j) < 2)) { nx = j; dir = e; break; } } c = nx; }
         b.tail = -1; while (ch.length) { const l = ch[ch.length - 1], x = l % N, z = (l / N) | 0; for (let d = 0; d < 4; d++) { const X = x + DX[d], Z = z + DZ[d]; if (this.inn(X, Z) && this.path[this.idx(X, Z)] === 1) { const j = this.idx(X, Z); if (b.tail < 0 || this.reach(j)) b.tail = j; } } if (b.tail >= 0) break; this.qowner[l] = 0; ch.pop(); }
         b.chain = ch;
       }
@@ -453,8 +459,8 @@ class Sim {
     this.ads = this.ads.filter(a => { if (--a.left <= 0) { this.say(a.name + ' has finished.', 'info'); return false; } return true; }); if (this.month % 6 === 0) this.prize(); this.stats.best = Math.max(this.stats.best, Math.round(this.rating));
     if (this.cash < 0) { this.red = (this.red || 0) + 1; if (this.red === 1) this.say('The park is out of cash. Raise prices, cut costs or borrow more.', 'bad'); if (this.red === 8 && !this.free) this.say('Eight months in the red. The bank is getting twitchy.', 'bad'); } else this.red = 0; this.goals(); this.emit('month', c);
   }
-  pickResearch() { const l = MF.RIDES.filter(r => !this.known[r.id] && this.research.cats[r.cat]); if (!l.length) { this.research.next = MF.RIDES.some(r => !this.known[r.id]) ? null : null; return; } l.sort((a, b) => a.cost - b.cost); this.research.next = l[Math.floor(this.R() * Math.min(3, l.length))].id; }
-  discover() { const id = this.research.next; this.known[id] = 1; this.research.done = 0; this.pickResearch(); this.say('New ride ready to build: ' + MF.R[id].name + '!', 'good', {ride: id}); this.emit('discover', {id}); }
+  pickResearch() { let l = MF.RIDES.filter(r => !this.known[r.id] && this.research.cats[r.cat]); if (l.length) { const c = [...new Set(l.map(r => r.cat))], k = c[Math.floor(this.R() * c.length)]; l = l.filter(r => r.cat === k); } if (!l.length) { this.research.next = MF.RIDES.some(r => !this.known[r.id]) ? null : null; return; } l.sort((a, b) => a.cost - b.cost); this.research.next = l[Math.floor(this.R() * Math.min(3, l.length))].id; }
+  discover() { const id = this.research.next, more = []; this.known[id] = 1; if (MF.R[id].cat === 'coaster') { const k = MF.PACKS.find(p => p.s.includes(MF.R[id].style)); MF.RIDES.filter(r => r.cat === 'coaster' && !this.known[r.id] && k.s.includes(r.style)).sort((a, b) => a.cost - b.cost).slice(0, 2).forEach(r => { this.known[r.id] = 1; more.push(r.name); }); } this.research.done = 0; this.pickResearch(); this.say((more.length ? 'New coasters ready to build: ' + [MF.R[id].name].concat(more).join(', ') : 'New ride ready to build: ' + MF.R[id].name) + '!', 'good', {ride: id}); this.emit('discover', {id}); }
   advertise(id) { const a = MF.ADS.find(x => x.id === id); if (!this.can(a.cost) || this.ads.some(x => x.id === id)) return false; this.pay(a.cost, 'ads'); this.ads.push({id, name: a.name, mult: a.mult, who: a.who, left: a.months + 1}); this.say(a.name + ' has started.', 'good'); return true; }
   fireworks() { if (this.show > 0 || !this.can(200)) return false; this.pay(200, 'ads'); this.show = 14; this.emit('show'); return true; }
   borrow(n) { if (this.free) return false; if (n > 0 && this.loan + n > this.maxLoan) return false; if (n < 0) { n = -Math.min(-n, this.loan); if (!n || this.cash < -n) return false; } this.loan += n; this.cash += n; this.goals(); return true; }
@@ -478,13 +484,13 @@ class Sim {
   save() {
     const rle = a => { let s = '', i = 0; while (i < a.length) { let j = i; while (j < a.length && a[j] === a[i]) j++; s += (s ? ',' : '') + (j - i > 1 ? (j - i) + 'x' : '') + a[i]; i = j; } return s; };
     const G = this.guests.map(g => { const o = {}; for (const k in g) { if (['px', 'pz', 'th', 'f', 'mood', 'mk', 'ox', 'oz'].includes(k) || g[k] === 0 || g[k] === '' || g[k] == null) continue; o[k] = typeof g[k] === 'number' ? Math.round(g[k] * 100) / 100 : g[k]; } o.ox = +g.ox.toFixed(2); o.oz = +g.oz.toFixed(2); return o; });
-    return {v: 1, park: this.park.id, level: this.levelId, land: this.land, seed: this.seed, N: this.N, h: rle(Array.from(this.h, v => v * 2)), ground: rle(this.ground), path: rle(this.path), pstyle: rle(this.pstyle), sc: rle(this.sc), scr: rle(this.scr), prop: rle(this.prop), fill: rle(this.fill), smash: rle(this.smash), litter: rle(this.litter), puke: rle(this.puke),
+    return {v: 1, park: this.park.id, level: this.levelId, land: this.land, seed: this.seed, N: this.N, h: rle(Array.from(this.h, v => v * 2)), ground: rle(this.ground), path: rle(this.path), pstyle: rle(this.pstyle), ql: rle(this.ql), sc: rle(this.sc), scr: rle(this.scr), prop: rle(this.prop), fill: rle(this.fill), smash: rle(this.smash), litter: rle(this.litter), puke: rle(this.puke),
       b: this.b.map(b => { const o = Object.assign({}, b); delete o.chain; o.busy = 0; o.fix = 0; return o; }), guests: G, staff: this.staff.map(s => ({id: s.id, k: s.k, name: s.name, c: s.c, home: s.home, rad: s.rad, jobs: s.jobs, hired: s.hired})),
       s: {t: this.t, month: this.month, week: this.week, cash: this.cash, loan: this.loan, gate: this.gate, open: this.open, name: this.name, books: this.books, cur: this.cur, known: this.known, research: this.research, ads: this.ads, awards: this.awards, news: this.news.slice(0, 15), weather: this.weather, events: this.events, stats: this.stats, rating: this.rating, done: this.done, lateNote: this.lateNote, nextId: this.nextId, nextG: this.nextG, lost: this.lost || 0, red: this.red || 0, tips: this.tips, begun: this.begun, hopped: this.hopped}};
   }
   static load(d) {
     const s = new Sim({park: d.park, level: d.level, land: d.land, seed: d.seed, size: d.N, salt: Math.round(d.s.t)}), un = (str, a, f) => { let i = 0; for (const p of str.split(',')) { const k = p.split('x'); if (k.length > 1) { const v = +k[1]; for (let n = +k[0]; n--;) a[i++] = f ? f(v) : v; } else a[i++] = f ? f(+p) : +p; } };
-    un(d.h, s.h, v => v / 2); for (const k of ['ground', 'path', 'pstyle', 'sc', 'scr', 'prop', 'fill', 'smash', 'litter', 'puke']) un(d[k], s[k]); Object.assign(s, d.s); s.owner.fill(0); s.beauty.fill(0);
+    un(d.h, s.h, v => v / 2); for (const k of ['ground', 'path', 'pstyle', 'sc', 'scr', 'prop', 'fill', 'smash', 'litter', 'puke']) un(d[k], s[k]); if (d.ql) un(d.ql, s.ql); Object.assign(s, d.s); if (s.park.open !== 'all') s.park.open.forEach(k => { s.known[k] = 1; }); else MF.RIDES.forEach(r => { s.known[r.id] = 1; }); s.owner.fill(0); s.beauty.fill(0);
     for (let i = 0; i < s.sc.length; i++) { if (s.sc[i]) s.glow(i, MF.SCENERY[s.sc[i] - 1].b); if (s.prop[i]) s.glow(i, MF.SCENERY[s.prop[i] - 1].b); }
     s.b = d.b; for (const b of s.b) { b.chain = []; for (const i of b.all) s.owner[i] = b.id; }
     s.guests = d.guests.map(g => Object.assign({cash: 0, spent: 0, hun: 0, thi: 0, loo: 0, tire: 0, sick: 0, happy: 0, at: 0, goal: null, th: [], did: {}, n: g.c, f: 0, item: '', it: 0, hold: 0, shirt: 0, skin: 0, hair: 0, pants: 0, hat: 0, wt: 0, rides: 0, mood: 0, idle: 0, a: 0, qs: 0, qt: 0, seat: 0, born: 0}, g, {n: g.st === 'walk' ? g.c : g.n || g.c, px: g.x, pz: g.z}));

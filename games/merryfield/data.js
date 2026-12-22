@@ -23,9 +23,9 @@ MF.RIDES = [
  {id:'pendulum', name:'Giant Pendulum',  cat:'thrill', w:5,d:4, cost:3360, cap:24,dur:18, exc:7.2,int:7.6,nau:6.6, run:58, rel:86, theme:'space',  col:['#3aa6a0','#f0803c','#dfe6ee'], desc:'A spinning ring on the end of a very long swing.'},
  {id:'bboats',   name:'Paddle Ducks',    cat:'water',  w:4,d:4, cost:1120, cap:10,dur:20, exc:4.0,int:2.0,nau:0.8, run:24, rel:94, theme:'harbour',col:['#ffd25e','#f0803c','#4fb3d9'], desc:'Steer a grumpy rubber duck around a pond full of other grumpy rubber ducks.'},
  {id:'flume',    name:'Beaver Falls',    cat:'water',  w:8,d:4, cost:3680, cap:16,dur:24, exc:6.6,int:4.6,nau:2.4, run:56, rel:90, theme:'harbour',col:['#8a5a34','#4fb3d9','#6fae4e'], desc:'Ride a hollow log up the lift and down one enormous splash.', wet:1},
- {id:'junior',   name:'Dragonfly',       cat:'coaster',w:7,d:4, cost:2640, cap:12,dur:20, exc:5.4,int:3.8,nau:2.2, run:44, rel:92, theme:'garden', col:['#3aa6a0','#ffd25e','#e8504a'], desc:'A first coaster: quick little dips and no nasty surprises.'},
- {id:'wood',     name:'Rumblewood',      cat:'coaster',w:12,d:6,cost:6240, cap:20,dur:28, exc:7.6,int:6.4,nau:3.6, run:82, rel:87, theme:'winter', col:['#a8713f','#c8413a','#ffd25e'], desc:'A big rattling timber coaster with hill after hill.'},
- {id:'loops',    name:'Night Heron',     cat:'coaster',w:12,d:7,cost:9200,cap:20,dur:26, exc:8.6,int:8.2,nau:5.0, run:110,rel:85, theme:'space',  col:['#5c3b9c','#6fe0d8','#ffd25e'], desc:'Steel track, a stomach-dropping first fall and two full loops.'}
+ {id:'junior', style:'kid', top:2.1, inv:0,   name:'Dragonfly',       cat:'coaster',w:7,d:4, cost:1650, cap:12,dur:20, exc:5.4,int:3.8,nau:2.2, run:44, rel:92, theme:'garden', col:['#3aa6a0','#ffd25e','#e8504a'], desc:'A first coaster: quick little dips and no nasty surprises.'},
+ {id:'wood', style:'wood', top:4.6, inv:0,     name:'Rumblewood',      cat:'coaster',w:12,d:6,cost:4100, cap:20,dur:28, exc:7.6,int:6.4,nau:3.6, run:82, rel:87, theme:'winter', col:['#a8713f','#c8413a','#ffd25e'], desc:'A big rattling timber coaster with hill after hill.'},
+ {id:'loops', style:'steel', top:5.5, inv:2,    name:'Night Heron',     cat:'coaster',w:12,d:7,cost:5900,cap:20,dur:26, exc:8.6,int:8.2,nau:5.0, run:110,rel:85, theme:'space',  col:['#5c3b9c','#6fe0d8','#ffd25e'], desc:'Steel track, a stomach-dropping first fall and two full loops.'}
 ];
 
 /* Stalls and services. sells: which need it meets. good: what a guest feels it's worth. unit: what it costs you. */
@@ -63,6 +63,7 @@ MF.SCENERY = [
  {id:'snowman',name:'Snowman',set:'winter',cost:22,b:2.8},{id:'icecrystal',name:'Ice spikes',set:'winter',cost:26,b:3.0,lit:1},{id:'cabin',name:'Snowy cabin',set:'winter',cost:70,b:5.0,lit:1},
  {id:'bench',name:'Bench',set:'path',cost:12,b:0.3,prop:1},{id:'bin',name:'Bin',set:'path',cost:10,b:0,prop:1},{id:'lamp',name:'Lamp',set:'path',cost:16,b:0.8,prop:1,lit:1},{id:'planter',name:'Flower tub',set:'path',cost:14,b:1.8,prop:1}
 ];
+MF.PACKS = [{name:'Small and friendly',s:['kid']},{name:'Tight and twisty',s:['mouse','spin']},{name:'Timber and mine trains',s:['wood','mine']},{name:'Loops and corkscrews',s:['steel']},{name:'Hanging and winged',s:['hang','wing']},{name:'Fast and tall',s:['fast','tall']},{name:'Sleds and splashes',s:['bob','wet']}];
 MF.SETS = {garden:'Garden',harbour:'Harbour',spooky:'Spooky',space:'Space',candy:'Candy',winter:'Winter',path:'Path items'};
 MF.PATHS = [{name:'Flagstone',c:['#d9c8a8','#c2ad88']},{name:'Red brick',c:['#c9775a','#ad5d44']},{name:'Slate',c:['#8f9bab','#77849a']},{name:'Boardwalk',c:['#c1935f','#a87a49']},{name:'Candy tile',c:['#f7c6d8','#fdf3f6']},{name:'Meadow gravel',c:['#cfc7a4','#bdb48e']}];
 MF.GROUNDS = [{name:'Grass',c:'#7fbf5a'},{name:'Sand',c:'#ecd59a'},{name:'Earth',c:'#a97c52'},{name:'Rock',c:'#9a9a9c'},{name:'Snow',c:'#d9e4ed'},{name:'Moor',c:'#6f8a5a'},{name:'Red desert',c:'#d98a55'},{name:'Clover',c:'#5aa865'}];
@@ -90,21 +91,21 @@ MF.LEVELS = {
 /* Parks. goal types: guests, rating, value, income (ride income in a month), thrills (rides at 6+ excitement), loan (pay it all back). by: months. */
 MF.PARKS = [
  {id:'meadow', name:'Merryfield Meadow', size:48, land:'meadow', seed:11, cash:6500, loan:5000, by:16, start:3,
-  goals:[{t:'guests',n:200},{t:'rating',n:620}], open:['carousel','slide','honeypots','swings','ship'], blurb:'Grandpa\u2019s old field, a few trees and a good road into town. The perfect first park.'},
+  goals:[{t:'guests',n:200},{t:'rating',n:620}], open:['carousel','slide','honeypots','swings','ship','caterpillar','bumble'], blurb:'Grandpa\u2019s old field, a few trees and a good road into town. The perfect first park.'},
  {id:'maple', name:'Maple Hollow', size:52, land:'maple', seed:23, cash:7000, loan:7000, by:20, start:8,
-  goals:[{t:'guests',n:220},{t:'rating',n:600}], open:['carousel','engine','bumpers','swings','manor'], blurb:'Rolling hills and red leaves. Work with the slopes or flatten them, if you can afford to.'},
+  goals:[{t:'guests',n:220},{t:'rating',n:600}], open:['carousel','engine','bumpers','swings','manor','molehill','hayloft'], blurb:'Rolling hills and red leaves. Work with the slopes or flatten them, if you can afford to.'},
  {id:'cove', name:'Pebble Cove', size:56, land:'cove', seed:37, cash:8000, loan:8000, by:22, start:5,
-  goals:[{t:'income',n:1300},{t:'rating',n:600}], open:['slide','ship','bboats','octo','wheel'], blurb:'Three small islands. Paths turn into boardwalks over the water, so spread out.'},
+  goals:[{t:'income',n:1300},{t:'rating',n:600}], open:['slide','ship','bboats','octo','wheel','duckling','puddle','boardwalk'], blurb:'Three small islands. Paths turn into boardwalks over the water, so spread out.'},
  {id:'gulch', name:'Dusty Gulch', size:56, land:'gulch', seed:41, cash:8000, loan:10000, by:24, start:4,
-  goals:[{t:'loan'},{t:'guests',n:240}], open:['honeypots','swings','bumpers','tumbler','junior'], blurb:'A gold-rush town with no gold left. The bank wants every penny of its loan back.'},
+  goals:[{t:'loan'},{t:'guests',n:240}], open:['honeypots','swings','bumpers','tumbler','junior','lantern','pickaxe'], blurb:'A gold-rush town with no gold left. The bank wants every penny of its loan back.'},
  {id:'moor', name:'Moonlit Moor', size:56, land:'moor', seed:59, cash:8500, loan:10000, by:26, start:9,
-  goals:[{t:'thrills',n:6},{t:'rating',n:650}], open:['manor','carousel','ship','octo','balloon'], blurb:'Mist, old stones and visitors who want to be scared silly.'},
+  goals:[{t:'thrills',n:6},{t:'rating',n:650}], open:['manor','carousel','ship','octo','balloon','snail','laundry'], blurb:'Mist, old stones and visitors who want to be scared silly.'},
  {id:'frost', name:'Frostbell Pass', size:60, land:'frost', seed:67, cash:9500, loan:12000, by:28, start:10,
-  goals:[{t:'guests',n:380},{t:'rating',n:680}], open:['wheel','engine','plunge','junior','swings'], blurb:'A snowy mountain shelf where flat ground is precious and cocoa sells itself.'},
+  goals:[{t:'guests',n:380},{t:'rating',n:680}], open:['wheel','engine','plunge','junior','swings','toboggan','porridge'], blurb:'A snowy mountain shelf where flat ground is precious and cocoa sells itself.'},
  {id:'lake', name:'Lantern Lake', size:64, land:'lake', seed:73, cash:10000, loan:15000, by:32, start:4,
-  goals:[{t:'value',n:40000},{t:'rating',n:700}], open:['balloon','bboats','octo','rocket','wheel'], blurb:'A wide lake with a ring of land around it. Build something the postcards will want.'},
+  goals:[{t:'value',n:40000},{t:'rating',n:700}], open:['balloon','bboats','octo','rocket','wheel','otter','ribbon'], blurb:'A wide lake with a ring of land around it. Build something the postcards will want.'},
  {id:'crater', name:'Ember Crater', size:64, land:'crater', seed:89, cash:10000, loan:20000, by:36, start:1,
-  goals:[{t:'guests',n:520},{t:'thrills',n:9},{t:'rating',n:750}], open:['plunge','rocket','tumbler','pendulum','junior'], blurb:'Somebody has to build a theme park in a sleeping volcano. It\u2019s you.'},
+  goals:[{t:'guests',n:520},{t:'thrills',n:9},{t:'rating',n:750}], open:['plunge','rocket','tumbler','pendulum','junior','crumbs','sneeze','pretzel'], blurb:'Somebody has to build a theme park in a sleeping volcano. It\u2019s you.'},
  {id:'sandbox', name:'Sandbox', size:64, land:'meadow', seed:0, cash:1e6, loan:0, by:0, start:4, goals:[], open:'all', blurb:'Everything unlocked, all the money you like and no goal but your own.'}
 ];
 
