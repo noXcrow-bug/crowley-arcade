@@ -62,7 +62,7 @@ class Sim {
   idx(x, z) { return z * this.N + x; }
   inn(x, z) { return x >= 0 && z >= 0 && x < this.N && z < this.N; }
   vi(x, z) { return z * (this.N + 1) + x; }
-  get dayPhase() { return (this.t % MONTH) / MONTH; }                       // 0 dawn .. 0.6 dusk .. night
+  get dayPhase() { return (this.t / MONTH + .14) % 1; }                       // 0 dawn .. 0.6 dusk .. night
   get night() { const p = this.dayPhase; return p > .62 && p < .97; }
   get calMonth() { return (this.startMonth + this.month) % 12; }
   get year() { return 1 + Math.floor((this.startMonth + this.month) / 12); }
