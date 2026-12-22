@@ -12,6 +12,8 @@ Free browser games by Noah Crowley. No accounts, no downloads.
 
   (Foxhole is the exception: `foxhole.html` is its page and `games/foxhole/` holds the Godot build,
   made by `tools/make_web.sh` in the Foxhole project. It's World 1 only.)
+- **Gear Jammer** and Dispatch Dynasty share the same town, driving, engine sound and wheel setup code (`ca.wheel.truck`).
+  Each game has its own copy, so a driving fix in one needs making in the other.
 - **Dispatch Dynasty** (`games/dispatch-dynasty.html`) is the trucking company game, built on Gear Jammer's driving and lessons.
   It shares lesson stars with Gear Jammer (`gearjammer.v1`); the company is saved in `dispatchdynasty.v1`, one per driver.
   Prices are in `PRICE`, repair costs in `REP`, contracts and pay in `KINDS`. Crew runs are in `RUN`, customers in `CUST`,

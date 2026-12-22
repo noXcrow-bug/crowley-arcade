@@ -215,6 +215,17 @@ body.touch #pC{grid-area:c}body.touch #pB{grid-area:b}body.touch #pG{grid-area:a
  body.touch .vbtn{min-height:30px;padding:2px 8px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.gp.gh,.ghost,#rangeBtn.need{animation:none}.toast{animation:none}}
+
+/* wheel setup */
+.pf{outline:4px solid var(--cyan)!important;outline-offset:2px}
+#wz .card{width:min(620px,100%)}#wz h2{margin:0;font:400 28px/1.1 Bungee,sans-serif;color:var(--red)}
+#wzT{font:400 clamp(22px,3.6vw,30px)/1.2 Bungee,sans-serif;margin:16px 0 6px;min-height:2.4em}
+#wzH{font-size:19px;font-weight:600;margin:0 0 12px;min-height:2.7em}
+#wzAx{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;font-weight:700;background:#141619;color:#cfd3d7;border-radius:12px;padding:12px}
+#wzAx i{display:block;position:relative;height:12px;background:#33373c;border-radius:6px;overflow:hidden}#wzAx b{position:absolute;top:0;bottom:0;background:var(--cyan)}
+.wstat{font-weight:700;margin:4px 0 10px;font-size:18px}
+#fuelHint{font-weight:700;margin:0 0 8px}#fuelHint[hidden]{display:none}
+.tog input[type=range]{width:200px;height:32px}
 </style></head><body>
 <div id="app">
  <div id="view">
@@ -280,6 +291,7 @@ body.touch #pC{grid-area:c}body.touch #pB{grid-area:b}body.touch #pG{grid-area:a
   <label class="tog"><input type="checkbox" id="optCoach"> Coach tips and ghost shifter</label>
  </div>
  <div class="opts"><span class="tog">Controls:</span><div class="chips ctlc" id="ctlChips"><button class="chip" data-c="auto">Auto</button><button class="chip" data-c="touch">Touch screen</button><button class="chip" data-c="keys">Keyboard / mouse / controller</button></div></div>
+ <p class="wstat" id="wStat"></p><div class="row" style="margin:0 0 8px;align-items:center"><button class="btn alt" id="wzGo">Set up my wheel</button><label class="tog">Steering sensitivity <input type="range" id="sens" min=".5" max="2" step=".1"></label></div>
  <p class="note" id="rotHint">Tip: turn your phone sideways for the biggest road view.</p>
  <div class="row" style="margin-top:4px"><button class="btn" id="resumeBtn" hidden>Resume drive</button></div>
  <div id="chapters"></div>
@@ -287,11 +299,17 @@ body.touch #pC{grid-area:c}body.touch #pB{grid-area:b}body.touch #pG{grid-area:a
  <details><summary>How to drive (controls)</summary>
   <div class="ctl">
    <div><h4>Keyboard</h4><p><kbd>W</kbd>/<kbd>↑</kbd> gas (hold <kbd>Shift</kbd> for full), <kbd>S</kbd>/<kbd>↓</kbd> brake, <kbd>Space</kbd> clutch, <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> steer, <kbd>1</kbd>–<kbd>6</kbd> gears, <kbd>R</kbd> reverse, <kbd>N</kbd> neutral, <kbd>T</kbd> range switch (semis), <kbd>Q</kbd>/<kbd>E</kbd> signals, <kbd>Enter</kbd> engine, <kbd>H</kbd> horn, <kbd>V</kbd> cab / top view, <kbd>U</kbd> dump, <kbd>Esc</kbd> menu, <kbd>M</kbd> sound.</p></div>
+   <div><h4>Wheel</h4><p>Wheel, gas, brake, clutch and H-shifter work like a real truck. Your buttons are the ones you picked in setup. In menus, the paddles move and START picks. No shifter? The paddles change gears and the D-pad signals.</p></div>
    <div><h4>Controller</h4><p>RT gas, LT brake, LB clutch, left stick steers. Right stick moves the shifter (or Y up / X down, B neutral). RB range switch, D-pad signals, A engine, left stick click horn, right stick click cab / top view, Back dump, Start menu.</p></div>
    <div><h4>Touch screen</h4><p>Slide your thumb left or right on the steering pad (it springs back to straight when you let go). The clutch is on the left like a real truck: hold it with your left thumb, tap a gear with your right. Press the pedals (lower = harder); lift off the clutch and it lets out slowly. Tap the middle of the wheel to honk.</p></div><div><h4>Mouse</h4><p>Drag the wheel; tap its middle to honk. Press the pedals (lower = harder). Slide up off the clutch to let it out slowly. Drag the shifter knob or tap a gear number. Tap the arrows to signal.</p></div>
   </div>
   <p class="note">Every drive starts with the engine off. A manual truck needs the clutch pushed in to start, stop and shift. Semis have 10 gears: the shifter has 5 slots and the RANGE switch picks low (1–5) or high (6–10).</p>
  </details>
+</div></div>
+
+<div id="wz" class="overlay" hidden><div class="card metal">
+ <h2>Set up your wheel</h2><div id="wzT"></div><p id="wzH"></p><div id="wzAx"></div>
+ <div class="row"><button class="btn" id="wzNitro" hidden>Use my Nitro United pedals</button><button class="btn alt" id="wzSkip">Skip this step</button><button class="btn alt" id="wzRe">Start over</button><button class="btn alt" id="wzX">Cancel</button></div>
 </div></div>
 
 <div id="result" class="overlay" hidden><div class="card metal">
@@ -307,7 +325,7 @@ body.touch #pC{grid-area:c}body.touch #pB{grid-area:b}body.touch #pG{grid-area:a
 {
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d');
-const G=[0,120,240,360,480],HW=8,MAIN=240,END=480,RF=12,SO=HW+4.2,K=9.549,WDEG=300;
+const BL=200,G=[0,200,400,600,800],HW=8,MAIN=400,END=800,RF=12,SO=HW+4.2,K=9.549,WDEG=300;
 const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const near=v=>G.reduce((b,g)=>Math.abs(g-v)<Math.abs(b-v)?g:b,G[0]);
@@ -319,11 +337,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // ---------- trucks ----------
 const SEMI={tq:2300,idle:650,red:2100,band:[1200,1800],tach:2500,J:3,gears:{R:-13,1:12.9,2:9.2,3:6.8,4:4.9,5:3.5,6:2.6,7:1.9,8:1.4,9:1,10:.74},fd:3.7,r:.52,wb:5,len:6.8,wid:2.6,steer:.68,tank:500,fuel:'diesel',layout:[['R',null],['1','2'],['3','4'],['5',null]],range:true,turnV:4.5,m:8500};
 const TRUCKS={
- pickup:{name:'Pickup',desc:'5-speed, runs on gasoline',m:2600,tq:330,idle:800,red:4800,band:[2000,3000],tach:5000,J:.6,gears:{R:-3.6,1:3.8,2:2.2,3:1.45,4:1.05,5:.82},fd:3.9,r:.38,brake:12000,wb:3.4,len:5.6,wid:2.05,steer:.62,tank:80,fuel:'gas',layout:[['1','2'],['3','4'],['5','R']],col:'#c8341f',turnV:6.5},
- box:{name:'Box Truck',desc:'6-speed diesel for deliveries',m:7500,tq:900,idle:650,red:2800,band:[1400,2200],tach:3000,J:1.6,gears:{R:-5.5,1:6,2:3.6,3:2.3,4:1.5,5:1,6:.78},fd:4.1,r:.48,brake:32000,wb:5.2,len:8.6,wid:2.5,steer:.62,tank:200,fuel:'diesel',layout:[['R',null],['1','2'],['3','4'],['5','6']],col:'#2b6fd6',turnV:4.5},
- dump:{name:'Dump Truck',desc:'6-speed diesel that hauls gravel',m:12000,load:12000,tq:1500,idle:650,red:2400,band:[1300,2000],tach:2500,J:2.6,gears:{R:-7,1:7.5,2:4.6,3:2.9,4:1.9,5:1.3,6:1},fd:4.3,r:.52,brake:62000,wb:5.4,len:8.8,wid:2.55,steer:.62,tank:300,fuel:'diesel',layout:[['R',null],['1','2'],['3','4'],['5','6']],col:'#f2b705',turnV:4.5},
- semi:{...SEMI,name:'Semi Truck',desc:'10-speed with a range switch, pulls a trailer',brake:78000,col:'#1f4fa3',trailer:{kind:'box',m:12000,L:9,len:13,wid:2.6,hitch:2.2}},
- lowboy:{...SEMI,name:'Lowboy Hauler',desc:'Semi with a lowboy trailer carrying an excavator',brake:130000,col:'#8e1b12',trailer:{kind:'lowboy',m:38000,L:10,len:14,wid:3,hitch:2.2}}};
+ pickup:{name:'Pickup',desc:'5-speed, runs on gasoline',m:2600,tq:330,idle:800,red:4800,band:[2000,3000],tach:5000,J:.6,gears:{R:-3.6,1:3.8,2:2.2,3:1.45,4:1.05,5:.82},fd:3.9,r:.38,brake:18500,wb:3.4,len:5.6,wid:2.05,pull:1.25,steer:.62,tank:80,fuel:'gas',layout:[['1','2'],['3','4'],['5','R']],col:'#c8341f',turnV:6.5},
+ box:{name:'Box Truck',desc:'6-speed diesel for deliveries',m:7500,tq:900,idle:650,red:2800,band:[1400,2200],tach:3000,J:1.6,gears:{R:-5.5,1:6,2:3.6,3:2.3,4:1.5,5:1,6:.78},fd:4.1,r:.48,brake:50000,wb:5.2,len:8.6,wid:2.5,pull:1.4,steer:.62,tank:200,fuel:'diesel',layout:[['R',null],['1','2'],['3','4'],['5','6']],col:'#2b6fd6',turnV:4.5},
+ dump:{name:'Dump Truck',desc:'6-speed diesel that hauls gravel',m:12000,load:12000,tq:1500,idle:650,red:2400,band:[1300,2000],tach:2500,J:2.6,gears:{R:-7,1:7.5,2:4.6,3:2.9,4:1.9,5:1.3,6:1},fd:4.3,r:.52,brake:134000,wb:5.4,len:8.8,wid:2.55,pull:2.2,steer:.62,tank:300,fuel:'diesel',layout:[['R',null],['1','2'],['3','4'],['5','6']],col:'#f2b705',turnV:4.5},
+ semi:{...SEMI,name:'Semi Truck',desc:'10-speed with a range switch, pulls a trailer',brake:119000,pull:1.7,col:'#1f4fa3',trailer:{kind:'box',m:12000,L:9,len:13,wid:2.6,hitch:2.2}},
+ lowboy:{...SEMI,name:'Lowboy Hauler',desc:'Semi with a lowboy trailer carrying an excavator',brake:235000,pull:2.8,col:'#8e1b12',trailer:{kind:'lowboy',m:38000,L:10,len:14,wid:3,hitch:2.2}}};
 const TORDER=['pickup','box','dump','semi','lowboy'];
 
 // ---------- save data ----------
@@ -333,35 +351,36 @@ if(!DATA||!Array.isArray(DATA.profiles))DATA={active:0,muted:false,profiles:[{na
 DATA.profiles.forEach(p=>{p.stars=p.stars||{};p.free=p.free||'pickup'});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DATA))}catch(e){}};
 const prof=()=>DATA.profiles[DATA.active];
+const ez=()=>false,autoC=()=>prof().auto;
 
 // ---------- world ----------
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const blocks=[],builds=[],trees=[],piles=[],cones=[];
-const LOTS=[{x:140,y:368,w:80,h:44,c:'#4a4f56'},{x:372,y:128,w:98,h:58,c:'#4a4f56'},{x:372,y:368,w:98,h:102,c:'#a8896a'},{x:20,y:58,w:84,h:54,c:'#a8896a'}];
-const CANOPY={x:148,y:375,w:64,h:28};
-const ISL=[{x:157,y:388,w:16,h:2.2},{x:187,y:388,w:16,h:2.2}];
-const BAYS=[];ISL.forEach(i=>{BAYS.push({x:i.x-1,y:382,w:i.w+2,h:4.6});BAYS.push({x:i.x-1,y:392.6,w:i.w+2,h:4.6})});
-const STATION=[165,384.3],LOADER={x:432,y:386,w:6,h:3},LOADZ=[418,404],DUMPZ=[64,88];
+const LOTS=[{x:220,y:608,w:80,h:44,c:'#4a4f56'},{x:612,y:208,w:98,h:58,c:'#4a4f56'},{x:612,y:608,w:98,h:102,c:'#a8896a'},{x:20,y:138,w:84,h:54,c:'#a8896a'}];
+const CANOPY={x:228,y:615,w:64,h:28};
+const ISL=[{x:237,y:628,w:16,h:2.2},{x:267,y:628,w:16,h:2.2}];
+const BAYS=[];ISL.forEach(i=>{BAYS.push({x:i.x-1,y:622,w:i.w+2,h:4.6});BAYS.push({x:i.x-1,y:632.6,w:i.w+2,h:4.6})});
+const STATION=[245,624.3],LOADER={x:672,y:626,w:6,h:3},LOADZ=[658,644],DUMPZ=[64,168];
 const PAL=['#b8573f','#8e9aa8','#d4c29a','#6f7c88','#a94a42','#c9b48a','#7d8f74','#9c6b4e'];
 for(let i=0;i<4;i++)for(let j=0;j<4;j++){
  const b={x0:G[i]+HW,y0:G[j]+HW,x1:G[i+1]-HW,y1:G[j+1]-HW};
  b.kind=(i==1&&j==3)?'station':(i==3&&j==1)?'warehouse':(i==3&&j==3)?'pit':(i==0&&j==0)?'site':((i==2&&j==0)||(i==0&&j==2))?'park':'town';blocks.push(b);
  const ix=b.x0+4,iy=b.y0+4,iw=b.x1-b.x0-8,ih=b.y1-b.y0-8;
- if(b.kind==='park'){for(let k=0;k<28;k++)trees.push({x:ix+3+rnd()*(iw-6),y:iy+3+rnd()*(ih-6),r:2.2+rnd()*2})}
- else if(b.kind==='town'){for(let a=0;a<2;a++)for(let c=0;c<2;c++){const lw=iw/2,lh=ih/2,lx=ix+a*lw,ly=iy+c*lh;
+ if(b.kind==='park'){for(let k=0;k<60;k++)trees.push({x:ix+3+rnd()*(iw-6),y:iy+3+rnd()*(ih-6),r:2.2+rnd()*2})}
+ else if(b.kind==='town'){for(let a=0;a<3;a++)for(let c=0;c<3;c++){const lw=iw/3,lh=ih/3,lx=ix+a*lw,ly=iy+c*lh;
   if(rnd()<.18){for(let k=0;k<4;k++)trees.push({x:lx+6+rnd()*(lw-12),y:ly+6+rnd()*(lh-12),r:2+rnd()*1.6});continue}
   const m1=2+rnd()*5,m2=2+rnd()*5,m3=2+rnd()*5,m4=2+rnd()*5;
   builds.push({x:lx+m1,y:ly+m2,w:lw-m1-m3,h:lh-m2-m4,c:PAL[(rnd()*PAL.length)|0],u:rnd()})}}
- else if(b.kind==='station'){builds.push({x:154,y:424,w:52,h:22,c:'#e2ddd2',u:.2,store:1,label:'GAS & SNACKS'});for(let k=0;k<8;k++)trees.push({x:ix+4+rnd()*(iw-8),y:454+rnd()*12,r:2+rnd()*1.5})}
- else if(b.kind==='warehouse'){builds.push({x:378,y:186,w:84,h:40,c:'#7d8a97',u:.9,label:'WAREHOUSE',dock:1})}
- else if(b.kind==='pit'){piles.push({x:454,y:452,r:8,c:'#8a8178'},{x:392,y:456,r:6.5,c:'#9b8f80'});builds.push({x:LOADER.x,y:LOADER.y,w:LOADER.w,h:LOADER.h,loader:1,c:'#f2b705'})}
- else if(b.kind==='site'){builds.push({x:24,y:61,w:13,h:5,c:'#e8e2cf',u:.2,label:'SITE OFFICE'});for(let k=0;k<6;k++)cones.push({x:84+k*3.2,y:62});for(let k=0;k<5;k++)trees.push({x:ix+6+k*20,y:iy+8+rnd()*20,r:2.2+rnd()})}
+ else if(b.kind==='station'){builds.push({x:234,y:664,w:52,h:22,c:'#e2ddd2',u:.2,store:1,label:'GAS & SNACKS'});for(let k=0;k<8;k++)trees.push({x:ix+4+rnd()*(iw-8),y:694+rnd()*60,r:2+rnd()*1.5})}
+ else if(b.kind==='warehouse'){builds.push({x:618,y:266,w:84,h:40,c:'#7d8a97',u:.9,label:'WAREHOUSE',dock:1})}
+ else if(b.kind==='pit'){piles.push({x:694,y:692,r:8,c:'#8a8178'},{x:632,y:696,r:6.5,c:'#9b8f80'});builds.push({x:LOADER.x,y:LOADER.y,w:LOADER.w,h:LOADER.h,loader:1,c:'#f2b705'})}
+ else if(b.kind==='site'){builds.push({x:24,y:141,w:13,h:5,c:'#e8e2cf',u:.2,label:'SITE OFFICE'});for(let k=0;k<6;k++)cones.push({x:84+k*3.2,y:142});for(let k=0;k<5;k++)trees.push({x:ix+6+k*20,y:iy+8+rnd()*20,r:2.2+rnd()})}
 }
 piles.forEach(p=>builds.push({x:p.x-p.r*.75,y:p.y-p.r*.75,w:p.r*1.5,h:p.r*1.5,pile:1}));
 const signs=[];
 for(const gx of G)for(const gy of G){
  if(gy>0)signs.push({x:gx-SO,y:gy-SO});if(gy<END)signs.push({x:gx+SO,y:gy+SO});
- if(gy!==MAIN){if(gx>0)signs.push({x:gx-SO,y:gy+SO});if(gx<END)signs.push({x:gx+SO,y:gy-SO})}}
+}
 function surf(x,y){
  for(const g of G){if(Math.abs(x-g)<HW&&y>-HW&&y<END+HW)return 2;if(Math.abs(y-g)<HW&&x>-HW&&x<END+HW)return 2}
  for(const l of LOTS)if(inR(l,x,y))return 2;
@@ -374,18 +393,18 @@ function surf(x,y){
 // ---------- lessons ----------
 const H=Math.PI/2;
 const LESSONS=[
- {tk:'pickup',t:'First Gear',s:'Pull away without stalling',g:'Start the engine, pull away in 1st without stalling, then stop inside the checkered box.',st:[30,244,0],cps:[],fin:[100,244,0]},
- {tk:'pickup',t:'Climbing the Gears',s:'Shift up to 3rd gear',g:'Shift up 1st, 2nd, 3rd and reach 40 km/h on Main St. Then stop in the checkered box.',st:[22,244,0],cps:[],fin:[440,244,0],need:{gear:3,kmh:40}},
- {tk:'pickup',t:'Smooth Stops',s:'Stop at every STOP sign',g:'Drive down Oak St. Come to a full stop at every STOP sign, then stop in the checkered box.',st:[116,24,H],cps:[],fin:[116,440,H]},
- {tk:'pickup',t:'Safe Turns',s:'Signal and turn safely',g:'Follow the arrow. Signal before every turn, slow to a crawl, and keep to the right.',st:[22,244,0],cps:[{x:116,y:296,turn:1,at:[120,240]},{x:184,y:364,turn:-1,at:[120,360]},{x:244,y:300,turn:-1,at:[240,360]},{x:300,y:244,turn:1,at:[240,240]}],fin:[420,244,0]},
- {tk:'pickup',t:'Fuel Stop',s:'Fill up with the right fuel',g:'You are almost out of gas! Drive to the gas station, park at a pump, turn the engine off and fill up with the right fuel.',st:[60,244,0],cps:[{x:116,y:300,turn:1,at:[120,240]},{x:150,y:364,turn:-1,at:[120,360]}],fin:null,fuelGoal:1,fuelStart:.12},
- {tk:'pickup',t:'Backing Up',s:'Reverse into the box',g:'Stop, shift into Reverse and back up slowly into the checkered box behind you.',st:[72,244,0],cps:[],fin:[36,244,0],reverse:1},
- {tk:'box',t:'Delivery Route',s:'Three stops, with traffic',g:'Make 3 deliveries: stop fully inside each delivery box. Watch out for other cars!',st:[22,124,0],cps:[{t:'stop',x:180,y:124,h:0},{x:236,y:180,turn:1,at:[240,120]},{t:'stop',x:236,y:300,h:H},{x:290,y:364,turn:-1,at:[240,360]},{t:'stop',x:330,y:364,h:0}],fin:[440,364,0],traffic:5},
- {tk:'box',t:'Loading Dock',s:'Back into the dock',g:'Pull into the warehouse lot, turn around, and back the truck into the middle loading dock.',st:[300,124,0],cps:[],fin:[420,181,-H],reverse:1,finH:1},
- {tk:'dump',t:'Gravel Haul',s:'Load up, then dump it',g:'Get a load of gravel at the pit, then haul it across town and dump it at the job site. A full truck needs more room to stop!',st:[300,364,0],cps:[{t:'load',x:LOADZ[0],y:LOADZ[1]},{x:300,y:356},{x:124,y:300,turn:1,at:[120,360]},{x:90,y:116,turn:-1,at:[120,120]},{t:'dump',x:DUMPZ[0],y:DUMPZ[1]}],fin:null,traffic:4},
- {tk:'semi',t:'Range Shifting',s:'Use the range switch',g:'Shift through low range (1–5), flip the RANGE switch to HI, and reach 7th gear. Then stop in the box.',st:[40,244,0],cps:[],fin:[440,244,0],need:{gear:7}},
- {tk:'semi',t:'Wide Turns',s:'Swing wide with a trailer',g:'Your trailer cuts corners. Swing wide on every turn so the trailer wheels stay off the grass and away from signs.',st:[40,244,0],cps:[{x:116,y:300,turn:1,at:[120,240]},{x:184,y:364,turn:-1,at:[120,360]},{x:236,y:405,turn:1,at:[240,360]}],fin:[236,445,H]},
- {tk:'lowboy',t:'The Big Haul',s:'Deliver the excavator',g:'Haul the excavator to the job site. Wide load: max 40 km/h, wide turns, full stops, and watch the traffic.',st:[30,244,0],cps:[{x:244,y:180,turn:-1,at:[240,240]},{x:180,y:116,turn:-1,at:[240,120]},{x:90,y:116}],fin:[62,90,-H],traffic:5,limit:40}];
+ {tk:'pickup',t:'First Gear',s:'Pull away without stalling',g:'Start the engine, pull away in 1st without stalling, then stop inside the checkered box.',st:[30,404,0],cps:[],fin:[100,404,0]},
+ {tk:'pickup',t:'Climbing the Gears',s:'Shift up to 3rd gear',g:'Shift up 1st, 2nd, 3rd and reach 40 km/h on Main St. Then stop in the checkered box.',st:[22,404,0],cps:[],fin:[680,404,0],need:{gear:3,kmh:40}},
+ {tk:'pickup',t:'Smooth Stops',s:'Stop at every STOP sign',g:'Drive down Oak St. Come to a full stop at every STOP sign, then stop in the checkered box.',st:[196,24,H],cps:[],fin:[196,680,H]},
+ {tk:'pickup',t:'Safe Turns',s:'Signal and turn safely',g:'Follow the arrow. Signal before every turn, slow to a crawl, and keep to the right.',st:[22,404,0],cps:[{x:196,y:456,turn:1,at:[200,400]},{x:264,y:604,turn:-1,at:[200,600]},{x:404,y:460,turn:-1,at:[400,600]},{x:460,y:404,turn:1,at:[400,400]}],fin:[660,404,0]},
+ {tk:'pickup',t:'Fuel Stop',s:'Fill up with the right fuel',g:'You are almost out of gas! Drive to the gas station, park at a pump, turn the engine off and fill up with the right fuel.',st:[60,404,0],cps:[{x:196,y:460,turn:1,at:[200,400]},{x:230,y:604,turn:-1,at:[200,600]}],fin:null,fuelGoal:1,fuelStart:.12},
+ {tk:'pickup',t:'Backing Up',s:'Reverse into the box',g:'Stop, shift into Reverse and back up slowly into the checkered box behind you.',st:[72,404,0],cps:[],fin:[36,404,0],reverse:1},
+ {tk:'box',t:'Delivery Route',s:'Three stops, with traffic',g:'Make 3 deliveries: stop fully inside each delivery box. Watch out for other cars!',st:[22,204,0],cps:[{t:'stop',x:260,y:204,h:0},{x:396,y:260,turn:1,at:[400,200]},{t:'stop',x:396,y:460,h:H},{x:450,y:604,turn:-1,at:[400,600]},{t:'stop',x:490,y:604,h:0}],fin:[680,604,0],traffic:5},
+ {tk:'box',t:'Loading Dock',s:'Back into the dock',g:'Pull into the warehouse lot, turn around, and back the truck into the middle loading dock.',st:[460,204,0],cps:[],fin:[660,261,-H],reverse:1,finH:1},
+ {tk:'dump',t:'Gravel Haul',s:'Load up, then dump it',g:'Get a load of gravel at the pit, then haul it across town and dump it at the job site. A full truck needs more room to stop!',st:[460,604,0],cps:[{t:'load',x:LOADZ[0],y:LOADZ[1]},{x:460,y:596},{x:204,y:460,turn:1,at:[200,600]},{x:90,y:196,turn:-1,at:[200,200]},{t:'dump',x:DUMPZ[0],y:DUMPZ[1]}],fin:null,traffic:4},
+ {tk:'semi',t:'Range Shifting',s:'Use the range switch',g:'Shift through low range (1–5), flip the RANGE switch to HI, and reach 7th gear. Then stop in the box.',st:[40,404,0],cps:[],fin:[680,404,0],need:{gear:7}},
+ {tk:'semi',t:'Wide Turns',s:'Swing wide with a trailer',g:'Your trailer cuts corners. Swing wide on every turn so the trailer wheels stay off the grass and away from signs.',st:[40,404,0],cps:[{x:196,y:460,turn:1,at:[200,400]},{x:264,y:604,turn:-1,at:[200,600]},{x:396,y:645,turn:1,at:[400,600]}],fin:[396,685,H]},
+ {tk:'lowboy',t:'The Big Haul',s:'Deliver the excavator',g:'Haul the excavator to the job site. Wide load: max 40 km/h, wide turns, full stops, and watch the traffic.',st:[30,404,0],cps:[{x:404,y:260,turn:-1,at:[400,400]},{x:260,y:196,turn:-1,at:[400,200]},{x:90,y:196}],fin:[62,170,-H],traffic:5,limit:40}];
 const MNAMES={stall:'Stalls',grind:'Gear grinds',rev:'Over-revs',stop:'Rolled STOP signs',signal:'Missed signals',fast:'Turns too fast',lane:'Wrong side of the road',off:'Off the road',bump:'Bumps',fuel:'Wrong fuel',speed:'Speeding',crash:'Crashes',sign:'Knocked-over signs',curb:'Trailer off the road',jack:'Jackknifes'};
 const firstLesson=k=>LESSONS.findIndex(L=>L.tk===k);
 
@@ -393,11 +412,12 @@ const firstLesson=k=>LESSONS.findIndex(L=>L.tk===k);
 let S={},T=TRUCKS.pickup,mode='lesson',li=0,playing=false,throttle=0,brake=0,clutch=0,cars=[],dumpPile=0;
 const keys={},inp={kg:0,kb:0,kc:0},touch={g:0,b:0,c:0,cHeld:false},pad={c:0,prevMag:0};
 const L=()=>LESSONS[li];
-const limit=()=>mode==='lesson'&&L().limit||50;
+const limit=()=>mode==='lesson'?L().limit||50:Math.abs(Math.cos(S.h||0))>.7?60:50;
+const stopWarn=()=>S.v*S.v/6+S.v*1.8+14;
 function trailerSync(){if(!T.trailer)return;const tr=T.trailer,hx=S.x-tr.hitch*Math.cos(S.h),hy=S.y-tr.hitch*Math.sin(S.h);S.ax=hx-tr.L*Math.cos(S.th);S.ay=hy-tr.L*Math.sin(S.th)}
 function reset(){
  T=TRUCKS[mode==='free'?prof().free:L().tk];
- const st=mode==='free'?[60,244,0]:L().st;
+ const st=mode==='free'?[60,404,0]:L().st;
  S={x:st[0],y:st[1],h:st[2],th:st[2],ax:0,ay:0,v:0,steer:0,rpm:0,running:false,gear:'N',hi:false,ae:0,eng:0,shiftT:0,
   fuel:mode==='free'?T.tank*.3:L().fuelStart?T.tank*L().fuelStart:T.tank,sig:0,t:0,counts:{},total:0,cool:{},cpi:0,done:false,started:true,
   int:null,stopKey:null,wrongT:0,laneF:false,offF:false,curbF:false,maxGear:0,maxKmh:0,needMsg:false,filling:false,pumped:0,fueled:false,inBay:false,ap:null,
@@ -415,7 +435,31 @@ function renderGoal(){
 
 // ---------- audio ----------
 let AC=null,EN=null;
-function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const o1=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o1.type='sawtooth';o2.type='square';f.type='lowpass';g.gain.value=0;o1.connect(f);o2.connect(f);f.connect(g);g.connect(AC.destination);o1.start();o2.start();EN={o1,o2,f,g}}catch(e){AC=null}}
+function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();EN=makeEngine(AC,AC.destination)}catch(e){AC=null}}
+// Engine: a loop of single combustion bangs (each a bit different), driven through distortion,
+// plus air noise that rises with the gas. No steady tones, so it growls instead of humming.
+const FIRE0=60;   // bangs per second in the loop at normal speed
+function engineLoop(ac,diesel){
+ const sr=ac.sampleRate,N=168,len=Math.round(sr*N/FIRE0),buf=ac.createBuffer(1,len,sr),a=buf.getChannelData(0);let q=7;const rn=()=>(q=q*16807%2147483647)/2147483647;
+ const cyl=diesel?[1,.82,.95,.74,1.05,.86]:[1,.62,.9,.7,1.08,.58,.84,.76];
+ for(let n=0;n<N;n++){const at=Math.round((n+(rn()-.5)*(diesel?.2:.2))*sr/FIRE0),amp=cyl[n%cyl.length]*(.8+rn()*.4),tb=diesel?.0045:.006,th=diesel?.011:.009,f0=(diesel?74:92)*(.92+rn()*.16);let lp=0;
+  for(let i=0;i<sr*.045;i++){const t=i/sr,w=rn()*2-1;lp+=(w-lp)*(diesel?.34:.26);let v=lp*1.5*Math.exp(-t/tb)+Math.sin(6.283*f0*t)*(diesel?.42:.55)*Math.exp(-t/th);if(diesel&&t<.004)v+=w*.95*Math.exp(-t/.0012);a[((at+i)%len+len)%len]+=v*amp}}
+ let m=0;for(const v of a)m=Math.max(m,Math.abs(v));for(let i=0;i<len;i++)a[i]/=m;return buf}
+function makeEngine(ac,out){
+ const loops={},nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const pre=ac.createGain(),ws=ac.createWaveShaper(),lp=ac.createBiquadFilter(),mid=ac.createBiquadFilter(),g=ac.createGain(),air=ac.createBufferSource(),abp=ac.createBiquadFilter(),ag=ac.createGain();
+ const cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.tanh(x*2.6+.25)-Math.tanh(.25)}ws.curve=cv;ws.oversample='2x';
+ lp.type='lowpass';lp.Q.value=.4;mid.type='peaking';mid.frequency.value=620;mid.Q.value=.6;mid.gain.value=9;g.gain.value=0;
+ pre.connect(ws);ws.connect(mid);mid.connect(lp);lp.connect(g);
+ air.buffer=nb;air.loop=true;abp.type='bandpass';abp.Q.value=.6;ag.gain.value=0;air.connect(abp);abp.connect(ag);ag.connect(g);air.start();g.connect(out);
+ let src=null,kind=null;
+ return{set(t,on,rpm,thr,diesel,red){
+  if(kind!==diesel){kind=diesel;if(src)src.stop(t);src=ac.createBufferSource();src.buffer=loops[diesel]||(loops[diesel]=engineLoop(ac,diesel));src.loop=true;src.connect(pre);src.start(t)}
+  const r=clamp(rpm/red,0,1.1),fire=rpm/60*(diesel?3:4),wob=1+(Math.random()-.5)*(.09-.05*r);
+  src.playbackRate.setTargetAtTime(clamp(fire/FIRE0*wob,.15,6),t,.04);
+  pre.gain.setTargetAtTime(.55+thr*1.5,t,.05);lp.frequency.setTargetAtTime(520+thr*2300+r*900,t,.06);
+  abp.frequency.setTargetAtTime(500+r*1500,t,.08);ag.gain.setTargetAtTime(thr*(.1+r*.22)+.015,t,.07);
+  g.gain.setTargetAtTime(on?(diesel?.17:.14)*(1.15-thr*.1+r*.1):0,t,on?.06:.12)}}}
 function tone(f,d,type,vol,slide){if(!AC||DATA.muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03)}
 function noise(d,f,vol){if(!AC||DATA.muted)return;const t=AC.currentTime,n=AC.sampleRate*d|0,buf=AC.createBuffer(1,n,AC.sampleRate),a=buf.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=buf;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=2;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(bp);bp.connect(g);g.connect(AC.destination);s.start(t)}
 function sfx(n){
@@ -426,13 +470,14 @@ function sfx(n){
  else if(n==='win')[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'sine',.14),i*140));
  else if(n==='gravel')noise(1.4,500,.35);
 }
-function engineSound(){if(!EN)return;const t=AC.currentTime,on=S.running&&!DATA.muted&&playing,f=Math.max(18,S.rpm/60*3);EN.o1.frequency.setTargetAtTime(f,t,.03);EN.o2.frequency.setTargetAtTime(f/2,t,.03);EN.f.frequency.setTargetAtTime(220+throttle*1400+S.rpm*.15,t,.05);EN.g.gain.setTargetAtTime(on?.045+throttle*.05:0,t,.06)}
+function engineSound(){if(!EN)return;EN.set(AC.currentTime,S.running&&!DATA.muted&&playing,Math.max(200,S.rpm),throttle,T.fuel==='diesel',T.red)}
 
 // ---------- feedback ----------
 function toast(msg,kind){const d=document.createElement('div');d.className='toast '+(kind||'');d.textContent=msg;const box=$('#toasts');box.prepend(d);while(box.children.length>3)box.lastChild.remove();setTimeout(()=>d.remove(),3400)}
 function mistake(k,msg){if(S.done||!playing)return;if((S.cool[k]||0)>S.t)return;S.cool[k]=S.t+2.5;S.counts[k]=(S.counts[k]||0)+1;S.total++;toast(msg,'bad');sfx('bad');const m=$('#mCount');if(m)m.textContent='Mistakes: '+S.total}
 
 // ---------- shifting ----------
+const lay=()=>WH&&WH.gears&&wheelOn?[['1','2'],['3','4'],['5',T.gears[6]&&!T.range?'6':null],[null,'R']]:T.layout;
 const slotOf=g=>g==='N'||g==='R'||!T.range?g:String((+g-1)%5+1);
 function shiftTo(g){
  if(!playing||g===S.gear||(g!=='N'&&!(g in T.gears)))return;
@@ -464,7 +509,7 @@ addEventListener('keydown',e=>{
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();
  if(e.repeat)return;
  const c=e.code;
- if(!playing){if(c==='Escape'&&S.started&&!S.done)startDrive();return}
+ if(!playing){if(c==='Escape'){if(!$('#wz').hidden)wzClose();else if(!$('#menu').hidden&&S.started&&!S.done)startDrive()}return}
  if(c.startsWith('Digit')){const n=c.slice(5);if(n==='0')shiftTo('N');else if(T.range&&+n<=5)shiftSlot(n);else shiftTo(n)}
  else if(c==='KeyR')shiftTo('R');else if(c==='KeyN')shiftTo('N');else if(c==='KeyT')toggleRange();
  else if(c==='KeyQ')setSig(-1);else if(c==='KeyE')setSig(1);else if(c==='KeyH')sfx('horn');else if(c==='KeyV')setCam(CAM==='driver'?'top':'driver');else if(c==='KeyU')startDump();
@@ -505,9 +550,9 @@ document.querySelectorAll('.pedal').forEach(el=>{
 // shifter
 const sh=$('#shifter');let GATES={},COLS=[],shDrag=null;
 function buildShifter(){
- const n=T.layout.length;COLS=T.layout.map((_,i)=>n===1?60:22+i*(76/(n-1)));GATES={N:[60,80]};
+ const n=lay().length;COLS=lay().map((_,i)=>n===1?60:22+i*(76/(n-1)));GATES={N:[60,80]};
  let paths='',labels='';
- T.layout.forEach((col,i)=>{const x=COLS[i];const y1=col[0]?30:80,y2=col[1]?130:80;paths+=`M${x} ${y1}V${y2}`;
+ lay().forEach((col,i)=>{const x=COLS[i];const y1=col[0]?30:80,y2=col[1]?130:80;paths+=`M${x} ${y1}V${y2}`;
   col.forEach((g,r)=>{if(!g)return;GATES[g]=[x,r?130:30];const lab=T.range&&g!=='R'?`${g}·${+g+5}`:g;labels+=`<text x="${x}" y="${r?157:13}" font-size="${lab.length>2?10:13}">${lab}</text>`})});
  paths+=`M${COLS[0]} 80H${COLS[n-1]}`;
  sh.innerHTML=`<defs><radialGradient id="knob" cx=".38" cy=".32"><stop offset="0" stop-color="#5a5f66"/><stop offset=".6" stop-color="#1d2024"/><stop offset="1" stop-color="#000"/></radialGradient></defs>
@@ -518,39 +563,145 @@ function buildShifter(){
  <g id="knobG"><circle r="15" fill="url(#knob)" stroke="#000" stroke-width="1.5"/><text id="knobT" y="5" text-anchor="middle" font-family="Bungee" font-size="12" fill="#fff">N</text></g>`;
  E.knob=$('#knobG');E.knobT=$('#knobT');E.ghost=$('#ghost');
  const gp=$('#gearpad'),lab=g=>T.range&&g!=='R'?`${g}<small>or ${+g+5}</small>`:g;gp.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
- gp.innerHTML=T.layout.map(c=>c[0]?`<button class="gp" data-g="${c[0]}">${lab(c[0])}</button>`:'<span class="gp x"></span>').join('')+'<button class="gp n" data-g="N">NEUTRAL</button>'+T.layout.map(c=>c[1]?`<button class="gp" data-g="${c[1]}">${lab(c[1])}</button>`:'<span class="gp x"></span>').join('');
+ gp.innerHTML=lay().map(c=>c[0]?`<button class="gp" data-g="${c[0]}">${lab(c[0])}</button>`:'<span class="gp x"></span>').join('')+'<button class="gp n" data-g="N">NEUTRAL</button>'+lay().map(c=>c[1]?`<button class="gp" data-g="${c[1]}">${lab(c[1])}</button>`:'<span class="gp x"></span>').join('');
  E.gp=[...gp.querySelectorAll('[data-g]')];
 }
 function svgPt(e){const r=sh.getBoundingClientRect(),s=Math.min(r.width/120,r.height/160),ox=(r.width-120*s)/2,oy=(r.height-160*s)/2;return[(e.clientX-r.left-ox)/s,(e.clientY-r.top-oy)/s]}
-function constrain(p){let x=clamp(p[0],COLS[0],COLS[COLS.length-1]),y=clamp(p[1],30,130);if(Math.abs(y-80)<10)return[x,80];const ci=COLS.reduce((b,c,i)=>Math.abs(c-x)<Math.abs(COLS[b]-x)?i:b,0),col=T.layout[ci];if(y<80&&!col[0]||y>80&&!col[1])return[COLS[ci],80];return[COLS[ci],y]}
+function constrain(p){let x=clamp(p[0],COLS[0],COLS[COLS.length-1]),y=clamp(p[1],30,130);if(Math.abs(y-80)<10)return[x,80];const ci=COLS.reduce((b,c,i)=>Math.abs(c-x)<Math.abs(COLS[b]-x)?i:b,0),col=lay()[ci];if(y<80&&!col[0]||y>80&&!col[1])return[COLS[ci],80];return[COLS[ci],y]}
 sh.addEventListener('pointerdown',e=>{cap(sh,e);shDrag=constrain(svgPt(e));e.preventDefault()});
 sh.addEventListener('pointermove',e=>{if(shDrag)shDrag=constrain(svgPt(e))});
-sh.addEventListener('pointerup',()=>{if(!shDrag)return;const[x,y]=shDrag;shDrag=null;let g='N';if(y<55||y>105){const ci=COLS.reduce((b,c,i)=>Math.abs(c-x)<Math.abs(COLS[b]-x)?i:b,0);g=T.layout[ci][y<55?0:1]||'N'}shiftSlot(g)});
+sh.addEventListener('pointerup',()=>{if(!shDrag)return;const[x,y]=shDrag;shDrag=null;let g='N';if(y<55||y>105){const ci=COLS.reduce((b,c,i)=>Math.abs(c-x)<Math.abs(COLS[b]-x)?i:b,0);g=lay()[ci][y<55?0:1]||'N'}shiftSlot(g)});
 sh.addEventListener('pointercancel',()=>{shDrag=null});
 
 $('#sigL').onclick=()=>setSig(-1);$('#sigR').onclick=()=>setSig(1);$('#engBtn').onclick=toggleEngine;$('#rangeBtn').onclick=toggleRange;$('#dumpBtn').onclick=startDump;
 
-function pollPad(){
- const list=navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(const p of list)if(p){gp=p;break}
- if(!gp){pad.gas=pad.brake=pad.clT=pad.steer=0;return}
- const b=i=>gp.buttons[i]?(gp.buttons[i].value||(gp.buttons[i].pressed?1:0)):0,prev=pad.prev||[],pr=i=>b(i)>.5&&!prev[i];
- pad.gas=b(7);pad.brake=b(6);pad.clT=b(4)>.5?1:0;pad.steer=Math.abs(gp.axes[0]||0)>.12?gp.axes[0]:0;
- if(pr(9)){playing?openMenu():(S.started&&!S.done&&startDrive())}
- if(playing){if(pr(3))shiftStep(1);if(pr(2))shiftStep(-1);if(pr(1))shiftTo('N');if(pr(0))toggleEngine();if(pr(14))setSig(-1);if(pr(15))setSig(1);if(pr(5))toggleRange();if(pr(10))sfx('horn');if(pr(11))setCam(CAM==='driver'?'top':'driver');if(pr(8))startDump();
-  const rx=gp.axes[2]||0,ry=gp.axes[3]||0,mag=Math.hypot(rx,ry);
-  if(mag>.75&&pad.prevMag<=.75){const ci=Math.round((rx+1)/2*(T.layout.length-1));const g=T.layout[ci][ry<0?0:1];if(g)shiftSlot(g)}pad.prevMag=mag}
- pad.prev=gp.buttons.map(x=>x.pressed);
+// ---------- wheel + controller ----------
+// Pedal and wheel positions are learned in setup, never assumed. Nitro United's saved wheel ('ca.wheel') is reused when there is one.
+const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+let WH=jget('ca.wheel.truck'),NW=jget('ca.wheel'),wheelOn=false,padOn=false,padPrev={},padIdle=0;
+const lever={on:false,raw:'N',seen:'N',t:0,want:null};
+const isWheel=g=>/wheel|g920|g923|g29|g27|driving force|c262|c24f|c26e/i.test(g.id)||g.mapping!=='standard';
+const padList=()=>{try{return[...navigator.getGamepads()].filter(g=>g&&g.connected!==false&&g.axes.length)}catch(e){return[]}};
+const awake={};   // pedals read 0 until first touched; ignore them until then
+function unit(g,m){if(!m)return 0;if(m.b!=null){const b=g.buttons[m.b];return b?Math.max(b.value||0,b.pressed?1:0):0}
+ const v=g.axes[m.a]||0,k=g.index+':'+m.a;if(v!==0)awake[k]=1;if(!awake[k])return 0;const t=(v-m.r)/(m.f-m.r);return t<.05?0:Math.min(1,(t-.05)/.87)}
+const BDEF={eng:{b:0},act:{b:1},view:{b:2},horn:{b:3},sigR:{b:4},sigL:{b:5},menu:{b:6}};
+function wcfg(){if(WH)return WH;if(NW&&NW.steer)return{...BDEF,steer:NW.steer,gas:NW.gas,brake:NW.brake,clutch:NW.slide,part:1};return{...BDEF,part:1}}
+function hat(g){const v=g.axes.length>9?g.axes[9]:9;if(!(v>=-1.05&&v<=1.05)||v===0)return{};const i=Math.round((v+1)*3.5);return{up:i===0||i===1||i===7,right:i>=1&&i<=3,down:i>=3&&i<=5,left:i>=5&&i<=7}}
+function steerOf(g,c){if(!c.steer)return clamp(Math.abs(g.axes[0])>.03?g.axes[0]*2.5:0,-1,1);
+ const s=c.steer,v=(g.axes[s.a]||0)-s.c,Rr=s.r-s.c,Ll=s.l-s.c;let t=(v*Rr>0?v/Rr:-v/Ll)*(DATA.sens||1);t=Math.abs(t)<.02?0:t;return clamp(Math.sign(t)*Math.pow(Math.abs(t),1.15),-1,1)}
+const topLayer=()=>['wz','result','menu'].map(i=>$('#'+i)).find(e=>!e.hidden);
+function navTo(el){document.querySelectorAll('.pf').forEach(x=>x.classList.remove('pf'));if(el){el.classList.add('pf');el.scrollIntoView({block:'nearest'})}}
+function navMove(d){const L0=topLayer();if(!L0)return;const list=[...L0.querySelectorAll('button:not(:disabled),input[type=checkbox]')].filter(b=>b.offsetParent);if(!list.length)return;
+ const cur=list.find(b=>b.classList.contains('pf'));if(!cur){navTo(list.find(b=>b.matches('.les:not(:disabled)'))||list[0]);return}
+ let nx=null;if(d==='left'||d==='right'){nx=list[(list.indexOf(cur)+(d==='right'?1:-1)+list.length)%list.length]}
+ else{const r=cur.getBoundingClientRect(),up=d==='up';let best=1e9;for(const b of list){const q=b.getBoundingClientRect(),dy=up?r.top-q.bottom:q.top-r.bottom;if(b===cur||dy<-4)continue;const c=dy+Math.abs(q.left+q.width/2-r.left-r.width/2)*.4;if(c<best){best=c;nx=b}}}
+ if(nx)navTo(nx);sfx('tick')}
+function navPick(){const L0=topLayer(),c=L0&&L0.querySelector('.pf');if(c&&c.offsetParent&&!c.disabled){const t=c.closest('.tabs,.lvlrow,.drivers,.gar,.disp,#yardp'),sel=c.dataset;c.click();
+  if(t&&!t.contains(document.querySelector('.pf'))){const again=[...t.querySelectorAll('button')].find(b=>Object.keys(sel).every(k=>b.dataset[k]===sel[k]));if(again&&!again.disabled)navTo(again)}}else navMove('right')}
+// one button does the right thing for the moment
+function actBtn(){if(!$('#dumpBtn').hidden)startDump();else if(!$('#towBtn').hidden)$('#towBtn').click();else if(T.range&&!ez())toggleRange();else sfx('horn')}
+function engBtn(){if(!$('#towBtn').hidden)$('#towBtn').click();else toggleEngine()}
+function leverTick(gate,dt){
+ if(gate!==lever.raw){lever.raw=gate;lever.t=0}else lever.t+=dt;
+ if(lever.t>=(gate==='N'?.08:.03)&&lever.seen!==gate){lever.seen=gate;
+  if(ez()){const w=gate==='R';if(w!==S.wantR){S.wantR=w;toast(w?'Reverse: stop, then back up.':'Drive: stop, then go forward.','good')}lever.want=null}
+  else if(gate==='N'){lever.want=null;shiftTo('N')}
+  else{const g=gate==='R'?'R':T.range?(+gate<=5?String(+gate+(S.hi?5:0)):null):gate in T.gears?gate:null;
+   lever.want=g;if(!g)toast(T.range?'This truck only uses slots 1 to 5. Use the RANGE button for more gears.':'This truck has no '+gate+'th gear.','bad');else shiftTo(g)}}
+ // lever is in a slot but the gear did not go in: it slides home once the clutch is down
+ if(lever.want&&lever.want!==S.gear&&(autoC()||clutch>.82)&&!(lever.want==='R'&&S.v>.8)&&!(lever.want!=='R'&&S.v<-.8))shiftTo(lever.want);
 }
+function pollPad(dt){
+ const list=padList(),gp=list.find(isWheel)||list[0];padOn=!!gp;const was=wheelOn;wheelOn=!!gp&&isWheel(gp);
+ if(was!==wheelOn&&S.started!==undefined){lever.on=false;buildShifter();if(!$('#menu').hidden)wheelStat()}
+ pad.direct=false;if(!gp){pad.gas=pad.brake=pad.clT=pad.steer=0;lever.on=false;padPrev={};return}
+ if(!$('#wz').hidden){wzTick(dt,list);pad.gas=pad.brake=pad.clT=pad.steer=0;padPrev={all:1};return}
+ const now={},c=wheelOn?wcfg():null,b=i=>{const q=gp.buttons[i];return q?(q.value||(q.pressed?1:0)):0};
+ if(wheelOn){
+  pad.direct=true;pad.steer=steerOf(gp,c);pad.gas=unit(gp,c.gas);pad.brake=unit(gp,c.brake);pad.clT=unit(gp,c.clutch);
+  for(const k of['eng','act','view','horn','sigL','sigR','menu'])now[k]=unit(gp,c[k])>.5;Object.assign(now,hat(gp));
+ }else{
+  pad.gas=b(7);pad.brake=b(6);pad.clT=b(4)>.5?1:0;const x=gp.axes[0]||0;pad.steer=Math.abs(x)>.12?(x-Math.sign(x)*.12)/.88:0;
+  Object.assign(now,{eng:b(0)>.5,N:b(1)>.5,dn:b(2)>.5,upg:b(3)>.5,rng:b(5)>.5,act:b(8)>.5,menu:b(9)>.5,horn:b(10)>.5,view:b(11)>.5,up:b(12)>.5,down:b(13)>.5,left:b(14)>.5,right:b(15)>.5});
+ }
+ const pr=k=>now[k]&&!padPrev[k]&&!padPrev.all;
+ // the arcade's play timer only notices mouse and keys, so tell it the wheel is being used
+ padIdle+=dt;if(padIdle>20&&(pad.gas>.1||pad.brake>.1||Math.abs(pad.steer)>.1)){padIdle=0;dispatchEvent(new Event('mousemove'))}
+ if(playing){
+  if(pr('menu'))openMenu();
+  else if(!$('#fuelPanel').hidden&&(pr('left')||pr('sigL')||pr('right')||pr('sigR')))pickFuel(pr('left')||pr('sigL')?'gas':'diesel');
+  else{
+   if(pr('eng'))engBtn();if(pr('act'))actBtn();if(pr('horn'))sfx('horn');if(pr('view'))setCam(CAM==='driver'?'top':'driver');
+   if(pr('left'))setSig(-1);if(pr('right'))setSig(1);
+   if(wheelOn){const step=d=>ez()?S.wantR!==(d<0)&&(S.wantR=d<0,toast(S.wantR?'Reverse: stop, then back up.':'Drive: stop, then go forward.','good')):shiftStep(d);
+    if(c.gears){if(pr('sigL'))setSig(-1);if(pr('sigR'))setSig(1)}else{if(pr('sigL'))step(-1);if(pr('sigR'))step(1)}}
+   else{if(ez()){if(pr('upg')&&S.wantR)shiftTo('1');if(pr('dn')&&!S.wantR)shiftTo('R')}else{if(pr('upg'))shiftStep(1);if(pr('dn'))shiftStep(-1);if(pr('N'))shiftTo('N')}if(pr('rng'))toggleRange();
+    const rx=gp.axes[2]||0,ry=gp.axes[3]||0,mag=Math.hypot(rx,ry);
+    if(mag>.75&&pad.prevMag<=.75){const ci=Math.round((rx+1)/2*(lay().length-1)),g=lay()[ci][ry<0?0:1];if(g)shiftSlot(g)}pad.prevMag=mag}
+  }
+ }else if(topLayer()){
+  if(pr('menu')&&!$('#menu').hidden&&S.started&&!S.done)startDrive();
+  else if(pr('eng'))navPick();else for(const d of['up','down','left','right'])if(pr(d))navMove(d);
+  if(pr('sigL'))navMove('left');if(pr('sigR'))navMove('right');
+ }
+ padPrev=now;
+ if(wheelOn&&c.gears&&playing){lever.on=true;let gate='N';for(const k in c.gears)if(unit(gp,c.gears[k])>.5)gate=k;clutch=Math.max(clutch,pad.clT);leverTick(gate,dt)}else lever.on=false;
+}
+// ---- wheel setup ----
+const WZS=[{k:'base',t:'Hold the wheel straight with your feet off the pedals. Then press any button on the wheel.',h:'Nothing happening? Unplug the wheel, plug it back in, and press a button.'},
+ {k:'left',t:'Turn the wheel LEFT and hold it.',h:'Go as far as feels comfortable. This becomes full left.'},{k:'right',t:'Now turn it RIGHT the same amount and hold it.',h:'This becomes full right.'},
+ {k:'gas',t:'Press the GAS all the way down, then let go.',h:'The pedal on the right.',ax:1},{k:'brake',t:'Press the BRAKE all the way down, then let go.',h:'The middle pedal. It is stiff, so push hard.',ax:1},{k:'clutch',t:'Press the CLUTCH all the way down, then let go.',h:'The pedal on the left.',ax:1,skip:1},
+ ...['1','2','3','4','5','6'].map((g,i)=>({k:'g'+g,g,t:`Put the shifter in ${g} and hold it there.`,h:i?'':'No shifter? Press Skip and the paddles will change gears instead.',skip:i?0:1})),
+ {k:'gR',g:'R',t:'Put the shifter in REVERSE and hold it there.',h:'Push the shifter down, then pull it into R.'},
+ {k:'eng',t:'Shifter back to the middle. Then press the button for START.',h:'It starts the engine, and picks things in menus. Try A.',bt:1},{k:'act',t:'Press the button for ACTION.',h:'It dumps gravel, calls a tow, and flips the range on semis. Try B.',bt:1},
+ {k:'sigL',t:'Press the LEFT paddle behind the wheel.',h:'Left turn signal.',bt:1},{k:'sigR',t:'Press the RIGHT paddle behind the wheel.',h:'Right turn signal.',bt:1},
+ {k:'view',t:'Press the button to change the VIEW.',h:'Try X.',bt:1,skip:1},{k:'horn',t:'Press the button for the HORN.',h:'Try Y.',bt:1,skip:1},{k:'menu',t:'Press the button for the MENU.',h:'Try the small menu button.',bt:1}];
+const wz={step:99};
+function wzOpen(){$('#wz').hidden=false;Object.assign(wz,{step:0,idx:-1,id:'',cfg:{},base:[],cand:-1,full:0,hold:0,last:0,phase:0,wait:.4,bh:{},hit:-1,nitro:false});wzDraw()}
+function wzClose(){wz.step=99;$('#wz').hidden=true;padPrev={all:1};if(!$('#menu').hidden)buildMenu()}
+function wzDraw(){const s=WZS[wz.step];$('#wzT').textContent=s?s.t:'All set! Try the wheel, pedals and shifter.';
+ $('#wzH').textContent=s?`Step ${wz.step+1} of ${WZS.length}. ${s.h}`:'In Logitech G HUB, turn the centering spring on so the wheel comes back to straight. Press START when you are done.';
+ $('#wzSkip').hidden=!s||!s.skip;$('#wzSkip').textContent=s&&s.k==='g1'?'I have no shifter':'Skip this step';$('#wzX').textContent=s?'Cancel':'Done';$('#wzNitro').hidden=!(wz.step===0&&NW&&NW.steer&&NW.gas&&NW.brake)}
+function wzNext(){wz.step++;Object.assign(wz,{cand:-1,phase:0,hold:0,wait:.3,hit:-1});
+ if(wz.step>=WZS.length){WH={...wz.cfg,id:wz.id};try{localStorage.setItem('ca.wheel.truck',JSON.stringify(WH))}catch(e){}lever.seen=lever.raw='N';lever.want=null;buildShifter();sfx('win')}else sfx('ding');wzDraw()}
+function wzTick(dt,list){
+ const s=WZS[wz.step],g=wz.idx>=0?list.find(p=>p.index===wz.idx):null,dg=g||list.find(isWheel)||list[0];wz.wait-=dt;
+ if(dg){const bar=(n,v,mid)=>`<div>${n}<i><b style="${mid?`left:${Math.min(50,50+v*50)}%;width:${Math.abs(v)*50}%`:`left:0;width:${v*100}%`}"></b></i></div>`;
+  if(!s){let gr='N';if(WH.gears)for(const k in WH.gears)if(unit(dg,WH.gears[k])>.5)gr=k;$('#wzAx').innerHTML=bar('Steering',steerOf(dg,WH),1)+bar('Clutch',unit(dg,WH.clutch))+bar('Brake',unit(dg,WH.brake))+bar('Gas',unit(dg,WH.gas))+`<div>Shifter: ${gr}</div>`}
+  else $('#wzAx').innerHTML=dg.axes.slice(0,8).map((a,i)=>bar('Control '+(i+1),clamp(a,-1,1),1)).join('')+`<div>Buttons held: ${dg.buttons.map((b,i)=>b.pressed?i+1:'').filter(Boolean).join(', ')||'none'}</div>`}
+ else $('#wzAx').innerHTML='<div>No wheel found yet</div>';
+ if(wz.wait>0)return;
+ if(!s){if(dg&&unit(dg,WH.eng)>.5&&wz.wait<-.3)wzClose();return}
+ if(s.k==='base'){for(const p of list)if(p.buttons.some(b=>b.pressed)){wz.idx=p.index;wz.id=p.id;wz.base=[...p.axes];wz.bh={};p.buttons.forEach((b,i)=>wz.bh[i]=b.pressed);
+   if(wz.nitro){Object.assign(wz.cfg,{steer:NW.steer,gas:NW.gas,brake:NW.brake,clutch:NW.slide&&NW.slide.a!=null?NW.slide:null});wz.step=wz.cfg.clutch?5:4}wzNext();return}return}
+ if(!g){$('#wzH').textContent='The wheel was unplugged. Plug it back in and press a button.';return}
+ const C=wz.cfg,usedB=i=>['eng','act','sigL','sigR','view','horn','menu'].some(k=>C[k]&&C[k].b===i)||C.gears&&Object.values(C.gears).some(m=>m.b===i);
+ if(s.g||s.bt){g.buttons.forEach((b,i)=>{const p=b.pressed||b.value>.6;if(p&&!wz.bh[i]){if(usedB(i)){if(!s.g)$('#wzH').textContent='That button already has a job. Pick another one.'}else{wz.hit=i;wz.hold=0}}wz.bh[i]=p});
+  if(wz.hit<0)return;if(!wz.bh[wz.hit]&&s.g){wz.hit=-1;return}wz.hold+=dt;if(s.g&&wz.hold<.35)return;
+  if(s.g)(C.gears=C.gears||{})[s.g]={b:wz.hit};else C[s.k]={b:wz.hit};wzNext();return}
+ const used=[C.steer,C.gas,C.brake].filter(Boolean).map(m=>m.a);
+ if(s.k==='left'||s.k==='right'){let a=s.k==='right'?wz.sa:-1;if(a<0){let m=.06;g.axes.forEach((v,i)=>{const d=Math.abs(v-wz.base[i]);if(d>m&&i<9){m=d;a=i}})}
+  if(a<0)return;const v=g.axes[a],d=v-wz.base[a];if(Math.abs(d)<.06||s.k==='right'&&d*wz.lv>0){wz.hold=0;return}
+  if(Math.abs(v-wz.last)<.012)wz.hold+=dt;else wz.hold=0;wz.last=v;
+  if(wz.hold>.6){if(s.k==='left'){wz.sa=a;wz.lv=d;C.steer={a,c:wz.base[a],l:v}}else C.steer.r=v;wzNext()}return}
+ if(wz.phase===0){g.axes.forEach((v,i)=>{if(used.includes(i)||i===wz.sa||i>8)return;if(Math.abs(v-wz.base[i])>.45&&wz.cand<0){wz.cand=i;wz.hold=0;wz.last=v}});if(wz.cand<0)return;
+  const v=g.axes[wz.cand];if(Math.abs(v-wz.last)<.02)wz.hold+=dt;else wz.hold=0;wz.last=v;if(wz.hold>.25){wz.full=v;wz.phase=1;wz.hold=0;$('#wzT').textContent='Good. Now let go of the pedal.'}}
+ else{const v=g.axes[wz.cand];if(Math.abs(v-wz.full)<.4){wz.hold=0;if(Math.abs(v-wz.base[wz.cand])>Math.abs(wz.full-wz.base[wz.cand]))wz.full=v;return}if(Math.abs(v-wz.last)<.02)wz.hold+=dt;else wz.hold=0;wz.last=v;
+  if(wz.hold>.3){C[s.k]={a:wz.cand,r:v,f:wz.full};awake[g.index+':'+wz.cand]=1;wz.base[wz.cand]=v;wzNext()}}
+}
+function wheelStat(){const l=padList(),w=l.find(isWheel);$('#wStat').textContent=w?(WH?'Your wheel is connected and set up.'+(WH.gears?'':' No shifter: the paddles change gears.'):NW&&NW.steer?'Wheel found. Steering and pedals come from Nitro United. Set it up here to add the clutch and shifter.':'Wheel found, but it is not set up yet. It takes about a minute.'):l.length?'Controller connected.':'No wheel found yet. Plug it in and press any button on it.';
+ $('#wzGo').textContent=WH?'Set up my wheel again':'Set up my wheel'}
 function inputs(dt){
  const k=keys,full=k.ShiftLeft||k.ShiftRight;
- const gT=(k.KeyW||k.ArrowUp)?(full?1:.7):0;inp.kg=towards(inp.kg,gT,gT>inp.kg?2.5:6,dt);
+ const gT=(k.KeyW||k.ArrowUp)?(full?1:.85):0;inp.kg=towards(inp.kg,gT,gT>inp.kg?2.5:6,dt);
  const bT=(k.KeyS||k.ArrowDown)?1:0;inp.kb=towards(inp.kb,bT,bT>inp.kb?4:8,dt);
  const cT=k.Space?1:0;inp.kc=towards(inp.kc,cT,cT>inp.kc?8:1.4,dt);
  if(!touch.cHeld)touch.c=Math.max(0,touch.c-1.4*dt);
  pad.c=towards(pad.c,pad.clT||0,(pad.clT||0)>pad.c?8:1.4,dt);
- throttle=Math.max(inp.kg,touch.g,pad.gas||0);brake=Math.max(inp.kb,touch.b,pad.brake||0);clutch=Math.max(inp.kc,touch.c,pad.c);
+ throttle=Math.max(inp.kg,touch.g,pad.gas||0);brake=Math.max(inp.kb,touch.b,pad.brake||0);clutch=Math.max(inp.kc,touch.c,pad.direct?pad.clT:pad.c);
  const dir=((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0);
- if(wHeld){}else if(pad.steer){spring=false;S.steer=pad.steer}else if(dir){spring=false;S.steer=clamp(S.steer+dir*1.7*dt,-1,1)}
+ if(wHeld){}else if(pad.direct&&(pad.steer||!dir)){spring=false;S.steer=pad.steer}else if(pad.steer){spring=false;S.steer=pad.steer}else if(dir){spring=false;S.steer=clamp(S.steer+dir*1.7*dt,-1,1)}
  else{const r=(spring?3.5:1+Math.abs(S.v)*.12)*dt;if(Math.abs(S.steer)<r)spring=false;S.steer=Math.abs(S.steer)<r?0:S.steer-Math.sign(S.steer)*r}
 }
 
@@ -586,7 +737,7 @@ function physics(dt){
   if(S.rpm<T.idle)Te=Math.max(Te,Math.min(T.tq*.33,(T.idle-S.rpm)*T.tq*.0014));
   Tf=T.tq*(.036+.1*S.rpm/T.red);
  }else Tf=T.tq*(.08+.2*S.rpm/T.red);
- const off=surf(S.x,S.y)<2,R=(off?.13:.015)*m*9.81+brake*T.brake,aero=.45*(T.tq>1000?2.2:1)*S.v*Math.abs(S.v);
+ const off=surf(S.x,S.y)<2,R=(off?.13:.015)*m*9.81+brake*Math.min(T.brake,m*7.2),aero=.45*(T.tq>1000?2.2:1)*S.v*Math.abs(S.v);
  let Fd=0,effM=m;S.locked=false;
  if(inG&&eng>0){
   const slip=S.rpm-rpmW;
@@ -595,7 +746,7 @@ function physics(dt){
  }else S.rpm+=(Te-Tf)/T.J*K*dt;
  const F=Fd-aero;
  if(Math.abs(S.v)<.05&&Math.abs(F)<=R)S.v=0;
- else{const dir=S.v>.05?1:S.v<-.05?-1:Math.sign(F);const nv=S.v+(F-dir*R)/effM*dt;S.v=(S.v!==0&&Math.sign(nv)!==Math.sign(S.v)&&Math.abs(F)<=R)?0:nv}
+ else{const dir=S.v>.05?1:S.v<-.05?-1:Math.sign(F);const push=throttle>.05&&brake<.05&&F*dir>0?T.pull:1,nv=S.v+(F-dir*R)/effM*push*dt;S.v=(S.v!==0&&Math.sign(nv)!==Math.sign(S.v)&&Math.abs(F)<=R)?0:nv}
  if(S.locked)S.rpm=S.v/T.r*Gr*K;
  if(S.rpm<0)S.rpm=0;
  if(S.running&&inG&&eng>.35&&S.rpm<T.idle*.54)stall();
@@ -613,7 +764,7 @@ function physics(dt){
  const R2=rig();let blocked=false;
  for(const o of R2){
   for(const p of obbPts(o)){
-   if(p[0]<-25||p[0]>505||p[1]<-25||p[1]>505){blocked=true;break}
+   if(p[0]<-25||p[0]>END+25||p[1]<-25||p[1]>END+25){blocked=true;break}
    for(const b of builds)if(inR(b,p[0],p[1])){blocked=true;break}
    for(const b of ISL)if(inR(b,p[0],p[1])){blocked=true;break}
    if(blocked)break;
@@ -630,12 +781,12 @@ function physics(dt){
 // ---------- traffic ----------
 const CARCOL=['#e8e8e8','#2f6fbf','#d8432f','#3a3f45','#7fb04a','#f0c419','#8a5cc2','#1d9e9a'];
 function turnDir(di,t){return t===0?di:t>0?(di+1)%4:(di+3)%4}
-function chooseTurn(nx,ny,di){const opts=[];for(const t of[0,0,1,-1]){const d=DIRS[turnDir(di,t)],x=nx+d[0]*120,y=ny+d[1]*120;if(x>=0&&x<=END&&y>=0&&y<=END)opts.push(t)}return opts.length?opts[(Math.random()*opts.length)|0]:0}
+function chooseTurn(nx,ny,di){const opts=[];for(const t of[0,0,1,-1]){const d=DIRS[turnDir(di,t)],x=nx+d[0]*BL,y=ny+d[1]*BL;if(x>=0&&x<=END&&y>=0&&y<=END)opts.push(t)}return opts.length?opts[(Math.random()*opts.length)|0]:0}
 function spawnCar(){
  for(let k=0;k<60;k++){
-  const gx=G[(Math.random()*5)|0],gy=G[(Math.random()*5)|0],di=(Math.random()*4)|0,d=DIRS[di],nx=gx+d[0]*120,ny=gy+d[1]*120;
+  const gx=G[(Math.random()*5)|0],gy=G[(Math.random()*5)|0],di=(Math.random()*4)|0,d=DIRS[di],nx=gx+d[0]*BL,ny=gy+d[1]*BL;
   if(nx<0||nx>END||ny<0||ny>END)continue;
-  const r=[-d[1],d[0]],x=gx+d[0]*(30+Math.random()*60)+r[0]*4,y=gy+d[1]*(30+Math.random()*60)+r[1]*4;
+  const r=[-d[1],d[0]],x=gx+d[0]*(30+Math.random()*(BL-60))+r[0]*4,y=gy+d[1]*(30+Math.random()*(BL-60))+r[1]*4;
   if(Math.hypot(x-S.x,y-S.y)<70)continue;if(cars.some(c=>Math.hypot(c.x-x,c.y-y)<14))continue;
   return{x,y,h:Math.atan2(d[1],d[0]),v:6,di,nx,ny,ph:'lane',turn:chooseTurn(nx,ny,di),col:CARCOL[(Math.random()*CARCOL.length)|0],claim:null,wait:0,stuck:0,bt:0};
  }return null;
@@ -648,17 +799,17 @@ function bez(b,t){const u=1-t;return[u*u*b.E[0]+2*u*t*b.P[0]+t*t*b.X[0],u*u*b.E[
 function updateCars(dt){
  const R2=rig(),pts=[];R2.forEach(o=>{const c=Math.cos(o.h),s=Math.sin(o.h);for(let f=-.5;f<=.5;f+=.25)pts.push([o.cx+c*o.l*f,o.cy+s*o.l*f])});
  for(let i=0;i<cars.length;i++){
-  const c=cars[i],d=DIRS[c.di],r=[-d[1],d[0]];let tx,ty,vt=11;
+  const c=cars[i],d=DIRS[c.di],r=[-d[1],d[0]];let tx,ty,vt=c.di%2?11:14;
   if(c.ph!=='cross'){
    const Qx=c.nx+r[0]*4,Qy=c.ny+r[1]*4,al=(c.x-Qx)*d[0]+(c.y-Qy)*d[1];tx=Qx+(al+8)*d[0];ty=Qy+(al+8)*d[1];
-   const s=-al-(HW+1.5),needStop=c.di%2===1||c.ny!==MAIN;
+   const s=-al-(HW+1.5),needStop=c.di%2===1;
    if(c.ph==='stop'){vt=0;c.wait-=dt;if(c.wait<=0&&boxFree(c)){c.claim=c.nx+','+c.ny;c.ph='cross';c.bz=carCross(c);c.bt=0}}
    else if(needStop){vt=Math.min(vt,Math.sqrt(2*3*Math.max(0,s-.3)));if(s<1.6&&c.v<.5){c.ph='stop';c.wait=1}}
    else{if(s<12&&!boxFree(c))vt=Math.min(vt,Math.sqrt(2*3*Math.max(0,s-.3)));if(s<1.5&&boxFree(c)){c.claim=c.nx+','+c.ny;c.ph='cross';c.bz=carCross(c);c.bt=0}}
   }
   if(c.ph==='cross'){const b=c.bz;while(c.bt<1){const p=bez(b,c.bt);if(Math.hypot(p[0]-c.x,p[1]-c.y)<4)c.bt=Math.min(1,c.bt+.05);else break}
    const p=c.bt>=1?[b.X[0]+DIRS[b.d2i][0]*6,b.X[1]+DIRS[b.d2i][1]*6]:bez(b,c.bt);tx=p[0];ty=p[1];vt=c.turn?4.5:9;
-   if(Math.hypot(b.X[0]-c.x,b.X[1]-c.y)<3){c.claim=null;c.di=b.d2i;const nd=DIRS[c.di];c.nx+=nd[0]*120;c.ny+=nd[1]*120;c.ph='lane';c.turn=chooseTurn(c.nx,c.ny,c.di)}}
+   if(Math.hypot(b.X[0]-c.x,b.X[1]-c.y)<3){c.claim=null;c.di=b.d2i;const nd=DIRS[c.di];c.nx+=nd[0]*BL;c.ny+=nd[1]*BL;c.ph='lane';c.turn=chooseTurn(c.nx,c.ny,c.di)}}
   const fc=Math.cos(c.h),fs=Math.sin(c.h),gap=5+c.v*1.6;
   const ahead=p=>{const dx=p[0]-c.x,dy=p[1]-c.y,a=dx*fc+dy*fs,l=-dx*fs+dy*fc;return a>0&&a<gap&&Math.abs(l)<3};
   if(pts.some(ahead)||cars.some(o=>o!==c&&ahead([o.x,o.y])))vt=0;
@@ -676,7 +827,7 @@ function approach(){
  if(Math.abs(c)>=Math.abs(s)){
   const gy=G.find(g=>Math.abs(S.y-g)<HW);if(gy===undefined)return null;
   let gx=null;if(c>0){for(const g of G)if(g+HW>S.x){gx=g;break}}else{for(let k=G.length-1;k>=0;k--)if(G[k]-HW<S.x){gx=G[k];break}}
-  if(gx===null)return null;return{key:gx+','+gy,gx,gy,dist:c>0?gx-HW-S.x:S.x-(gx+HW),stop:gy!==MAIN};
+  if(gx===null)return null;return{key:gx+','+gy,gx,gy,dist:c>0?gx-HW-S.x:S.x-(gx+HW),stop:false};
  }
  const gx=G.find(g=>Math.abs(S.x-g)<HW);if(gx===undefined)return null;
  let gy=null;if(s>0){for(const g of G)if(g+HW>S.y){gy=g;break}}else{for(let k=G.length-1;k>=0;k--)if(G[k]-HW<S.y){gy=G[k];break}}
@@ -701,7 +852,7 @@ function rules(dt){
  const gx=near(S.x),gy=near(S.y);
  if(!S.int&&Math.abs(S.x-gx)<HW&&Math.abs(S.y-gy)<HW){
   const horiz=Math.abs(Math.cos(S.h))>=Math.abs(Math.sin(S.h)),key=gx+','+gy;
-  if((!horiz||gy!==MAIN)&&S.stopKey!==key&&S.v>.5)mistake('stop','You rolled through the STOP sign! Stop fully at the white line.');
+  if(!horiz&&S.stopKey!==key&&S.v>.5)mistake('stop','You rolled through the STOP sign! Stop fully at the white line.');
   S.int={gx,gy,h0:S.h,sig:S.sig,maxV:0};S.stopKey=null;
  }
  if(S.int){
@@ -757,7 +908,7 @@ function rules(dt){
  if(S.filling){const add=Math.min(T.tank/8*dt,T.tank-S.fuel),pr=T.fuel==='gas'?1.45:1.62;S.fuel+=add;S.pumped+=add;
   $('#fRead').textContent=`${S.pumped.toFixed(1)} L × $${pr.toFixed(2)} = $${(S.pumped*pr).toFixed(2)}`;
   if(S.fuel>=T.tank-.01){S.filling=false;S.fueled=true;toast(`Full tank! ${S.pumped.toFixed(1)} L × $${pr.toFixed(2)} = $${(S.pumped*pr).toFixed(2)}`,'good');sfx('ding')}}
- $('#towBtn').hidden=!(fuelOn&&S.fuel<=.01&&!S.running);
+ $('#towBtn').hidden=!(fuelOn&&S.fuel<=.01&&!S.running&&!S.inBay);
 }
 function pickFuel(kind){
  if(kind!==T.fuel){mistake('fuel',T.fuel==='gas'?'Whoa! This pickup takes gasoline, not diesel. Check the fuel cap.':'Whoa! Big trucks like this one run on DIESEL. Check the fuel cap.');return}
@@ -772,7 +923,7 @@ function coachText(){
  if(!S.running){
   if(S.fuel<=.01)return['Out of fuel! Tap "Call a tow truck".','warn'];
   if(S.inBay&&(mode==='free'||l&&l.fuelGoal))return[S.filling?'Filling up…':S.fueled?'Tank is full! Start the engine and drive on.':'Engine is off. Check the fuel cap and pick the right fuel.',''];
-  return[man&&inG?'Engine off. Push the clutch in, then press START.':'Press START (or Enter) to start the engine.','warn'];
+  return[man&&inG?'Engine off. Push the clutch in, then press START.':padOn?'Press your START button to start the engine.':'Press START (or Enter) to start the engine.','warn'];
  }
  if(man&&inG&&S.eng>.3&&S.rpm<T.idle*.9)return['Engine is bogging! Push the clutch in or give it gas!','warn'];
  if(man&&inG&&brake>.2&&S.rpm<T.idle*1.25&&S.eng>.5)return['Clutch in before you stop, or you will stall!','warn'];
@@ -787,7 +938,7 @@ function coachText(){
  if(!inG&&Math.abs(S.v)<.3)return[man?'Push the clutch in, then move the shifter to 1st.':'Move the shifter to 1st gear.',''];
  if(l&&l.reverse&&!S.usedR&&S.cpi>=l.cps.length){const f=l.fin,dd=Math.hypot(S.x-f[0],S.y-f[1]);if(dd<30)return[S.gear==='R'?'Backing up! Go slow and steer small.':'Stop, clutch in, shift into R (Reverse), then back up slowly.','']}
  if(S.gear==='1'&&Math.abs(S.v)<.5&&throttle<.05)return[man?'Give it a little gas and SLOWLY let the clutch up.':'Press the gas gently to roll forward.',''];
- const ap=S.ap;if(ap&&ap.stop&&S.stopKey!==ap.key&&ap.dist>-1&&ap.dist<(T.tq>800?50:35)&&S.v>.3)return['STOP sign ahead! Brake early, clutch in, and stop at the white line.',''];
+ const ap=S.ap;if(ap&&ap.stop&&S.stopKey!==ap.key&&ap.dist>-1&&ap.dist<stopWarn()&&S.v>.3)return['STOP sign ahead! Brake early, clutch in, and stop at the white line.',''];
  if(l){const c=l.cps[S.cpi];
   if(c&&c.turn&&!S.int&&Math.hypot(S.x-c.at[0],S.y-c.at[1])<70)return[`Turn ${c.turn>0?'RIGHT':'LEFT'} at this corner: signal ${c.turn>0?'right (E)':'left (Q)'}, slow to a crawl${T.trailer?', and swing wide':''}.`,''];
   if(c&&c.t==='stop'&&Math.hypot(S.x-c.x,S.y-c.y)<40)return[S.holdT>0?'Unloading… hold still.':'Delivery stop ahead: stop fully inside the box.','']}
@@ -820,8 +971,8 @@ function oct(x,y,r){ctx.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Mat
 function line(g,x1,y1,x2,y2){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
 function label(t,x,y,size,col){ctx.save();ctx.fillStyle=col||'rgba(255,255,255,.85)';ctx.font=`800 ${size}px "Barlow Condensed",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y);ctx.restore()}
 function drawWorld(){
- ctx.fillStyle='#7aa94a';ctx.fillRect(-80,-80,640,640);
- ctx.strokeStyle='#8b6a45';ctx.lineWidth=.6;ctx.setLineDash([2,1]);ctx.strokeRect(-25,-25,530,530);ctx.setLineDash([]);
+ ctx.fillStyle='#7aa94a';ctx.fillRect(-160,-160,END+320,END+320);
+ ctx.strokeStyle='#8b6a45';ctx.lineWidth=.6;ctx.setLineDash([2,1]);ctx.strokeRect(-25,-25,END+50,END+50);ctx.setLineDash([]);
  for(const b of blocks){ctx.fillStyle='#cfcbc2';ctx.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);ctx.fillStyle=b.kind==='park'?'#73a646':'#86b457';ctx.fillRect(b.x0+3,b.y0+3,b.x1-b.x0-6,b.y1-b.y0-6)}
  ctx.fillStyle='#3a3e44';
  for(const g of G){ctx.fillRect(g-HW,-HW,HW*2,END+HW*2);ctx.fillRect(-HW,g-HW,END+HW*2,HW*2)}
@@ -832,8 +983,8 @@ function drawWorld(){
  for(const l of LOTS){ctx.fillStyle=l.c;ctx.fillRect(l.x,l.y,l.w,l.h)}
  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=.2;for(const b of BAYS)ctx.strokeRect(b.x,b.y,b.w,b.h);
  // warehouse docks
- ctx.strokeStyle='#ffd34d';ctx.lineWidth=.3;for(const x of[392,404,416,428,440,452])line(ctx,x,165,x,186);
- for(const x of[398,422,446]){ctx.fillStyle='#2a2d31';ctx.fillRect(x-3.5,185,7,1.2)}
+ ctx.strokeStyle='#ffd34d';ctx.lineWidth=.3;for(const x of[632,644,656,668,680,692])line(ctx,x,245,x,266);
+ for(const x of[638,662,686]){ctx.fillStyle='#2a2d31';ctx.fillRect(x-3.5,265,7,1.2)}
  // dump & load zone marks
  for(const z of[LOADZ,DUMPZ]){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.setLineDash([1.5,1.5]);ctx.lineWidth=.35;ctx.beginPath();ctx.arc(z[0],z[1],6,0,7);ctx.stroke();ctx.setLineDash([])}
  // markings
@@ -843,7 +994,7 @@ function drawWorld(){
  ctx.strokeStyle='#fff';ctx.lineWidth=.6;
  for(const gx of G)for(const gy of G){
   if(gy>0)line(ctx,gx-HW,gy-HW-.6,gx,gy-HW-.6);if(gy<END)line(ctx,gx,gy+HW+.6,gx+HW,gy+HW+.6);
-  if(gy!==MAIN){if(gx>0)line(ctx,gx-HW-.6,gy,gx-HW-.6,gy+HW);if(gx<END)line(ctx,gx+HW+.6,gy-HW,gx+HW+.6,gy)}}
+  if(0){if(gx>0)line(ctx,gx-HW-.6,gy,gx-HW-.6,gy+HW);if(gx<END)line(ctx,gx+HW+.6,gy-HW,gx+HW+.6,gy)}}
  for(const s of signs){if(s.down){ctx.fillStyle='#8a1a12';ctx.fillRect(s.x-1,s.y-.3,2,.6);continue}ctx.fillStyle='rgba(0,0,0,.25)';oct(s.x+.3,s.y+.3,1.1);ctx.fill();ctx.fillStyle='#fff';oct(s.x,s.y,1.1);ctx.fill();ctx.fillStyle='#d1271b';oct(s.x,s.y,.92);ctx.fill()}
  for(const p of piles){ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.arc(p.x+1,p.y+1,p.r,0,7);ctx.fill();ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.arc(p.x-p.r*.25,p.y-p.r*.25,p.r*.5,0,7);ctx.fill()}
  if(dumpPile>0){const r=5*dumpPile;ctx.fillStyle='#8f8070';ctx.beginPath();ctx.arc(DUMPZ[0],DUMPZ[1]+6,r,0,7);ctx.fill()}
@@ -857,7 +1008,7 @@ function drawWorld(){
   if(b.label)label(b.label,b.x+b.w/2,b.y+b.h/2,b.h>20?6:2.6,'rgba(20,22,25,.55)')}
  for(const i of ISL){ctx.fillStyle='#b9bec3';ctx.fillRect(i.x,i.y,i.w,i.h);ctx.fillStyle='#2b6fd6';ctx.fillRect(i.x+3,i.y+.4,2,1.4);ctx.fillStyle='#1f8a3c';ctx.fillRect(i.x+i.w-5,i.y+.4,2,1.4)}
  for(const t of trees){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(t.x+1,t.y+1,t.r,0,7);ctx.fill();ctx.fillStyle='#3d7533';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,7);ctx.fill();ctx.fillStyle='#57934a';ctx.beginPath();ctx.arc(t.x-t.r*.3,t.y-t.r*.3,t.r*.55,0,7);ctx.fill()}
- label('GRAVEL PIT',420,430,5,'rgba(60,40,20,.45)');label('JOB SITE',60,104,4.5,'rgba(60,40,20,.5)');
+ label('GRAVEL PIT',660,670,5,'rgba(60,40,20,.45)');label('JOB SITE',60,184,4.5,'rgba(60,40,20,.5)');
 }
 function drawMarkers(now){
  if(mode!=='lesson')return;const l=L(),c=l.cps[S.cpi];
@@ -939,7 +1090,12 @@ function drawCar(c,now){
  ctx.fillStyle='#2c3e50';ctx.fillRect(.95,-.72,.45,1.44);ctx.fillRect(-1.25,-.68,.3,1.36);
  lights(ctx,2.2,-2.22,.95,c.v<.5||c.ph==='stop',c.turn&&(c.ph==='cross'||c.ph==='stop')?c.turn:0,now);ctx.restore();
 }
+let camS=0,camA=.78;const r10=n=>n<30?Math.max(0,Math.round(n/5)*5):Math.round(n/10)*10;
+function stopBadge(W){const nose=T.len/2,stop=S.ap&&S.ap.stop&&S.stopKey!==S.ap.key&&S.ap.dist>-1&&S.ap.dist-nose<90&&S.v>.3;ctx.save();ctx.textBaseline='middle';
+ if(stop){const sx=W<700?W-46:W/2,sy=CAM==='driver'&&S.gear==='R'?-99:122;ctx.save();ctx.translate(sx,sy);oct(0,0,25);ctx.fillStyle='#fff';ctx.fill();oct(0,0,22);ctx.fillStyle='#d1271b';ctx.fill();ctx.fillStyle='#fff';ctx.font='800 15px "Barlow Condensed",sans-serif';ctx.textAlign='center';ctx.fillText('STOP',0,-5);ctx.font='800 13px "Barlow Condensed",sans-serif';ctx.fillText(r10(Math.max(0,S.ap.dist-nose))+' m',0,10);ctx.restore()}
+ ctx.restore()}
 function drawArrow(W){
+ stopBadge(W);
  const t=target();if(!t)return;const d=Math.hypot(t[0]-S.x,t[1]-S.y);if(d<10)return;
  const a=wrap(Math.atan2(t[1]-S.y,t[0]-S.x)-S.h);
  const ax=CAM==='driver'||W>=700?W/2:W-46,ay=CAM==='driver'&&S.gear==='R'?Math.min(W*.42,300)*.6+44:46;ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(16,6);ctx.lineTo(6,2);ctx.lineTo(6,18);ctx.lineTo(-6,18);ctx.lineTo(-6,2);ctx.lineTo(-16,6);ctx.closePath();
@@ -965,8 +1121,9 @@ function render(now){
    ctx.strokeStyle='rgba(255,176,32,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+iw*.3,10+ih);ctx.lineTo(x+iw*.42,10+ih*.45);ctx.moveTo(x+iw*.7,10+ih);ctx.lineTo(x+iw*.58,10+ih*.45);ctx.stroke()}
   drawArrow(W);return;
  }
- const extra=T.len-5.6+(T.trailer?T.trailer.len:0),sc=clamp(Hh/(36+extra*1.25+Math.abs(S.v)*.9),2.5,16);
- ctx.save();ctx.translate(W/2,Hh*(T.trailer?.6:.68));drawScene(now,sc);ctx.restore();drawArrow(W);
+ const extra=T.len-5.6+(T.trailer?T.trailer.len:0),rv=S.gear==='R'||S.v<-.2,look=rv?44+extra*1.3:46+extra*.5+Math.max(0,S.v)*3.3,an=rv?.5:extra>8?.7:.78;
+ camS+=((rv?Hh/look:Hh*an/look)-camS)*(camS?.05:1);camA+=(an-camA)*.05;const sc=clamp(camS,2,14);
+ ctx.save();ctx.translate(W/2,Hh*camA);drawScene(now,sc);ctx.restore();drawArrow(W);
 }
 
 // ---------- cab view (3D) ----------
@@ -994,7 +1151,7 @@ function build3D(){
  const dummy=new X.Object3D(),plane=new X.PlaneGeometry(1,1).rotateX(-Math.PI/2),box=new X.BoxGeometry(1,1,1);
  const flats=(col,list)=>{if(!list.length)return;const m=new X.InstancedMesh(plane,M(col),list.length);list.forEach((f,i)=>{dummy.position.set(f[0],f[4],f[1]);dummy.rotation.set(0,0,0);dummy.scale.set(f[2],1,f[3]);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)});scene.add(m)};
  const R=(x0,y0,x1,y1,y)=>[(x0+x1)/2,(y0+y1)/2,x1-x0,y1-y0,y];
- flats('#7aa94a',[R(-400,-400,900,900,0)]);
+ flats('#7aa94a',[R(-600,-600,END+600,END+600,0)]);
  flats('#cfcbc2',blocks.map(b=>R(b.x0,b.y0,b.x1,b.y1,.01)));
  flats('#86b457',blocks.filter(b=>b.kind!=='park').map(b=>R(b.x0+3,b.y0+3,b.x1-3,b.y1-3,.02)));
  flats('#73a646',blocks.filter(b=>b.kind==='park').map(b=>R(b.x0+3,b.y0+3,b.x1-3,b.y1-3,.02)));
@@ -1013,9 +1170,9 @@ function build3D(){
   for(const o of[-HW+.6,HW-.6]){wht.push([g+o,(a+b)/2,.25,b-a,.05]);wht.push([(a+b)/2,g+o,b-a,.25,.05])}}
  for(const gx of G)for(const gy of G){
   if(gy>0)wht.push(R(gx-HW,gy-HW-.9,gx,gy-HW-.3,.05));if(gy<END)wht.push(R(gx,gy+HW+.3,gx+HW,gy+HW+.9,.05));
-  if(gy!==MAIN){if(gx>0)wht.push(R(gx-HW-.9,gy,gx-HW-.3,gy+HW,.05));if(gx<END)wht.push(R(gx+HW+.3,gy-HW,gx+HW+.9,gy,.05))}}
+  if(0){if(gx>0)wht.push(R(gx-HW-.9,gy,gx-HW-.3,gy+HW,.05));if(gx<END)wht.push(R(gx+HW+.3,gy-HW,gx+HW+.9,gy,.05))}}
  for(const b of BAYS){wht.push(R(b.x,b.y,b.x+b.w,b.y+.15,.05));wht.push(R(b.x,b.y+b.h-.15,b.x+b.w,b.y+b.h,.05))}
- flats('#f1d14a',yel);flats('#ffffff',wht);flats('#ffd34d',[392,404,416,428,440,452].map(x=>R(x-.15,165,x+.15,186,.05)));
+ flats('#f1d14a',yel);flats('#ffffff',wht);flats('#ffd34d',[632,644,656,668,680,692].map(x=>R(x-.15,245,x+.15,266,.05)));
  // buildings
  const wc=document.createElement('canvas');wc.width=wc.height=64;const wg=wc.getContext('2d');wg.fillStyle='#fff';wg.fillRect(0,0,64,64);wg.fillStyle='#46586a';wg.fillRect(14,12,36,30);wg.fillStyle='#8fb2cc';wg.fillRect(16,14,10,26);
  builds.forEach((b,i)=>{if(b.pile)return;
@@ -1024,7 +1181,7 @@ function build3D(){
   if(!b.loader){const t=new X.CanvasTexture(wc);t.wrapS=t.wrapT=X.RepeatWrapping;t.repeat.set(Math.max(1,Math.round(Math.max(b.w,b.h)/4)),Math.max(1,Math.round(h/3.5)));const side=new X.MeshLambertMaterial({color:b.c,map:t}),roof=new X.MeshLambertMaterial({color:new X.Color(b.c).multiplyScalar(.8)});mat=[side,side,roof,roof,side,side]}
   const m=new X.Mesh(box,mat);m.scale.set(b.w,h,b.h);m.position.set(b.x+b.w/2,h/2,b.y+b.h/2);scene.add(m);
   if(b.store){const st=new X.Mesh(box,M('#c8341f'));st.scale.set(b.w+.1,.8,b.h+.1);st.position.set(b.x+b.w/2,h-.6,b.y+b.h/2);scene.add(st)}
-  if(b.dock)for(const x of[398,422,446]){const d=new X.Mesh(box,M('#2a2d31'));d.scale.set(6,4,.2);d.position.set(x,2,b.y-.05);scene.add(d)}
+  if(b.dock)for(const x of[638,662,686]){const d=new X.Mesh(box,M('#2a2d31'));d.scale.set(6,4,.2);d.position.set(x,2,b.y-.05);scene.add(d)}
   if(b.loader){const bu=new X.Mesh(box,M('#6b6f75'));bu.scale.set(1.6,1.2,b.h+.8);bu.position.set(b.x-1.2,1,b.y+b.h/2);scene.add(bu)}});
  for(const i of ISL){const m=new X.Mesh(box,M('#b9bec3'));m.scale.set(i.w,.3,i.h);m.position.set(i.x+i.w/2,.15,i.y+i.h/2);scene.add(m);
   [['#2b6fd6',i.x+4],['#1f8a3c',i.x+i.w-4]].forEach(([c,x])=>{const p=new X.Mesh(box,M(c));p.scale.set(.8,1.7,.7);p.position.set(x,1.15,i.y+i.h/2);scene.add(p)})}
@@ -1113,7 +1270,7 @@ let lastBlink=false,lastCoach='';
 function hud(now){
  E.wheel.setAttribute('transform',`rotate(${S.steer*WDEG})`);
  E.needle.setAttribute('transform',`rotate(${180+clamp(S.rpm,0,T.tach*1.04)/T.tach*180} 100 104)`);
- const kmh=Math.round(Math.abs(S.v)*3.6);E.spd.textContent=kmh;E.lim.classList.toggle('over',kmh>limit());
+ $('#limN').textContent=limit();const kmh=Math.round(Math.abs(S.v)*3.6);E.spd.textContent=kmh;E.lim.classList.toggle('over',kmh>limit());
  E.gear.textContent=S.gear;E.rng.textContent=T.range?(S.hi?'HI':'LO'):'';E.rng.className=S.hi?'hi':'';
  E.range.textContent='RANGE '+(S.hi?'HI':'LO');E.range.classList.toggle('hi',S.hi);
  E.fuel.style.width=(S.fuel/T.tank*100).toFixed(1)+'%';
@@ -1154,7 +1311,7 @@ function buildMenu(){
  document.querySelectorAll('#chapters canvas').forEach(c=>preview(c,c.dataset.tk));
  if(!truckOpen(P.free))P.free='pickup';
  $('#freeChips').innerHTML=TORDER.map(tk=>`<button class="chip${P.free===tk?' on':''}" data-tk="${tk}"${truckOpen(tk)?'':' disabled'}>${TRUCKS[tk].name}</button>`).join('');
- $('#resumeBtn').hidden=!(S.started&&!S.done&&S.t>0);
+ $('#resumeBtn').hidden=!(S.started&&!S.done&&S.t>0);wheelStat();$('#sens').value=DATA.sens||1;
 }
 $('#drivers').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;DATA.active=+b.dataset.d;save();buildMenu()};
 $('#nm').oninput=e=>{prof().name=e.target.value.trim()||'Driver '+(DATA.active+1);save();document.querySelectorAll('.drv')[DATA.active].textContent=prof().name};
@@ -1167,9 +1324,14 @@ $('#resumeBtn').onclick=startDrive;
 function startDrive(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();initAudio();if(AC&&AC.state==='suspended')AC.resume();$('#menu').hidden=true;$('#result').hidden=true;playing=true}
 function openMenu(){playing=false;buildMenu();$('#menu').hidden=false}
 $('#menuBtn').onclick=openMenu;
+$('#sens').oninput=e=>{DATA.sens=+e.target.value;save()};
+$('#wzGo').onclick=wzOpen;$('#wzRe').onclick=wzOpen;$('#wzX').onclick=wzClose;
+$('#wzSkip').onclick=()=>{if(WZS[wz.step]&&WZS[wz.step].k==='g1')wz.step=WZS.findIndex(q=>q.k==='eng')-1;wzNext()};
+$('#wzNitro').onclick=()=>{wz.nitro=true;$('#wzNitro').hidden=true;$('#wzT').textContent='Great, keeping those. Feet off the pedals, then press any button on the wheel.'};
 function toggleMute(){DATA.muted=!DATA.muted;save();$('#muteBtn').textContent=DATA.muted?'Sound off':'Sound on'}
 $('#muteBtn').onclick=toggleMute;$('#muteBtn').textContent=DATA.muted?'Sound off':'Sound on';
 function finish(){
+ setTimeout(()=>{if(padOn)navTo($('#rNext').hidden?$('#rMenu'):$('#rNext'))},50);
  S.done=true;playing=false;const P=prof(),st=S.total<=1?3:S.total<=4?2:1,nextOpenBefore=li+1<LESSONS.length&&unlocked(li+1);
  P.stars[li]=Math.max(P.stars[li]||0,st);save();sfx('win');
  $('#rTitle').textContent=st===3?'Excellent driving!':st===2?'Lesson complete!':'You made it!';
@@ -1190,13 +1352,13 @@ mode='lesson';li=0;reset();S.started=false;applyCtl();fit();buildMenu();if(DATA.
 let last=performance.now();
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
- pollPad();
+ pollPad(dt);
  if(playing){inputs(dt);for(let k=0;k<3;k++)physics(dt/3);updateCars(dt);rules(dt)}
  render(now);hud(now);engineSound();
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__gj={get S(){return S},get cars(){return cars},LESSONS,TRUCKS};
+window.__gj={get S(){return S},get cars(){return cars},set cars(v){cars=v},get T(){return T},get playing(){return playing},limit,surf,near,approach,LESSONS,TRUCKS,step(dt){pollPad(dt);if(playing){inputs(dt);for(let k=0;k<3;k++)physics(dt/3);updateCars(dt);rules(dt)}}};
 }
 </script>
 </body></html>
