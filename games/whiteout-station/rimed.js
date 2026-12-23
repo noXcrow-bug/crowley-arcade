@@ -112,3 +112,4 @@ const fcell = () => { let best = -1, bd = 1e9; const c = ni(FURN.x, FURN.z); for
 { const raw = nextWave; nextWave = function () { raw(); G.first = G.wave === 6 ? 'glazier' : G.wave === 7 ? 'douser' : null; }; const rw = pick; pick = function () { if (G.first && !G.rescue) { const k = G.first; G.first = null; return k; } return rw(); }; }
 { const raw = heavyWorld; heavyWorld = function (dt) { raw(dt); gibStep(dt); frostStep(dt); }; }
 function rimedReset() { gibs.forEach(b => { b.life = 0; b.o.visible = false; }); frosts.forEach(f => { f.life = 0; f.g.visible = false; }); globs.forEach(b => b.on = b.o.visible = b.r.visible = false); G.first = null; }
+gibModels();
