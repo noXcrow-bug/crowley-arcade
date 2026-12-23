@@ -4,7 +4,7 @@ import {buildSpec,leverGear} from './phys.js';
 import * as D from './data.js';
 import {Race} from './race.js';
 import {ffb,connect,force,ffbOnChange,letGo,setFull,carForce} from './ffb.js';
-import * as IN from './input.js';
+import * as IN from './input.js?v=2';
 import {buildCar,buildCockpit,drawGauges,RIMS,SHAPES} from './carmesh.js';
 import {buildWorld} from './world.js';
 import * as SD from './sound.js';

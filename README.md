@@ -15,6 +15,11 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   made by `tools/make_web.sh` in the Foxhole project. It's the whole game.)
 - **Every game's menu needs a way back to the arcade.** Give a new game its own button, or add a line to `MENU` in
   `profiles.js`, which puts a shared "Arcade" button inside the menu you name.
+- **Racing wheel buttons are the same in every game.** Each wheel setup recommends these, in this order. New wheel games should too:
+  A = jump and menu pick (engine start in the trucks, handbrake in Crowley GT), right paddle = boost (or shift up / right signal),
+  left paddle = handbrake or slide (or shift down / left signal), B = special move or back (super strike, speed-breaker, rewind, truck action),
+  X = camera, Y = horn, flip back or get out of the car, Menu (three lines) = pause. Full Send's shift buttons are RSB and LSB,
+  because its paddles are taken.
 - **Gear Jammer** and Dispatch Dynasty share the same town, driving, engine sound and wheel setup code (`ca.wheel.truck`).
   Each game has its own copy, so a driving fix in one needs making in the other.
 - **Dispatch Dynasty** (`games/dispatch-dynasty.html`) is the trucking company game, built on Gear Jammer's driving and lessons.

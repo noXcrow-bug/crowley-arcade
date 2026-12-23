@@ -92,14 +92,14 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}th,td
 <section class="screen dim" id="settings" hidden><div class="card"><h2>Settings</h2><div class="set" id="setRows"></div><button class="go" id="sBack">Done</button></div></section>
 <section class="screen dim" id="wz" hidden><div class="card"><h2>Set up your wheel</h2><div class="big" id="wzT"></div><p id="wzH"></p><div id="axes"></div><div class="row"><button id="wzSkip">Skip this step</button><button id="wzRe">Start over</button><button class="go" id="wzX">Close</button></div></div></section>
 <section class="screen dim" id="controls" hidden><div class="card"><h2>Controls</h2>
-<table><tr><th>Move</th><th>Wheel</th><th>Xbox</th><th>Player 1 keys</th><th>Player 2 keys</th></tr>
+<table><tr><th>Move</th><th>Wheel (recommended)</th><th>Xbox</th><th>Player 1 keys</th><th>Player 2 keys</th></tr>
 <tr><td>Drive</td><td>Wheel, gas, brake</td><td>Stick, RT, LT</td><td>W A S D</td><td>Arrows</td></tr>
-<tr><td>Jump, again to flip</td><td>Right paddle</td><td>A</td><td>Space</td><td>Enter</td></tr>
-<tr><td>Boost</td><td>Left paddle</td><td>RB</td><td>Left Shift</td><td>Right Shift</td></tr>
-<tr><td>Powerslide</td><td>Clutch</td><td>X or LB</td><td>X</td><td>/</td></tr>
-<tr><td>Super strike</td><td>A button</td><td>B</td><td>F</td><td>. (period)</td></tr>
+<tr><td>Jump, again to flip</td><td>A button</td><td>A</td><td>Space</td><td>Enter</td></tr>
+<tr><td>Boost</td><td>Right paddle</td><td>RB</td><td>Left Shift</td><td>Right Shift</td></tr>
+<tr><td>Powerslide</td><td>Left paddle or clutch</td><td>X or LB</td><td>X</td><td>/</td></tr>
+<tr><td>Super strike</td><td>B button</td><td>B</td><td>F</td><td>. (period)</td></tr>
 <tr><td>Touch screen</td><td colspan="4">Left thumb: steer (pull down to brake or reverse, and to tip the nose up in the air). Right thumb: Jump, Boost and Slide. The car drives forward by itself. The Super button lights up when the style bar is full.</td></tr>
-<tr><td>Camera</td><td>Y button</td><td>Y</td><td>C</td><td>, (comma)</td></tr></table>
+<tr><td>Camera</td><td>X button</td><td>Y</td><td>C</td><td>, (comma)</td></tr></table>
 <p><b>In the air:</b> turn to barrel roll, hold the brake to lift the nose or backflip, powerslide and turn to spin flat. Jump again for a front flip, or turn and jump for a side flip. Land on your wheels to bank the style points.</p>
 <p><b>Hidden combos:</b> there are secret named moves to discover. The first time you pull one off it goes into your Combo Book, which shows how to do it again.</p>
 <p><b>Ceiling shot:</b> boost up a wall and onto the ceiling. The wheels let go after about a second, or as soon as you lift off the gas. You keep your flip while you fall, so use it to smash the ball. That one is a hidden combo.</p>
@@ -937,7 +937,7 @@ function readPad(g){
   if(isWheel(g)){
     if(!WH){o.steer=Math.abs(g.axes[0])>.04?clamp(g.axes[0]*2.5,-1,1):0;o.jump=b(0);o.nx=o.steer;return o}
     const s=WH.steer,v=(g.axes[s.a]||0)-s.c,R=s.r-s.c,L=s.l-s.c;let t=v*R>0?v/R:-v/L;t*=OP.sens*1.1;t=Math.abs(t)<.03?0:t;o.steer=clamp(sign(t)*Math.pow(Math.abs(t),1.1),-1,1);
-    o.gas=unit(g,WH.gas);o.brake=unit(g,WH.brake);o.slide=unit(g,WH.slide)>.45;
+    o.gas=unit(g,WH.gas);o.brake=unit(g,WH.brake);o.slide=unit(g,WH.slide)>.45||unit(g,WH.hb)>.5;
     for(const k of['jump','boost','super','cam','pause'])o[k]=unit(g,WH[k])>.5;o.nx=o.steer;
   }else{
     const x=g.axes[0]||0,y=g.axes[1]||0;o.steer=Math.abs(x)>.14?clamp((x-sign(x)*.14)/.8,-1,1):0;o.pitch=Math.abs(y)>.3?clamp(y,-1,1):0;
@@ -1130,8 +1130,8 @@ $('setRows').onclick=e=>{const b=e.target.closest('button');if(!b)return;SETS[b.
 /* ---------- wheel setup: learns each control instead of assuming it ---------- */
 const WZ=[{k:'base',t:'Hold the wheel straight, feet off the pedals. Press any button on the wheel.',h:'If nothing happens, unplug the wheel, plug it back in and press a button.'},
  {k:'left',t:'Turn the wheel LEFT as far as feels comfortable and hold it.',h:'This becomes full left. A quarter turn is plenty for small arms.'},{k:'right',t:'Now turn it RIGHT the same amount and hold it.',h:'This becomes full right.'},
- {k:'gas',t:'Press the GAS pedal all the way down, then let go.',h:'The pedal on the right.',ax:1},{k:'brake',t:'Press the BRAKE pedal all the way down, then let go.',h:'The middle pedal. It is stiff, so push hard.',ax:1},{k:'slide',t:'Press the CLUTCH pedal down and let go. This is powerslide.',h:'The pedal on the left. You can press a button on the wheel instead.',ax:1,bt:1},
- {k:'jump',t:'Press the button for JUMP.',h:'The right paddle behind the wheel works best.',bt:1},{k:'boost',t:'Press the button for BOOST.',h:'The left paddle behind the wheel works best.',bt:1},{k:'super',t:'Press the button for SUPER STRIKE.',h:'Try the A button.',bt:1},{k:'cam',t:'Press the button for CAMERA.',h:'Try the Y button.',bt:1},{k:'pause',t:'Press the button for PAUSE.',h:'Try the menu button.',bt:1}];
+ {k:'gas',t:'Press the GAS pedal all the way down, then let go.',h:'The pedal on the right.',ax:1},{k:'brake',t:'Press the BRAKE pedal all the way down, then let go.',h:'The middle pedal. It is stiff, so push hard.',ax:1},{k:'slide',t:'Press the CLUTCH pedal down and let go.',h:'The pedal on the left. It powerslides too. No clutch? Press Skip.',ax:1},
+ {k:'jump',t:'Press the button for JUMP.',h:'Recommended: the A button. It also picks things in menus.',bt:1},{k:'boost',t:'Press the button for BOOST.',h:'Recommended: the RIGHT paddle behind the wheel.',bt:1},{k:'hb',t:'Press the button for POWERSLIDE.',h:'Recommended: the LEFT paddle behind the wheel.',bt:1},{k:'super',t:'Press the button for SUPER STRIKE.',h:'Recommended: the B button.',bt:1},{k:'cam',t:'Press the button for CAMERA.',h:'Recommended: the X button.',bt:1},{k:'pause',t:'Press the button for PAUSE.',h:'Recommended: the menu button (three lines).',bt:1}];
 const wz={step:99};
 function wzStart(){Object.assign(wz,{step:0,id:null,cfg:{},base:[],cand:-1,full:0,hold:0,last:0,phase:0,wait:.5,bh:{}});wzDraw()}
 function wzDraw(){const s=WZ[wz.step];$('wzT').textContent=s?s.t:'All set! Turn the wheel and press the pedals to test it.';$('wzH').textContent=s?`Step ${wz.step+1} of ${WZ.length}. ${s.h}`:'In Logitech G HUB, turn the centering spring on so the wheel returns to straight, and set the rotation to 270 to 360 degrees.';$('wzSkip').hidden=!s||wz.step<5;$('wzX').textContent=s?'Cancel':'Done'}

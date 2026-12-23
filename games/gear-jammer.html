@@ -663,9 +663,10 @@ const WZS=[{k:'base',t:'Hold the wheel straight with your feet off the pedals. T
  {k:'gas',t:'Press the GAS all the way down, then let go.',h:'The pedal on the right.',ax:1},{k:'brake',t:'Press the BRAKE all the way down, then let go.',h:'The middle pedal. It is stiff, so push hard.',ax:1},{k:'clutch',t:'Press the CLUTCH all the way down, then let go.',h:'The pedal on the left.',ax:1,skip:1},
  ...['1','2','3','4','5','6'].map((g,i)=>({k:'g'+g,g,t:`Put the shifter in ${g} and hold it there.`,h:i?'':'No shifter? Press Skip and the paddles will change gears instead.',skip:i?0:1})),
  {k:'gR',g:'R',t:'Put the shifter in REVERSE and hold it there.',h:'Push the shifter down, then pull it into R.'},
- {k:'eng',t:'Shifter back to the middle. Then press the button for START.',h:'It starts the engine, and picks things in menus. Try A.',bt:1},{k:'act',t:'Press the button for ACTION.',h:'It dumps gravel, calls a tow, and flips the range on semis. Try B.',bt:1},
- {k:'sigL',t:'Press the LEFT paddle behind the wheel.',h:'Left turn signal.',bt:1},{k:'sigR',t:'Press the RIGHT paddle behind the wheel.',h:'Right turn signal.',bt:1},
- {k:'view',t:'Press the button to change the VIEW.',h:'Try X.',bt:1,skip:1},{k:'horn',t:'Press the button for the HORN.',h:'Try Y.',bt:1,skip:1},{k:'menu',t:'Press the button for the MENU.',h:'Try the small menu button.',bt:1},
+ {k:'eng',t:'Shifter back to the middle. Then press the button for START.',h:'Recommended: the A button. It starts the engine, and picks things in menus.',bt:1},
+ {k:'sigR',t:'Press the RIGHT paddle behind the wheel.',h:'Right turn signal.',bt:1},{k:'sigL',t:'Press the LEFT paddle behind the wheel.',h:'Left turn signal.',bt:1},
+ {k:'act',t:'Press the button for ACTION.',h:'Recommended: the B button. It dumps gravel, calls a tow, and flips the range on semis.',bt:1},
+ {k:'view',t:'Press the button to change the VIEW.',h:'Recommended: the X button.',bt:1,skip:1},{k:'horn',t:'Press the button for the HORN.',h:'Recommended: the Y button.',bt:1,skip:1},{k:'menu',t:'Press the button for the MENU.',h:'Recommended: the menu button (three lines).',bt:1},
  {k:'lookL',t:'Push the D-pad LEFT and hold it.',h:'Looks left in the cab view. You can use any free button.',lk:1,skip:1},{k:'lookR',t:'Push the D-pad RIGHT and hold it.',h:'Looks right in the cab view.',lk:1,skip:1}];
 const wz={step:99};
 function wzOpen(){$('#wz').hidden=false;Object.assign(wz,{step:0,idx:-1,id:'',cfg:{},base:[],cand:-1,full:0,hold:0,last:0,phase:0,wait:.4,bh:{},hit:-1,nitro:false});wzDraw()}
