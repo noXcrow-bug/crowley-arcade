@@ -85,6 +85,13 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   build of three.js (r169). It loads `guns.js` and `sound.js` from Whiteout Station, so a change to a gun there shows up here too
   (then test both games). `arms.js` rebalances those guns (`WAR`) and adds the sniper rifles and scopes; `world.js` is the building kit,
   collision and walking map; `maps.js` the four maps; `troops.js` the soldiers and how they think (`SKILL`, and `nerves` for how close fighting rattles them);
+  How it looks: `paint.js` works out every surface point by point (colour, relief, roughness, height) and holds the shared weather
+  shader (snow, wet, dust, only where the sky reaches); `green.js` is trees and grass; `sky.js` the sky, haze and per-map light;
+  `post.js` draws to an HDR film, then adds contact shade, glow, tone and grading (low settings skip the shade). Soldiers and their
+  guns have a light copy past a few metres (`thin1` in `troops.js`). Triangles per frame should stay near 1.1 million.
+  Big moments: `moments.js` (bell tower, avalanche, gun truck, tank, what posts pay) and `rides.js` (vehicles). Anything built with
+  `W.tag = 'x'` disappears in a map's second shape and `'+x'` appears in it; both sets of routes are worked out at load (`plan`, `flip`,
+  `turnTo` in `world.js`).
   Its gun, bolt, reload and spent-case sounds are recordings: `games/cold-front/sounds.mp3` is one long strip, cut up by `CLIPS` in `recs.js`,
   made from The Free Firearm Sound Library (Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney; CC0). `foley.js` and `audio.js` are the coded fallback;
   `armory.js` ranks, unlocks, gun parts and finishes (`OPEN`, `PARTS`, `FIN`, `DARE`); `killcam.js` the replay; `radio.js` voices and music, from `voices.mp3` and `music.mp3`
