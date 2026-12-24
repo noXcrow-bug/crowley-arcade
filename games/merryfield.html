@@ -27,8 +27,8 @@ h1,h2,h3{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;margi
 #gate{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(96px + var(--sb))}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:12px;background:var(--gold);color:var(--board2);font-weight:900;box-shadow:0 3px 0 #c98f12;white-space:nowrap}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c98f12}.btn.big{font:400 21px "Lilita One",sans-serif;padding:11px 26px}.btn.red{background:var(--red);color:#fff;box-shadow:0 3px 0 #a9322d}.btn.teal{background:var(--teal);color:#fff;box-shadow:0 3px 0 #22716c}.btn.plain{background:#efe6d0;box-shadow:0 3px 0 #cfc2a2}.btn[disabled]{opacity:.45;pointer-events:none}.btn svg{width:20px;height:20px}
 /* bottom bar */
-#bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + var(--sb));display:flex;padding:5px;gap:2px;max-width:calc(100vw - 12px)}#bar button{width:66px;height:58px;border-radius:10px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:800}#bar svg{width:25px;height:25px}#bar button.on{background:var(--gold);color:var(--board2)}
-@media(max-width:480px){#bar button{width:calc((100vw - 38px)/7);font-size:11.5px}#stats{gap:0 11px;padding:6px 10px}}
+#bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + var(--sb));display:flex;padding:5px;gap:2px;max-width:calc(100vw - 12px)}#bar button{width:66px;height:58px;border-radius:10px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:800}#bar svg{width:25px;height:25px}#bar button[aria-disabled=true]{opacity:.4}#bar button.on{background:var(--gold);color:var(--board2)}
+@media(max-width:480px){#bar button{width:calc((100vw - 40px)/8);font-size:11px}#stats{gap:0 11px;padding:6px 10px}}
 @media(hover:hover){#bar button:not(.on):hover,#speed button:not(.on):hover{background:#24596500;background:#245965}}
 /* window */
 #win{position:absolute;left:10px;top:calc(104px + var(--st));bottom:calc(88px + var(--sb));width:372px;display:flex;flex-direction:column;background:var(--paper);border:3px solid var(--board);border-radius:16px;overflow:hidden;box-shadow:0 8px 26px rgba(10,40,50,.35)}
@@ -87,12 +87,12 @@ body.riding #top,body.riding #bar,body.riding #speed,body.riding #win,body.ridin
 addEventListener('error', e => { const l = document.getElementById('load'); if (l && !l.hidden) document.getElementById('lmsg').textContent = "Merryfield couldn't start on this device. (" + (e.message || 'a file did not load') + ')'; }, true);
 </script>
 <script src="merryfield/three.min.js"></script>
-<script src="merryfield/data.js?v=3"></script>
-<script src="merryfield/coasters.js?v=3"></script>
-<script src="merryfield/sim.js?v=3"></script>
-<script src="merryfield/models.js?v=3"></script>
-<script src="merryfield/view.js?v=3"></script>
-<script src="merryfield/sound.js?v=3"></script>
-<script src="merryfield/game.js?v=3"></script>
+<script src="merryfield/data.js?v=4"></script>
+<script src="merryfield/coasters.js?v=4"></script>
+<script src="merryfield/sim.js?v=4"></script>
+<script src="merryfield/models.js?v=4"></script>
+<script src="merryfield/view.js?v=4"></script>
+<script src="merryfield/sound.js?v=4"></script>
+<script src="merryfield/game.js?v=4"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@ const by = l => Object.fromEntries(l.map((d, i) => (d.i = i, [d.id, d])));
 MF.R = by(MF.RIDES); MF.S = by(MF.STALLS); MF.C = by(MF.SCENERY);
 MF.MONTH = MONTH; MF.DX = DX; MF.DZ = DZ;
 
+const SNAP = ['h', 'ground', 'path', 'pstyle', 'ql', 'sc', 'scr', 'prop', 'beauty', 'owner'], PLACE = ['x', 'z', 'W', 'D', 'r', 'y', 'all', 'ent', 'ext', 'entDoor', 'extDoor'];
 function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function noise2(seed) {
   const h = (x, z) => { let n = Math.imul(x, 374761393) + Math.imul(z, 668265263) + Math.imul(seed, 1274126177) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
@@ -47,7 +48,7 @@ class Sim {
     MF.RIDES.forEach(r => { if (this.park.open === 'all' || this.park.open.includes(r.id)) this.known[r.id] = 1; });
     this.ads = []; this.awards = []; this.news = []; this.weather = {k: 'sun', t: 40, temp: 18}; this.show = 0; this.events = {next: MONTH * 2.2};
     this.stats = {visitors: 0, rides: 0, peak: 0, best: 0, found: 0}; this.rating = 300; this.parts = {}; this.done = null; this.lateNote = false;
-    this.fields = new Map(); this.netV = 1; this.ghost = 0; this.listeners = []; this.undo = []; this.says = {}; this.cap = 0; this.worth = 0;
+    this.fields = new Map(); this.netV = 1; this.ghost = 0; this.listeners = []; this.undo = []; this.redo = []; this.says = {}; this.cap = 0; this.worth = 0;
     this.landV = 1; this.sceneV = 1; this.dirtV = 1; this.bV = 1;
     this.makeLand(); this.pickResearch(); this.wx();
   }
@@ -141,8 +142,16 @@ class Sim {
     return {ok: true, cost, target};
   }
   paint(x, z, size, g) { const s0 = x - ((size - 1) >> 1), t0 = z - ((size - 1) >> 1), old = []; for (let b = t0; b < t0 + size; b++) for (let a = s0; a < s0 + size; a++) if (this.inn(a, b)) { const i = this.idx(a, b); if (this.ground[i] !== g) { old.push([i, this.ground[i]]); this.ground[i] = g; } } if (!old.length) return {ok: false}; const cost = old.length; this.pay(cost, 'build'); this.landV++; this.push({n: 'paint', cost, back: () => { old.forEach(o => this.ground[o[0]] = o[1]); this.landV++; }}, 'paint'); return {ok: true, cost}; }
-  push(u, tag) { u.stroke = this.stroke; const l = this.undo[this.undo.length - 1]; if (l && l.stroke && l.stroke === this.stroke) { l.list.push(u); return; } this.undo.push({stroke: this.stroke, list: [u]}); if (this.undo.length > 40) this.undo.shift(); }
-  undoLast() { const u = this.undo.pop(); if (!u) return false; for (let k = u.list.length; k--;) { const o = u.list[k]; o.back(); if (o.cost) { if (!this.free) this.cash += o.cost; this.cur.build += o.cost; } } this.net(); return true; }
+  push(u, tag) { u.stroke = this.stroke; this.redo = []; const l = this.undo[this.undo.length - 1]; if (l && l.stroke && l.stroke === this.stroke) { l.list.push(u); return; } this.undo.push({stroke: this.stroke, list: [u]}); if (this.undo.length > 60) this.undo.shift(); }
+  /* a picture of everything that has been built, so Redo (and undoing a move or a sale) can put it back exactly */
+  snap() { const o = {}; for (const k of SNAP) o[k] = this[k].slice(); o.b = this.b.map(b => { const g = {b, on: b.on}; for (const k of PLACE) g[k] = b[k]; return g; }); return o; }
+  restore(o) {
+    const keep = new Map(o.b.map(g => [g.b, g])); for (const b of this.b) { const g = keep.get(b); if (!g || g.x !== b.x || g.z !== b.z || g.r !== b.r) this.kick(b); } for (const k of SNAP) this[k].set(o[k]);
+    this.b = o.b.map(g => { for (const k of PLACE) g.b[k] = g[k]; return g.b; }); this.bV++; this.landV++; this.sceneV++; this.dirtV++; this.net(); for (const g of o.b) { if (g.on && (!g.b.ride || g.b.ok)) g.b.on = true; if (g.b.ride) this.rate(g.b); }
+  }
+  refund(l, s) { const n = l.reduce((a, o) => a + (o.cost || 0), 0) * s; if (!this.free) this.cash += n; this.cur.build += n; }
+  undoLast() { const u = this.undo.pop(); if (!u) return false; const was = this.snap(), on = this.b.filter(b => b.on); for (let k = u.list.length; k--;) u.list[k].back(); this.refund(u.list, 1); this.net(); for (const b of on) if (this.b.includes(b) && (!b.ride || b.ok)) b.on = true; this.redo.push({u, was}); return true; }
+  redoLast() { const r = this.redo.pop(); if (!r) return false; const n = r.u.list.reduce((a, o) => a + (o.cost || 0), 0); if (!this.can(n)) { this.redo.push(r); return null; } this.restore(r.was); this.refund(r.u.list, -1); r.u.stroke = 0; this.undo.push(r.u); return true; }
 
   /* ---------- paths ---------- */
   pathCost(x, z, kind) { return (this.lo(x, z) < .1 ? 12 : 6) + (kind === 2 ? 2 : 0); }
@@ -203,7 +212,7 @@ class Sim {
       for (const o of old) this.h[o[0]] = o[1]; if (ok) { best = {y, moved, vs: [...vs.keys()]}; break; }
     }
     if (!best) return Object.assign(p, {why: 'The ground is too uneven next to what\u2019s here. Flatten it first.'});
-    p.y = best.y; p.vs = best.vs; p.earth = Math.round(best.moved * 2); p.total = d.cost + p.earth; p.cost = p.total; if (!this.can(p.total)) p.why = 'Not enough cash.'; p.ok = !p.why; return p;
+    p.y = best.y; p.vs = best.vs; p.earth = Math.round(best.moved * 2); p.total = d.cost + p.earth; p.cost = p.total; if (!this.can(p.total)) p.why = 'Not enough cash.'; p.ok = !p.why; const shut = c => c && (!this.inn(...c) || (this.owner[this.idx(...c)] && this.owner[this.idx(...c)] !== ignore)); if (p.ent) p.warn = shut(p.entDoor) ? 'Its way in would be blocked here' : shut(p.extDoor) ? 'Its way out would be blocked here' : ''; return p;
   }
   occupy(b, p) {
     const old = p.vs.map(v => [v, this.h[v]]); p.vs.forEach(v => this.h[v] = p.y); const sc = [];
@@ -223,23 +232,40 @@ class Sim {
     this.push({n: b.name, cost: p.total + added.reduce((s, a) => s + a[2], 0), back: () => { this.kick(b); this.vacate(b); this.b.splice(this.b.indexOf(b), 1); u.old.forEach(o => this.h[o[0]] = o[1]); u.sc.forEach(s => this.addScene(s[0], s[1] - 1, s[2], true)); added.forEach(a => { this.unlink(a[0]); this.path[a[0]] = 0; if (a[3]) this.addScene(a[0], a[3] - 1, a[4], true); }); this.landV++; this.sceneV++; }});
     this.emit('built', {b}); return Object.assign(p, {b});
   }
-  /* find the shortest free route from a door to the nearest path and lay it */
-  lay(from, kind, added) {
-    const N = this.N, prev = new Map([[from, -1]]), q = [from]; const ok = i => { const x = i % N, z = (i / N) | 0; return !this.owner[i] && !this.path[i] && this.pathOk(x, z); };
-    if (from < 0 || this.owner[from]) return false; if (this.path[from]) return true; if (!ok(from)) return false;
-    for (let k = 0; k < q.length && k < 900; k++) {
-      const c = q[k], x = c % N, z = (c / N) | 0; let hit = false;
-      for (let d = 0; d < 4; d++) { const X = x + DX[d], Z = z + DZ[d]; if (!this.inn(X, Z)) continue; const j = this.idx(X, Z); if (this.path[j] === 1 && !(kind === 2 && this.isGate(X, Z) && Z > this.gateZ)) hit = true; else if (!prev.has(j) && ok(j)) { prev.set(j, c); q.push(j); } }
-      if (hit) { let st = 0; for (let d = 0; d < 4; d++) { const X = x + DX[d], Z = z + DZ[d]; if (this.inn(X, Z) && this.path[this.idx(X, Z)] === 1) st = this.pstyle[this.idx(X, Z)]; } for (let j = c; j !== -1; j = prev.get(j)) { const cost = this.pathCost(j % N, (j / N) | 0, kind), s = this.sc[j], sr = this.scr[j]; this.removeScene(j); this.path[j] = kind; this.pstyle[j] = st; if (kind === 2 && prev.get(j) !== -1) this.link(prev.get(j), j); this.pay(cost, 'build'); added.push([j, kind, cost, s, sr]); } return true; }
+  /* The best free route from some tiles to the park's paths. It likes straight lines, keeps clear of other rides' gates and won't squeeze
+     a queue along another path or queue unless there's no other way. bar: tiles it may not use. mine: path tiles that don't count as arriving. */
+  route(from, kind, bar, mine) {
+    const N = this.N, gate = new Set(); for (const b of this.b) if (b.ride) { gate.add(b.entDoor); gate.add(b.extDoor); }
+    const free = i => !this.owner[i] && !this.path[i] && !bar.has(i) && this.pathOk(i % N, (i / N) | 0), goal = i => this.path[i] === 1 && !mine.has(i) && this.reach(i) && !(kind === 2 && ((i / N) | 0) > this.gateZ);
+    const best = new Float32Array(N * N * 5).fill(1e9), prev = new Int32Array(N * N * 5).fill(-1), heap = []; const up = (c, st) => { let k = heap.push([c, st]) - 1; while (k) { const p = (k - 1) >> 1; if (heap[p][0] <= c) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } }, pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let k = 0; for (;;) { let c = k * 2 + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= heap[k][0]) break; [heap[c], heap[k]] = [heap[k], heap[c]]; k = c; } } return t; };
+    const src = new Set(from.map(f => f[0])); for (const [i, d] of from) { const st = i * 5 + (d == null ? 4 : d); best[st] = 0; up(0, st); }
+    while (heap.length) {
+      const [c, st] = pop(); if (c > best[st] + 1e-4) continue; const i = (st / 5) | 0, dir = st % 5, x = i % N, z = (i / N) | 0; let end = -1; for (let d = 0; d < 4; d++) { const X = x + DX[d], Z = z + DZ[d]; if (this.inn(X, Z) && goal(this.idx(X, Z)) && (end < 0 || d === dir)) end = this.idx(X, Z); }
+      if (end >= 0) { const list = []; for (let k = st; k >= 0; k = prev[k]) list.push((k / 5) | 0); return {list: list.reverse(), end, cost: c}; }
+      for (let d = 0; d < 4; d++) { const X = x + DX[d], Z = z + DZ[d]; if (!this.inn(X, Z)) continue; const j = this.idx(X, Z); if (src.has(j) || !free(j)) continue; let w = 1 + (dir < 4 && dir !== d ? .35 : 0) + (this.sc[j] ? .5 : 0) + (this.lo(X, Z) < .1 ? 1 : 0); if (gate.has(j)) w += 14; for (const n of this.nbrs(j)) { if (n === i) continue; if (gate.has(n)) w += 3; if (this.path[n] === 2 || src.has(n) || (mine.has(n) && this.path[n]) || bar.has(n)) w += kind === 2 ? 1.6 : .7; } const nst = j * 5 + d; if (c + w < best[nst]) { best[nst] = c + w; prev[nst] = st; up(c + w, nst); } }
     }
-    return false;
+    return null;
   }
-  connect(b, added) { added = added || []; const e = this.lay(b.extDoor, 1, added), q = this.lay(b.entDoor, 2, added); this.net(); return {exit: e, queue: q, added}; }
+  put1(list, kind, end, added) { let last = -1; for (const j of list) { if (!this.path[j]) { const cost = this.pathCost(j % this.N, (j / this.N) | 0, kind), s = this.sc[j], sr = this.scr[j]; this.removeScene(j); this.path[j] = kind; this.pstyle[j] = this.pstyle[end]; this.pay(cost, 'build'); added.push([j, kind, cost, s, sr]); } if (kind === 2 && last >= 0) this.link(last, j); last = j; } this.fields.clear(); }
+  lay(from, kind, added) { if (from < 0 || this.owner[from]) return false; if (this.path[from] === 1) return this.reach(from); if (this.path[from]) return false; const r = this.pathOk(from % this.N, (from / this.N) | 0) && this.route([[from]], kind, new Set(), new Set()); if (!r) return false; this.put1(r.list, kind, r.end, added); return true; }
+  /* where a half-drawn queue has got to, and every tile of a half-drawn way out */
+  loose(b, q) { const N = this.N, c = q ? b.entDoor : b.extDoor; if (c < 0 || this.owner[c]) return null; if (!this.path[c]) return this.pathOk(c % N, (c / N) | 0) ? {from: [[c, b.r]], own: new Set()} : null; const own = new Set([c]); if (q) { if (this.path[c] !== 2) return null; let e = c, go = true; while (go) { go = false; for (let d = 0; d < 4; d++) { const j = e + DX[d] + DZ[d] * N; if (this.ql[e] >> d & 1 && !own.has(j) && this.path[j] === 2) { own.add(j); e = j; go = true; break; } } } return {from: [[e]], own}; } const l = [c]; for (let k = 0; k < l.length; k++) for (const j of this.nbrs(l[k])) if (this.path[j] === 1 && !own.has(j)) { own.add(j); l.push(j); } return {from: l.map(i => [i]), own}; }
+  /* Plan the queue and the way out together, in whichever order leaves them clear of each other. which: 1 way out, 2 queue, 0 both */
+  connect(b, added, which) {
+    added = added || []; this.net(); const needQ = b.tail < 0 && which !== 1, needX = !b.exitOk && which !== 2, Q = needQ && this.loose(b, true), X = needX && this.loose(b, false), res = {exit: b.exitOk || !needX, queue: b.tail >= 0 || !needQ, added};
+    const run = (one, other, kind, plan, strict) => { const bar = new Set(plan ? plan.list : []); bar.add(kind === 2 ? b.extDoor : b.entDoor); if (kind === 1 && b.tail < 0) { const f = b.entDoor + DX[b.r] + DZ[b.r] * this.N; if (strict) bar.add(f); } const mine = new Set(one.own); if (other) other.own.forEach(i => mine.add(i)); return this.route(one.from, kind, bar, mine); };
+    let pick = null; if (Q && X) { for (const strict of [true, false]) for (const first of [2, 1]) { const A = first === 2 ? run(Q, X, 2, null, strict) : run(X, Q, 1, null, strict), B = A && (first === 2 ? run(X, Q, 1, A, strict) : run(Q, X, 2, A, strict)); if (B && (!pick || A.cost + B.cost < pick.c)) pick = {c: A.cost + B.cost, q: first === 2 ? A : B, x: first === 2 ? B : A}; } }
+    if (pick) { this.put1(pick.x.list, 1, pick.x.end, added); this.put1(pick.q.list, 2, pick.q.end, added); } else { // no room for both to stay apart: the way out first, and the queue may join it
+      if (X) { const r = run(X, null, 1, null, true) || run(X, null, 1, null, false); if (r) this.put1(r.list, 1, r.end, added); } if (Q) { const bar = new Set([b.extDoor]), r = run(Q, null, 2, null, true) || this.route(Q.from, 2, bar, Q.own); if (r) this.put1(r.list, 2, r.end, added); } }
+    this.net(); res.exit = b.exitOk; res.queue = b.tail >= 0; return res;
+  }
+  /* the same, as its own step for Undo */
+  join(b, which) { const was = this.snap(), paid = this.cur.build, r = this.connect(b, [], which); if (r.added.length) { this.stroke = 0; this.push({n: 'paths', cost: paid - this.cur.build, back: () => this.restore(was)}); } return r; }
   sellValue(b) { const d = this.def(b); return this.month - b.built < 1 && !b.used ? b.spent : Math.round(d.cost * .6 * Math.max(.25, 1 - b.age / 90)); }
-  sell(b) { const v = this.sellValue(b); this.kick(b); this.vacate(b); this.b.splice(this.b.indexOf(b), 1); if (!this.free) this.cash += v; this.cur.build += v; this.undo = []; this.net(); this.emit('sold', {b}); return v; }
+  sell(b) { const v = this.sellValue(b), was = this.snap(); this.kick(b); this.vacate(b); this.b.splice(this.b.indexOf(b), 1); if (!this.free) this.cash += v; this.cur.build += v; this.stroke = 0; this.push({n: 'sale', cost: -v, back: () => this.restore(was)}); this.net(); this.emit('sold', {b}); return v; }
   move(b, cx, cz, r) {
-    const d = this.def(b), p = this.check(b.ride ? 'ride' : 'stall', b.k, cx, cz, r, b.id), fee = Math.round(d.cost * .1) + (p.earth || 0); if (!p.y) return p; if (!this.can(fee)) return Object.assign(p, {ok: false, why: 'Not enough cash.'});
-    this.kick(b); this.vacate(b); this.occupy(b, p); this.pay(fee, 'build'); if (b.ride) this.connect(b); else if (!this.path[b.entDoor]) this.lay(b.entDoor, 1, []); this.net(); this.undo = []; if (b.ride) { this.rate(b); b.on = b.on && b.tail >= 0 && b.exitOk; } p.ok = true; this.emit('moved', {b}); return p;
+    const d = this.def(b), p = this.check(b.ride ? 'ride' : 'stall', b.k, cx, cz, r, b.id), fee = Math.round(d.cost * .1) + (p.earth || 0); if (!p.y) return p; if (!this.can(fee)) return Object.assign(p, {ok: false, why: 'Not enough cash.'}); const was = this.snap(), paid = this.cur.build, open = b.on;
+    this.kick(b); this.vacate(b); this.occupy(b, p); this.pay(fee, 'build'); if (b.ride) this.connect(b); else if (!this.path[b.entDoor]) this.lay(b.entDoor, 1, []); this.net(); this.stroke = 0; this.push({n: 'move', cost: paid - this.cur.build, back: () => this.restore(was)}); if (b.ride) { this.rate(b); b.on = open && b.tail >= 0 && b.exitOk; } p.ok = true; this.emit('moved', {b}); return p;
   }
   kick(b) { for (const g of this.guests) if (g.at === b.id) { g.at = 0; g.st = 'walk'; g.goal = null; let c = b.extDoor >= 0 && this.path[b.extDoor] === 1 ? b.extDoor : b.tail >= 0 ? b.tail : this.near(g.x, g.z); this.put(g, c); } if (b.q) { b.q = []; b.on2 = []; b.phase = 'load'; b.pt = 0; } }
   near(x, z) { let best = this.idx(this.gx, this.gateZ), bd = 1e9; const N = this.N; for (let i = 0; i < N * N; i++) if (this.path[i] === 1) { const d = Math.abs(i % N + .5 - x) + Math.abs(((i / N) | 0) + .5 - z); if (d < bd) { bd = d; best = i; } } return best; }
