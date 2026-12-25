@@ -100,7 +100,7 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   Cold Front (`games/cold-front.html`, code in `games/cold-front/`) is a big-team shooter in plain JavaScript with its own
   build of three.js (r169). It loads `guns.js` and `sound.js` from Whiteout Station, so a change to a gun there shows up here too
   (then test both games). `arms.js` rebalances those guns (`WAR`) and adds the sniper rifles and scopes; `world.js` is the building kit,
-  collision and walking map; `maps.js` the four maps; `troops.js` the soldiers and how they think (`SKILL`, and `nerves` for how close fighting rattles them);
+  collision and walking map; `maps.js` the first four maps, `grounds.js` Foundry Nine and The Salient with their light, sky and big moments (the trenches are a grid of 3 m squares, `trPlan`); `troops.js` the soldiers and how they think (`SKILL`, and `nerves` for how close fighting rattles them);
   How it looks: `paint.js` works out every surface point by point (colour, relief, roughness, height) and holds the shared weather
   shader (snow, wet, dust, only where the sky reaches); `green.js` is trees and grass; `sky.js` the sky, haze and per-map light;
   `post.js` draws to an HDR film, then adds contact shade, glow, tone and grading (low settings skip the shade). Soldiers and their
@@ -116,6 +116,9 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   (computer voices made with Kokoro, Apache 2.0; music written for the game and played on the MS Basic sound bank, MIT);
   `minds.js` what each soldier is like (`LEAN`, `TEMPER`), squads and smoke, for every mode but Reinforcements;
   `vendetta.js` badges and the Vendetta rule (`VEN` holds its numbers); soldiers are hit on the joints they are drawn with (`seg` in `troops.js`);
+  `arms2.js` ten more guns and `FAM`, the gun families; `orders.js` what each gun does that no other does (`JOB`), stars, standing orders, the guns
+  headquarters asks for, and rockets; `menu.js` every menu, the armory screen, the deploy cards and controller navigation (`maps.jpg` holds the six map pictures);
+  `sounds2.mp3` the new guns' recordings, from the same library, cut up by `CLIPS2`;
   `front.js` the Reinforcements mode (`WAVE` holds its timings; pillboxes and lines come from `works` in `maps.js`); `foley.js` the bolts, magazines and brass; `audio.js`, `fx.js`,
   `game.js` (rules and players) and `ui.js` (screens and loop) are the rest. Saved as `cold-front.v1`. Bump `?v=` when files change.
   Their pages send anyone who hasn't unlocked the tab back to it. The unlock lasts until the browser closes.
