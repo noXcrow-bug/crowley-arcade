@@ -37,6 +37,9 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   reverse in `drive`. Untouched wheel pedals read 0 in browsers, so always read them through `pedal()`.
   Downtown keeps its streets clear: put ramps inside blocks, never on a road. The Serpent grind rail is shaped by `serpentPath`; `stick:true` on a
   platform lets fast cars roll onto it from a ramp instead of flying over.
+  Every stunt area is built in small coordinates inside `zone()`, which makes it `ZS` times bigger and drops it into the map; `at()` gives map
+  coordinates. The map edge is a curve from `setEdge`, drawn by `buildEdge`; `edgeSteer` bends cars along the bank. `addRing` is the Ring Road.
+  `batchWorld` glues small static boxes together so the big maps stay quick to draw.
 - **Crowley GT** (`games/crowley-gt.html`, code in `games/crowley-gt/`) is a realistic racing game in plain JavaScript with
   three.js. Cars, parts, prices, events and rivals are in `data.js`; tracks in `track.js`; car physics in `phys.js`; computer
   drivers in `driver.js`; race rules in `race.js` (none of those five need a screen, so they can be tested in Node).
