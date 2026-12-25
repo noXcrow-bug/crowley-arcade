@@ -40,7 +40,7 @@ export class Race{
     }else if(run&&me.fin)think(me,T,me.V.map?me.V:me.V,this.cars,DT,E);
     else{me.in.steer=I.steer;me.in.gas=I.gas;me.in.brake=1;me.in.clutch=1;if(I.gearReq)I.gearReq.length=0}
     if(me.revAuto){const a=me.as.auto;me.as.auto=false;stepCar(me,T,E,DT);me.as.auto=a}else stepCar(me,T,E,DT);
-    for(const c of this.cars){if(c===me)continue;if(run)this.drag?this.dragAI(c):think(c,T,c.V,this.cars,DT,E);else{c.in.gas=.5;c.in.brake=1;c.in.clutch=1}stepCar(c,T,E,DT)}
+    for(const c of this.cars){if(c===me)continue;if(run)this.drag?this.dragAI(c):think(c,T,c.V,this.cars,DT,E);else{const q=c.rv||(c.rv=1+Math.random()*2);c.in.gas=this.count<1.1?.42:Math.sin(this.rt*q*2.6+q*9)>.55?.9:.05;c.in.brake=1;c.in.clutch=1}stepCar(c,T,E,DT)}
     /* touching and slipstream */
     const k=(this.frame=(this.frame||0)+1);
     if(run)for(let i=0;i<this.cars.length;i++)for(let j=i+1;j<this.cars.length;j++){const h=collide(this.cars[i],this.cars[j]);if(h>1.2&&(this.cars[i]===me||this.cars[j]===me)){if(h>2.5)me.clean=false;this.emit('bump',h)}}

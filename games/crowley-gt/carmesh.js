@@ -127,8 +127,12 @@ export function buildCar(id,look={},o={}){
     grp.add(st);wheels.push({st,sp:inn})}
   let glow=null;if(lk.glow){glow=new T.Mesh(new T.PlaneGeometry(L*1.15,W*1.5),new T.MeshBasicMaterial({map:softDot(),color:lk.glow,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));glow.rotation.x=-Math.PI/2;glow.position.set(-cx,.03,0);grp.add(glow)}
   const eye={x:X((S.cab[2]+S.cab[3])/2)-cx-(S.open?.42:.5),y:Math.min(S.cab[4]-.17,9)+(S.open?.05:0),z:-W*(S.fin||C.body==='gt'?0.02:.18)},hood={x:X(S.cab[3])-cx+.12,y:Math.max(top(S.cab[3])+.2,.9),z:0};
-  const U={grp,body:bodyG,deckM,wheels,hl,tl,dm,cab,det,eye,hood,L,W,cx,wr:S.wr,top:u=>top(u),S,C,pm,roofM,map,look:lk};
+  const fl=[];if(!C.ev&&q>.3)for(const s of[-1,1]){const m=new T.Sprite(new T.SpriteMaterial({map:softDot(),color:0xffffff,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));m.position.set(-L/2-.16,yf+.12,s*W*(C.body==='gt'||C.body==='super'?.1:.29));m.visible=false;m.k=0;bodyG.add(m);fl.push(m)}
+  const U={grp,body:bodyG,fl,deckM,wheels,hl,tl,dm,cab,det,eye,hood,L,W,cx,wr:S.wr,top:u=>top(u),S,C,pm,roofM,map,look:lk};
   U.repaint=(nl)=>{Object.assign(lk,nl);const m=livery(lk,C.body,o.name);U.map.dispose();U.map=m;pm.dispose();const n=paintMat(lk,m,q);body.material=[n,mat('dark'),deckM];U.pm=n;roofM.copy(paintMat(lk,null,2));roofM.map=null;roofM.color.set(lk.roof||lk.paint);rm.color.set(lk.rimCol||'#c9ced3');cm.color.set(lk.cal||'#c8102e')};
+  /* a tongue of flame out of one pipe */
+  U.flame=(a,b)=>{const m=fl[b%2]||fl[0];if(!m||a<.75)return;m.k=1;m.s=Math.min(.9,.16+a*.19);m.material.color.set(a>1.9?0xffd9a0:a>1.2?0xff9a3c:0xff6a1f)};
+  U.burn=dt=>{for(const m of fl){if(m.k<=0){m.visible=false;continue}m.visible=true;const z=m.s*(.55+.6*Math.sin(m.k*3.1));m.scale.set(z*1.25,z*.8,1);m.position.x=-L/2-.1-z*.32;m.material.opacity=Math.min(1,m.k*1.5);m.material.rotation=m.k*2;m.k-=dt/.085}};
   U.dispose=()=>{U.map.dispose();grp.traverse(m=>{if(m.isMesh&&m.geometry&&!Object.values(G).includes(m.geometry)&&m.geometry!==g)m.geometry.dispose()})};
   return U}
 let dot=null;export function softDot(){if(dot)return dot;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.5,'#fff6');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,64,64);return dot=new T.CanvasTexture(c)}

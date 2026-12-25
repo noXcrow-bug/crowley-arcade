@@ -41,7 +41,9 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   three.js. Cars, parts, prices, events and rivals are in `data.js`; tracks in `track.js`; car physics in `phys.js`; computer
   drivers in `driver.js`; race rules in `race.js` (none of those five need a screen, so they can be tested in Node).
   `ffb.js` drives the G920's force feedback over WebHID (Chrome or Edge, wheel in PC mode), `input.js` reads the wheel,
-  `carmesh.js` and `world.js` draw, `sound.js` makes the sound, `game.js` is the menus and race screen. Saved as
+  `carmesh.js` and `world.js` draw, `game.js` is the menus and race screen. `engine.js` is a live engine model that runs in the
+  audio thread, `voices.js` says how each car sounds (idle, pops, exhaust), and `sound.js` plays it all; the exhaust recordings in
+  `snd/` are MIT-licensed from engine-sim. Saved as
   `crowleygt.v1`. The wheel setup is shared in `ca.wheel.gt` and starts from `ca.wheel.truck` or `ca.wheel`; family lap records
   are shared in `ca.gt.best`. When files change, bump `?v=` in its page.
 - **Homestead Dynasty** (`games/homestead-dynasty.html`, code in `games/homestead-dynasty/`) is a farming sim in plain

@@ -8,7 +8,7 @@ const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* Turn a car, its parts and its tune into the numbers the physics uses */
 export function buildSpec(car,parts={},tune={}){
   const p=k=>parts[k]||0,t=k=>tune[k]||0,sw=parts.swap||0,q=[[0,0,0,0],[0,.06,.13,.22],[0,.1,.2,.32]];
-  const S={id:car.id,cyl:car.cyl,ev:!!car.ev};
+  const S={id:car.id,cyl:car.cyl,ev:!!car.ev,eng:p('engine'),swap:sw};
   S.drv=parts.drv||car.drv;
   let kw=car.kw*(1+q[1][p('engine')])*(1+q[2][p('turbo')])*(sw?1.45:1);
   S.m=car.m*(1-[0,.04,.08,.13][p('weight')])+[0,12,20,28][p('turbo')]+(sw?45:0)+75;
@@ -43,7 +43,7 @@ export function speedProfile(T,S,o={}){
 }
 
 export function newCar(S,o={}){return{S,x:0,z:0,y:0,h:0,vx:0,vy:0,r:0,w:[0,0,0,0],sy:[0,0,0,0],Fz:[0,0,0,0],rho:[0,0,0,0],sf:['road','road','road','road'],temp:[70,70,70,70],wear:0,fz:[0,0,0,0],
-  rpm:S.idle||0,gear:1,shT:0,boost:0,ax:0,ay:0,roll:0,pitch:0,heave:0,loc:{i:-1},clt:0,in:{steer:0,gas:0,brake:0,hb:0,clutch:0},as:{abs:1,tc:1,stab:.6,auto:true},bt:200,dmg:0,ffb:0,rat:0,wd:0,hold:0,slide:0,spin:0,lockd:0,grind:0,steer:0,mz:0,absOn:0,hit:0,...o}}
+  rpm:S.idle||0,gear:1,shT:0,boost:0,ax:0,ay:0,roll:0,pitch:0,heave:0,loc:{i:-1},clt:0,in:{steer:0,gas:0,brake:0,hb:0,clutch:0},as:{abs:1,tc:1,stab:.6,auto:true},bt:200,dmg:0,ffb:0,rat:0,wd:0,hold:0,cut:0,slide:0,spin:0,lockd:0,grind:0,steer:0,mz:0,absOn:0,hit:0,...o}}
 
 const loc={},FX=[1,1,0,0];
 export function placeCar(c,T,s,lat,v=0){const i=((Math.round(s/T.ds)%T.n)+T.n)%T.n;c.h=T.H[i];c.x=T.X[i]-Math.sin(c.h)*lat;c.z=T.Z[i]+Math.cos(c.h)*lat;c.vx=v;c.vy=c.r=0;c.loc.i=i;for(let k=0;k<4;k++)c.w[k]=v/c.S.R;c.sy.fill(0);locate(T,c.x,c.z,i,c.loc);c.y=c.loc.y+c.loc.bank*c.loc.lat;c.ax=c.ay=0}
@@ -74,7 +74,7 @@ export function stepCar(c,T,env,dt){
   if(env.fuelOut)gas=0;
   c.boost+=((gas*smooth(.22,.5,c.rpm/S.red))-c.boost)*dt/Math.max(.05,S.lag*(gas>c.boost?1:.4));
   const D=S.drv,fS=D==='fwd'?1:D==='awd'?.42:0,wd=c.wd=fS*(c.w[0]+c.w[1])/2+(1-fS)*(c.w[2]+c.w[3])/2;
-  let Te=torqueAt(S,Math.max(c.rpm,S.idle))*gas*(1-S.ts+S.ts*c.boost);if(c.rpm>=S.red*1.01)Te=0;
+  let Te=torqueAt(S,Math.max(c.rpm,S.idle))*gas*(1-S.ts+S.ts*c.boost);if(S.ev){if(c.rpm>=S.red*1.01)Te=0}else{if(c.rpm>=S.red*1.006&&c.cut<=0)c.cut=.07;if(c.cut>0){c.cut-=dt;Te=0}}  // rev limiter: cuts, catches, cuts again
   const eb=(S.ev?.05:.13)*S.tq*(.35+.65*c.rpm/S.red)*(1-gas);
   /* clutch */
   const we=c.rpm*Math.PI/30,wt=wd*wr;let Tc=0,locked=false,Ieng=0;
