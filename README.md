@@ -104,7 +104,9 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   How it looks: `paint.js` works out every surface point by point (colour, relief, roughness, height) and holds the shared weather
   shader (snow, wet, dust, only where the sky reaches); `green.js` is trees and grass; `sky.js` the sky, haze and per-map light;
   `post.js` draws to an HDR film, then adds contact shade, glow, tone and grading (low settings skip the shade). Soldiers and their
-  guns have a light copy past a few metres (`thin1` in `troops.js`). Triangles per frame should stay near 1.1 million.
+  guns have a light copy past a few metres (`thin1` in `troops.js`). Triangles per frame should stay near 0.8 million for one player and
+  1.3 million for two (`drawTroops` skips soldiers a view can't see; two players take turns having shadows redrawn; `pace` in `ui.js` steps quality down).
+  Fullscreen is `goFull` in `ui.js`; it also claims the game's keys so Esc pauses and Ctrl+W doesn't close the tab.
   Big moments: `moments.js` (bell tower, avalanche, gun truck, tank, what posts pay) and `rides.js` (vehicles). Anything built with
   `W.tag = 'x'` disappears in a map's second shape and `'+x'` appears in it; both sets of routes are worked out at load (`plan`, `flip`,
   `turnTo` in `world.js`).

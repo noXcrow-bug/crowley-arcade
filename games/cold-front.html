@@ -102,39 +102,39 @@ details{color:var(--quiet)}summary{cursor:pointer;color:var(--ink);padding:4px 0
   </div>
   <div class="opts" id="vsrow" hidden><span>Two players</span><div class="pk"><button data-o="versus:false">Same side</button><button data-o="versus:true">Against each other</button></div></div>
   <p id="kd"></p>
-  <div class="row"><button class="hot" id="start">Fight</button><button id="armb">Armory</button><a class="b" href="../index.html#mature">Back to the arcade</a></div>
+  <div class="row"><button class="hot" id="start">Fight</button><button id="armb">Armory</button><button class="fs" hidden>Fullscreen</button><a class="b" href="../index.html#mature">Back to the arcade</a></div>
   <div class="rk" id="mrank"></div><p id="mnext"></p><p id="best"></p>
   <details><summary>Controls</summary><div class="keys"><span><b>W A S D</b>Move</span><span><b>Mouse</b>Look and shoot</span><span><b>Right click</b>Aim</span><span><b>Shift</b>Sprint, or hold your breath</span><span><b>Space</b>Jump, climb a ledge</span><span><b>C or Ctrl</b>Crouch</span><span><b>R</b>Reload</span><span><b>Q, 1 to 3, wheel</b>Swap guns</span><span><b>G</b>Grenade</span><span><b>H</b>Smoke</span><span><b>F</b>Hatchet</span><span><b>T</b>Drop medic or ammo box</span><span><b>X</b>Call support you've earned</span><span><b>E</b>Climb a ladder, take the Kodiak, drive the gun truck</span><span><b>B</b>Call reinforcements</span><span><b>V</b>Camera behind you</span><span><b>Esc</b>Pause</span></div><p>With a bolt-action, keep the trigger held after a shot to watch it land. Let go and you work the bolt.</p><p>Kill six from one spot and you earn a Vendetta: everyone fighting you sees you on their map until they die. Get 20 metres clear to lose them.</p><p>On a controller: A jump, B crouch, X reload or take, Y swap, LB grenade, RB hatchet, left stick click to sprint or hold breath, right stick click for smoke, D-pad up for support, down for your box, right for the camera, left to call reinforcements. For two players, plug in one controller for player 2, or two so both of you use one.</p></details>
-  <details><summary>Settings</summary><div class="set"><label for="s1">Look speed</label><input id="s1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="s2">Volume</label><input id="s2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="s6">Music</label><input id="s6" data-s="music" type="range" min="0" max="1" step=".05"><label for="s7">Voices</label><input id="s7" data-s="voice" type="range" min="0" max="1" step=".05"><label for="s8">Killcam</label><input id="s8" data-s="kcam" type="checkbox"><label for="s3">Field of view</label><input id="s3" data-s="fov" type="range" min="65" max="100" step="1"><label for="s4">Screen shake</label><input id="s4" data-s="shake" type="range" min="0" max="1" step=".1"><label for="s5">Sharp picture and shadows</label><input id="s5" data-s="high" type="checkbox"><span>Start with camera</span><div class="pk"><button data-o="third:false">In your eyes</button><button data-o="third:true">Behind you</button></div></div></details>
+  <details><summary>Settings</summary><div class="set"><label for="s1">Look speed</label><input id="s1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="s2">Volume</label><input id="s2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="s6">Music</label><input id="s6" data-s="music" type="range" min="0" max="1" step=".05"><label for="s7">Voices</label><input id="s7" data-s="voice" type="range" min="0" max="1" step=".05"><label for="s8">Killcam</label><input id="s8" data-s="kcam" type="checkbox"><label for="s3">Field of view</label><input id="s3" data-s="fov" type="range" min="65" max="100" step="1"><label for="s4">Screen shake</label><input id="s4" data-s="shake" type="range" min="0" max="1" step=".1"><label class="fso" for="s9">Fight in fullscreen</label><input class="fso" id="s9" data-s="full" type="checkbox"><label for="s5">Sharp picture and shadows</label><input id="s5" data-s="high" type="checkbox"><span>Start with camera</span><div class="pk"><button data-o="third:false">In your eyes</button><button data-o="third:true">Behind you</button></div></div></details>
 </div></div>
-<div class="sheet" id="paused" hidden><h2>Paused</h2><div class="row"><button class="hot" id="back">Back to it</button><button id="quit">Leave the battle</button></div><div class="set"><label for="p1">Look speed</label><input id="p1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="p2">Volume</label><input id="p2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="p6">Music</label><input id="p6" data-s="music" type="range" min="0" max="1" step=".05"><label for="p7">Voices</label><input id="p7" data-s="voice" type="range" min="0" max="1" step=".05"><label for="p8">Killcam</label><input id="p8" data-s="kcam" type="checkbox"><label for="p3">Field of view</label><input id="p3" data-s="fov" type="range" min="65" max="100" step="1"><label for="p4">Screen shake</label><input id="p4" data-s="shake" type="range" min="0" max="1" step=".1"></div></div>
+<div class="sheet" id="paused" hidden><h2>Paused</h2><div class="row"><button class="hot" id="back">Back to it</button><button class="fs" hidden>Fullscreen</button><button id="quit">Leave the battle</button></div><div class="set"><label for="p1">Look speed</label><input id="p1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="p2">Volume</label><input id="p2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="p6">Music</label><input id="p6" data-s="music" type="range" min="0" max="1" step=".05"><label for="p7">Voices</label><input id="p7" data-s="voice" type="range" min="0" max="1" step=".05"><label for="p8">Killcam</label><input id="p8" data-s="kcam" type="checkbox"><label for="p3">Field of view</label><input id="p3" data-s="fov" type="range" min="65" max="100" step="1"><label for="p4">Screen shake</label><input id="p4" data-s="shake" type="range" min="0" max="1" step=".1"></div></div>
 <div class="sheet" id="over" hidden><h2 id="ot"></h2><div class="row"><button class="hot" id="again">Fight again</button><button id="omenu">Main menu</button><a class="b" href="../index.html#mature">Back to the arcade</a></div><div class="rk" id="orank"></div><div id="news"></div><div id="sum"></div><div id="board"></div></div>
 <div class="sheet" id="arm" hidden></div>
 <div id="load">Loading the field</div>
-<script src="cold-front/three.min.js?v=8"></script>
+<script src="cold-front/three.min.js?v=9"></script>
 <script src="whiteout-station/sound.js?v=8"></script>
 <script src="whiteout-station/guns.js?v=8"></script>
-<script src="cold-front/world.js?v=8"></script>
-<script src="cold-front/paint.js?v=8"></script>
-<script src="cold-front/green.js?v=8"></script>
-<script src="cold-front/maps.js?v=8"></script>
-<script src="cold-front/arms.js?v=8"></script>
-<script src="cold-front/audio.js?v=8"></script>
-<script src="cold-front/foley.js?v=8"></script>
-<script src="cold-front/recs.js?v=8"></script>
-<script src="cold-front/troops.js?v=8"></script>
-<script src="cold-front/front.js?v=8"></script>
-<script src="cold-front/vendetta.js?v=8"></script>
-<script src="cold-front/armory.js?v=8"></script>
-<script src="cold-front/radio.js?v=8"></script>
-<script src="cold-front/fx.js?v=8"></script>
-<script src="cold-front/sky.js?v=8"></script>
-<script src="cold-front/post.js?v=8"></script>
-<script src="cold-front/killcam.js?v=8"></script>
-<script src="cold-front/minds.js?v=8"></script>
-<script src="cold-front/rides.js?v=8"></script>
-<script src="cold-front/moments.js?v=8"></script>
-<script src="cold-front/game.js?v=8"></script>
-<script src="cold-front/ui.js?v=8"></script>
+<script src="cold-front/world.js?v=9"></script>
+<script src="cold-front/paint.js?v=9"></script>
+<script src="cold-front/green.js?v=9"></script>
+<script src="cold-front/maps.js?v=9"></script>
+<script src="cold-front/arms.js?v=9"></script>
+<script src="cold-front/audio.js?v=9"></script>
+<script src="cold-front/foley.js?v=9"></script>
+<script src="cold-front/recs.js?v=9"></script>
+<script src="cold-front/troops.js?v=9"></script>
+<script src="cold-front/front.js?v=9"></script>
+<script src="cold-front/vendetta.js?v=9"></script>
+<script src="cold-front/armory.js?v=9"></script>
+<script src="cold-front/radio.js?v=9"></script>
+<script src="cold-front/fx.js?v=9"></script>
+<script src="cold-front/sky.js?v=9"></script>
+<script src="cold-front/post.js?v=9"></script>
+<script src="cold-front/killcam.js?v=9"></script>
+<script src="cold-front/minds.js?v=9"></script>
+<script src="cold-front/rides.js?v=9"></script>
+<script src="cold-front/moments.js?v=9"></script>
+<script src="cold-front/game.js?v=9"></script>
+<script src="cold-front/ui.js?v=9"></script>
 </body>
 </html>

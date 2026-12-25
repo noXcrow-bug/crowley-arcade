@@ -1,5 +1,5 @@
 /* Cold Front: rules, players, guns in hand, screen and menus. An original game for Crowley Arcade. */
-const KEY = 'cold-front.v1'; let save = { xp: 0, kills: 0, heads: 0, long: 0, wins: 0, games: 0, best: 0, set: { sens: 1, vol: 0.8, fov: 78, shake: 1, high: true, music: 0.6, voice: 0.8, kcam: true } };
+const KEY = 'cold-front.v1'; let save = { xp: 0, kills: 0, heads: 0, long: 0, wins: 0, games: 0, best: 0, set: { sens: 1, vol: 0.8, fov: 78, shake: 1, high: true, music: 0.6, voice: 0.8, kcam: true, full: true } };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = { ...save, ...s, set: { ...save.set, ...s.set } }; } catch (e) { }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
 const G = { mode: 'menu', n: 1, versus: false, map: null, kind: 'tdm', per: 20, skill: 1, all: [], bots: [], score: { 1: 0, '-1': 0 }, goal: 150, time: 0, t0: 0, f: 0, stop: 0, feed: [], over: 0, ppr: 1 };
