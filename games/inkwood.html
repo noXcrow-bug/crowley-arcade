@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../profiles.js" data-game="inkwood"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1">
+<title>Inkwood</title>
+<meta name="claude:search" content="Inkwood is a drawing adventure game played with a pen tablet, mouse or finger. Players draw their own hero, weapon and sidekick, which come alive in a moonlit manga side-scroller, then turn big moments into comic pages. A second path has letter, word, number and trail tracing for young children.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b1730;--paper:#fffdf7;--sun:#ffd43a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;position:fixed;inset:0;overflow:hidden;background:#10192f;overscroll-behavior:none}
+body{font:20px/1.35 "Andika",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;overflow:hidden}
+#c{position:absolute;inset:0;width:1280px;height:800px;display:block;touch-action:none;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M17 4C20 11 26 16 26 21a9 9 0 0 1-18 0C8 16 14 11 17 4z' fill='%2339d6e8' stroke='%231b1730' stroke-width='2.5'/%3E%3Ccircle cx='17' cy='17' r='2.4' fill='%231b1730'/%3E%3C/svg%3E") 17 17,crosshair}
+#ui{position:absolute;inset:0;pointer-events:none}
+#ui>*{pointer-events:auto}
+button,input{font:inherit;color:inherit}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:6px 20px;border:4px solid var(--ink);border-radius:14px;background:var(--paper);box-shadow:0 5px 0 var(--ink);font:20px/1.1 "Mochiy Pop One","Andika",sans-serif;text-decoration:none;color:var(--ink);cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.b:hover{background:#fff3c4}.b:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.b.go{background:var(--sun)}.b.go:hover{background:#ffe27a}.b.teal{background:#5fe0c8}.b.pink{background:#ff9cc4}
+.b.big{font-size:32px;min-height:76px;width:100%}
+.b.mini{font-size:16px;min-height:44px;padding:4px 14px}
+.b.ic{width:52px;padding:0}
+:focus-visible{outline:4px solid #2f8cff;outline-offset:3px}
+svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center}
+.menu{position:absolute;left:70px;top:240px;width:520px;display:grid;gap:18px}.menu .row .b{flex:1;font-size:17px;padding:6px 10px}
+.corner{position:absolute;right:20px;top:20px;display:flex;gap:12px}.corner.l{right:auto;left:20px}
+.head{position:absolute;left:50%;top:22px;transform:translateX(-50%);margin:0;font:400 44px/1.1 "Mochiy Pop One",sans-serif;color:#fff;white-space:nowrap;text-shadow:0 4px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink)}
+.head.sm{font-size:32px}
+.zones{position:absolute;left:90px;right:90px;top:118px;display:flex;flex-wrap:wrap;gap:26px;justify-content:center}
+.zone{width:340px;padding:0 0 14px;border:5px solid var(--ink);border-radius:20px;background:var(--paper);box-shadow:0 8px 0 var(--ink);overflow:hidden;cursor:pointer;display:grid;justify-items:center;gap:2px}
+.zone canvas{width:100%;height:212px;display:block;border-bottom:5px solid var(--ink)}
+.zone b{font:400 25px/1.2 "Mochiy Pop One",sans-serif;margin-top:10px}.zone span{font-size:18px}
+.zone:hover{background:#fff3c4}.zone:active{transform:translateY(5px);box-shadow:0 3px 0 var(--ink)}
+.zones.three .zone{width:346px}.zones.three canvas{height:216px}
+.picks{position:absolute;left:130px;right:130px;top:130px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.picks.many{grid-template-columns:repeat(5,1fr);gap:18px;left:90px;right:90px}
+.pick{min-height:126px;padding:12px;border:5px solid var(--ink);border-radius:18px;background:var(--paper);box-shadow:0 6px 0 var(--ink);cursor:pointer;display:grid;place-content:center;justify-items:center;gap:4px}
+.picks.many .pick{min-height:116px}.pick b{font:700 38px/1.1 "Andika",sans-serif}.pick span{font-size:18px}.pick canvas{width:200px;height:160px}
+.pick:hover{background:#fff3c4}.pick.done{background:#c9f5d0}
+.lanterns{position:absolute;inset:0;pointer-events:none!important}
+.lanterns button{position:absolute;width:112px;height:150px;border:0;background:none;border-radius:40px;cursor:pointer;pointer-events:auto}
+.foot{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;white-space:nowrap}
+.foot.over{bottom:14px}.foot.over .b{min-height:46px;font-size:18px}
+.foot.studio{bottom:9px;gap:10px}.foot.name input{width:330px}
+input{height:56px;border:4px solid var(--ink);border-radius:14px;background:#fff;padding:0 18px;font-size:22px;-webkit-user-select:text;user-select:text}
+.bar{position:absolute;display:grid;gap:9px}
+.tools{left:24px;top:92px;grid-template-columns:repeat(3,54px)}.tools i{grid-column:1/-1;height:4px;border-radius:2px;background:rgba(255,255,255,.4)}
+.tools .b{min-height:50px;width:54px;box-shadow:0 4px 0 var(--ink)}.tools .b.on{background:var(--sun);transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.paint{right:22px;top:92px;grid-template-columns:repeat(3,56px);gap:10px}
+.sw,.sz{width:56px;height:56px;border:4px solid var(--ink);border-radius:50%;cursor:pointer;padding:0;touch-action:manipulation}
+.sz{background:var(--paper);display:grid;place-items:center;border-radius:14px}.sz u{display:block;background:var(--ink);border-radius:50%}
+.sw.on,.sz.on{outline:5px solid #fff;outline-offset:1px;box-shadow:0 0 0 9px var(--ink)}.sz.on{background:var(--sun)}
+.selbar{position:absolute;left:50%;top:40px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:18px;background:rgba(27,23,48,.85)}.selbar .b{min-height:44px;box-shadow:none}.selbar .ic{width:46px}
+.sheet{position:absolute;inset:0;display:grid;place-items:center;background:rgba(14,12,38,.6);z-index:5}
+.card{max-width:780px;padding:28px 34px;border:5px solid var(--ink);border-radius:22px;background:var(--paper);box-shadow:0 10px 0 var(--ink);display:grid;gap:18px;justify-items:center;text-align:center}
+.card h3{margin:0;font:400 32px/1.2 "Mochiy Pop One",sans-serif}.card p{margin:0;max-width:560px}.card input{width:560px;max-width:100%}
+.card.big{padding:18px;max-width:none}.card.big img{height:640px;display:block;border:4px solid var(--ink);-webkit-user-select:auto;user-select:auto}
+.layouts{display:grid;grid-template-columns:repeat(5,auto);gap:14px}.layouts button{padding:0;border:4px solid var(--ink);border-radius:8px;background:#fff;cursor:pointer;line-height:0}.layouts canvas{width:118px;height:107px}
+.tabs{position:absolute;top:88px;left:50%;transform:translateX(-50%);display:flex;gap:14px}
+.gallery{position:absolute;left:70px;right:70px;top:170px;bottom:30px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-content:flex-start;padding:6px 6px 24px}
+.item{width:330px;padding:12px;border:5px solid var(--ink);border-radius:18px;background:#bfe6ff;box-shadow:0 7px 0 var(--ink);display:grid;justify-items:center;gap:10px}
+.item canvas{width:264px;height:242px}.item b{font:400 23px/1.2 "Mochiy Pop One",sans-serif}.item.on{background:#ffe99a}.item.pg{background:var(--paper);cursor:pointer}.item img{width:100%;border:3px solid var(--ink);display:block}
+.item .row{gap:8px}.item .mini{padding:4px 11px}.tagl{font-size:18px}.note{color:#fff;font-size:24px}
+.say{position:absolute;left:50%;top:84px;transform:translateX(-50%);margin:0;padding:12px 30px;border:4px solid var(--ink);border-radius:30px;background:var(--paper);font-size:23px;width:max-content;max-width:1050px;text-align:center}
+.say.low{top:auto;bottom:108px;font-size:19px;max-width:900px}
+#toast{position:absolute;left:50%;top:16px;transform:translate(-50%,-14px);max-width:900px;padding:12px 28px;border:4px solid var(--ink);border-radius:28px;background:var(--sun);font-size:22px;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.pads{position:absolute;left:0;right:0;bottom:22px;display:none;gap:16px;padding:0 24px;pointer-events:none!important}.touch .pads{display:flex}.pads.left{flex-direction:row-reverse}
+.pad{width:104px;height:104px;border:4px solid var(--ink);border-radius:50%;background:rgba(255,253,247,.75);pointer-events:auto;touch-action:none}.pad svg{width:50px;height:50px}.pads .pad:nth-child(3){margin-left:auto}.pads.left .pad:nth-child(3){margin:0 auto 0 0}
+#boot{position:absolute;inset:0;display:grid;place-content:center;background:#123a5e;color:var(--sun);font:400 46px "Mochiy Pop One",sans-serif;z-index:20}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1280" height="800" aria-label="Inkwood drawing game"></canvas>
+  <div id="ui"></div>
+  <div id="toast" role="status"></div>
+  <div id="boot">Filling the ink pots…</div>
+</div>
+<script src="inkwood/ink.js?v=1"></script>
+<script src="inkwood/hero.js?v=1"></script>
+<script src="inkwood/moon.js?v=1"></script>
+<script src="inkwood/firefly.js?v=1"></script>
+<script src="inkwood/studio.js?v=1"></script>
+<script src="inkwood/main.js?v=1"></script>
+</body>
+</html>

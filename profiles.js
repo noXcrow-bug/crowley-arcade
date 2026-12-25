@@ -63,6 +63,8 @@
                         save: ['jj-save'] },
     'word-den':       { title: 'Word Den',       kind: 'learn', subject: 'Reading',
                         save: ['wordden'] },
+    'inkwood':        { title: 'Inkwood',        kind: 'learn', subject: 'Art and printing',
+                        save: ['inkwood.v1'], idb: ['inkwood-art'] },
     'what-if-lab':    { title: 'What-If Lab',    kind: 'learn', subject: 'Science',
                         save: ['whatif.sum', 'whatif.dares', 'whatif.hole', 'whatif.shoot', 'whatif.light', 'whatif.smash', 'whatif.quake', 'whatif.qlayout', 'whatif.layout', 'whatif.sound', 'whatif.nerd'] },
     'counterweight':  { title: 'Counterweight',  kind: 'learn', subject: 'Science',

@@ -77,6 +77,12 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   (`PAR`) in `castles.js`, models in `engines.js` and `field.js`, sounds in `sound.js`, the rest in `game.js` (difficulty is in
   `LEVELS`, history cards in `NOTES` and `LORE`). Saved as `counterweight.v1`. Called shots are sent to the parent area.
   The master copy is the Claude artifact "Counterweight". When its files change, bump `?v=` in its page and in every import (keep them all the same).
+- **Inkwood** (`games/inkwood.html`, code in `games/inkwood/`) is a drawing game for a pen tablet (XP-Pen Deco 01), mouse or finger,
+  in plain JavaScript on one 1280 x 800 canvas. `ink.js` is the pen, brushes, paint bucket, battle-mark reader (`readMark`), sound and saving;
+  `hero.js` turns drawings into moving characters (`BONES`, `ANIM`) and reads weapon and sidekick shapes; `moon.js` is Moonbridge
+  (levels in `LEVELS`); `firefly.js` is the Grade 1 side (letter strokes in `LET`, checking in `judge`); `studio.js` is the manga studio,
+  trick scrolls and sketchbook; `main.js` the menus. Progress is saved in `inkwood.v1`, drawings in the IndexedDB `inkwood-art`.
+  Finished butterflies are shared between players in `ca.inkwood.guests`. Bump `?v=` in its page when files change.
 - **Black Land** (`games/black-land.html`) is an Egyptian city builder in one file, drawn on a canvas with no libraries.
   Buildings, goods and houses are in the tables at the top of the script (`GOODS`, `T`, `LV`, `NEED1`, `NEED2`). Each city is one
   entry in `CITIES`: its river, ground, trade partners, raids, guide goals and win list, and they unlock in the order listed.
