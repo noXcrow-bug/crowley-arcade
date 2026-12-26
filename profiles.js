@@ -95,6 +95,8 @@
                         save: ['crowleygt.v1', 'crowleygt.opt', 'crowleygt.quick'] },
     'full-send':      { title: 'Full Send', computer: true,      kind: 'fun', subject: 'Just for fun',
                         save: [], savePrefix: 'fullsend.' },
+    'smash-summit':   { title: 'Smash Summit', computer: true, kind: 'fun', subject: 'Just for fun',
+                        save: ['smash-summit.v1'] },
     'smash-stars':    { title: 'Smash Stars',    kind: 'fun', subject: 'Just for fun',
                         save: ['smash-stars.v1'] },
     'nitro-united':   { title: 'Nitro United',   kind: 'fun', subject: 'Just for fun',

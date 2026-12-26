@@ -81,6 +81,12 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   `AID` in `game.js` is the small aim help for thumbs (a little on Easy, none on Hard).
   Two players on one touch screen sit across from each other when it's upright (the top view is turned round) and side by side when it's sideways.
   Saved as `smash-stars.v1`. When files change, bump `?v=` in its page.
+- **Smash Summit** (`games/smash-summit.html`, code in `games/smash-summit/`) is a party game for up to four controllers on one TV, in plain
+  JavaScript with three.js r128. `sim.js` holds the rules (riders in `RIDERS`, computer riders in `SKILL`, the three summits in `MAPS`, match length in `T`,
+  the giant in `bossTick`) and needs no screen, so it can be tested in Node. `models.js` builds riders, hats and Grumble; `view.js` draws; `sound.js` makes the
+  sound, music and read-aloud voice (name mp3 files in `SONGS` to use real songs); `game.js` is controllers, menus and scoreboard. Menus ask one thing per
+  screen, with pictures. Steering wheels are ignored so they don't take a player's spot. Saved as `smash-summit.v1`. Bump `?v=` in its page when files change.
+  `node games/smash-summit/pack.js "Smash Summit.html"` makes the one-file version that runs without Wi-Fi. The font is Lilita One (SIL Open Font License).
 - **Counterweight** (`games/counterweight.html`, code in `games/counterweight/`) is a siege game in plain JavaScript with
   three.js and Rapier 2D (Apache 2.0). Physics, engines and ammo numbers are in `sim.js`, the 30 castles and their star targets
   (`PAR`) in `castles.js`, models in `engines.js` and `field.js`, sounds in `sound.js`, the rest in `game.js` (difficulty is in
