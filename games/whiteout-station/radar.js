@@ -39,6 +39,7 @@ function mapDraw() {
   if (mine() && P.way && !P.cage) dot(P.way, () => { x.rotate(Math.PI / 4); x.fillStyle = '#ffb040'; x.beginPath(); x.rect(-9, -9, 18, 18); ink(); x.fill(); }, true);
   const tri = (col, s) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, -s); x.lineTo(s * 0.75, s * 0.8); x.lineTo(0, s * 0.42); x.lineTo(-s * 0.75, s * 0.8); x.closePath(); ink(); x.fill(); };
   for (const E of G.enemies) if (E.kind === 'magpie' && !E.dead) dot(E.g.position, () => { x.fillStyle = '#ffd76a'; x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - HP, r = i % 2 ? 6 : 15; x[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); ink(); x.fill(); }, true);
+  for (const D of DROPS) dot(D, () => { x.fillStyle = '#ffe9c4'; x.beginPath(); x.rect(-10, -4, 20, 8); ink(); x.fill(); });
   for (const p of live()) if (p !== P) dot(p.pos, () => { if (p.down) { x.fillStyle = '#ff5b45'; x.beginPath(); x.arc(0, 0, 17, 0, 7); ink(); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(-7, -7); x.lineTo(7, 7); x.moveTo(7, -7); x.lineTo(-7, 7); x.stroke(); } else { x.rotate(P.yaw - p.yaw); tri('#62c4ff', 18); } }, true);
   tri('#ffffff', 17);
 }
