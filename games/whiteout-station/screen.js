@@ -22,6 +22,7 @@ addEventListener('keydown', e => { if (e.code !== 'Escape') retake(); }); addEve
 const leave = () => P.offer ? tuck() : closeShop();
 function backOut() { as(players[0]); if (!P.shop) return false; leave(); return true; }
 function esc() {
+  if (!$('controls').hidden) return CT.close();
   if (G.mode === 'play') { if (!backOut()) pause(); }
   else if (G.mode === 'pause') resume();
   else if (G.mode === 'over') { if (performance.now() - overT > 800) toMenu(); }
