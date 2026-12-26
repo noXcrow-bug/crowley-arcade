@@ -54,36 +54,52 @@ function rampH(p, x, z) {
 }
 
 /* ---------- the avalanche run ---------- */
-const DROP = .3, HALF = 9;
-const cx = z => 13 * Math.sin(z / 95) + 7 * Math.sin(z / 41 + 1) - 7 * Math.sin(1);
-function makeTrack(len, rnd) {
-  const t = { len, trees: [], ramps: [], boosts: [], gifts: [] };
+const DROP = .3, GAP = 74, STEP = 10;
+/* the slopes. bends: [how wide, how long] twice; half = half the width of the flat; bank = how steep the sides are;
+   mix = which stretches turn up (0 tree gate, 1 wide ramp, 2 gifts, 3 two ramps, 4 slalom, 5 boosts, 6 ice patch with spikes); solid = what stands in the way; leap = the giant jump */
+const SLOPES = [
+  { id: 'alley',   name: 'Avalanche Alley', say: 'Avalanche Alley. The classic!', bends: [13, 95, 7, 41], half: 9, bank: .16, mix: [0, 1, 2, 3, 4, 5], solid: [0, 1] },
+  { id: 'cave',    name: 'Ice Cave', say: 'Ice Cave! Ride up the walls, and watch for spikes.', bends: [17, 78, 6, 33], half: 7.6, bank: .1, mix: [1, 2, 3, 5, 6, 6, 4], solid: [3, 3] },
+  { id: 'village', name: 'Lantern Village', say: 'Lantern Village! Mind the snowmen.', bends: [10, 60, 9, 37], half: 9, bank: .16, mix: [0, 1, 2, 4, 3, 5, 4], solid: [2, 2] },
+  { id: 'leap',    name: "Giant's Leap", say: "Giant's Leap! The biggest jump on the mountain.", bends: [15, 110, 5, 45], half: 10, bank: .15, mix: [1, 3, 2, 5, 0, 1], solid: [1, 1], leap: 1 }
+];
+let SH = SLOPES[0], J = 1e9;   /* the slope in use, and how far down its giant jump is */
+const HALFW = () => SH.half;
+/* height of the middle of the slope: steady downhill, except across the canyon */
+const base = z => DROP * z - (z > -J ? 0 : z > -J - GAP ? 45 : STEP);
+const cx = z => { const b = SH.bends; return b[0] * Math.sin(z / b[1]) + b[2] * Math.sin(z / b[3] + 1) - b[2] * Math.sin(1); };
+function makeTrack(len, rnd, slope) {
+  SH = SLOPES[slope || 0]; J = SH.leap ? len - 235 : 1e9;
+  const t = { len, slope: SH, J: SH.leap ? J : 0, trees: [], ramps: [], boosts: [], gifts: [], ice: [] };
   const lane = k => (k - 1) * 5.6;
   let last = -1;
   for (let z = 80; z < len - 55; z += 35) {
-    let k = Math.floor(rnd() * 6); if (k === last) k = (k + 1) % 6; last = k;
+    if (SH.leap && z > J - 62 && z < J + GAP + 45) continue;
+    const mx = SH.mix; let k = mx[Math.floor(rnd() * mx.length)]; if (k === last) k = mx[(mx.indexOf(k) + 1) % mx.length]; last = k;
     const zz = -z, c = cx(zz);
-    if (k === 0) { const gap = Math.floor(rnd() * 3); for (let i = 0; i < 3; i++) if (i !== gap) t.trees.push({ x: c + lane(i) + rnd() * 1.4 - .7, z: zz + rnd() * 3, r: .75, k: 0 }); t.boosts.push({ x: c + lane(gap), z: zz - 5 }); }
+    if (k === 0) { const gap = Math.floor(rnd() * 3); for (let i = 0; i < 3; i++) if (i !== gap) t.trees.push({ x: c + lane(i) + rnd() * 1.4 - .7, z: zz + rnd() * 3, r: [.75, 1.1, .95, .85][SH.solid[0]], k: SH.solid[0] }); t.boosts.push({ x: c + lane(gap), z: zz - 5 }); }
     else if (k === 1) t.ramps.push({ x: c, z: zz, a: Math.PI, L: 7, W: 15, H: 2.3 });
     else if (k === 2) { for (let i = 0; i < 4; i++) t.gifts.push({ x: c - 6 + i * 4, z: zz }); }
-    else if (k === 3) { t.ramps.push({ x: c - 5.5, z: zz, a: Math.PI, L: 6, W: 5, H: 2.4 }); t.ramps.push({ x: c + 5.5, z: zz, a: Math.PI, L: 6, W: 5, H: 2.4 }); t.trees.push({ x: c, z: zz - 4, r: 1.2, k: 1 }); }
-    else if (k === 4) { for (let i = 0; i < 4; i++) t.trees.push({ x: c + (i % 2 ? 4.5 : -4.5) + rnd() * 3 - 1.5, z: zz + 8 - i * 6, r: i % 2 ? 1.1 : .75, k: i % 2 }); }
+    else if (k === 3) { t.ramps.push({ x: c - 5.5, z: zz, a: Math.PI, L: 6, W: 5, H: 2.4 }); t.ramps.push({ x: c + 5.5, z: zz, a: Math.PI, L: 6, W: 5, H: 2.4 }); t.trees.push({ x: c, z: zz - 4, r: 1.2, k: SH.solid[1] }); }
+    else if (k === 4) { for (let i = 0; i < 4; i++) t.trees.push({ x: c + (i % 2 ? 4.5 : -4.5) + rnd() * 3 - 1.5, z: zz + 8 - i * 6, r: i % 2 ? 1.1 : .8, k: SH.solid[i % 2] }); }
+    else if (k === 6) { t.ice.push({ x: c, z: zz, r: 6.5 }); for (let i = 0; i < 3; i++) t.trees.push({ x: c + (i - 1) * 5.4 + rnd() * 1.6 - .8, z: zz - (i % 2 ? 7 : -3), r: .85, k: 3 }); }
     else { t.boosts.push({ x: c + lane(Math.floor(rnd() * 3)), z: zz }); t.boosts.push({ x: c + lane(Math.floor(rnd() * 3)), z: zz - 11 }); }
   }
+  if (SH.leap) { t.ramps.push({ x: cx(-J + 13), z: -J + 13, a: Math.PI, L: 26, W: 24, H: 7, giant: 1 }); for (const q of [-5.5, 0, 5.5]) t.boosts.push({ x: cx(-J + 38) + q, z: -J + 38 }); }
   return t;
 }
 
 /* ---------- making a match ----------
-   o: mode 'smash' | 'race' | 'boss', map 0-2, level 0-2, teams bool, riders [{char, hat, slot, bot, team, help}] */
+   o: mode 'smash' | 'race' | 'boss', map 0-2, level 0-2, teams bool, slope 0-3, riders [{char, hat, slot, bot, team, help, name, col}] */
 function make(o) {
   const S = { o, mode: o.mode, t: 0, pt: 0, phase: 'count', ev: [], ents: [], id: 1, level: o.level | 0, teams: !!o.teams && o.mode !== 'boss',
     gone: Array(SECT).fill(0), map: MAPS[o.mode === 'boss' ? 3 : o.map | 0], giftT: 4, crumbT: 32, cue: o.cue || CUE[o.mode], clk: null, surge: 0, hits: 0, order: [], seed: o.seed || (Math.random() * 1e9) | 0 };
   S.rnd = () => { let a = S.seed = (S.seed + 0x6D2B79F5) | 0; a = Math.imul(a ^ a >>> 15, a | 1); a ^= a + Math.imul(a ^ a >>> 7, a | 61); return ((a ^ a >>> 14) >>> 0) / 4294967296; };
   const Q = S.cue; S.full = S.left = o.mode === 'smash' ? Q.drops[0] - LEAD - Q.go : 0; S.crumbT = S.full * .28;
-  S.track = o.mode === 'boss' ? null : makeTrack(Math.round(o.mode === 'race' ? (Q.drops[0] - Q.go) * V0 * 1.09 + 24 * (V0 + SURGE) * 1.09 : DASH * (V0 + SURGE)), S.rnd);
+  S.track = o.mode === 'boss' ? null : makeTrack(Math.round(o.mode === 'race' ? (Q.drops[0] - Q.go) * V0 * 1.09 + 24 * (V0 + SURGE) * 1.09 : DASH * (V0 + SURGE)), S.rnd, o.slope);
   S.R = o.riders.map((q, i) => ({ i, char: q.char, hat: q.hat, slot: q.slot, bot: q.bot ? { t: 0, g: null, side: 0 } : null, help: !!q.help, team: S.teams ? q.team : o.mode === 'boss' ? 0 : i,
     c: RIDERS[q.char], x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, gnd: true, sv: 0, dmg: 0, sp: 0, ch: 0, over: 0, dash: 0, dashP: 0, cd: 0, hitl: {}, stun: 0, bail: 0, dance: 0, ice: 0, inv: 0, bub: 0, big: 0, mag: 0,
-    item: null, ammo: 0, out: 0, para: false, trick: null, combo: 0, pend: 0, air: 0, aj: false, grab: false, pow: null, last: null, lastT: 0, stars: 0, kos: 0, falls: 0, tricks: 0, boost: 0, done: 0, zmin: 0,
+    item: null, ammo: 0, out: 0, para: false, trick: null, combo: 0, pend: 0, air: 0, aj: false, grab: false, pow: null, last: null, lastT: 0, stars: 0, kos: 0, falls: 0, tricks: 0, boost: 0, done: 0, zmin: 0, name: q.name, col: q.col, key: q.key, perf: 0, top: 0, dealt: 0, leap: 0,
     in: { x: 0, z: 0, jump: 0, bash: 0, item: 0, spec: 0 }, pin: { jump: 0, bash: 0, item: 0, spec: 0 } }));
   if (o.mode === 'boss') {
     const n = S.R.length;
@@ -102,8 +118,8 @@ function lineUp(S) {
 const emit = (S, k, o) => S.ev.push(Object.assign({ k }, o));
 
 function rground(S, x, z) {
-  const d = Math.abs(x - cx(z)) - HALF; let h = DROP * z + (d > 0 ? d * d * .16 : 0), rp = 0;
-  for (const p of S.track.ramps) if (Math.abs(p.z - z) < 5) rp = Math.max(rp, rampH(p, x, z));
+  const d = Math.abs(x - cx(z)) - SH.half; let h = base(z) + (d > 0 ? d * d * SH.bank : 0), rp = 0;
+  for (const p of S.track.ramps) if (Math.abs(p.z - z) < p.L / 2 + 1) rp = Math.max(rp, rampH(p, x, z));
   return h + rp;
 }
 function ground(S, x, z) {
@@ -131,7 +147,7 @@ function hit(S, r, by, dx, dz, pow, dmg, up) {
   r.vx = dx * k; r.vz = S.racing ? r.vz * .55 + dz * k * .3 : dz * k; r.vy = (up == null ? 3.5 + k * .2 : up); r.gnd = false; r.air = 0;
   r.stun = Math.min(1.25, .3 + k * .022); r.ice = 0; r.dance = 0; r.trick = null; r.pend = 0; r.combo = 0; r.ch = 0; r.over = 0; r.dash = 0; r.mag = 0; if (r.pow && r.pow.k !== 'fox') r.pow = null;
   r.sp = Math.min(1, r.sp + dmg * .004);
-  if (by) { r.last = by; r.lastT = 6; by.sp = Math.min(1, by.sp + dmg * .007); }
+  if (by) { by.dealt += dmg; by.top = Math.max(by.top, k); r.last = by; r.lastT = 6; by.sp = Math.min(1, by.sp + dmg * .007); }
   emit(S, 'hit', { r: r.i, by: by ? by.i : -1, x: r.x, y: r.y + 1, z: r.z, pow: k, dx, dz });
   return true;
 }
@@ -294,8 +310,9 @@ function rider(S, r, dt) {
     let v = V0 * (1 + (r.c.v - 1) * .4) + (S.surge ? SURGE : 0) + back * 7 - (r.z === lead ? 1.2 : 0) + (r.boost > 0 ? 10 : 0) + (zoom ? 13 : 0) - (sz > .3 ? 7 * sz : 0) + (sz < -.3 ? 1.2 : 0) - (r.ch > 0 ? 2 : 0) + (r.bot ? SKILL[S.level].race : 0) + (r.help ? 1 : 0);
     if (S.phase === 'count') v = 0; if (r.done) v = Math.max(0, 18 - (S.t - r.done) * 8); if (r.stun > 0 || r.bail > 0) v *= .55; if (r.ice > 0 || r.dance > 0) v *= .75;
     r.vz += (-v - r.vz) * (1 - Math.exp(-(r.gnd ? 2 : 1) * dt));
-    if (r.stun <= 0) r.vx += ((lock ? 0 : sx * 14) + (cx(r.z - 4) - cx(r.z)) / 4 * -r.vz * .9 - r.vx) * (1 - Math.exp(-(r.gnd ? 4.5 : 2.6) * dt));
-    const d = r.x - cx(r.z); if (Math.abs(d) > HALF) r.vx -= sgn(d) * (Math.abs(d) - HALF) * 17 * dt; if (Math.abs(d) > 13) { r.x = cx(r.z) + sgn(d) * 13; r.vx = -sgn(d) * 3; }
+    const slick = r.gnd && S.track.ice.some(p => hyp(p.x - r.x, p.z - r.z) < p.r);
+    if (r.stun <= 0) r.vx += ((lock ? 0 : sx * 14) + (cx(r.z - 4) - cx(r.z)) / 4 * -r.vz * .9 - r.vx) * (1 - Math.exp(-(slick ? 1.3 : r.gnd ? 4.5 : 2.6) * dt));
+    const d = r.x - cx(r.z), HW = SH.half, EX = HW + 4; if (Math.abs(d) > HW) r.vx -= sgn(d) * (Math.abs(d) - HW) * 106 * SH.bank * dt; if (Math.abs(d) > EX) { r.x = cx(r.z) + sgn(d) * EX; r.vx = -sgn(d) * 3; }
     r.yaw += wrap(Math.PI - clamp(r.vx * .045, -.8, .8) - r.yaw) * Math.min(1, 9 * dt);
   } else {
     if (r.dash <= 0) {
@@ -325,7 +342,7 @@ function dashHits(S, r) {
     r.hitl[q.i] = 1; if (q.team === r.team) continue;
     if (q.dash > 0 && q.dashP >= c - .15 && !r.per && !S.racing) { const dx = r.x - q.x, dz = r.z - q.z, L = hyp(dx, dz) || 1; for (const [m, s] of [[r, 1], [q, -1]]) { m.vx = s * dx / L * 13; m.vz = s * dz / L * 13; m.dash = 0; m.cd = .3; } emit(S, 'clash', { x: (r.x + q.x) / 2, y: r.y + 1, z: (r.z + q.z) / 2 }); return; }
     const p = r.per ? 1.32 : 1;
-    if (hit(S, q, r, q.x - r.x + r.vx * .12, q.z - r.z + r.vz * .12, (6.5 + 7.5 * c + (r.big > 0 ? 5 : 0)) * p, (5 + 9 * c) * p)) { if (r.per) emit(S, 'perfect', { r: r.i, x: q.x, y: q.y + 1, z: q.z }); r.vx *= .25; if (!S.racing) r.vz *= .25; r.dash = Math.min(r.dash, .05); }
+    if (hit(S, q, r, q.x - r.x + r.vx * .12, q.z - r.z + r.vz * .12, (6.5 + 7.5 * c + (r.big > 0 ? 5 : 0)) * p, (5 + 9 * c) * p)) { if (r.per) r.perf++; if (r.per) emit(S, 'perfect', { r: r.i, x: q.x, y: q.y + 1, z: q.z }); r.vx *= .25; if (!S.racing) r.vz *= .25; r.dash = Math.min(r.dash, .05); }
   }
   for (const w of weak(S)) if (!r.hitl['w' + (w.hand == null ? 9 : w.hand)] && hyp(w.x - r.x, w.z - r.z) < w.r + 1.3) {
     r.hitl['w' + (w.hand == null ? 9 : w.hand)] = 1; bossHit(S, (4 + 5 * c) * (r.per ? 1.5 : 1) * w.m * (r.big > 0 ? 1.5 : 1), r.x, r.y + 1.2, r.z, r); r.sp = Math.min(1, r.sp + .09); if (r.per) emit(S, 'perfect', { r: r.i, x: r.x, y: r.y + 1, z: r.z });
@@ -334,6 +351,10 @@ function dashHits(S, r) {
 }
 function move(S, r, dt) {
   let nx = r.x + r.vx * dt, nz = r.z + r.vz * dt, g1 = ground(S, nx, nz); const g0 = ground(S, r.x, r.z), top = S.racing ? .9 : .75;
+  if (S.racing && r.z > -J && nz <= -J && !r.done) {   /* off the giant ramp: everybody flies */
+    r.gnd = false; r.air = 0; r.vy = 20.5; r.vz = Math.min(r.vz, -34); r.x = nx; r.z = nz; r.y = Math.max(r.y, DROP * -J + 5); r.stun = r.bail = r.ice = r.dance = 0; r.trick = null; r.leap = 1; r.dash = 0; r.ch = 0; r.over = 0; emit(S, 'leap', { r: r.i }); return;
+  }
+  if (S.racing && r.z < -J && r.z > -J - GAP && r.y < DROP * r.z - STEP - 9) { r.out = .8; r.leap = 0; r.far = 1; r.falls++; emit(S, 'swallow', { r: r.i, x: r.x, y: r.y, z: r.z }); return; }
   if (r.gnd) {
     if (g1 > r.y + top) { r.vx *= -.45; r.vz *= S.racing ? .6 : -.45; nx = r.x; nz = r.z; g1 = g0; if (S.racing) { nz = r.z - 8.5 * dt; nx = r.x; g1 = ground(S, nx, nz); r.y = Math.max(r.y, g1 - .1); } }
     const sv = (g1 - r.y) / dt;
@@ -358,6 +379,7 @@ function move(S, r, dt) {
   if (S.racing) for (const t of S.track.trees) if (Math.abs(t.z - r.z) < 2.2 && r.y < ground(S, t.x, t.z) + 2.6) { const dx = r.x - t.x, dz = r.z - t.z, d = hyp(dx, dz); if (d < t.r + .7 && !(r.inv > 0)) { if (r.big > 0 || r.bub > 0 || (r.pow && r.pow.k === 'bunny')) { r.inv = .3; emit(S, 'bonk', { r: r.i, x: t.x, y: r.y, z: t.z }); } else { r.vx = (dx >= 0 ? 1 : -1) * 9; r.vz *= .35; r.stun = r.help ? .2 : .45; r.inv = .9; r.trick = null; emit(S, 'bonk', { r: r.i, x: t.x, y: r.y, z: t.z }); } } }
 }
 function land(S, r) {
+  if (r.leap) { r.leap = 0; emit(S, 'touch', { r: r.i, n: r.combo }); }
   const hard = r.vy < -11; r.gnd = true; r.vy = 0; r.aj = false; r.grab = false; if (r.para) { r.para = false; r.inv = Math.min(r.inv, 1.1); }
   if (r.pow && r.pow.k === 'moose' && r.pow.n) { r.pow = null; blast(S, r, r.x, r.z, 9.5, (q, d) => hit(S, q, r, q.x - r.x, q.z - r.z, 19 - d * .7, 17, 9), 26); emit(S, 'stomp', { x: r.x, y: r.y, z: r.z }); }
   if (r.trick) {
@@ -378,7 +400,7 @@ function fall(S, r) {
 }
 function comeBack(S, r) {
   r.out = 0; Object.assign(r, { vx: 0, vy: 0, vz: 0, stun: 0, bail: 0, dance: 0, ice: 0, big: 0, bub: 0, mag: 0, dash: 0, gnd: false, air: 0, aj: false, grab: false, last: null, lastT: 0, ch: 0, over: 0, combo: 0, pend: 0, pow: null, trick: null });
-  if (S.racing) { r.z = S.av - 16; r.x = cx(r.z) + (r.i - 1.5) * 3; r.y = ground(S, r.x, r.z) + 5; r.vz = -25; r.vy = 2; r.inv = 1.2; }
+  if (S.racing) { r.z = r.far ? -J - GAP - 6 : S.av - 16; if (r.z < -J && r.z > -J - GAP) r.z = -J - GAP - 6; r.far = 0; r.leap = 0; r.x = cx(r.z) + (r.i - 1.5) * 3; r.y = ground(S, r.x, r.z) + 5; r.vz = -25; r.vy = 2; r.inv = 1.2; }
   else {
     let best = -1; for (let i = 0; i < 12; i++) { const a = S.rnd() * TAU, R = S.rnd() * 9, x = Math.cos(a) * R, z = Math.sin(a) * R; if (S.boss && z < 0) continue; let d = 99; S.R.forEach(q => { if (q !== r && q.out <= 0) d = Math.min(d, hyp(q.x - x, q.z - z)); }); if (d > best) { best = d; r.x = x; r.z = z; } }
     r.dmg = 0; r.y = 13; r.para = true; r.inv = 4;
@@ -516,7 +538,7 @@ function step(S, dt) {
     let last = -1e9, lv = V0; for (const r of S.R) if (r.out <= 0 && !r.done && r.z > last) { last = r.z; lv = -r.vz; } if (last < -1e8) last = lead;
     S.avv += (clamp(lv, 12, 40) + clamp((S.av - (last + (S.surge ? 14 : 21))) * .8, -14, 16) - S.avv) * Math.min(1, 1.1 * dt); S.av -= Math.max(4, S.avv) * dt * (allIn ? .9 : 1);
     for (const r of S.R) {
-      if (!r.done && r.out <= 0 && r.z > S.av - 2) { r.out = .8; r.stun = 0; r.falls++; emit(S, 'swallow', { r: r.i, x: r.x, y: r.y, z: r.z }); }
+      if (!r.done && !r.leap && r.out <= 0 && r.z > S.av - 2) { r.out = .8; r.stun = 0; r.falls++; emit(S, 'swallow', { r: r.i, x: r.x, y: r.y, z: r.z }); }
       if (!r.done && r.out <= 0 && r.z <= -S.track.len) { r.done = S.t; S.order.push(r.i); const p = RACE_PTS[S.order.length - 1]; r.rp = p; r.stars += S.mode === 'smash' ? p : 0; r.place = S.order.length; emit(S, 'finish', { r: r.i, n: S.order.length }); if (S.order.length === 1) S.f1 = S.t; }
     }
     if (S.order.length === S.R.length || (S.f1 && S.t - S.f1 > 9)) { S.R.filter(r => !r.done).sort((a, b) => a.z - b.z).forEach(r => { S.order.push(r.i); r.place = S.order.length; r.rp = RACE_PTS[r.place - 1]; if (S.mode === 'smash') r.stars += r.rp; }); S.phase = 'end'; S.pt = 0; emit(S, 'end', {}); }
@@ -528,6 +550,8 @@ function result(S) {
   const by = {}; S.R.forEach(r => { const t = by[r.team] || (by[r.team] = { team: r.team, pts: 0, best: 9, riders: [] }); t.pts += S.mode === 'race' ? r.rp || 0 : r.stars; t.best = Math.min(t.best, r.place || 9); t.riders.push(r); });
   return Object.values(by).sort((a, b) => b.pts - a.pts || a.best - b.best);
 }
-const api = { make, step, result, ground, weak, RIDERS, KEYS, ITEMS, MAPS, SKILL, CUE, LEAD, V0, IN, SECT, edge, sector, cx, DROP, HALF, TRICK, rampH, helpless, wrap, clamp };
+/* the best fighter among the people playing: most knockouts, then the most damage dealt */
+const fighter = S => S.R.filter(r => !r.bot).sort((a, b) => b.kos - a.kos || b.dealt - a.dealt || a.falls - b.falls)[0] || null;
+const api = { fighter, SLOPES, GAP, base, make, step, result, ground, weak, RIDERS, KEYS, ITEMS, MAPS, SKILL, CUE, LEAD, V0, IN, SECT, edge, sector, cx, DROP, HALF: HALFW, TRICK, rampH, helpless, wrap, clamp };
 if (typeof module !== 'undefined') module.exports = api; else root.SIM = api;
 })(this);

@@ -137,5 +137,9 @@ function giant() {
     const arm = add(rocky(1.8, 3, '#6b7da0', .7, 11), 0, 0, 0, G.root); G.hands.push({ g: h, m: hm, arm }); }
   return G;
 }
-window.MODELS = { BM, C, mat, mesh, grp, SPH, CONE, CYL, STAR, rbox, capsule, tex, rider, hat, HATS, FUR, gift, ball, yeti, twister, item, giant, pine, rocky, magnet };
+function trophy() {
+  const g = new T3.Group(), au = mat('#ffc21a', { metal: .55, rough: .22, em: '#a85a00', ei: .28 }), pts = [[0, .55], [.18, .55], [.2, 1.05], [.34, 1.2], [.85, 1.6], [1.08, 2.2], [1.12, 2.85], [1.02, 2.85], [.95, 2.2], [.7, 1.75], [0, 1.6]].map(p => new T3.Vector2(p[0], p[1])); mesh(new T3.LatheGeometry(pts, 30), au, 0, 0, 0, 1, 1, 1, 0, 0, 0, g).material.side = T3.DoubleSide;
+  for (const s of [-1, 1]) mesh(new T3.TorusGeometry(.46, .1, 8, 22, M.PI * 1.25), au, s * 1.12, 2.2, 0, 1, 1.15, 1, 0, s < 0 ? M.PI : 0, -M.PI * .62, g); mesh(CYL, mat('#6b3d1e'), 0, .18, 0, .72, .36, .72, 0, 0, 0, g); mesh(CYL, au, 0, .44, 0, .55, .2, .55, 0, 0, 0, g); mesh(STAR, mat('#ffffff', { em: '#fff3c0', ei: .5 }), 0, 2.25, 1.02, .42, .42, .3, 0, 0, 0, g); return g;
+}
+window.MODELS = { trophy, BM, C, mat, mesh, grp, SPH, CONE, CYL, STAR, rbox, capsule, tex, rider, hat, HATS, FUR, gift, ball, yeti, twister, item, giant, pine, rocky, magnet };
 })();

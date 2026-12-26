@@ -85,7 +85,8 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   JavaScript with three.js r128. `sim.js` holds the rules (riders in `RIDERS`, computer riders in `SKILL`, the three summits in `MAPS`, match length in `T`,
   the giant in `bossTick`) and needs no screen, so it can be tested in Node. `models.js` builds riders, hats and Grumble; `view.js` draws (the arena is one shared screen; on the slope `split` gives each player a chase camera, and with three players the fourth corner is an overhead view); `sound.js` makes the
   sound, music and read-aloud voice (Noah's own songs are in `songs/`; `SONGS` says which play where and, in seconds of the song, where each starts, where GO lands, where its breakdowns hit and where it loops; matches take their length from that, so the avalanche arrives on the breakdown. An empty list uses the built-in band); `game.js` is controllers, menus and scoreboard. Menus ask one thing per
-  screen, with pictures. Steering wheels are ignored so they don't take a player's spot. Saved as `smash-summit.v1`. Bump `?v=` in its page when files change.
+  screen, with pictures. The four slopes are in `SLOPES` (`sim.js`: bends, sides, obstacles, the giant jump) and `LOOK` and `scenery` (`view.js`: caves, houses, canyon).
+  `cup.js` runs tournaments (heats, points, final; an unfinished one is kept in `smash-summit.cup`), and `SC.fight` in `game.js` is the best fighter show. Steering wheels are ignored so they don't take a player's spot. Saved as `smash-summit.v1`. Bump `?v=` in its page when files change.
   `node games/smash-summit/pack.js "Smash Summit.html"` makes the one-file version that runs without Wi-Fi. The font is Lilita One (SIL Open Font License).
 - **Counterweight** (`games/counterweight.html`, code in `games/counterweight/`) is a siege game in plain JavaScript with
   three.js and Rapier 2D (Apache 2.0). Physics, engines and ammo numbers are in `sim.js`, the 30 castles and their star targets
