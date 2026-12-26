@@ -58,6 +58,7 @@ dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:sp
 u{text-decoration:none}s{text-decoration:none}.goal u,.mcard u{display:block;height:7px;margin-top:5px;background:rgba(8,14,20,.75);border:1px solid #5a7082}.goal s,.mcard s{display:block;height:100%;background:#e8c987}
 #medals{justify-content:flex-start;background:rgba(6,11,17,.95)}#medals .lhead{width:min(1180px,100%)}#mcount{margin-left:auto;color:#e8c987;font-size:28px;font-weight:700}#mback{font-size:16px;padding:8px 16px}#mlist{width:min(1180px,100%)}.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}.mcard{display:grid;grid-template-columns:34px 1fr;column-gap:14px;align-content:start;padding:12px 14px;border:1px solid #33475a;background:linear-gradient(180deg,#17232e,#111b25)}.mcard.on{border-color:#a87a26;background:linear-gradient(180deg,#2b2a24,#1c1d1c)}.mcard .md{grid-row:span 4;margin-top:3px}.mcard b{font-size:19px;line-height:1.2}.mcard.on b{color:#f0cf86}.mcard span{color:#cfe0ec;font-size:15px}.mcard small{color:var(--quiet);font-size:14px;margin-top:4px}
 #lguns{display:flex;gap:6px;flex-wrap:wrap;width:var(--w)}#lguns::before{content:'Show it on';align-self:center;color:var(--quiet);font-size:14px;margin-right:6px}#lguns button{font-size:14px;padding:6px 12px;background:rgba(10,18,27,.85)}#lguns [aria-pressed=true]{border-color:var(--ember)}
+body.loose{cursor:none}
 </style>
 </head>
 <body>
@@ -67,10 +68,10 @@ u{text-decoration:none}s{text-decoration:none}.goal u,.mcard u{display:block;hei
   <div class="stat"><div class="wave"></div><div class="left"></div><div class="heatw">Furnace<div class="bar"><div class="heat"></div></div></div></div>
   <div class="money"><div class="scrap"></div>scrap</div>
   <div class="ammo"><div><span class="mag"></span><span class="res"></span></div><div class="gname"></div><div class="cal"></div><div class="kills"></div></div>
-  <div class="perk" hidden><h3>Pick a ration</h3><ul class="cards"></ul><p>Left and right to choose, E or click to take it, or press 1, 2 or 3. It lasts the night, and the next wave waits for you.</p></div>
+  <div class="perk" hidden><h3>Pick a ration</h3><ul class="cards"></ul><p>Left and right to choose, E or click to take it, or press 1, 2 or 3. It lasts the night, and the next wave waits for you. Esc saves it for later.</p></div>
   <ul class="perks" aria-label="Rations"></ul>
   <div class="use"></div><div class="say" role="status"></div>
-  <div class="shop" hidden><h3>Workbench</h3><p class="note"></p><ul class="rows"></ul><p>Up and down to choose, E or click to buy, Q to close. The fight doesn't stop while you shop.</p></div>
+  <div class="shop" hidden><h3>Workbench</h3><p class="note"></p><ul class="rows"></ul><p>Up and down to choose, E or click to buy, Esc or Q to close. The fight doesn't stop while you shop.</p></div>
 </div>
 <div class="sheet" id="menu">
   <h1>Whiteout <span>Station</span></h1>
@@ -80,14 +81,14 @@ u{text-decoration:none}s{text-decoration:none}.goal u,.mcard u{display:block;hei
   <div class="row"><button class="hot" id="start">Start the night</button><button id="mopen">Medals</button><button id="lopen">Locker</button><a class="b" href="../index.html#mature">Back to the arcade</a></div>
   <div class="xp" id="mxp"></div>
   <p id="best"></p>
-  <div class="keys" id="mkeys"><span><b>W A S D</b>Move</span><span><b>Mouse</b>Look and shoot</span><span><b>Right click</b>Aim</span><span><b>Space</b>Jump, or dash on the move</span><span><b>Shift</b>Sprint</span><span><b>R</b>Reload</span><span><b>E</b>Use, hold to repair</span><span><b>Q or 1 to 4</b>Swap weapons</span><span><b>F or V</b>Hatchet</span><span><b>G</b>Throw a flare</span><span><b>N</b>Start wave early</span><span><b>Esc</b>Pause</span></div>
-  <div class="set"><label for="s1">Look speed</label><input id="s1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="s2">Volume</label><input id="s2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="s3">Field of view</label><input id="s3" data-s="fov" type="range" min="65" max="100" step="1"><label for="s4">Screen shake</label><input id="s4" data-s="shake" type="range" min="0" max="1" step=".1"><label for="s5">Graphics</label><select id="s5" data-s="q"><option value="3">Auto (smoothest)</option><option value="0">Fast</option><option value="1">Balanced</option><option value="2">Fancy, for strong computers</option></select></div>
+  <div class="keys" id="mkeys"><span><b>W A S D</b>Move</span><span><b>Mouse</b>Look and shoot</span><span><b>Right click</b>Aim</span><span><b>Space</b>Jump, or dash on the move</span><span><b>Shift</b>Sprint</span><span><b>R</b>Reload</span><span><b>E</b>Use, hold to repair</span><span><b>Q or 1 to 4</b>Swap weapons</span><span><b>F or V</b>Hatchet</span><span><b>G</b>Throw a flare</span><span><b>N</b>Start wave early</span><span><b>Esc</b>Back out, or pause</span></div>
+  <div class="set"><label for="s1">Look speed</label><input id="s1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="s2">Volume</label><input id="s2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="s3">Field of view</label><input id="s3" data-s="fov" type="range" min="65" max="100" step="1"><label for="s4">Screen shake</label><input id="s4" data-s="shake" type="range" min="0" max="1" step=".1"><label for="s6">Play in fullscreen</label><input id="s6" data-s="full" type="checkbox"><label for="s5">Graphics</label><select id="s5" data-s="q"><option value="3">Auto (smoothest)</option><option value="0">Fast</option><option value="1">Balanced</option><option value="2">Fancy, for strong computers</option></select></div>
   <p id="gpu" class="fine"></p>
   <p>Needs a computer. An Xbox-style controller works too, with rumble. For two players, plug in one controller for player 2, or two so both of you use one. On a controller: A jump or dash, X use and reload, Y swap, LB flare, RB hatchet, click the left stick to sprint.</p>
 </div>
-<div class="sheet" id="paused" hidden><h2>Paused</h2><div class="row"><button class="hot" id="back">Back to it</button><button id="quit">Main menu</button></div>
+<div class="sheet" id="paused" hidden><h2>Paused</h2><div class="row"><button class="hot" id="back">Back to it</button><button id="quit">Main menu</button><button class="fsb" hidden>Fullscreen</button></div>
   <div class="keys" id="pkeys"></div>
-  <div class="set"><label for="p1">Look speed</label><input id="p1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="p2">Volume</label><input id="p2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="p4">Screen shake</label><input id="p4" data-s="shake" type="range" min="0" max="1" step=".1"></div></div>
+  <div class="set"><label for="p1">Look speed</label><input id="p1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="p2">Volume</label><input id="p2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="p4">Screen shake</label><input id="p4" data-s="shake" type="range" min="0" max="1" step=".1"><label for="p6">Play in fullscreen</label><input id="p6" data-s="full" type="checkbox"></div></div>
 <div class="sheet" id="over" hidden><h2 id="ot"></h2><dl id="sum"></dl><p class="gain" id="ogain"></p><div class="xp" id="oxp"></div><div class="side"><div class="goals" id="ogot" role="status"></div><div class="goals" id="ogoal"></div></div><div class="row"><button class="hot" id="again">Go again</button><button id="omenu">Main menu</button><button id="omedals">Medals</button><button id="olocker">Locker</button><a class="b" href="../index.html#mature">Back to the arcade</a></div></div>
 <div id="toast" role="status"></div>
 <div class="sheet" id="medals" hidden>
@@ -108,7 +109,7 @@ u{text-decoration:none}s{text-decoration:none}.goal u,.mcard u{display:block;hei
 <script src="whiteout-station/sound.js?v=8"></script>
 <script src="whiteout-station/guns.js?v=8"></script>
 <script src="whiteout-station/station.js?v=10"></script>
-<script src="whiteout-station/game.js?v=14"></script>
+<script src="whiteout-station/game.js?v=15"></script>
 <script src="whiteout-station/light.js?v=1"></script>
 <script src="whiteout-station/gfx.js?v=2"></script>
 <script src="whiteout-station/models.js?v=2"></script>
@@ -116,8 +117,9 @@ u{text-decoration:none}s{text-decoration:none}.goal u,.mcard u{display:block;hei
 <script src="whiteout-station/locker.js?v=9"></script>
 <script src="whiteout-station/heavy.js?v=10"></script>
 <script src="whiteout-station/rimed.js?v=3"></script>
-<script src="whiteout-station/perks.js?v=1"></script>
+<script src="whiteout-station/perks.js?v=2"></script>
 <script src="whiteout-station/medals.js?v=1"></script>
-<script src="whiteout-station/menus.js?v=12"></script>
+<script src="whiteout-station/screen.js?v=1"></script>
+<script src="whiteout-station/menus.js?v=13"></script>
 </body>
 </html>
