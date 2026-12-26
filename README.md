@@ -77,6 +77,8 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   team); the rules, weapons (`WEP`), bots (`SKILL`) and route finding are in `sim.js`. Neither needs a screen, so both can be tested in Node.
   `view.js` draws (block pictures in `atlas`, hats in `HAT`, capes in `CAPE`), `sound.js` makes every sound, `cabin.js` is the menu's cabin
   and trophies, `game.js` the controls, on-screen display, menus and loop. Hat and cape prices are in `SHOP`; nothing for sale changes play.
+  Shots go where the crosshair points: nothing picks a target. `SWEET`, `PERFECT` and `BONK` in `sim.js` set the gold-ring timing and helmet bonus;
+  `AID` in `game.js` is the small aim help for thumbs (a little on Easy, none on Hard).
   Two players on one touch screen sit across from each other when it's upright (the top view is turned round) and side by side when it's sideways.
   Saved as `smash-stars.v1`. When files change, bump `?v=` in its page.
 - **Counterweight** (`games/counterweight.html`, code in `games/counterweight/`) is a siege game in plain JavaScript with

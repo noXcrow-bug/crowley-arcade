@@ -26,6 +26,7 @@ const D = {
   leap(b, t) { tn(b, t, .34, 'triangle', 240, 900, .35, .02); nz(b, t, .4, 'bandpass', 500, 2600, 1.6, .35, .08); },
   block(b, t, k) { hit(b, t, k === 5 || k === 6 ? r(190, 260) : k === 12 ? r(1100, 1500) : r(110, 170), k === 12 ? METAL : WOODY, .13, .55); nz(b, t, .16, 'lowpass', k === 12 ? 5200 : 1500, 240, .8, .55); for (let i = 0; i < 3; i++) hit(b, t + .06 + i * .05, r(240, 520), WOODY, .04, .14); },
   fall(b, t) { for (let i = 0; i < 12; i++) hit(b, t + i * r(.03, .06), r(90, 280), WOODY, .12, .4); nz(b, t, .7, 'lowpass', 700, 90, .8, .7, .06); },
+  ready(b, t) { hit(b, t, 1040, WOODY, .06, .4); }, bonk(b, t) { hit(b, t, 300, POT, .5, .8); hit(b, t + .01, 610, METAL, .3, .4); },
   stick(b, t) { hit(b, t, r(230, 290), WOODY, .07, .5); nz(b, t, .03, 'bandpass', 1500, 900, 1, .4); },
   clank(b, t) { hit(b, t, r(520, 640), POT, .22, .5); nz(b, t, .03, 'highpass', 2400, 1500, .7, .4); },
   ding(b, t) { hit(b, t, 1250, METAL, .14, .3); hit(b, t + .05, 1870, METAL, .1, .16); },

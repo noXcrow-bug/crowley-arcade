@@ -5,11 +5,13 @@
 const SS = G.SS, { W, L, H, B, HP, solid, MAPS, PADS, SPAWN } = SS;
 /* every weapon works the same way: hold to ready it, let go to shoot */
 const WEP = {
-  bow:    { name: 'Bow',         dmg: [16, 40], speed: [24, 42], g: 9,  cd: .28, draw: .6,  range: 24 },
+  bow:    { name: 'Bow',         dmg: [7, 40], speed: [19, 42], g: 9,  cd: .28, draw: .6,  range: 24 },
   cross:  { name: 'Crossbow',    dmg: [78, 78], speed: [64, 64], g: 3,  cd: 1.25, draw: .12, range: 40 },
   cannon: { name: 'Hand cannon', dmg: [82, 82], speed: [25, 25], g: 13, cd: 1.3, draw: .12, range: 15, boom: 3.1, wall: 95 },
   staff:  { name: 'Rune staff',  dmg: [17, 17], speed: [15, 15], g: 0,  cd: .95, draw: .12, range: 20, home: 8, n: 3 }
 };
+/* SWEET: how long after full draw a bow shot counts as perfect. PERFECT and BONK (a hit on the helmet) multiply damage. */
+const SWEET = .24, PERFECT = 1.3, BONK = 1.5;
 const SPEED = 5.3, GRAV = 22, HOP = 7, R = .36, TALL = 1.5, ROUND = 180, MINE = 1.5, ORE_BACK = 9, RESPAWN = 3;
 const SKILL = {
   easy:   { react: .95, err: .1,   turn: 3.2, dmg: .5, rest: 1.5, slam: .15 },
@@ -88,11 +90,10 @@ function Sim(o) {
     return best;
   }
   S.under = under;
-  function lead(k, e, v) { const d = Math.hypot(e.x - k.x, e.z - k.z), t = d / v; return [e.x + e.vx * t * .9, e.y + .85, e.z + e.vz * t * .9]; }
 
   /* shoot at a point; the arc is worked out so it lands where you aimed */
-  function shoot(k, p, ch, foe) {
-    const w = WEP[k.wep], q = clamp(ch, 0, 1), v = w.speed[0] + (w.speed[1] - w.speed[0]) * q, dmg = (w.dmg[0] + (w.dmg[1] - w.dmg[0]) * q) * (k.sk ? k.sk.dmg : 1);
+  function shoot(k, p, ch, foe, perfect) {
+    const w = WEP[k.wep], q = clamp(ch, 0, 1), v = w.speed[0] + (w.speed[1] - w.speed[0]) * q, dmg = (w.dmg[0] + (w.dmg[1] - w.dmg[0]) * q) * (k.sk ? k.sk.dmg : 1) * (perfect ? PERFECT : 1);
     let ox = k.x - Math.cos(k.yaw) * .3 + Math.sin(k.yaw) * .45, oz = k.z + Math.sin(k.yaw) * .3 + Math.cos(k.yaw) * .45; const oy = k.y + 1.08;
     if (sol(ox, oy, oz)) { ox = k.x; oz = k.z; }
     const n = w.n || 1;
@@ -100,32 +101,29 @@ function Sim(o) {
       let dx = p[0] - ox, dy = p[1] - oy, dz = p[2] - oz; const d = Math.max(.8, Math.hypot(dx, dy, dz)), t = d / v;
       dx /= t; dy = dy / t + w.g * t / 2; dz /= t;
       if (n > 1) { const a = (i - 1) * .42, c = Math.cos(a), s = Math.sin(a), x = dx * c - dz * s; dz = dx * s + dz * c; dx = x; dy += i === 1 ? 2.5 : .6; }
-      S.shots.push({ w: k.wep, k: k.i, team: k.team, x: ox, y: oy, z: oz, vx: dx, vy: dy, vz: dz, dmg, g: w.g, life: w.home ? 2.2 : 3, foe: w.home && foe ? foe.i : -1, q });
+      S.shots.push({ w: k.wep, k: k.i, team: k.team, x: ox, y: oy, z: oz, vx: dx, vy: dy, vz: dz, dmg, g: w.g, life: w.home ? 2.2 : 3, foe: w.home && foe ? foe.i : -1, q, perfect });
     }
-    S.ev.push({ t: 'shot', k: k.i, w: k.wep, q, x: ox, y: oy, z: oz });
+    S.ev.push({ t: 'shot', k: k.i, w: k.wep, q, perfect, x: ox, y: oy, z: oz });
     k.cd = w.cd; k.ch = 0; k.safe = 0; k.shotT = S.t;
   }
+  /* A player's shot goes exactly where the crosshair points: nothing picks a target for them.
+     k.assist is a small forgiveness (radians) that shrinks with difficulty; moving foes always need leading. */
   function playerShoot(k, quick) {
-    const w = WEP[k.wep]; let p, foe = null, ch = k.ch / w.draw;
-    if (quick) { /* a tap: straight at the nearest foe you could turn to */
-      ch = Math.max(ch, .55); let bd = 24;
-      for (const e of foes(k)) { const d = Math.hypot(e.x - k.x, e.z - k.z), a = Math.abs(wrap(Math.atan2(e.x - k.x, e.z - k.z) - k.yaw)), c = d + a * 5; if (c < bd && a < 1.9 && sees(k, e)) { bd = c; foe = e; } }
-      if (foe) k.turnTo = Math.atan2(foe.x - k.x, foe.z - k.z);
-    }
-    const u = foe ? null : under(k, k.assist || .02, 45);
-    if (u) foe = u[0];
-    if (foe) p = lead(k, foe, w.speed[0] + (w.speed[1] - w.speed[0]) * clamp(ch, 0, 1));
-    else { const o = look(k), d = ray(o.x, o.y, o.z, ...o.d, 50); p = [o.x + o.d[0] * d, o.y + o.d[1] * d, o.z + o.d[2] * d]; }
-    shoot(k, p, ch, foe || (w.home ? (under(k, .5, 24) || [null])[0] : null));
+    const w = WEP[k.wep], ch = quick ? 0 : k.ch / w.draw, perfect = k.wep === 'bow' && k.ch >= w.draw && k.ch < w.draw + SWEET, o = look(k), wall = ray(o.x, o.y, o.z, ...o.d, 50);
+    let d = wall; const near = under(k, .4, Math.min(45, wall + 1)); if (near) d = Math.min(wall, near[2]);
+    let p = [o.x + o.d[0] * d, o.y + o.d[1] * d, o.z + o.d[2] * d];
+    /* a shot already on the knight is left alone (so helmets are yours to hit); a near miss is moved only to their edge */
+    if (!quick && k.assist && near && d === near[2]) { const e = near[0], rx = -Math.cos(k.yaw), rz = Math.sin(k.yaw), side = (p[0] - e.x) * rx + (p[2] - e.z) * rz, over = Math.abs(side) - .4, up = p[1] - e.y; if (over > 0 && over < k.assist * d && up > 0 && up < 1.5) { p[0] -= rx * Math.sign(side) * over; p[2] -= rz * Math.sign(side) * over; } }
+    shoot(k, p, ch, w.home && !quick ? (under(k, .08, 24) || [null])[0] : null, perfect);
   }
 
-  function hurt(k, dmg, by, x, z, how) {
+  function hurt(k, dmg, by, x, z, how, bonk, perfect) {
     if (k.dead || k.safe > 0 || S.over || k.leap > 0) return false;
     const a = by >= 0 ? S.ks[by] : null; dmg = Math.min(dmg, k.hp + 30);
     k.hp -= dmg; k.hurt = 0; k.flash = .16; k.by = by; k.from = [x, z];
     const d = Math.hypot(k.x - x, k.z - z) || 1, f = Math.min(7, dmg * .09); k.vx += (k.x - x) / d * f; k.vz += (k.z - z) / d * f;
     if (a) a.star = Math.min(1, a.star + dmg / 260);
-    S.ev.push({ t: 'hit', k: k.i, by, n: Math.round(dmg), x: k.x, y: k.y + 1, z: k.z, how });
+    S.ev.push({ t: 'hit', k: k.i, by, n: Math.round(dmg), bonk, perfect, x: k.x, y: k.y + 1, z: k.z, how });
     if (k.ai && a && !a.dead) k.ai.last = { i: by, t: S.t, x: a.x, z: a.z };
     if (k.hp <= 0) {
       k.dead = true; k.wait = RESPAWN; k.d++; k.run = 0; k.draw = false; k.mine = 0;
@@ -197,7 +195,7 @@ function Sim(o) {
   function land(k) { k.leaping = false; k.leap = 0; k.vx = k.vz = 0; boom(k.x, k.y + .9, k.z, 3.7, 105 * (k.sk ? Math.max(.6, k.sk.dmg) : 1), 130, k.i, 'slam'); }
   function slam(k) {
     if (k.star < 1 || k.leap > 0 || k.leaping) return;
-    k.star = 0; k.draw = false; k.ch = 0; k.safe = 0; let d = 6; const u = under(k, .6, 11); let yaw = k.yaw;
+    k.star = 0; k.draw = false; k.ch = 0; k.safe = 0; let d = 6; const u = under(k, .3, 11); let yaw = k.yaw;
     if (u) { d = clamp(u[2], 1.5, 8); yaw = Math.atan2(u[0].x - k.x, u[0].z - k.z); }
     k.leap = .72; k.leaping = true; k.vy = 8.2; k.ground = false; k.lx = Math.sin(yaw) * d / .74; k.lz = Math.cos(yaw) * d / .74;
     S.ev.push({ t: 'leap', k: k.i });
@@ -329,7 +327,7 @@ function Sim(o) {
       }
       i.fire = i.quick = false;
       if (i.slam) { slam(k); i.slam = false; }
-      const was = k.draw; k.draw = i.draw && k.leap <= 0 && !k.leaping; if (k.draw && k.cd <= 0) { if (!k.ch) S.ev.push({ t: 'draw', k: k.i }); k.ch = Math.min(w.draw * 1.3, k.ch + dt); } else if (!k.draw && was) k.ch = 0;
+      const was = k.draw; k.draw = i.draw && k.leap <= 0 && !k.leaping; if (k.draw && k.cd <= 0) { if (!k.ch) S.ev.push({ t: 'draw', k: k.i }); { const was = k.ch; k.ch = Math.min(9, k.ch + dt); if (was < w.draw && k.ch >= w.draw) S.ev.push({ t: 'full', k: k.i }); } } else if (!k.draw && was) k.ch = 0;
       move(k, dt);
       if (k.hurt > 4 && k.hp < 100) k.hp = Math.min(100, k.hp + 22 * dt);
       /* ore: just stand beside it */
@@ -358,7 +356,7 @@ function Sim(o) {
     for (let i = 0; i < n; i++) {
       s.x += s.vx * h; s.y += s.vy * h; s.z += s.vz * h;
       for (const e of S.ks) if (e.team !== s.team && !e.dead && s.y > e.y - .05 && s.y < e.y + 1.62 && Math.hypot(e.x - s.x, e.z - s.z) < .52) {
-        s.life = 0; if (s.w === 'cannon') boom(s.x, s.y, s.z, WEP.cannon.boom, s.dmg, WEP.cannon.wall, s.k, 'cannon'); else hurt(e, s.dmg, s.k, s.x - s.vx * .1, s.z - s.vz * .1, s.w); return;
+        s.life = 0; if (s.w === 'cannon') boom(s.x, s.y, s.z, WEP.cannon.boom, s.dmg, WEP.cannon.wall, s.k, 'cannon'); else { const bonk = s.w !== 'staff' && S.ks[s.k].human >= 0 && s.y > e.y + 1.02; hurt(e, s.dmg * (bonk ? BONK : 1), s.k, s.x - s.vx * .1, s.z - s.vz * .1, s.w, bonk, s.perfect); } return;
       }
       if (sol(s.x, s.y, s.z)) {
         s.life = 0; const bx = Math.floor(s.x), by = Math.floor(s.y), bz = Math.floor(s.z), b = M.get(bx, by, bz);
@@ -371,6 +369,6 @@ function Sim(o) {
   S.hurt = hurt; S.boom = boom; S.chip = chip;
   return S;
 }
-Object.assign(SS, { Sim, WEP, MINE, ROUND, HATS, wrap, clamp });
+Object.assign(SS, { Sim, SWEET, WEP, MINE, ROUND, HATS, wrap, clamp });
 if (typeof module !== 'undefined') module.exports = SS;
 })(typeof globalThis !== 'undefined' ? globalThis : window);
