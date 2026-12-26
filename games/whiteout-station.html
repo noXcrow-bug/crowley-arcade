@@ -78,12 +78,12 @@ body.loose{cursor:none}
 <div class="sheet" id="menu">
   <h1>Whiteout <span>Station</span></h1>
   <p>Northern Ontario, 1956. The storm took the road, then the relay crew. Now the Rimed are walking in from the trees. Hold the shutters, feed the furnace and make every round count.</p>
-  <div class="pick" role="group" aria-label="Station"><button data-pick="station:0" aria-pressed="true">Relay Post</button><button data-pick="station:1" aria-pressed="false">Kettle Lake Boathouse</button></div>
+  <div class="pick" role="group" aria-label="Station"><button data-pick="station:0" aria-pressed="true">Relay Post</button><button data-pick="station:1" aria-pressed="false">Kettle Lake Boathouse</button><button data-pick="station:2" aria-pressed="false">Black Spruce Colliery</button></div>
   <div class="pick" role="group" aria-label="Players"><button data-pick="n:1" aria-pressed="true">1 player</button><button data-pick="n:2" aria-pressed="false">2 players, splitscreen</button></div>
   <div class="row"><button class="hot" id="start">Start the night</button><button id="mopen">Medals</button><button id="lopen">Locker</button><a class="b" href="../index.html#mature">Back to the arcade</a></div>
   <div class="xp" id="mxp"></div>
   <p id="best"></p>
-  <div class="keys" id="mkeys"><span><b>W A S D</b>Move</span><span><b>Mouse</b>Look and shoot</span><span><b>Right click</b>Aim</span><span><b>Space</b>Jump, or dash on the move</span><span><b>Shift</b>Sprint</span><span><b>R</b>Reload</span><span><b>E</b>Use, hold to repair</span><span><b>Q or 1 to 4</b>Swap weapons</span><span><b>F or V</b>Hatchet</span><span><b>G</b>Throw a flare</span><span><b>N</b>Start wave early</span><span><b>Esc</b>Back out, or pause</span></div>
+  <div class="keys" id="mkeys"><span><b>W A S D</b>Move</span><span><b>Mouse</b>Look and shoot</span><span><b>Right click</b>Aim</span><span><b>Space</b>Jump, or dash on the move</span><span><b>Shift</b>Sprint</span><span><b>R</b>Reload</span><span><b>E</b>Use, hold to repair</span><span><b>Q or 1 to 5</b>Swap weapons</span><span><b>F or V</b>Hatchet</span><span><b>G</b>Throw a flare</span><span><b>N</b>Start wave early</span><span><b>Esc</b>Back out, or pause</span></div>
   <div class="set"><label for="s1">Look speed</label><input id="s1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="s2">Volume</label><input id="s2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="s3">Field of view</label><input id="s3" data-s="fov" type="range" min="65" max="100" step="1"><label for="s4">Screen shake</label><input id="s4" data-s="shake" type="range" min="0" max="1" step=".1"><label for="s6">Play in fullscreen</label><input id="s6" data-s="full" type="checkbox"><label for="s5">Graphics</label><select id="s5" data-s="q"><option value="3">Auto (smoothest)</option><option value="0">Fast</option><option value="1">Balanced</option><option value="2">Fancy, for strong computers</option></select></div>
   <p id="gpu" class="fine"></p>
   <p>Needs a computer. An Xbox-style controller works too, with rumble. For two players, plug in one controller for player 2, or two so both of you use one. On a controller: A jump or dash, X use and reload, Y swap, LB flare, RB hatchet, click the left stick to sprint.</p>
@@ -111,10 +111,11 @@ body.loose{cursor:none}
 <script src="whiteout-station/three.min.js?v=10"></script>
 <script src="whiteout-station/sound.js?v=8"></script>
 <script src="whiteout-station/guns.js?v=8"></script>
-<script src="whiteout-station/station.js?v=11"></script>
-<script src="whiteout-station/game.js?v=16"></script>
-<script src="whiteout-station/light.js?v=2"></script>
-<script src="whiteout-station/gfx.js?v=3"></script>
+<script src="whiteout-station/station.js?v=12"></script>
+<script src="whiteout-station/mine-plan.js?v=1"></script>
+<script src="whiteout-station/game.js?v=17"></script>
+<script src="whiteout-station/light.js?v=3"></script>
+<script src="whiteout-station/gfx.js?v=4"></script>
 <script src="whiteout-station/models.js?v=2"></script>
 <script src="whiteout-station/takes.js?v=2"></script>
 <script src="whiteout-station/locker.js?v=10"></script>
@@ -126,5 +127,8 @@ body.loose{cursor:none}
 <script src="whiteout-station/overtime.js?v=1"></script>
 <script src="whiteout-station/screen.js?v=2"></script>
 <script src="whiteout-station/menus.js?v=14"></script>
+<script src="whiteout-station/mine.js?v=1"></script>
+<script src="whiteout-station/mine-play.js?v=1"></script>
+<script src="whiteout-station/mine-boss.js?v=1"></script>
 </body>
 </html>

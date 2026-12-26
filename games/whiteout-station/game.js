@@ -41,7 +41,7 @@ airText('DEAD AIR', '60 scrap to listen');
 world();
 // falling snow, kept outside the walls
 const SN = 1500, sp = new Float32Array(SN * 3), snowPts = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: 0xdcecff, size: 0.055, transparent: true, opacity: 0.8 }));
-const flake = i => { let x, z; do { x = rnd(-6, WX + 6); z = rnd(-6, WZ + 6); } while (roofed(x, z) && upAt(x, z) < -50); sp[i * 3] = x; sp[i * 3 + 1] = rnd(0, 7); sp[i * 3 + 2] = z; };
+const flake = i => { let x, z; const q = ST.snow; do { x = q ? rnd(q[0], q[2]) + PADM : rnd(-6, WX + 6); z = q ? rnd(q[1], q[3]) + PADM : rnd(-6, WZ + 6); } while (roofed(x, z) && upAt(x, z) < -50); sp[i * 3] = x; sp[i * 3 + 1] = rnd(0, 7); sp[i * 3 + 2] = z; };
 for (let i = 0; i < SN; i++) flake(i); snowPts.geometry.setAttribute('position', new T.BufferAttribute(sp, 3)); snowPts.frustumCulled = false; scene.add(snowPts);
 
 /* ---------- particles ---------- */

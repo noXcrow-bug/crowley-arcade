@@ -35,7 +35,7 @@ Object.defineProperty(T.MeshStandardMaterial.prototype, 'onBeforeCompile', { con
 Object.defineProperty(T.MeshStandardMaterial.prototype, 'customProgramCacheKey', { configurable: true, get() { const m = this; return () => 'q' + LV.now + (m.metalness > 0.25 || m.envMapIntensity >= 0.9 ? 'e' : '') + (m._key ? m._key() : ''); }, set(f) { this._key = f; } });
 /* add up every lamp at every point of the station, stopping light at walls, floors and ceilings */
 function bakeLamps() {
-  const key = ST.name + (UP.on ? 'w' : '') + (LV.now === 2), had = LV.cache.get(key), S = LV.cell, ox = PADM - 2, oz = PADM - 2, oy = -2.2, nx = Math.ceil((ST.size[0] + 4) / S), nz = Math.ceil((ST.size[1] + 4) / S), ny = Math.ceil(8.6 / S); let t = had;
+  const key = ST.name + (UP.on ? 'w' : '') + (LV.now === 2), had = LV.cache.get(key), S = ST.cell || LV.cell, ox = PADM - 2, oz = PADM - 2, oy = ST.low || -2.2, nx = Math.ceil((ST.size[0] + 4) / S), nz = Math.ceil((ST.size[1] + 4) / S), ny = Math.ceil((6.4 - oy) / S); let t = had;
   if (!t) {
     const walls = boxes.filter(b => b.bul && !b.door && !b.furn && !b.pl && (b.wall || b.fl || (b.x1 - b.x0) * (b.z1 - b.z0) > 3)), A = new Float32Array(nx * ny * nz * 4);
     lights.lamps.forEach((l, i) => { const spot = l.isSpotLight; if (spot && LV.now === 2) return; const X = l.position.x, Y = l.position.y, Z = l.position.z, D = l.distance, I = l.userData.b, c0 = spot ? Math.cos(l.angle) : 0, c1 = spot ? Math.cos(l.angle * (1 - l.penumbra)) : 0, near = walls.filter(b => b.x0 < X + D && b.x1 > X - D && b.z0 < Z + D && b.z1 > Z - D && !(X > b.x0 && X < b.x1 && Z > b.z0 && Z < b.z1 && Y > b.y0 - 0.05 && Y < b.y1));
