@@ -23,7 +23,11 @@ const SKILL = [
   { react: .38, perfect: .3,  dodge: .3,  aim: .25, edge: 3.2, hit: .95, greed: .55, race: -.4, play: .2 },
   { react: .17, perfect: .75, dodge: .62, aim: .08, edge: 3.9, hit: 1.1, greed: .7,  race: .7, play: .08 }
 ];
-const T = { smash: 105, tail: 30, race: 1150, dash: 520 };   /* seconds of smashing; length of the race game and of the end-of-match dash, metres */
+/* Timing comes from the song (o.cue, in seconds of the song): start = where it begins, go = when riders are let loose, drop = the breakdown.
+   Smash: the avalanche dash starts exactly on the drop. Race: the avalanche surges on it. Boss: Grumble goes wild on each one.
+   S.clk is where the song is now (the game sets it every step); without it the match keeps its own time. */
+const CUE = { smash: { start: 0, go: 3, drops: [105] }, race: { start: 0, go: 4.6, drops: [52] }, boss: { start: 0, go: 3, drops: [58, 101] } };
+const LEAD = 6.2, V0 = 24.5, SURGE = 5.5, DASH = 34;   /* seconds from the last second of smashing to GO; race speed, and how much the surge adds; seconds of dash at the end */
 const RACE_PTS = [5, 3, 2, 1];
 
 /* ---------- the summit ---------- */
@@ -56,7 +60,7 @@ function makeTrack(len, rnd) {
   const t = { len, trees: [], ramps: [], boosts: [], gifts: [] };
   const lane = k => (k - 1) * 5.6;
   let last = -1;
-  for (let z = 70; z < len - 45; z += 27) {
+  for (let z = 80; z < len - 55; z += 35) {
     let k = Math.floor(rnd() * 6); if (k === last) k = (k + 1) % 6; last = k;
     const zz = -z, c = cx(zz);
     if (k === 0) { const gap = Math.floor(rnd() * 3); for (let i = 0; i < 3; i++) if (i !== gap) t.trees.push({ x: c + lane(i) + rnd() * 1.4 - .7, z: zz + rnd() * 3, r: .75, k: 0 }); t.boosts.push({ x: c + lane(gap), z: zz - 5 }); }
@@ -73,16 +77,17 @@ function makeTrack(len, rnd) {
    o: mode 'smash' | 'race' | 'boss', map 0-2, level 0-2, teams bool, riders [{char, hat, slot, bot, team, help}] */
 function make(o) {
   const S = { o, mode: o.mode, t: 0, pt: 0, phase: 'count', ev: [], ents: [], id: 1, level: o.level | 0, teams: !!o.teams && o.mode !== 'boss',
-    gone: Array(SECT).fill(0), map: MAPS[o.mode === 'boss' ? 3 : o.map | 0], giftT: 4, crumbT: 32, left: T.smash, order: [], seed: o.seed || (Math.random() * 1e9) | 0 };
+    gone: Array(SECT).fill(0), map: MAPS[o.mode === 'boss' ? 3 : o.map | 0], giftT: 4, crumbT: 32, cue: o.cue || CUE[o.mode], clk: null, surge: 0, hits: 0, order: [], seed: o.seed || (Math.random() * 1e9) | 0 };
   S.rnd = () => { let a = S.seed = (S.seed + 0x6D2B79F5) | 0; a = Math.imul(a ^ a >>> 15, a | 1); a ^= a + Math.imul(a ^ a >>> 7, a | 61); return ((a ^ a >>> 14) >>> 0) / 4294967296; };
-  S.track = o.mode === 'boss' ? null : makeTrack(o.mode === 'race' ? T.race : T.dash, S.rnd);
+  const Q = S.cue; S.full = S.left = o.mode === 'smash' ? Q.drops[0] - LEAD - Q.go : 0; S.crumbT = S.full * .28;
+  S.track = o.mode === 'boss' ? null : makeTrack(Math.round(o.mode === 'race' ? (Q.drops[0] - Q.go) * V0 * 1.09 + 24 * (V0 + SURGE) * 1.09 : DASH * (V0 + SURGE)), S.rnd);
   S.R = o.riders.map((q, i) => ({ i, char: q.char, hat: q.hat, slot: q.slot, bot: q.bot ? { t: 0, g: null, side: 0 } : null, help: !!q.help, team: S.teams ? q.team : o.mode === 'boss' ? 0 : i,
     c: RIDERS[q.char], x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, gnd: true, sv: 0, dmg: 0, sp: 0, ch: 0, over: 0, dash: 0, dashP: 0, cd: 0, hitl: {}, stun: 0, bail: 0, dance: 0, ice: 0, inv: 0, bub: 0, big: 0, mag: 0,
     item: null, ammo: 0, out: 0, para: false, trick: null, combo: 0, pend: 0, air: 0, aj: false, grab: false, pow: null, last: null, lastT: 0, stars: 0, kos: 0, falls: 0, tricks: 0, boost: 0, done: 0, zmin: 0,
     in: { x: 0, z: 0, jump: 0, bash: 0, item: 0, spec: 0 }, pin: { jump: 0, bash: 0, item: 0, spec: 0 } }));
   if (o.mode === 'boss') {
     const n = S.R.length;
-    S.boss = { hp: 1, max: (200 + 215 * n) * [.7, 1, 1.25][S.level], t: 0, atk: null, wait: 2.5, stage: 0, last: '', hurt: 0, face: 0,
+    S.boss = { hp: 1, max: (270 + 290 * n) * [.72, 1, 1.2][S.level], t: 0, atk: null, wait: 2.5, stage: 0, last: '', hurt: 0, face: 0,
       hand: [{ x: -11, y: 7, z: -21, stuck: 0 }, { x: 11, y: 7, z: -21, stuck: 0 }], head: { y: 9, z: -25, low: 0 }, won: 0 };
     S.boss.hp = S.boss.max; S.hearts = S.heartsMax = [12, 9, 7][S.level];
   }
@@ -90,7 +95,7 @@ function make(o) {
   return S;
 }
 function lineUp(S) {
-  S.racing = true; S.ents = []; S.av = 30; S.order = [];
+  S.racing = true; S.ents = []; S.av = 32; S.avv = 0; S.surge = S.mode === 'smash' ? 1 : 0; S.order = [];
   S.track.gifts.forEach(g => S.ents.push({ id: S.id++, k: 'gift', x: g.x, z: g.z, y: rground(S, g.x, g.z), t: 0, land: 1 }));
   S.R.forEach((r, i) => { Object.assign(r, { x: (i - (S.R.length - 1) / 2) * 4.2, z: 0, vx: 0, vy: 0, vz: 0, yaw: Math.PI, gnd: true, sv: 0, out: 0, para: false, stun: 0, dance: 0, ice: 0, pow: null, dash: 0, ch: 0, over: 0, trick: null, big: 0, mag: 0, bub: 0, inv: 0, boost: 0, done: 0, item: r.item === 'yeti' || r.item === 'magnet' ? null : r.item }); r.y = ground(S, r.x, r.z); });
 }
@@ -131,7 +136,8 @@ function hit(S, r, by, dx, dz, pow, dmg, up) {
   return true;
 }
 function bossHit(S, n, x, y, z, by) {
-  const B = S.boss; if (B.hp <= 0) return; B.hp = Math.max(0, B.hp - n); B.hurt = .25;
+  const B = S.boss; if (B.hp <= 0) return; if (!S.hits && B.hp < B.max * .22) n *= .3;   /* he holds on until the song's breakdown */
+  B.hp = Math.max(0, B.hp - n); B.hurt = .25;
   if (by) by.stars += Math.round(n);
   emit(S, 'bosshit', { n, x, y, z });
   const st = B.hp <= 0 ? 3 : B.hp < B.max * .34 ? 2 : B.hp < B.max * .67 ? 1 : 0;
@@ -284,11 +290,11 @@ function rider(S, r, dt) {
   const icy = !S.racing && S.map.ice && hyp(r.x - S.map.ice.x, r.z - S.map.ice.z) < S.map.ice.r;
   if (S.racing) {
     let lead = 0; for (const q of S.R) lead = Math.min(lead, q.z);
-    const back = clamp((r.z - lead) / 13, 0, 1.3);
-    let v = 20.5 * (1 + (r.c.v - 1) * .5) + back * 8 - (r.z === lead ? 1.2 : 0) + (r.boost > 0 ? 9 : 0) + (zoom ? 13 : 0) - (sz > .3 ? 7 * sz : 0) + (sz < -.3 ? 1.2 : 0) - (r.ch > 0 ? 2 : 0) + (r.bot ? SKILL[S.level].race : 0) + (r.help ? 1 : 0);
-    if (S.phase === 'count') v = 0; if (r.done) v = Math.max(0, 16 - (S.t - r.done) * 8); if (r.stun > 0 || r.bail > 0) v *= .55; if (r.ice > 0 || r.dance > 0) v *= .75;
+    const back = clamp((r.z - lead) / 24, 0, 1.25);
+    let v = V0 * (1 + (r.c.v - 1) * .4) + (S.surge ? SURGE : 0) + back * 7 - (r.z === lead ? 1.2 : 0) + (r.boost > 0 ? 10 : 0) + (zoom ? 13 : 0) - (sz > .3 ? 7 * sz : 0) + (sz < -.3 ? 1.2 : 0) - (r.ch > 0 ? 2 : 0) + (r.bot ? SKILL[S.level].race : 0) + (r.help ? 1 : 0);
+    if (S.phase === 'count') v = 0; if (r.done) v = Math.max(0, 18 - (S.t - r.done) * 8); if (r.stun > 0 || r.bail > 0) v *= .55; if (r.ice > 0 || r.dance > 0) v *= .75;
     r.vz += (-v - r.vz) * (1 - Math.exp(-(r.gnd ? 2 : 1) * dt));
-    if (r.stun <= 0) r.vx += ((lock ? 0 : sx * 12.5) + (cx(r.z - 4) - cx(r.z)) / 4 * -r.vz * .9 - r.vx) * (1 - Math.exp(-(r.gnd ? 4.5 : 2.6) * dt));
+    if (r.stun <= 0) r.vx += ((lock ? 0 : sx * 14) + (cx(r.z - 4) - cx(r.z)) / 4 * -r.vz * .9 - r.vx) * (1 - Math.exp(-(r.gnd ? 4.5 : 2.6) * dt));
     const d = r.x - cx(r.z); if (Math.abs(d) > HALF) r.vx -= sgn(d) * (Math.abs(d) - HALF) * 17 * dt; if (Math.abs(d) > 13) { r.x = cx(r.z) + sgn(d) * 13; r.vx = -sgn(d) * 3; }
     r.yaw += wrap(Math.PI - clamp(r.vx * .045, -.8, .8) - r.yaw) * Math.min(1, 9 * dt);
   } else {
@@ -349,7 +355,7 @@ function move(S, r, dt) {
     } else { r.x = nx; r.z = nz; r.y = ny; }
     if (r.y < -13 && !S.racing) fall(S, r);
   }
-  if (S.racing) for (const t of S.track.trees) if (Math.abs(t.z - r.z) < 2 && r.y < ground(S, t.x, t.z) + 2.6) { const dx = r.x - t.x, dz = r.z - t.z, d = hyp(dx, dz); if (d < t.r + .7 && !(r.inv > 0)) { if (r.big > 0 || r.bub > 0 || (r.pow && r.pow.k === 'bunny')) { r.inv = .3; emit(S, 'bonk', { r: r.i, x: t.x, y: r.y, z: t.z }); } else { r.vx = (dx >= 0 ? 1 : -1) * 9; r.vz *= .35; r.stun = r.help ? .2 : .45; r.inv = .9; r.trick = null; emit(S, 'bonk', { r: r.i, x: t.x, y: r.y, z: t.z }); } } }
+  if (S.racing) for (const t of S.track.trees) if (Math.abs(t.z - r.z) < 2.2 && r.y < ground(S, t.x, t.z) + 2.6) { const dx = r.x - t.x, dz = r.z - t.z, d = hyp(dx, dz); if (d < t.r + .7 && !(r.inv > 0)) { if (r.big > 0 || r.bub > 0 || (r.pow && r.pow.k === 'bunny')) { r.inv = .3; emit(S, 'bonk', { r: r.i, x: t.x, y: r.y, z: t.z }); } else { r.vx = (dx >= 0 ? 1 : -1) * 9; r.vz *= .35; r.stun = r.help ? .2 : .45; r.inv = .9; r.trick = null; emit(S, 'bonk', { r: r.i, x: t.x, y: r.y, z: t.z }); } } }
 }
 function land(S, r) {
   const hard = r.vy < -11; r.gnd = true; r.vy = 0; r.aj = false; r.grab = false; if (r.para) { r.para = false; r.inv = Math.min(r.inv, 1.1); }
@@ -385,7 +391,8 @@ function bossTick(S, dt) {
   const B = S.boss, live = S.phase === 'play', near = () => { const l = S.R.filter(r => r.out <= 0); return l.length ? l[Math.floor(S.rnd() * l.length)] : null; };
   B.t += dt; if (B.hurt > 0) B.hurt -= dt; S.wind = 0;
   if (B.won) { B.won += dt; B.head.y += (-14 - B.head.y) * .7 * dt; B.hand.forEach(h => { h.y += (-14 - h.y) * .7 * dt; }); return; }
-  const A = B.atk, hot = [1, 1.18, 1.4][B.stage] * [.82, 1, 1.18][S.level];
+  if (B.wild > 0) B.wild -= dt;
+  const A = B.atk, hot = [1, 1.18, 1.4][B.stage] * [.82, 1, 1.18][S.level] * (B.wild > 0 ? 1.25 : 1);
   B.head.low += ((A && A.k === 'dizzy' && A.t < 6.5 ? 1 : 0) - B.head.low) * 3 * dt;
   B.head.y = 7 - 4.3 * B.head.low + Math.sin(B.t * 1.4) * .4 * (1 - B.head.low); B.head.z = -25 + 11.5 * B.head.low;
   B.hand.forEach((h, i) => { if (!h.busy) { const s = i ? 1 : -1, k = 3 * dt; h.x += (s * 12 - h.x) * k; h.z += (-20 - h.z) * k; h.y += (6 + Math.sin(B.t * 1.7 + i * 2) * .8 - h.y) * k; } });
@@ -394,7 +401,7 @@ function bossTick(S, dt) {
     if ((B.wait -= dt) <= 0) {
       const l = ['slam', 'slam', 'sweep', 'rain', 'blow'].filter(k => k !== B.last || k === 'slam'); let k = B.last === '' ? 'slam' : l[Math.floor(S.rnd() * l.length)]; if (B.last !== 'slam' && B.last !== '' && S.rnd() < .5) k = 'slam';
       B.last = k; B.atk = { k, t: 0 }; const a = B.atk;
-      if (k === 'slam') { const n = B.stage > 0 ? 2 : 1, f = Math.floor(S.rnd() * 2); a.h = []; for (let i = 0; i < n; i++) { const q = near(); const hi = n > 1 ? i : f; a.h.push({ i: hi, q, x: q ? q.x : 0, z: q ? q.z : 0, at: 1.5 + i * .55 }); } }
+      if (k === 'slam') { const n = B.stage > 0 || B.wild > 0 ? 2 : 1, f = Math.floor(S.rnd() * 2); a.h = []; for (let i = 0; i < n; i++) { const q = near(); const hi = n > 1 ? i : f; a.h.push({ i: hi, q, x: q ? q.x : 0, z: q ? q.z : 0, at: 1.5 + i * .55 }); } }
       if (k === 'sweep') { const q = near(); a.dir = S.rnd() < .5 ? 1 : -1; a.z = clamp(q ? q.z : 0, -9, 10); a.hi = a.dir > 0 ? 0 : 1; a.hit = {}; }
       if (k === 'rain') { a.b = []; for (let i = 0; i < 5 + B.stage * 2; i++) { const q = i < 3 ? near() : null, an = S.rnd() * TAU, R = S.rnd() * 15; a.b.push({ x: q ? q.x + S.rnd() * 3 - 1.5 : Math.cos(an) * R, z: q ? q.z + S.rnd() * 3 - 1.5 : Math.sin(an) * R, at: 1.35 + i * .2 }); } }
       emit(S, 'atk', { a: k });
@@ -431,7 +438,7 @@ function think(S, r, dt) {
   if (r.out > 0 || S.phase !== 'play') { I.x = I.z = 0; I.bash = 0; return; }
   if (S.racing) {
     if (b.t <= 0) {
-      b.t = K.react * .6; let best = -1e9; const look = 24;
+      b.t = K.react * .6; let best = -1e9; const look = 32;
       for (let i = -3; i <= 3; i++) { let s = -Math.abs(i * 2.9 - (r.x - cx(r.z))) * .12; for (const t of S.track.trees) { const d = r.z - t.z; if (d > 0 && d < look && Math.abs(cx(t.z) + i * 2.9 - t.x) < t.r + 1.5) s -= 9 - d * .2; } for (const p of S.track.boosts) { const d = r.z - p.z; if (d > 0 && d < 30 && Math.abs(cx(p.z) + i * 2.9 - p.x) < 1.9) s += 3 * K.hit; } if (!r.item) for (const e of S.ents) if (e.k === 'gift') { const d = r.z - e.z; if (d > 0 && d < 30 && Math.abs(cx(e.z) + i * 2.9 - e.x) < 1.6) s += 2; } s += S.rnd() * K.aim * 5; if (s > best) { best = s; b.side = i * 2.9; } }
     }
     const d = cx(r.z - 8) + b.side - (r.x + (cx(r.z - 8) - cx(r.z))); I.x = clamp(d * .5, -1, 1); I.z = -1;
@@ -486,16 +493,28 @@ function step(S, dt) {
   for (const r of S.R) rider(S, r, dt);
   bump(S); ents(S, dt); if (S.boss) bossTick(S, dt);
   if (S.phase === 'play' && !S.boss && !S.racing) {
-    const was = S.left; S.left -= dt;
+    const was = S.left; S.left = S.clk != null ? S.cue.drops[0] - LEAD - S.clk : S.left - dt;
     if (was > 6 && S.left <= 6) emit(S, 'siren', {});
-    if ((S.crumbT -= dt) <= 0 && S.gone.filter(g => g > 0).length < 5) { S.crumbT = 13; const l = S.gone.map((g, i) => i).filter(i => !S.gone[i]); const i = l[Math.floor(S.rnd() * l.length)]; S.gone[i] = .001; emit(S, 'crack', { s: i }); }
+    if ((S.crumbT -= dt) <= 0 && S.gone.filter(g => g > 0).length < 5) { S.crumbT = S.full * .125; const l = S.gone.map((g, i) => i).filter(i => !S.gone[i]); const i = l[Math.floor(S.rnd() * l.length)]; S.gone[i] = .001; emit(S, 'crack', { s: i }); }
     for (let i = 0; i < SECT; i++) if (S.gone[i] > 0 && S.gone[i] < 3) { S.gone[i] += dt; if (S.gone[i] >= 3) { S.gone[i] = 3; emit(S, 'crumble', { s: i }); } }
     if (S.left <= 0) { S.left = 0; S.phase = 'cut'; S.pt = 0; emit(S, 'cut', {}); }
+  }
+  if (S.phase === 'count' && S.clk != null) S.pt = 3 - ((S.mode === 'smash' && S.racing ? S.cue.drops[0] : S.cue.go) - S.clk);
+  if (S.phase === 'play' && S.mode !== 'smash') {
+    S.pl = (S.pl || 0) + dt; const at = S.clk != null ? S.clk : S.cue.go + S.pl;
+    if (S.hits < S.cue.drops.length && at >= S.cue.drops[S.hits]) {
+      S.hits++; S.R.forEach(r => { r.sp = Math.min(1, r.sp + .5); });
+      if (S.racing) { S.surge = 1; S.R.forEach(r => { if (!r.done) r.boost = Math.max(r.boost, 1.6); }); } else { S.boss.wild = 14; if (S.boss.atk && S.boss.atk.k !== 'dizzy' && S.boss.atk.k !== 'slam') { S.boss.hand.forEach(h => h.busy = 0); S.boss.atk = null; } S.boss.wait = Math.min(S.boss.wait, .3); S.boss.last = 'blow'; }
+      emit(S, 'drop', { n: S.hits });
+    }
   }
   if (S.phase === 'cut' && S.pt > 1.6) { lineUp(S); S.phase = 'count'; S.pt = -1.6; S.cn = 0; emit(S, 'slope', {}); }
   if (S.racing && S.phase === 'play') {
     let lead = 0; for (const r of S.R) if (r.out <= 0) lead = Math.min(lead, r.z);
-    const allIn = S.order.length > 0; S.av -= clamp(17 + (S.av - (lead + 25)) * .9, 4, 34) * dt * (allIn ? .9 : 1);
+    const allIn = S.order.length > 0; 
+    /* the avalanche hunts whoever is last, but it can't brake: crash and it gains on you */
+    let last = -1e9, lv = V0; for (const r of S.R) if (r.out <= 0 && !r.done && r.z > last) { last = r.z; lv = -r.vz; } if (last < -1e8) last = lead;
+    S.avv += (clamp(lv, 12, 40) + clamp((S.av - (last + (S.surge ? 14 : 21))) * .8, -14, 16) - S.avv) * Math.min(1, 1.1 * dt); S.av -= Math.max(4, S.avv) * dt * (allIn ? .9 : 1);
     for (const r of S.R) {
       if (!r.done && r.out <= 0 && r.z > S.av - 2) { r.out = .8; r.stun = 0; r.falls++; emit(S, 'swallow', { r: r.i, x: r.x, y: r.y, z: r.z }); }
       if (!r.done && r.out <= 0 && r.z <= -S.track.len) { r.done = S.t; S.order.push(r.i); const p = RACE_PTS[S.order.length - 1]; r.rp = p; r.stars += S.mode === 'smash' ? p : 0; r.place = S.order.length; emit(S, 'finish', { r: r.i, n: S.order.length }); if (S.order.length === 1) S.f1 = S.t; }
@@ -509,6 +528,6 @@ function result(S) {
   const by = {}; S.R.forEach(r => { const t = by[r.team] || (by[r.team] = { team: r.team, pts: 0, best: 9, riders: [] }); t.pts += S.mode === 'race' ? r.rp || 0 : r.stars; t.best = Math.min(t.best, r.place || 9); t.riders.push(r); });
   return Object.values(by).sort((a, b) => b.pts - a.pts || a.best - b.best);
 }
-const api = { make, step, result, ground, weak, RIDERS, KEYS, ITEMS, MAPS, SKILL, T, IN, SECT, edge, sector, cx, DROP, HALF, TRICK, rampH, helpless, wrap, clamp };
+const api = { make, step, result, ground, weak, RIDERS, KEYS, ITEMS, MAPS, SKILL, CUE, LEAD, V0, IN, SECT, edge, sector, cx, DROP, HALF, TRICK, rampH, helpless, wrap, clamp };
 if (typeof module !== 'undefined') module.exports = api; else root.SIM = api;
 })(this);

@@ -1,12 +1,15 @@
 /* Smash Summit: sound effects and the built-in band are made on the spot; the songs are Noah Crowley's own, in songs/. */
 (function () {
 'use strict';
-/* which songs play where: [file in songs/ without .mp3, title]. Each new match takes the next one. An empty list uses the built-in band. */
+/* The songs, timed to the game. Seconds into the song: start = where it begins, go = when riders are let loose, drops = where the
+   breakdowns hit (the first one brings the avalanche dash, the surge or a wild Grumble), loop = where to carry on from if the song runs out.
+   Each new match takes the next song on its list. An empty list uses the built-in band. */
 const VOL = .42, SONGS = {
-  menu:  [['stay-strong', 'Stay Strong and You Will Get Through This']],
-  smash: [['when-in-rome', 'When In Rome'], ['all-the-weight', 'All the Weight'], ['shocked', 'Shocked'], ['progressive-thinking', 'Progressive Thinking'], ['dopamine-state-of-mind', 'Dopamine State of Mind'], ['the-space-between', 'The Space Between']],
-  race:  [['shadow-of-my-hands', 'Shadow of My Hands']],
-  boss:  [['polyrhythmic-bones', 'Polyrhythmic Bones']]
+  menu:  [{ f: 'stay-strong', t: 'Stay Strong and You Will Get Through This' }],
+  smash: [{ f: 'when-in-rome', t: 'When In Rome', start: 0, go: 3, drops: [110.41], loop: 66.7 }, { f: 'all-the-weight', t: 'All the Weight', start: 54.03, go: 57.03, drops: [175.33], loop: 110.5 },
+    { f: 'shocked', t: 'Shocked', start: 0, go: 3, drops: [146.31], loop: 103.8 }, { f: 'progressive-thinking', t: 'Progressive Thinking', start: 0, go: 3, drops: [98.62], loop: 98.62 }, { f: 'dopamine-state-of-mind', t: 'Dopamine State of Mind', start: 0, go: 3, drops: [105.84], loop: 84.4 }],
+  race:  [{ f: 'shadow-of-my-hands', t: 'Shadow of My Hands', start: 115.3, go: 119.9, drops: [162.49], loop: 90.5 }, { f: 'the-space-between', t: 'The Space Between', start: 0, go: 4.6, drops: [57.7], loop: 57.7 }],
+  boss:  [{ f: 'polyrhythmic-bones', t: 'Polyrhythmic Bones', start: 47.53, go: 50.53, drops: [108.02, 151.02], loop: 50.53 }]
 };
 const M = Math, A = {}; let ac, out, mus, fx, noiseB, on = { music: true, voice: true }, cur = null, timer = 0, nextT = 0, stepN = 0, carve, carveG, rumb, rumbG, tagEl;
 A.on = on;
@@ -29,14 +32,14 @@ const F = {
   trick: e => arp([[523, 659], [587, 784], [659, 880], [784, 1047]][M.min(3, e.n - 1)], .05, .16, .26), combo: e => { arp([784, 988, 1175, 1568].slice(0, 2 + M.min(2, e.n)), .05, .22, .24); if (e.full) arp([1047, 1319, 1568, 2093, 2637], .07, .4, .24); }, bail: () => { tone(420, 90, .5, .3, 'sawtooth'); hiss(900, 200, .4, .4, 'lowpass'); }, ramp: () => { hiss(500, 2600, .3, .3); }, pad: () => { tone(170, 640, .3, .55, 'sine'); tone(340, 1100, .25, .2, 'triangle'); }, grab: () => tone(330, 700, .15, .3, 'triangle'), boost: () => { hiss(500, 4200, .5, .4); tone(180, 620, .4, .2, 'sawtooth'); }, bonk: () => { tone(300, 110, .16, .6, 'square'); hiss(700, 250, .2, .4, 'lowpass'); },
   ko: () => { tone(1100, 110, .75, .34, 'sawtooth'); hiss(2600, 160, .9, .6, 'lowpass'); tone(90, 34, .7, .9, 'sine', now() + .08); A.cheer(.6); }, back: null, gift: () => arp([880, 1109, 1319, 1760], .045, .18, .24), giftdrop: () => arp([1319, 988], .12, .3, .1, 'sine'), use: e => { const k = e.item; if (k === 'snow') hiss(500, 1800, .16, .4); if (k === 'glove') { tone(120, 900, .16, .5, 'square'); tone(900, 200, .25, .3, 'triangle', now() + .15); } if (k === 'magnet') { const o = tone(90, 180, 1.4, .3, 'sawtooth'); } if (k === 'yeti') { tone(2100, 2500, .12, .3); tone(2500, 2100, .5, .3, 'sine', now() + .14); F.roar(); } if (k === 'bubble') tone(300, 1200, .35, .35); if (k === 'giant') { tone(130, 520, .6, .4, 'sawtooth'); arp([262, 330, 392, 523], .1, .2, .25); } }, pop: () => { tone(900, 1700, .08, .4); hiss(2500, 4000, .1, .3); }, splat: e => { hiss(1300, 250, e.big ? .3 : .16, e.big ? .8 : .45, 'lowpass'); if (e.big) tone(120, 45, .25, .7); },
   special: () => { arp([523, 659, 784, 1047, 1319], .04, .3, .28); hiss(300, 5000, .6, .4); }, stomp: () => { tone(120, 26, .9, 1); hiss(1500, 90, .8, .9, 'lowpass'); }, disco: () => arp([440, 554, 659, 880, 659, 880, 1109, 1319], .07, .18, .22, 'square'), freeze: () => { arp([2093, 1760, 1568, 1319, 1047], .035, .5, .2, 'sine'); hiss(6000, 2000, .6, .3); }, dance: null, ice: () => hiss(5000, 2500, .25, .25),
-  crack: () => { for (let i = 0; i < 5; i++) hiss(1600, 500, .08, .6, 'lowpass', 1, now() + i * .07 * (1 + M.random())); }, crumble: () => { tone(80, 28, 1.2, .8); hiss(900, 80, 1.4, .8, 'lowpass'); }, siren: () => { for (let i = 0; i < 3; i++) { tone(440, 700, .45, .22, 'triangle', now() + i * 1); tone(700, 440, .45, .22, 'triangle', now() + .5 + i * 1); } }, cut: () => { hiss(200, 4000, 1.4, .9); tone(60, 30, 2, .9); }, count: () => { tone(440, 440, .2, .5, 'triangle'); tone(220, 220, .22, .3, 'square'); }, go: () => { arp([523, 659, 784], .0, .6, .32); tone(1047, 1047, .7, .35, 'triangle'); A.cheer(.5); }, swallow: () => { hiss(1200, 150, .7, .8, 'lowpass'); tone(400, 120, .5, .3); }, finish: e => { arp([523, 659, 784, 1047], .08, .35, .3); A.cheer(1); }, end: () => A.cheer(1),
+  crack: () => { for (let i = 0; i < 5; i++) hiss(1600, 500, .08, .6, 'lowpass', 1, now() + i * .07 * (1 + M.random())); }, crumble: () => { tone(80, 28, 1.2, .8); hiss(900, 80, 1.4, .8, 'lowpass'); }, drop: () => { tone(95, 24, 1.6, 1); hiss(2600, 120, 1.3, .8, 'lowpass'); A.cheer(.7); }, siren: () => { for (let i = 0; i < 3; i++) { tone(440, 700, .45, .22, 'triangle', now() + i * 1); tone(700, 440, .45, .22, 'triangle', now() + .5 + i * 1); } }, cut: () => { hiss(200, 4000, 1.4, .9); tone(60, 30, 2, .9); }, count: () => { tone(440, 440, .2, .5, 'triangle'); tone(220, 220, .22, .3, 'square'); }, go: () => { arp([523, 659, 784], .0, .6, .32); tone(1047, 1047, .7, .35, 'triangle'); A.cheer(.5); }, swallow: () => { hiss(1200, 150, .7, .8, 'lowpass'); tone(400, 120, .5, .3); }, finish: e => { arp([523, 659, 784, 1047], .08, .35, .3); A.cheer(1); }, end: () => A.cheer(1),
   atk: e => { if (e.a === 'slam') tone(70, 130, .9, .5, 'sawtooth'); if (e.a === 'sweep') tone(90, 60, 1, .5, 'sawtooth'); if (e.a === 'rain') arp([330, 311, 294], .15, .3, .25, 'square'); if (e.a === 'blow') hiss(300, 1600, 1.2, .5); }, slam: () => { tone(110, 26, .9, 1); hiss(1300, 90, .7, .9, 'lowpass'); }, sweep: () => hiss(250, 1800, 1.3, .7), blow: () => { hiss(700, 1300, 2.4, .7, 'bandpass', .5); }, bosshit: e => { tone(260, 60, .25, .8); tone(1200, 500, .12, .3, 'square'); hiss(2500, 400, .2, .6, 'lowpass'); }, dizzy: () => { F.roar(); arp([1319, 1175, 1047, 988, 880, 784], .09, .25, .25); }, bosswin: () => { F.roar(); tone(90, 24, 2.4, 1); A.cheer(1.2); A.win(); }, bosslose: () => arp([392, 370, 349, 294], .22, .5, .3), roar: () => { if (!ac) return; const o = tone(150, 62, 1, .55, 'sawtooth'), l = ac.createOscillator(), g = ac.createGain(); l.frequency.value = 27; g.gain.value = 26; l.connect(g); g.connect(o.frequency); l.start(); l.stop(now() + 1.2); hiss(500, 200, .9, .5, 'lowpass'); }, unlock: () => arp([523, 659, 784, 1047, 1319, 1568], .08, .4, .28)
 };
 delete F.back; F.back = () => arp([520, 390], .06, .12, .2);
 A.fx = (k, e) => { if (ac && F[k]) F[k](e || {}); };
 A.event = e => { if (e.k === 'back') return; A.fx(e.k, e); };
 A.cheer = v => { if (!ac) return; for (let i = 0; i < 5; i++) { const t = now() + M.random() * .25, f = 500 + M.random() * 700; hiss(f, f * 1.5, .5 + M.random() * .6, .09 * v, 'bandpass', 3, t); tone(f * .8, f * 1.2, .35 + M.random() * .3, .035 * v, 'sawtooth', t, fx, .06); } };
-A.win = () => [[523, 0, .16], [523, .16, .16], [523, .32, .16], [659, .48, .4], [587, .88, .2], [659, 1.08, .2], [784, 1.28, .8]].forEach(n => { tone(n[0], n[0], n[2] + .1, .3, 'square', now() + n[1]); tone(n[0] / 2, n[0] / 2, n[2] + .1, .3, 'triangle', now() + n[1]); });
+A.win = () => { if (!tagEl) [[523, 0, .16], [523, .16, .16], [523, .32, .16], [659, .48, .4], [587, .88, .2], [659, 1.08, .2], [784, 1.28, .8]].forEach(n => { tone(n[0], n[0], n[2] + .1, .3, 'square', now() + n[1]); tone(n[0] / 2, n[0] / 2, n[2] + .1, .3, 'triangle', now() + n[1]); }); };
 /* how loud the boards carve, and the avalanche behind you */
 A.ride = (v, danger) => { if (!ac) return; const t = now(); carveG.gain.setTargetAtTime(M.min(.16, v * .006), t, .08); carve.frequency.setTargetAtTime(900 + v * 60, t, .1); rumbG.gain.setTargetAtTime(danger * .9, t, .2); };
 
@@ -62,14 +65,18 @@ function tick() {
 }
 /* real songs, from SONGS. If one can't play, the built-in band takes over. */
 const url = {}, src = f => { if (!window.SS_SONGS) return 'smash-summit/songs/' + f + '.mp3?v=1'; if (!url[f]) { const b = atob(SS_SONGS[f]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); url[f] = URL.createObjectURL(new Blob([a], { type: 'audio/mpeg' })); } return url[f]; };
-const turn = {}; let dk = 1; const lvl = () => on.music ? VOL * dk : 0;
+const turn = {}; let dk = 1, q = null, rolled = 0; const lvl = () => on.music ? VOL * dk : 0;
 const band = () => { stepN = 0; nextT = ac.currentTime + .08; clearInterval(timer); timer = setInterval(tick, 45); };
 const fade = el => { let v = el.volume; const t = setInterval(() => { v -= .05; if (v <= 0) { clearInterval(t); el.pause(); el.removeAttribute('src'); el.load(); } else el.volume = v; }, 40); };
-A.music = k => {
-  if (cur === k) return; cur = k; clearInterval(timer); if (tagEl) { const o = tagEl; tagEl = null; fade(o); } if (!k || !ac) return;
-  const L = SONGS[k] || []; if (!L.length) return band(); if (turn[k] == null) turn[k] = 0; const q = L[turn[k]++ % L.length], el = tagEl = new Audio(src(q[0])); el.loop = true; el.volume = lvl();
-  let bad = 0; const no = () => { if (!bad && tagEl === el) { bad = 1; tagEl = null; band(); } }; el.onerror = no; el.play().then(() => { if (tagEl === el && A.onsong && k !== 'menu') A.onsong(q[1]); }).catch(e => { if (e.name !== 'AbortError') no(); });
-};
+function load(k) { const L = SONGS[k] || []; q = null; if (!L.length) return null; if (turn[k] == null) turn[k] = 0; q = L[turn[k]++ % L.length]; const el = tagEl = new Audio(); el.preload = 'auto'; el.volume = lvl(); el.src = src(q.f); if (q.start) el.currentTime = q.start; const s = q; el.addEventListener('ended', () => { if (tagEl === el) { el.currentTime = s.loop || 0; el.play().catch(() => {}); } }); return q; }
+function roll(k) { const el = tagEl, s = q; let bad = 0; const no = () => { if (!bad && tagEl === el) { bad = 1; tagEl = null; q = null; band(); } }; el.onerror = no; el.play().then(() => { if (tagEl === el && A.onsong && k !== 'menu') A.onsong(s.t); }).catch(e => { if (e.name !== 'AbortError') no(); }); }
+const drop = () => { clearInterval(timer); if (tagEl) { const o = tagEl; tagEl = null; fade(o); } };
+A.music = k => { if (cur === k) return; cur = k; drop(); if (!k || !ac) return; if (load(k)) roll(k); else band(); };
+/* a match: cue() picks the next song and gives its timing, roll() starts it, clock() is where it is now (null = no song, keep your own time) */
+A.cue = k => { drop(); cur = k; return ac ? load(k) : null; };
+A.roll = () => { rolled = performance.now(); if (!ac) return; if (tagEl) roll(cur); else band(); };
+A.clock = () => { if (!tagEl || !q || !q.drops) return null; if (tagEl.currentTime <= q.start + .02 || tagEl.readyState < 2) return performance.now() - rolled < 4000 ? q.start : null; return tagEl.currentTime; };
+A.hold = v => { if (tagEl) { if (v) tagEl.pause(); else { rolled = performance.now(); tagEl.play().catch(() => {}); } } else if (v) clearInterval(timer); else if (ac && cur) band(); };
 A.duck = v => { dk = v; if (ac) mus.gain.setTargetAtTime(on.music ? .3 * v : 0, now(), .1); if (tagEl) tagEl.volume = lvl(); };
 A.setMusic = v => { on.music = v; if (ac) mus.gain.setTargetAtTime(v ? .3 * dk : 0, now(), .05); if (tagEl) tagEl.volume = lvl(); };
 

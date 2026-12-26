@@ -42,7 +42,7 @@ function balloon(sc, x, y, z, a, b, k) { const g = grp(sc, x, y, z), t = tex(128
 const PN = 700; let parts, pp = [], pi = 0;
 function makeParts(sc) { parts = new T3.InstancedMesh(new T3.IcosahedronGeometry(1, 0), BM({ color: 0xffffff }), PN); parts.instanceColor = new T3.InstancedBufferAttribute(new Float32Array(PN * 3), 3); parts.frustumCulled = false; pp = []; for (let i = 0; i < PN; i++) pp.push({ l: 0 }); o3.scale.setScalar(0); o3.updateMatrix(); for (let i = 0; i < PN; i++) parts.setMatrixAt(i, o3.matrix); sc.add(parts); }
 const colC = {}; const col = h => colC[h] || (colC[h] = C(h));
-function puff(n, x, y, z, o) { for (let i = 0; i < n; i++) { const p = pp[pi], a = M.random() * TAU, s = (o.v || 5) * (.4 + M.random() * .8), u = M.random(); p.x = x + (M.random() - .5) * (o.w || .6); p.y = y + (M.random() - .5) * (o.w || .6); p.z = z + (M.random() - .5) * (o.w || .6); p.vx = M.cos(a) * s + (o.vx || 0); p.vz = M.sin(a) * s + (o.vz || 0); p.vy = (o.up == null ? 4 : o.up) * (.3 + u); p.g = o.g == null ? 12 : o.g; p.l = p.L = (o.l || .7) * (.6 + M.random() * .7); p.s = (o.s || .2) * (.5 + M.random()); p.flat = o.flat; p.r = M.random() * 6; parts.setColorAt(pi, col(o.c[M.floor(M.random() * o.c.length)])); pi = (pi + 1) % PN; } parts.instanceColor.needsUpdate = true; }
+function puff(n, x, y, z, o) { for (let i = 0; i < n; i++) { const p = pp[pi], a = M.random() * TAU, s = (o.v || 5) * (.4 + M.random() * .8), u = M.random(); p.x = x + (M.random() - .5) * (o.w || .6); p.y = y + (M.random() - .5) * (o.w || .6); p.z = z + (M.random() - .5) * (o.w || .6); p.vx = M.cos(a) * s + (o.vx || 0); p.vz = M.sin(a) * s + (o.vz || 0); p.vy = (o.up == null ? 4 : o.up) * (.3 + u); p.g = o.g == null ? 12 : o.g; p.l = p.L = (o.l || .7) * (.6 + M.random() * .7); p.s = (o.s || .2) * (.5 + M.random()); if (S && S.racing) { p.s *= .62; if (o.vz == null) p.vz -= 13; } p.flat = o.flat; p.r = M.random() * 6; parts.setColorAt(pi, col(o.c[M.floor(M.random() * o.c.length)])); pi = (pi + 1) % PN; } parts.instanceColor.needsUpdate = true; }
 const SNOW = ['#ffffff', '#dcefff', '#c4e2ff'], FEST = ['#ff4d3d', '#ffd21a', '#35c759', '#2f8bff', '#ff5fa2', '#9b6bff'];
 V.confetti = (x, y, z, n) => puff(n || 60, x, y, z, { v: 9, up: 13, g: 9, l: 2.4, s: .2, flat: 1, c: FEST, w: 2 });
 function tickParts(dt) { for (let i = 0; i < PN; i++) { const p = pp[i]; if (p.l <= 0) { if (p.on) { p.on = 0; o3.scale.setScalar(0); o3.updateMatrix(); parts.setMatrixAt(i, o3.matrix); } continue; } p.on = 1; p.l -= dt; p.vy -= p.g * dt; const f = 1 - 1.6 * dt; p.vx *= f; p.vz *= f; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const s = p.s * M.min(1, p.l / p.L * 2.2); o3.position.set(p.x, p.y, p.z); o3.rotation.set(p.r + p.l * 7, p.r, p.l * 5); o3.scale.set(s, p.flat ? s * .16 : s, s); o3.updateMatrix(); parts.setMatrixAt(i, o3.matrix); } parts.instanceMatrix.needsUpdate = true; }
@@ -119,7 +119,8 @@ function buildSlope(st) {
   /* forest */
   const spots = []; for (let z = 50; z > -t.len - 130; z -= 3.4) for (const sd of [-1, 1]) { const r = M.abs(noise(z * 3.3, sd * 50)); spots.push([X.cx(z) + sd * (15 + r * 26), z, 3.6 + r * 3, 0]); }
   t.trees.filter(q => !q.k).forEach(q => spots.push([q.x, q.z, 4.3, 1]));
-  const inst = (geo, m, cb) => { const im = new T3.InstancedMesh(geo, m, spots.length); spots.forEach((q, i) => { cb(q); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); }); im.castShadow = true; im.frustumCulled = false; sc.add(im); };
+  const CH = 130, bins = []; spots.forEach(q => { const b = M.max(0, M.floor((60 - q[1]) / CH)); (bins[b] = bins[b] || []).push(q); }); w.chunks = bins.map((l, b) => ({ z: 60 - b * CH, g: grp(sc) }));
+  const inst = (geo, m, cb) => bins.forEach((l, b) => { const im = new T3.InstancedMesh(geo, m, l.length); l.forEach((q, i) => { cb(q); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); }); im.castShadow = true; im.frustumCulled = false; w.chunks[b].g.add(im); }); w.CH = CH;
   const lay = (m, lift, rr, hh) => [0, 1, 2].forEach(k => inst(CONE, m, q => { const y = q[3] ? X.DROP * q[1] : hy(q[0], q[1]); o3.rotation.set(0, q[1], 0); o3.position.set(q[0], y + q[2] * (.4 + k * .22 + lift), q[1]); const r = q[2] * (.27 - k * .06) * rr; o3.scale.set(r, q[2] * .36 * hh, r); }));
   inst(CYL, mat('#6b4a33'), q => { o3.rotation.set(0, 0, 0); o3.position.set(q[0], (q[3] ? X.DROP * q[1] : hy(q[0], q[1])) + q[2] * .12, q[1]); o3.scale.set(q[2] * .05, q[2] * .26, q[2] * .05); }); lay(mat('#1f7a58'), 0, 1, 1); lay(mat('#f4faff'), .075, .72, .62);
   t.trees.filter(q => q.k).forEach(q => { const m = new T3.Mesh(MODELS.rocky(q.r * 1.25, 2, '#7185ad', .45, q.z), rockMat()); m.position.set(q.x, X.DROP * q.z + .5, q.z); m.castShadow = true; sc.add(m); });
@@ -131,6 +132,7 @@ function buildSlope(st) {
   const fz = -t.len, fg = grp(sc, X.cx(fz), X.DROP * fz, fz), chk = tex(512, 64, (c, W2, H2) => { for (let i = 0; i < 32; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#1b2130' : '#ffffff'; c.fillRect(i * 16, j * 16, 16, 16); } }); for (const q of [-1, 1]) { mesh(CYL, mat('#ff4d3d'), q * 11, 4, 0, .55, 9, .55, 0, 0, 0, fg); mesh(STAR, mat('#ffd21a', { em: '#ffb000', ei: .4 }), q * 11, 9.4, 0, 1.3, 1.3, 1.3, 0, 0, 0, fg); } const bn = new T3.Mesh(new T3.BoxGeometry(22, 2.4, .4), new T3.MeshStandardMaterial({ map: chk })); bn.position.y = 7.4; bn.castShadow = true; fg.add(bn); const ln = new T3.Mesh(new T3.PlaneGeometry(20, 2.4), BM({ map: chk })); ln.rotation.x = -M.PI / 2 - M.atan(X.DROP); ln.position.y = .1; fg.add(ln);
   /* the avalanche: a wall of rolling snow */
   const AN = 150; w.av = new T3.InstancedMesh(new T3.IcosahedronGeometry(1, 2), new T3.MeshStandardMaterial({ color: C('#ffffff'), roughness: .85, emissive: C(s.shade), emissiveIntensity: .22 }), AN); w.av.frustumCulled = false; w.av.castShadow = true; sc.add(w.av); w.avs = []; for (let i = 0; i < AN; i++) w.avs.push({ x: (M.random() - .5) * 42, y: M.random(), z: M.random() * 10, r: 1.3 + M.random() * 2.4, p: M.random() * 6, v: 2 + M.random() * 4 });
+  { const n = 120, g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(new Float32Array(n * 6), 3)); w.streak = new T3.LineSegments(g, new T3.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .7, depthWrite: false, toneMapped: false })); w.streak.frustumCulled = false; w.flake = []; for (let i = 0; i < n; i++) w.flake.push([M.random() * 34, M.random() * 15, M.random() * 46]); sc.add(w.streak); }
   for (let i = 0; i < 9; i++) peak(sc, (i - 4) * 70 + 20, X.DROP * -t.len - 60, -t.len - 260 - (i % 3) * 40, 52, 120 + (i % 3) * 26, s);
   return w;
 }
@@ -197,6 +199,48 @@ V.warm = () => { ren.compile(scene, cam); };
 V.shake = k => shake = M.max(shake, k);
 V.slow = () => slow;
 const at = i => S.R[i];
+
+/* ---------- splitscreen: a chase camera for every player ---------- */
+V.rects = n => n < 2 ? [[0, 0, 1, 1]] : n === 2 ? [[0, 0, .5, 1], [.5, 0, .5, 1]] : [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]];
+const fullView = () => { ren.setScissorTest(false); ren.setViewport(0, 0, vw, vh); const a = vw / vh; if (cam.aspect !== a) { cam.aspect = a; cam.updateProjectionMatrix(); } if (W.streak) W.streak.visible = false; };
+const showChunks = (z, back) => W.chunks.forEach(c => { c.g.visible = c.z > z - (back ? 40 : 200) && c.z - W.CH < z + (back ? 170 : 40); });
+function sunAt(x, z) { const dy = X.DROP * z; W.sun.position.set(x + W.s.dir[0], dy + W.s.dir[1], z + W.s.dir[2]); W.sun.target.position.set(x, dy, z); }
+function tickSlope(raw) {
+  W.avs.forEach((a, i) => { const roll = clock * a.v + a.p, zz = S.av + 1 + a.z + M.sin(roll) * 1.3, x = X.cx(zz) + a.x; o3.position.set(x, X.DROP * zz + a.r * (a.z < 4 ? .1 : .5) + a.z * .62 + M.abs(M.sin(roll * 1.3)) * 1.6 + M.max(0, M.abs(a.x) - 9) * .3, zz); o3.rotation.set(-roll * 2, a.p, 0); o3.scale.setScalar(a.r * (a.z < 4 ? .7 : 1)); o3.updateMatrix(); W.av.setMatrixAt(i, o3.matrix); }); W.av.instanceMatrix.needsUpdate = true;
+  if (S.phase !== 'count' && raw) for (let i = 0; i < 2; i++) puff(1, X.cx(S.av) + M.random() * 26 - 13, X.DROP * S.av + 2 + M.random() * 2, S.av - 1, { v: 3, vz: -26, up: 7, c: SNOW, s: .55, l: .8 });
+  W.boosts.forEach(b => b.material.opacity = .75 + .25 * M.sin(clock * 9));
+}
+/* how close the avalanche is to a rider, 0 to 1 */
+V.near = r => S.phase === 'count' || r.done ? 0 : r.out > 0 ? 1 : cl(1 - (S.av - r.z - 3) / 15, 0, 1);
+function chase(c, r, dt, raw, asp) {
+  const p = c.p, spd = M.max(0, -r.vz), cam2 = c.cam, back = r.done || r.lb, g = z => X.DROP * z;
+  if (r.out <= 0 || c.cut) {
+    const dz = back ? -7.5 : 8 + cl(spd - 24, 0, 14) * .07, zz = r.z + dz, xx = back ? r.x + (X.cx(zz) - X.cx(r.z)) * .6 : r.x - r.vx * .1 + (X.cx(zz) - X.cx(r.z)) * .75, yy = M.max(g(zz) + (back ? 2.4 : 3.1), r.y + (back ? 2.2 : 3.5) + (back ? g(-7.5) * .3 : g(dz) * .55));
+    if (c.cut || c.back !== back) { p.set(xx, yy, zz); c.cut = false; c.back = back; } p.x = lerp(p.x, xx, M.min(1, 7 * dt)); p.y = lerp(p.y, yy, M.min(1, 9 * dt)); p.z = lerp(p.z, zz, M.min(1, 20 * dt)); if (dt && !back) p.z = M.max(p.z, r.z + 6.5);
+    if (back) c.l.set(r.x, r.y + 1.7, r.z + 5); else c.l.set(r.x + r.vx * .16 + (X.cx(r.z - 12) - X.cx(r.z)) * .6, lerp(c.ly == null ? r.y : c.ly, r.y, M.min(1, 12 * dt)), r.z - 9); c.ly = r.y; if (!back) c.l.y += .9 + g(-9) * .72;
+  }
+  const near = V.near(r), q = (shake * shake * .5 + near * near * .11) * (raw ? 1 : 0); c.fov = lerp(c.fov, 58 + cl(spd - 22, 0, 18) * 1.25 + (asp < 1.2 ? 9 : 0), M.min(1, 4 * dt)); c.roll = lerp(c.roll, back ? 0 : cl(r.vx * -.0085, -.13, .13), M.min(1, 6 * dt));
+  cam2.position.copy(p); cam2.position.x += (M.random() - .5) * q; cam2.position.y += (M.random() - .5) * q; cam2.lookAt(c.l); cam2.rotateZ(c.roll); cam2.aspect = asp; cam2.fov = c.fov; cam2.updateProjectionMatrix(); cam2.updateMatrixWorld();
+  /* snow whipping past */
+  const P = W.streak.geometry.attributes.position, md = (a, b) => ((a % b) + b) % b, len = back ? .3 : .15 + cl(spd - 10, 0, 32) * .055; W.flake.forEach((f, i) => { const x = p.x - 17 + md(f[0] - p.x, 34), y = p.y - 6 + md(f[1] - p.y - clock * 2, 15), z = p.z - 44 + md(f[2] - p.z, 46); P.setXYZ(i * 2, x, y, z); P.setXYZ(i * 2 + 1, x, y + len * .3, z + len); }); P.needsUpdate = true; W.streak.visible = true;
+}
+function split(dt, raw) {
+  const n = S.views.length, R = V.rects(n); if (!W.vc) { W.vc = S.views.map(i => ({ r: i, cam: new T3.PerspectiveCamera(60, 1, .3, 700), p: new T3.Vector3(), l: new T3.Vector3(), fov: 60, roll: 0, cut: true })); if (n > 2 && !W.sun.shadow.map) W.sun.shadow.mapSize.set(1536, 1536); }
+  ren.setScissorTest(true); const tags = S.R.map((r, i) => W.r[i].tag.visible), seen = S.R.map((r, i) => [W.r[i].root.visible, W.r[i].ring.visible, W.r[i].chg.visible]);
+  /* in your own view, nobody sits between the camera and you */
+  const show = (i, on) => { const m = W.r[i], s = seen[i]; m.root.visible = on && s[0]; m.ring.visible = m.disc.visible = on && s[1]; m.chg.visible = on && s[2]; };
+  R.forEach((q, k) => {
+    const x = M.round(q[0] * vw), y = M.round(q[1] * vh), w = M.round((q[0] + q[2]) * vw) - x, h = M.round((q[1] + q[3]) * vh) - y; ren.setViewport(x, vh - y - h, w, h); ren.setScissor(x, vh - y - h, w, h);
+    const c = W.vc[k]; let use;
+    if (c) { const r = S.R[c.r]; chase(c, r, dt, raw, w / h); use = c.cam; S.R.forEach((o, i) => { const d = (o.z - r.z) * (c.back ? -1 : 1), ok = i === c.r || d < 1.3; show(i, ok); W.r[i].tag.visible = tags[i] && i !== c.r && ok; }); sunAt(c.p.x, c.p.z - (c.back ? -8 : 17)); showChunks(c.p.z, c.back); W.dome.position.copy(c.p); }
+    else {   /* three players: the last corner is the TV helicopter */
+      const L = S.R.filter(r => r.out <= 0), l = L.length ? L : S.R, mz = l.reduce((a, r) => a + r.z, 0) / l.length, sp = cl(M.max(...l.map(r => r.z)) - M.min(...l.map(r => r.z)), 8, 46), cz = mz + 6; v3.set(X.cx(cz) + 10 + sp * .16, X.DROP * cz + 9.5 + sp * .36, cz + 3); if (!W.heli) W.heli = v3.clone(); W.heli.lerp(v3, M.min(1, 6 * dt)); W.heli.z = v3.z; cam.position.copy(W.heli); cam.lookAt(X.cx(mz - 5), X.DROP * (mz - 5), mz - 5); cam.aspect = w / h; cam.fov = 50; cam.updateProjectionMatrix(); use = cam; W.streak.visible = false; S.R.forEach((o, i) => { show(i, true); W.r[i].tag.visible = tags[i]; }); sunAt(X.cx(mz), mz - 6); showChunks(cz); W.dome.position.copy(W.heli); }
+    ren.render(scene, use);
+  });
+  ren.setScissorTest(false); S.R.forEach((o, i) => { show(i, true); W.r[i].tag.visible = tags[i]; });
+}
+/* where a point is on the page, in the view that follows rider i */
+V.inView = (i, x, y, z) => { const k = W && W.vc ? S.views.indexOf(i) : -1; if (k < 0) return null; const q = V.rects(S.views.length)[k]; v3.set(x, y, z).project(W.vc[k].cam); return { x: (q[0] + q[2] * (v3.x * .5 + .5)) * vw, y: (q[1] + q[3] * (-v3.y * .5 + .5)) * vh, ok: v3.z < 1, q }; };
 V.event = e => {   /* what the simulation says happened */
   const sc = W.sc, m = e.r != null ? W.r[e.r] : null, r = e.r != null ? at(e.r) : null;
   if (e.k === 'hit') { const big = e.pow > 20; puff(big ? 26 : 13, e.x, e.y, e.z, { v: big ? 11 : 7, up: 6, s: big ? .3 : .22, c: ['#ffffff', '#ffe14a', '#ffffff', m.col] }); ringAt(sc, e.x, e.y - 1, e.z, big ? 5 : 3, big ? '#ffd21a' : '#ffffff', .35); V.shake(M.min(.9, e.pow * .022)); setEm(m, true, '#ffffff', .7); m.isGold = 0; m.hitf = .1; slow = M.max(slow, big ? .1 : .045); }
@@ -213,7 +257,9 @@ V.event = e => {   /* what the simulation says happened */
   if (e.k === 'stomp') { for (const [q, l] of [[4, .3], [7, .42], [10, .55]]) ringAt(sc, e.x, e.y, e.z, q, '#ffffff', l); puff(60, e.x, e.y + .3, e.z, { v: 17, up: 8, c: SNOW, s: .42 }); V.shake(1.2); }
   if (e.k === 'freeze') { ringAt(sc, e.x, e.y, e.z, 11, '#7fdcff', .5); ringAt(sc, e.x, e.y, e.z, 8, '#ffffff', .4); puff(50, e.x, e.y + .5, e.z, { v: 18, up: 4, c: ['#7fdcff', '#ffffff'], s: .3 }); } if (e.k === 'disco') { ['#ff5fa2', '#ffe14a', '#2fd6ff', '#9b6bff'].forEach((c, i) => ringAt(sc, e.x, e.y, e.z, 11 - i * 2, c, .6)); puff(60, e.x, e.y + 3, e.z, { v: 14, up: 6, c: FEST, flat: 1, s: .3, l: 1.2 }); }
   if (e.k === 'gift') puff(22, e.x, e.y + .8, e.z, { v: 5, up: 8, c: FEST, flat: 1, l: 1.1 }); if (e.k === 'splat') { puff(e.big ? 26 : 12, e.x, e.y, e.z, { v: e.big ? 8 : 5, up: 5, c: SNOW, s: e.big ? .45 : .28 }); if (e.big) V.shake(.2); } if (e.k === 'pop') puff(18, e.x, e.y + 1.2, e.z, { v: 8, up: 4, c: ['#9fe8ff', '#ffffff'], l: .5 }); if (e.k === 'clash') { puff(24, e.x, e.y, e.z, { v: 11, up: 6, c: ['#ffe14a', '#ffffff'], s: .24 }); V.shake(.4); slow = .08; }
+  if (e.k === 'drop') { V.shake(1.3); if (S.racing) S.R.forEach(r => puff(26, r.x, r.y + 1, r.z + 2, { v: 9, up: 9, vz: -18, s: .35, c: SNOW })); else S.R.forEach(r => puff(20, r.x, r.y + .5, r.z, { v: 5, up: 11, g: 5, l: 1.2, s: .22, c: ['#ffd21a', '#fff2a8'] })); }
   if (e.k === 'crumble') V.shake(.6); if (e.k === 'slam') { ringAt(sc, e.x, 0, e.z, 7, '#ffffff', .45); puff(46, e.x, .4, e.z, { v: 12, up: 8, c: SNOW, s: .45 }); V.shake(1.1); } if (e.k === 'bosshit') { puff(M.min(40, 10 + e.n), e.x, e.y + .5, e.z, { v: 9, up: 9, c: ['#19d8ff', '#ffffff', '#ffe14a'], s: .28 }); V.shake(.3); slow = M.max(slow, .05); }
+  if (e.k === 'finish') r.win = true; if (e.k === 'back' && W.vc) W.vc.forEach(c => { if (c.r === e.r) c.cut = true; });
   if (e.k === 'dizzy') V.shake(1); if (e.k === 'bosswin') { V.shake(1.6); slow = .5; } if (e.k === 'finish') V.confetti(r.x, r.y + 3, r.z - 2, 60);
 };
 function entView(e) { let g; if (e.k === 'gift') g = MODELS.gift(); if (e.k === 'ball') g = MODELS.ball(); if (e.k === 'yeti') g = MODELS.yeti(); if (e.k === 'twister') g = MODELS.twister(); W.sc.add(g); return g; }
@@ -241,6 +287,8 @@ V.frame = (dt, raw) => {
   clock += dt; if (slow > 0) slow = M.max(0, slow - raw); if (!W) return; W.m.uniforms.t.value = clock;
   S.R.forEach((r, i) => pose(W.r[i], r, dt, S)); tickEnts(dt); tickParts(dt);
   for (const q of rings) { q.t += dt; const u = q.t / q.l; q.m.scale.setScalar(q.r * (1 - (1 - u) * (1 - u))); q.m.material.opacity = 1 - u; if (u >= 1) { W.sc.remove(q.m); q.m.geometry.dispose(); q.dead = 1; } } if (rings.length && rings[0].dead) rings = rings.filter(q => !q.dead);
+  if (W.race && S.views && S.views.length && S.phase !== 'cut' && !(S.phase === 'count' && S.pt < .1)) { W.look = false; tickSlope(raw); split(dt, raw); shake = M.max(0, shake - raw * 2.1); return; }
+  fullView();
   if (W.race) {
     const live = S.R.filter(r => r.out <= 0), L = live.length ? live : S.R, lead = M.min(...L.map(r => r.z)), last = M.max(...L.map(r => r.z)), z = M.min(last, lead + 24), len = z - lead, fz = M.max(z, -S.track.len + 6);
     /* first a look back up the hill at what's coming, then swing round behind everyone */
@@ -249,8 +297,8 @@ V.frame = (dt, raw) => {
     else {
     const cz = fz + 16 + len * .1, tx = X.cx(cz - 26) * .75 + L.reduce((a, r) => a + r.x, 0) / L.length * .25; v3.set(tx, X.DROP * cz + 12.4 + len * .22, cz); if (cut) camP.copy(v3); camP.x = lerp(camP.x, v3.x, M.min(1, 3 * dt)); camP.y = lerp(camP.y, v3.y, M.min(1, 7 * dt)); camP.z = lerp(camP.z, v3.z, M.min(1, 7 * dt)); v3.set(X.cx(camP.z - 30) * .8 + tx * .2, X.DROP * (camP.z - 25) + .5, camP.z - 27); if (cut) camL.copy(v3); camL.x = lerp(camL.x, v3.x, M.min(1, 4 * dt)); camL.y = v3.y; camL.z = v3.z; if (cam.fov !== 50) { cam.fov = 50; cam.updateProjectionMatrix(); }
     const sz = camP.z - 24, dy = X.DROP * sz; W.sun.position.set(camP.x + W.s.dir[0], dy + W.s.dir[1], sz + W.s.dir[2]); W.sun.target.position.set(camP.x, dy, sz); W.dome.position.copy(camP); }
-    W.avs.forEach((a, i) => { const roll = clock * a.v + a.p, zz = S.av + 1 + a.z + M.sin(roll) * 1.3, x = X.cx(zz) + a.x; o3.position.set(x, X.DROP * zz + a.r * (a.z < 4 ? .1 : .5) + a.z * .62 + M.abs(M.sin(roll * 1.3)) * 1.6 + M.max(0, M.abs(a.x) - 9) * .3, zz); o3.rotation.set(-roll * 2, a.p, 0); o3.scale.setScalar(a.r * (a.z < 4 ? .7 : 1)); o3.updateMatrix(); W.av.setMatrixAt(i, o3.matrix); }); W.av.instanceMatrix.needsUpdate = true; if (S.phase !== 'count') for (let i = 0; i < 2; i++) puff(1, X.cx(S.av) + M.random() * 26 - 13, X.DROP * S.av + 2 + M.random() * 2, S.av - 1, { v: 3, vz: -12, up: 7, c: SNOW, s: .55, l: .8 });
-    W.boosts.forEach(b => b.material.opacity = .75 + .25 * M.sin(clock * 9)); if (S.phase === 'play') shake = M.max(shake, .07);
+    tickSlope(raw); showChunks(camP.z);
+    if (S.phase === 'play') shake = M.max(shake, .07);
   } else {
     const L = S.R.filter(r => r.out <= 0 && r.y > -6); let x0 = -5, x1 = 5, z0 = -4, z1 = 4; if (L.length) { x0 = M.min(...L.map(r => r.x)); x1 = M.max(...L.map(r => r.x)); z0 = M.min(...L.map(r => r.z)); z1 = M.max(...L.map(r => r.z)); }
     const mx = cl((x0 + x1) / 2, -9, 9), mz = cl((z0 + z1) / 2, -8, 8), sp = M.max((x1 - x0) / M.min(1.8, cam.aspect) * 1.15, (z1 - z0) * 1.05), d = S.boss ? 34 : cl(20 + sp * .95, 26, 43);
