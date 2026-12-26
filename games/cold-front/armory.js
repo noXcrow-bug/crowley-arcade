@@ -10,6 +10,7 @@ const iron = d => !d.vel && d.load !== 'cylinder', PARTS = [
   { id: 'low', slot: 'sight', at: 18, n: 'Short glass', t: 'Less zoom, quicker to find people', ok: d => d.vel, do: d => { d.zm *= 0.62; d.quick = (d.quick || 1) * 1.15; } },
   { id: 'wrap', slot: 'grip', at: 30, n: 'Cord wrap', t: 'A tighter spread from the hip', ok: d => !d.vel && !d.side, do: d => { d.spread *= 0.74; d.hip = 1; } },
   { id: 'pad', slot: 'grip', at: 30, n: 'Cheek pad', t: 'The glass drifts a third less', ok: d => d.vel, do: d => { d.swayK = (d.swayK || 1) * 0.66; } },
+  { id: 'slug', slot: 'feed', at: 12, n: 'Heavy slugs', t: 'One lump of lead in place of shot. Reaches twice as far and slows a man for longer', ok: d => d.shell, do: d => { d.dmg = Math.round(clamp(d.dmg * d.pellets * 0.46, 70, 92)); d.pellets = 1; d.slug = 1; d.spread = 0.012; d.range *= 1.9; d.kick *= 1.12; } },
   { id: 'pouch', slot: 'feed', at: 45, n: 'Open pouch', t: 'Reload a fifth faster', do: d => { d.reload *= 0.8; } },
   { id: 'glass', slot: 'sight', at: 65, n: 'Field scope', t: 'Two and a half times closer', ok: d => iron(d) && !d.shell && d.action !== 'none' && d.range > 30, do: d => { d.scope = 1; d.zm = 2.5; d.sight += 0.034; d.ads = 52; d.swayK = 0.6; d.aimK = 0.01; } },
   { id: 'long', slot: 'sight', at: 65, n: 'Long glass', t: 'Forty percent more zoom', ok: d => d.vel, do: d => { d.zm *= 1.4; d.swayK = (d.swayK || 1) * 1.1; } },
