@@ -116,7 +116,7 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   (computer voices made with Kokoro, Apache 2.0; music written for the game and played on the MS Basic sound bank, MIT);
   `minds.js` what each soldier is like (`LEAN`, `TEMPER`), squads and smoke, for every mode but Reinforcements;
   `vendetta.js` badges and the Vendetta rule (`VEN` holds its numbers); soldiers are hit on the joints they are drawn with (`seg` in `troops.js`);
-  `arms2.js` ten more guns and `FAM`, the gun families; `orders.js` what each gun does that no other does (`JOB`), stars, standing orders, the guns
+  `arms2.js` ten more guns and `FAM`, the gun families; `orders.js` perks (`PERKS`: one list for main guns, one for sidearms, earned per gun, one fitted at a time), stars, standing orders, the guns
   headquarters asks for, and rockets; `menu.js` every menu, the armory screen, the deploy cards and controller navigation (`maps.jpg` holds the six map pictures);
   `sounds2.mp3` the new guns' recordings, from the same library, cut up by `CLIPS2`;
   `front.js` the Reinforcements mode (`WAVE` holds its timings; pillboxes and lines come from `works` in `maps.js`); `foley.js` the bolts, magazines and brass; `audio.js`, `fx.js`,

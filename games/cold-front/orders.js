@@ -1,15 +1,35 @@
-/* Cold Front orders: reasons to pick up something else. Every gun has a job only it does, every gun earns stars, headquarters asks for a kind of
-   gun every so often and pays double for it, and there are always three standing orders in your pocket, one of them for the gun you use least. */
-const JOB = {
-  garrison: ['Follow-up', 'A second hit on the same man inside a second lands a third harder'], trapline: ['Top it up', 'Every kill slips a round back into the tube'], harrow: ['Clean hit', 'Whoever it hits cannot shoot back for a second'], halyard: ['Through the door', 'Goes through planks, doors and sheet iron as if they were not there'], kingfisher: ['Engine breaker', 'Rounds big enough to hurt a truck or a tank'],
-  tinsmith: ['On the run', 'As straight at a run as it is standing still'], drummer: ['Settles in', 'Spread and kick shrink the longer you hold the trigger'], hush: ['Nobody heard', 'Never puts you on their map, and never starts a Vendetta'], fieldhand: ['Patch up', 'Each kill gives you 30 health'],
-  moosejaw: ['Stopper', 'Knocks a man back off his feet and out of the doorway'], coach: ['Second wind', 'Each kill gives you 40 health. Get close'], hailstone: ['Room clearer', 'Anybody it touches stops shooting for a moment'], longhaul: ['Heads down', 'Pins people twice as hard as any other gun'], rainmaker: ['Dug in', 'Crouch, and the spread and kick drop by two thirds'], stovepipe: ['Tank killer', 'Takes a third off a tank with one rocket, and clears a room through its window'],
-  scout: ['Ten in the box', 'Twice the rounds of any other long rifle'], vesper: ['Quick glass', 'The fastest rifle to bring up and look through'], cormorant: ['Again', 'No bolt to work. The second shot is there when you want it'], northstar: ['One is enough', 'Anywhere above the knee, at any distance'],
-  warden: ['Hand back', 'Kill with it and your main gun is loaded for you'], constable: ['Fast draw', 'In your hand in half the time'], stub: ['Last resort', 'Two barrels that throw a man across the room'] };
-Object.assign(GUNS.longhaul, { supK: 2 }); GUNS.vesper.quick = 1.3; GUNS.tinsmith.runK = 0.15; GUNS.halyard.hole = 1;
-/* what a gun does to the man it hits, beyond the damage */
-function jobHit(p, a, v, zone, dir, def) { const id = def.gid; if (id === 'garrison') { if (p.fuA === a && G.time - p.fuT < 1.1) v *= 1.34; p.fuA = a; p.fuT = G.time; } if (id === 'harrow' && a.bot) { a.cool = Math.max(a.cool || 0, 1.1); a.stress = 1; } if (id === 'hailstone' && a.bot) { a.cool = Math.max(a.cool || 0, 0.65); a.stress = Math.min(1, (a.stress || 0) + 0.4); } if (id === 'moosejaw' || id === 'stub') { a.vx += dir.x * 4.2; a.vz += dir.z * 4.2; } return v; }
-function jobKill(p, id) { as(p); const heal = { coach: 40, fieldhand: 30 }[id], g = p.guns.find(q => q && q.id === id); if (heal && p.hp > 0) p.hp = Math.min(100, p.hp + heal); if (id === 'trapline' && g && g.res > 0 && g.mag < g.def.mag) { g.mag++; g.res--; hud(); } if (id === 'warden') { const m = p.guns[0]; if (m && m.id !== id && m.mag < m.def.mag && m.res > 0) { const n = Math.min(m.res, m.def.mag - m.mag); m.mag += n; m.res -= n; m.rel = null; Snd.fo('clip5', 0.5); } } }
+/* Cold Front orders: perks to earn, stars, standing orders, the guns headquarters asks for, and rockets. */
+/* ---------- perks ----------
+   Nothing is built in. Every main gun draws on one list and every sidearm on another, and a gun has to earn each perk for itself.
+   at: kills with that gun. h: headshots with it. c: finish its challenge. One perk is fitted at a time, and only what is fitted does anything.
+   Shotguns are not made for heads, so where others need headshots they need kills inside 8 metres. ok: which guns can take it */
+const PERKS = [
+  { id: 'topup', at: 15, n: 'Top it up', t: 'A kill puts rounds straight back in the gun', ok: d => !d.rocket },
+  { id: 'hands', at: 25, n: 'Quick hands', t: 'A third quicker to bring up and to aim' },
+  { id: 'follow', h: 10, n: 'Follow-up', t: 'A second hit on the same man inside a second lands a third harder', ok: d => !d.shell && !d.rocket },
+  { id: 'run', at: 35, n: 'On the run', t: 'Moving barely spoils your aim', ok: d => !d.scope && !d.rocket },
+  { id: 'settle', at: 45, n: 'Settles in', t: 'Spread and kick shrink the longer you hold the trigger', ok: d => d.auto },
+  { id: 'patch', at: 60, n: 'Patch up', t: 'Each kill gives you 30 health' },
+  { id: 'door', h: 20, n: 'Through the door', t: 'Rounds lose almost nothing going through planks and sheet iron', ok: d => !d.rocket },
+  { id: 'dug', at: 75, n: 'Dug in', t: 'Crouch, and spread and kick are cut in half', ok: d => !d.rocket },
+  { id: 'heads', at: 90, n: 'Heads down', t: 'Your shots pin people twice as hard', ok: d => !d.rocket },
+  { id: 'clean', h: 35, n: 'Clean hit', t: 'Whoever you hit cannot shoot back for most of a second', ok: d => !d.rocket },
+  { id: 'stopper', at: 120, n: 'Stopper', t: 'Hits shove a man back out of the doorway', ok: d => !d.rocket },
+  { id: 'nobody', c: 1, n: 'Nobody heard', t: 'Shooting never puts you on their map and never starts a Vendetta', ok: d => !d.rocket },
+  { id: 's-draw', side: 1, at: 5, n: 'Fast draw', t: 'In your hand in half the time' },
+  { id: 's-steady', side: 1, h: 5, n: 'Steady hand', t: 'Half the spread and less kick' },
+  { id: 's-hand', side: 1, at: 15, n: 'Hand back', t: 'A kill reloads your main gun for you' },
+  { id: 's-patch', side: 1, at: 25, n: 'Patch up', t: 'Each kill gives you 40 health' },
+  { id: 's-stopper', side: 1, at: 40, n: 'Stopper', t: 'Hits shove a man back off you' },
+  { id: 's-last', side: 1, c: 1, n: 'Last stand', t: 'Under 40 health, it hits half as hard again' }];
+const perk = id => PERKS.find(p => p.id === id), perksFor = id => PERKS.filter(p => !!p.side === SIDES.includes(id) && (!p.ok || p.ok(GUNS[id]))), perkNeed = (id, p) => { const s = gs(id); return p.c ? [s.c, DARE[id][1], DARE[id][0].toLowerCase()] : p.h ? GUNS[id].shell ? [s.n || 0, p.h, 'kills inside 8 metres'] : [s.h, p.h, 'headshots'] : [s.k, p.at, 'kills']; }, perkOpen = (id, p) => { const [v, n] = perkNeed(id, p); return v >= n; };
+/* the perk fitted to a gun right now, if it has been earned */
+const perkOn = id => { const p = perk((save.fit && save.fit[id] || {}).perk); return p && DARE[id] && perksFor(id).includes(p) && perkOpen(id, p) ? p : null; };
+/* the one the gun is closest to earning */
+const perkNext = id => perksFor(id).filter(p => !perkOpen(id, p)).sort((a, b) => { const [v, n] = perkNeed(id, a), [w, m] = perkNeed(id, b); return (n - v) - (m - w); })[0];
+/* what a fitted perk does to the man you hit, and when he goes down */
+function perkHit(p, a, v, dir, def) { const k = def.perk; if (k === 'follow') { if (p.fuA === a && G.time - p.fuT < 1.1) v *= 1.34; p.fuA = a; p.fuT = G.time; } if (k === 'clean' && a.bot) { a.cool = Math.max(a.cool || 0, 0.85); a.stress = 1; } if (k === 'stopper' || k === 's-stopper') { a.vx += dir.x * 4.2; a.vz += dir.z * 4.2; } if (k === 's-last' && p.hp < 40) v *= 1.5; return v; }
+function perkKill(p, id) { as(p); const g = p.guns.find(q => q && q.id === id), k = g && g.def.perk; if (!k || p.hp <= 0) return; if (k === 'patch') p.hp = Math.min(100, p.hp + 30); if (k === 's-patch') p.hp = Math.min(100, p.hp + 40); if (k === 'topup') { const n = Math.min(g.res, g.def.mag - g.mag, Math.max(1, Math.round(g.def.mag * 0.14))); if (n > 0) { g.mag += n; g.res -= n; hud(); } } if (k === 's-hand') { const m = p.guns[0]; if (m && m !== g && m.mag < m.def.mag && m.res > 0) { const n = Math.min(m.res, m.def.mag - m.mag); m.mag += n; m.res -= n; m.rel = null; Snd.fo('clip5', 0.5); } } }
 
 /* ---------- the rocket ---------- */
 const rockets = [], rocketG = lathe(new T.Group(), [[0.16, 0], [0.13, 0.012], [0.05, 0.036], [0, 0.034], [-0.05, 0.018], [-0.2, 0.016], [-0.201, 0]], new T.MeshStandardMaterial({ color: 0x4a5236, roughness: 0.6, metalness: 0.3 }), 0, 0, 0, 18);
@@ -39,8 +59,8 @@ function callStepQ(dt) { if (G.mode !== 'play' || G.t0 > 0) return; if (CALL.f) 
 const cur1Safe = () => { const p = players[0], g = p.guns[0]; return g ? g.id : 'garrison'; };
 /* standing at a post you hold, you can trade your main gun for one headquarters is asking for */
 function rackHere() { if (!CALL.f || P.hp <= 0 || P.lad || P.ride) return null; const q = W.posts.find(q => q.cap === P.team && !q.off && !q.home && Math.hypot(q.x - P.x, q.z - P.z) < q.r && Math.abs(q.y - P.y) < 4.5) || RF.on && G.time % 1 < 2 && inside1(P.team, P.x, P.z) > 14 && { n: 1 }; if (!q) return null; const id = callGun(), i = SIDES.includes(id) ? 1 : 0; return id && P.guns[i] && P.guns[i].id !== id ? { id, i } : null; }
-function takeRack() { const r = rackHere(); if (!r) return false; const o = P.guns[r.i]; P.vm.remove(o.root); P.guns[r.i] = give(r.id); P.slot = r.i === 0 ? 1 : 0; equip(r.i); say(GUNS[r.id].name, JOB[r.id][1], 2.4); return true; }
+function takeRack() { const r = rackHere(); if (!r) return false; const o = P.guns[r.i]; P.vm.remove(o.root); P.guns[r.i] = give(r.id); P.slot = r.i === 0 ? 1 : 0; equip(r.i); say(GUNS[r.id].name, perkOn(r.id) ? `Perk: ${perkOn(r.id).n}` : GUNS[r.id].cal, 2.4); return true; }
 
 /* ---------- a kill, from the gun's side of things ---------- */
-gunKill = function (p, a, zone, def, dist) { const id = def.gid, q = { p, a, d: def, dist, head: zone === 'head' }; G.used = G.used || {}; const u = G.used[p.i] = G.used[p.i] || {}; if (id && DARE[id]) { const s = gs(id), was = stars(id); s.k++; if (q.head) s.h++; if (DARE[id][2](q)) s.c++; u[id] = (u[id] || 0) + 1; if (u[id] <= 5) xp(p, 40, `Fresh ${GUNS[id].name}, ${u[id]} of 5`); if (u[id] === 1 && Object.keys(u).length === 3) orderEvent(p, 'swap'); if (u[id] === 1 && Object.keys(u).length < 3) for (const o of orders()) if (o.k === 'swap' && !o.done) o.n = Object.keys(u).length; const now = stars(id); if (now > was) { xp(p, 200 * now, `${GUNS[id].name}, star ${now}`); award(p, 'star', 0, `${GUNS[id].name}: ${now} of 5 stars`); } jobKill(p, id); if (CALL.f && famOf(id) === CALL.f) { xp(p, 100, 'Wanted gun'); if (G.kind === 'tdm') G.score[p.team] = Math.min(G.goal, G.score[p.team] + 1); } } orderKill(q); unlocks(p); };
+gunKill = function (p, a, zone, def, dist) { const id = def.gid, q = { p, a, d: def, dist, head: zone === 'head' }; G.used = G.used || {}; const u = G.used[p.i] = G.used[p.i] || {}; if (id && DARE[id]) { const s = gs(id), was = stars(id); s.k++; if (q.head) s.h++; if (dist < 8) s.n = (s.n || 0) + 1; if (DARE[id][2](q)) s.c++; u[id] = (u[id] || 0) + 1; if (u[id] <= 5) xp(p, 40, `Fresh ${GUNS[id].name}, ${u[id]} of 5`); if (u[id] === 1 && Object.keys(u).length === 3) orderEvent(p, 'swap'); if (u[id] === 1 && Object.keys(u).length < 3) for (const o of orders()) if (o.k === 'swap' && !o.done) o.n = Object.keys(u).length; const now = stars(id); if (now > was) { xp(p, 200 * now, `${GUNS[id].name}, star ${now}`); award(p, 'star', 0, `${GUNS[id].name}: ${now} of 5 stars`); } perkKill(p, id); if (CALL.f && famOf(id) === CALL.f) { xp(p, 100, 'Wanted gun'); if (G.kind === 'tdm') G.score[p.team] = Math.min(G.goal, G.score[p.team] + 1); } } orderKill(q); unlocks(p); };
 Object.assign(BADGE, { order: ['Order complete', '', '#e9d9a6', 'M6 3h9l4 4v14H6zM15 3v4h4M9 12l2 2 4-4M9 18h7'], star: ['Gun star', '', '#ffd166', 'M12 3l2.700 5.800 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.800z'] });
