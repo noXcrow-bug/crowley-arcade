@@ -23,7 +23,7 @@ h2{margin:0;font-size:clamp(34px,5vw,60px);line-height:1}
 button,a.b{font:inherit;font-weight:700;font-size:19px;padding:12px 26px;border-radius:3px;border:1px solid #4a6073;background:#142231;color:var(--ink);cursor:pointer;text-decoration:none}
 button.hot{background:var(--ember);border-color:var(--ember);color:#1d0f02}button:hover,a.b:hover{filter:brightness(1.15)}button:focus-visible,a.b:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 .keys{display:grid;grid-template-columns:repeat(2,max-content);gap:3px 28px;color:var(--quiet);font-size:15px}.keys b{color:var(--ink);display:inline-block;min-width:92px}
-.set{display:grid;grid-template-columns:max-content 190px;gap:6px 16px;align-items:center;font-size:15px;color:var(--quiet)}input{accent-color:var(--ember)}input[type=checkbox]{width:20px;height:20px}
+.set select{font:inherit;font-size:14px;color:#eaf2f8;background:#14222e;border:1px solid #5a7082;padding:4px 6px}.set{display:grid;grid-template-columns:max-content 190px;gap:6px 16px;align-items:center;font-size:15px;color:var(--quiet)}input{accent-color:var(--ember)}input[type=checkbox]{width:20px;height:20px}
 dl{display:grid;gap:6px;margin:0}dl div{display:flex;gap:24px;justify-content:space-between;min-width:280px;border-bottom:1px solid #2a3b4b}dd{margin:0;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
 :is(#hud,#hud2){position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;text-shadow:0 0 1px rgba(0,0,0,.9),0 1px 3px rgba(4,9,15,.95),0 0 14px rgba(4,9,15,.7)}:is(#hud,#hud2)>*{position:absolute}
 .blood{top:0;right:0;bottom:0;left:0;background:radial-gradient(ellipse at center,transparent 38%,rgba(120,8,8,.85) 115%);opacity:0}
@@ -81,7 +81,8 @@ u{text-decoration:none}s{text-decoration:none}.goal u,.mcard u{display:block;hei
   <div class="xp" id="mxp"></div>
   <p id="best"></p>
   <div class="keys" id="mkeys"><span><b>W A S D</b>Move</span><span><b>Mouse</b>Look and shoot</span><span><b>Right click</b>Aim</span><span><b>Space</b>Jump, or dash on the move</span><span><b>Shift</b>Sprint</span><span><b>R</b>Reload</span><span><b>E</b>Use, hold to repair</span><span><b>Q or 1 to 4</b>Swap weapons</span><span><b>F or V</b>Hatchet</span><span><b>G</b>Throw a flare</span><span><b>N</b>Start wave early</span><span><b>Esc</b>Pause</span></div>
-  <div class="set"><label for="s1">Look speed</label><input id="s1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="s2">Volume</label><input id="s2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="s3">Field of view</label><input id="s3" data-s="fov" type="range" min="65" max="100" step="1"><label for="s4">Screen shake</label><input id="s4" data-s="shake" type="range" min="0" max="1" step=".1"><label for="s5">Shadows and sharp picture</label><input id="s5" data-s="high" type="checkbox"></div>
+  <div class="set"><label for="s1">Look speed</label><input id="s1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="s2">Volume</label><input id="s2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="s3">Field of view</label><input id="s3" data-s="fov" type="range" min="65" max="100" step="1"><label for="s4">Screen shake</label><input id="s4" data-s="shake" type="range" min="0" max="1" step=".1"><label for="s5">Graphics</label><select id="s5" data-s="q"><option value="3">Auto (smoothest)</option><option value="0">Fast</option><option value="1">Balanced</option><option value="2">Fancy, for strong computers</option></select></div>
+  <p id="gpu" class="fine"></p>
   <p>Needs a computer. An Xbox-style controller works too, with rumble. For two players, plug in one controller for player 2, or two so both of you use one. On a controller: A jump or dash, X use and reload, Y swap, LB flare, RB hatchet, click the left stick to sprint.</p>
 </div>
 <div class="sheet" id="paused" hidden><h2>Paused</h2><div class="row"><button class="hot" id="back">Back to it</button><button id="quit">Main menu</button></div>
@@ -103,19 +104,20 @@ u{text-decoration:none}s{text-decoration:none}.goal u,.mcard u{display:block;hei
   <p class="fine" id="lhow"></p>
   <div id="lguns" role="group" aria-label="Gun to show"></div>
 </div>
-<script src="whiteout-station/three.min.js?v=9"></script>
+<script src="whiteout-station/three.min.js?v=10"></script>
 <script src="whiteout-station/sound.js?v=8"></script>
 <script src="whiteout-station/guns.js?v=8"></script>
-<script src="whiteout-station/station.js?v=9"></script>
-<script src="whiteout-station/game.js?v=13"></script>
-<script src="whiteout-station/gfx.js?v=1"></script>
-<script src="whiteout-station/models.js?v=1"></script>
+<script src="whiteout-station/station.js?v=10"></script>
+<script src="whiteout-station/game.js?v=14"></script>
+<script src="whiteout-station/light.js?v=1"></script>
+<script src="whiteout-station/gfx.js?v=2"></script>
+<script src="whiteout-station/models.js?v=2"></script>
 <script src="whiteout-station/takes.js?v=1"></script>
 <script src="whiteout-station/locker.js?v=9"></script>
 <script src="whiteout-station/heavy.js?v=10"></script>
 <script src="whiteout-station/rimed.js?v=3"></script>
 <script src="whiteout-station/perks.js?v=1"></script>
 <script src="whiteout-station/medals.js?v=1"></script>
-<script src="whiteout-station/menus.js?v=11"></script>
+<script src="whiteout-station/menus.js?v=12"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@ const V3 = T.Vector3, $ = id => document.getElementById(id), rnd = (a, b) => a +
 const pulse = (t, a, b) => t <= a || t >= b ? 0 : Math.sin((t - a) / (b - a) * Math.PI);           // 0 → 1 → 0 between a and b
 const hold = (t, a, b, c, d) => t < a || t > d ? 0 : t < b ? ease((t - a) / (b - a)) : t < c ? 1 : 1 - ease((t - c) / (d - c)); // ramps up, stays, ramps down
 const KEY = 'whiteout-station.v1';
-let save = { best: 0, rescued: 0, busts: 0, kills: 0, heads: 0, nights: 0, set: { sens: 1, vol: 0.8, fov: 78, shake: 1, high: true } };
+let save = { best: 0, rescued: 0, busts: 0, kills: 0, heads: 0, nights: 0, set: { sens: 1, vol: 0.8, fov: 78, shake: 1, q: 3 } };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = { ...save, ...s, set: { ...save.set, ...s.set } }; } catch (e) {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
@@ -19,7 +19,7 @@ const keys = {}, players = [0, 1].map(i => { const p = { i, pos: new V3(), vel: 
 let P = players[0], S = P.S, cam = P.cam, pad = null; const mouse = players[0].ms, as = p => { P = p; S = p.S; cam = p.cam; pad = p.pad; }, live = () => players.slice(0, G.n), up1 = () => live().filter(p => !p.down);
 const h = id => P.hud.getElementsByClassName(id)[0], all = f => { const o = P; live().forEach(p => { as(p); f(p); }); as(o); };
 const views = () => G.mode === 'menu' ? 1 : G.n;
-function size() { const w = innerWidth, n = views(), hh = innerHeight / n; R.setPixelRatio(Math.min(devicePixelRatio || 1, save.set.high ? n > 1 ? 1.25 : 1.75 : 1)); R.setSize(w, innerHeight, false); vcam.aspect = w / hh; vcam.updateProjectionMatrix(); players.forEach(p => { p.cam.aspect = w / hh; p.cam.updateProjectionMatrix(); p.hud.className = n > 1 ? 'half p' + p.i : ''; }); }
+function size() { const w = innerWidth, n = views(), hh = innerHeight / n; R.setPixelRatio(Math.min(devicePixelRatio || 1, LV.now === 2 ? 1.5 : 1) * GFX.scale); R.setSize(w, innerHeight, false); vcam.aspect = w / hh; vcam.updateProjectionMatrix(); players.forEach(p => { p.cam.aspect = w / hh; p.cam.updateProjectionMatrix(); p.hud.className = n > 1 ? 'half p' + p.i : ''; }); }
 addEventListener('resize', size);
 function tex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } t.anisotropy = 4; return t; }
 const speck = (g, w, h, n, a) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,240,220'},${Math.random() * a})`; g.fillRect(Math.random() * w, Math.random() * h, rnd(1, 9), rnd(1, 2)); } };
