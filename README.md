@@ -140,6 +140,11 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   `sounds2.mp3` the new guns' recordings, from the same library, cut up by `CLIPS2`;
   `front.js` the Reinforcements mode (`WAVE` holds its timings; pillboxes and lines come from `works` in `maps.js`); `foley.js` the bolts, magazines and brass; `audio.js`, `fx.js`,
   `game.js` (rules and players) and `ui.js` (screens and loop) are the rest. Saved as `cold-front.v1`. Bump `?v=` when files change.
+  Gunsmith Frontier (`games/gunsmith-frontier.html`, sounds and three.js r128 in `games/gunsmith-frontier/`) is one page of plain
+  JavaScript. The master copy is the Claude artifact "Gunsmith Frontier"; copying it here adds the Mature lock, the profiles line,
+  the "Back to the arcade" links and the `gunsmith-frontier/` paths. Saved as `gunsmith-frontier-1`; New world and Load it keep the
+  last world as `gunsmith-frontier-old`. Settings can copy a world out as a code and load it in another copy.
+  Gun recordings are from the Free Firearm Sound Library (CC0).
   Their pages send anyone who hasn't unlocked the tab back to it. The unlock lasts until the browser closes.
 
 ## Players

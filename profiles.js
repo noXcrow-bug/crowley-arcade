@@ -111,6 +111,8 @@
                         save: ['whiteout-station.v1'] },
     'cold-front':     { title: 'Cold Front', computer: true,     kind: 'fun', subject: 'Mature',
                         save: ['cold-front.v1'] },
+    'gunsmith-frontier': { title: 'Gunsmith Frontier', kind: 'fun', subject: 'Mature',
+                        save: ['gunsmith-frontier-1', 'gunsmith-frontier-old'] },
     'mochi-life':     { title: 'Mochi Life',     kind: 'fun', subject: 'Just for fun',
                         save: ['mochiLife'] },
     'pawprint':       { title: 'Pawprint',       kind: 'fun', subject: 'Just for fun',

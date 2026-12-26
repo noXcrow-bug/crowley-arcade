@@ -290,7 +290,9 @@ const games = [
   {id:"whiteout-station", title:"Whiteout Station", grade:"Mature", skill:"Hold out against the storm", tags:[], kind:"mature",
    blurb:"Northern Ontario, 1956. Hold a snowed-in relay station against ice-crusted things from the storm. Ten guns with real actions and heavy recoil, a chainsaw and a flamethrower to find, two multi-level stations with open yards to run in, a coal mine to blast your way down with a story and a giant at the bottom, XP for skins, a furnace to keep fed and a radio worth gambling on. Solo or two-player splitscreen. Needs a computer."},
   {id:"cold-front", title:"Cold Front", grade:"Mature", skill:"Big team battles, 1956", tags:[], kind:"mature",
-   blurb:"Up to 64 soldiers on the field at once. Fight over a bombed river town, two frozen ridges, a desert airfield, a rain-soaked dock, a steelworks with the furnaces lit, the trenches of the last war with a tunnel under no man's land, and a Normandy beach where one side comes in by boat and the other mans the pillboxes. Twenty-three guns to unlock, each earning its own perks, parts and finishes, from bolt-action rifles with working scopes to a rocket launcher and a rifle that knocks holes in walls. Team deathmatch, Front Line, or Reinforcements, where two dug-in armies call in waves to push the border. Hidden sniper nests, a truck gun to drive, and one big moment in every battle, from a falling bell tower to an avalanche. Solo or two-player splitscreen, with computer soldiers filling both armies. Needs a computer."}
+   blurb:"Up to 64 soldiers on the field at once. Fight over a bombed river town, two frozen ridges, a desert airfield, a rain-soaked dock, a steelworks with the furnaces lit, the trenches of the last war with a tunnel under no man's land, and a Normandy beach where one side comes in by boat and the other mans the pillboxes. Twenty-three guns to unlock, each earning its own perks, parts and finishes, from bolt-action rifles with working scopes to a rocket launcher and a rifle that knocks holes in walls. Team deathmatch, Front Line, or Reinforcements, where two dug-in armies call in waves to push the border. Hidden sniper nests, a truck gun to drive, and one big moment in every battle, from a falling bell tower to an avalanche. Solo or two-player splitscreen, with computer soldiers filling both armies. Needs a computer."},
+  {id:"gunsmith-frontier", title:"Gunsmith Frontier", grade:"Mature", skill:"Hunt, build and make your guns", tags:[], kind:"mature",
+   blurb:"Walk out of Pine Valley into a wild country 4 km across, with a deep forest, a red canyon, a drowned marsh and a frozen north. Fell timber, dig ore, hunt, farm and cook, then build a home and set up your own workbench, forge, stove and sawmill wherever you like. Every gun is made by you, part by part, and gets better the longer you carry it. Five bosses, wanted outlaws, hermits to trade with, a railway to ride and a journal that writes itself. Best on a computer."}
 ];
 /* What each game runs on and how many can play. Keep this up to date when a game is added. */
 const PLAY = {
@@ -334,7 +336,8 @@ const PLAY = {
   "drop-zone":      ["Computer only · controllers", "1–2 players (2 need two controllers)"],
   "invasion-run":   ["Computer only · wheel · controller", "1–2 players (driver and gunner)"],
   "whiteout-station": ["Computer only · keyboard and mouse · controllers", "1–2 players (2 need a controller)"],
-  "cold-front":     ["Computer only · keyboard and mouse · controllers", "1–2 players (2 need a controller)"]
+  "cold-front":     ["Computer only · keyboard and mouse · controllers", "1–2 players (2 need a controller)"],
+  "gunsmith-frontier": ["Computer · tablet · phone · controllers", "1 player"]
 };
 /* Each game's picture is covers/<id>.jpg (square, 512px). A game without one yet falls back to its art svg, or its initial. */
 const COVER_V = 1;   // bump this when a cover file is replaced
