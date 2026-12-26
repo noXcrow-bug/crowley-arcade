@@ -1,6 +1,6 @@
-/* Whiteout Station heavy gear: found in the building, never bought at the bench. Both run on fuel, filled at the boiler.
+/* Whiteout Station heavy gear: found in the building, never bought at the bench. Both run on fuel, filled at the boiler or the workbench.
    Old Growler: a chainsaw frozen in a block of ice. Carry the block to the furnace and keep the fire hot until it thaws.
-   Snowmelter: a railway switch torch in three parts, each on a Magpie's back. Chase it down, then build the torch at the boiler. */
+   Snowmelter: a railway switch torch in three parts, each on a Magpie's back. Chase it down, then build the torch at the boiler or the workbench. */
 M.orange = new T.MeshStandardMaterial({ color: 0xd8581a, metalness: 0.25, roughness: 0.42, envMapIntensity: 1.2 });
 Object.assign(GUNS, {
   growler: { name: 'Old Growler', cal: 'chainsaw', heavy: 'saw', cost: 0, dmg: 430, head: 1, mag: 100, res: 0, rate: 0.1, pellets: 0, spread: 0.01, pen: 9, kick: 0.4, range: 2, action: 'none', load: 'fuel', reload: 1, ads: 70, sight: 0.05, slow: 0.94, drain: 5.5,
@@ -41,7 +41,7 @@ function flameStep(dt) { for (const f of flames) if (f.life > 0) { f.life -= dt;
 function wound(E, amt, dir, y) { if (E.dead) return; const p = E.g.position; if (E.plate > 0) { E.plate -= amt * 1.3; if (E.plate <= 0) { E.pm.visible = false; Snd.shatter(true); for (let i = 0; i < 20; i++) shards.spawn(p.x + rnd(-0.3, 0.3), p.y + 1.2 + rnd(-0.3, 0.3), p.z, rnd(-3, 3), rnd(1, 4), rnd(-3, 3), rnd(0.7, 1.6), 2.4); } } else E.hp -= amt; E.last = { amt, g: cur() }; if (E.flash <= 0 && Math.random() < 0.12) { E.flash = 0.05; paint(E, true); } if (E.hp <= 0) { kill(E, dir, false); mark('kill'); } }
 /* called every frame while a heavy tool is in hand */
 function heavyStep(g, trig, dt) {
-  const d = g.def, on = trig && g.mag > 0 && P.swap <= 0 && P.melee <= 0 && !P.carry; g.rev = lerp(g.rev || 0, on ? 1 : 0, Math.min(1, dt * (on ? 9 : 5))); g.idle = g.mag > 0; if (trig && g.mag <= 0 && !g.dry) { g.dry = 1; Snd.metal(900, 0.5, 0.05); say('Out of fuel', 'Fill up at the boiler'); } if (!trig) g.dry = 0; if (!on) { g.tick = 0; return; }
+  const d = g.def, on = trig && g.mag > 0 && P.swap <= 0 && P.melee <= 0 && !P.carry; g.rev = lerp(g.rev || 0, on ? 1 : 0, Math.min(1, dt * (on ? 9 : 5))); g.idle = g.mag > 0; if (trig && g.mag <= 0 && !g.dry) { g.dry = 1; Snd.metal(900, 0.5, 0.05); say('Out of fuel', 'Fill up at the workbench or the boiler'); } if (!trig) g.dry = 0; if (!on) { g.tick = 0; return; }
   g.mag = Math.max(0, g.mag - d.drain * dt); cam.updateMatrixWorld(); const f = new V3(0, 0, -1).applyQuaternion(cam.quaternion), flat = new V3(f.x, 0, f.z).normalize(), o = cam.position; g.tick = (g.tick || 0) - dt; const hit = g.tick <= 0; if (hit) { g.tick = 0.1; hud(); }
   if (d.heavy === 'saw') {
     S.shake = Math.max(S.shake, 0.22); rumble(0.35, 0.7, 60); let bit = null; for (const E of G.enemies) if (!E.dead) { const p = E.g.position, x = p.x - P.pos.x, z = p.z - P.pos.z, q = Math.hypot(x, z); if (q > 1.75 + E.r || Math.abs(p.y - P.pos.y) > 1.4 || (x * flat.x + z * flat.z) / (q || 1) < 0.72) continue; bit = E; E.stag = Math.max(E.stag, E.kind === 'caller' ? 0 : 0.16); if (Math.random() < dt * 34) shards.spawn(p.x - flat.x * 0.2, p.y + rnd(0.8, 1.5) * E.k.s, p.z - flat.z * 0.2, rnd(-2.5, 2.5) - flat.x, rnd(1, 4.5), rnd(-2.5, 2.5) - flat.z, rnd(0.3, 1), 1.6); if (hit) wound(E, dmgOf(g) * 0.1, flat); }
@@ -61,11 +61,13 @@ function dropIce() { if (!P.carry) return; P.vm.remove(P.carry); P.carry = null;
 function lift() { if (Q.g) scene.remove(Q.g); Q.g = null; Q.saw = 'carry'; cur().rel = null; cur().root.visible = false; const g = P.carry = sawBlock(0.62); g.position.set(0, -0.36, -0.66); g.rotation.set(0.25, HP, 0); P.vm.add(g); Snd.wood(0.5); say('Got it', 'Carry it to the furnace. You can\'t shoot, and a hit makes you drop it.'); }
 /* give a heavy tool: slot 3 is the saw, slot 4 the torch, kept apart from your two guns */
 function takeHeavy(id) { const s = id === 'growler' ? 2 : 3, g = give(id); while (P.guns.length < s) P.guns.push(null); if (P.guns[s]) P.vm.remove(P.guns[s].root); P.guns[s] = g; if (cur()) cur().root.visible = false; P.slot = s; g.root.visible = true; P.swap = 0.5; Snd.sting(true); hud(); }
-const fuelUp = () => { const L = P.guns.filter(g => g && g.def.heavy && g.mag < magOf(g) - 1); return L.length ? { alt: 'Fill your fuel · 40 scrap', act2() { if (!pay(40)) return; L.forEach(g => g.mag = magOf(g)); Snd.hiss(Snd.ctx && Snd.ctx.currentTime, 'bandpass', 500, 1400, 3, 0.5, 0.7, [Snd.bus]); hud(); } } : null; };
+function buildTorch() { Q.torch = true; takeHeavy('melter'); Snd.steam(); say('Snowmelter', 'Hold fire to burn. Fuel up at the workbench or the boiler.'); }
+const FUELCOST = 40, lowFuel = () => P.guns.filter(g => g && ['saw', 'torch'].includes(g.def.heavy) && g.mag < magOf(g) - 1);
+const fuelUp = () => { const L = lowFuel(); return L.length ? { alt: `Fill your fuel · ${FUELCOST} scrap`, act2() { if (!pay(FUELCOST)) return; L.forEach(g => g.mag = magOf(g)); Snd.hiss(Snd.ctx && Snd.ctx.currentTime, 'bandpass', 500, 1400, 3, 0.5, 0.7, [Snd.bus]); hud(); } } : null; };
 function heavyTarget() {
   if (P.carry) return near(FURN, 2) ? { text: 'Set the ice by the fire', act() { P.vm.remove(P.carry); P.carry = null; cur().root.visible = true; P.swap = 0.42; Q.saw = 'thaw'; Q.thaw = 0; place(FURN.x + 0.78, 0.09, FURN.z + 0.72); Q.g.rotation.y = 0.8; Q.at.y = 0; Snd.wood(0.7); all(() => say('Thawing', 'Keep the furnace hot. The hotter it burns, the faster it melts.')); } } : { text: 'Put the ice down', act: dropIce };
-  if (near(VALVE, 1.75) && Q.parts >= 3 && !Q.torch) return { text: 'Build the Snowmelter', act() { Q.torch = true; takeHeavy('melter'); Snd.steam(); say('Snowmelter', 'Hold fire to burn. It melts ice plates fast.'); } };
-  if (Q.at && near(Q.at, Q.saw === 'ice' ? 1.6 : 1.5)) { if (Q.saw === 'ice') return { text: 'Pick up the block of ice. Something orange is frozen inside', act: lift }; if (Q.saw === 'ready') return { text: 'Take Old Growler', act() { Q.saw = 'got'; scene.remove(Q.g); Q.g = null; Q.at = null; takeHeavy('growler'); say('Old Growler', 'Hold fire to cut. Fuel up at the boiler.'); } }; }
+  if (near(VALVE, 1.75) && Q.parts >= 3 && !Q.torch) return { text: 'Build the Snowmelter', act: buildTorch };
+  if (Q.at && near(Q.at, Q.saw === 'ice' ? 1.6 : 1.5)) { if (Q.saw === 'ice') return { text: 'Pick up the block of ice. Something orange is frozen inside', act: lift }; if (Q.saw === 'ready') return { text: 'Take Old Growler', act() { Q.saw = 'got'; scene.remove(Q.g); Q.g = null; Q.at = null; takeHeavy('growler'); say('Old Growler', 'Hold fire to cut. Fuel up at the workbench or the boiler.'); } }; }
   return null;
 }
 
@@ -75,7 +77,7 @@ function fleeTo(E) { let best = -1, far = -1; for (let i = 0; i < 24; i++) { con
 function magpie() {
   const spots = []; for (let i = 0; i < 300; i++) { const k = Math.random() * flow.length | 0; if (nIn[k] && shut(k) && !nSh[k] && flow[k] > 90 && flow[k] < 1e8) spots.push(k); } if (!spots.length) return; const k = spots[0], E = spawnEnemy('magpie'); E.g.position.set(cx(k), nHt[k], cz(k)); E.hp = KIND.magpie.hp * Math.pow(1.09, G.wave - 1); E.sp = 3.5; E.flee = 32; E.flow = spareFlow(); E.next = 0; E.jing = 0;
   const b = new T.Group(); b.position.set(0, 1.3, -0.27); E.b.add(b); const mm = (g, m) => { const o = new T.Mesh(g, m); o.userData.m = m; b.add(o); return o; }; if (Q.parts === 0) mm(new T.CylinderGeometry(0.13, 0.13, 0.5, 14), M.brass).rotation.z = 0.5; else if (Q.parts === 1) mm(new T.CylinderGeometry(0.035, 0.035, 0.95, 10), M.brass).rotation.z = 0.7; else mm(new T.CylinderGeometry(0.17, 0.08, 0.3, 14), M.brass).rotation.z = 0.5; mm(new T.TorusGeometry(0.2, 0.02, 6, 16), M.orange);
-  for (let i = 0; i < 16; i++) puff(E.g.position.x + rnd(-0.5, 0.5), E.g.position.y + rnd(0.2, 1.6), E.g.position.z + rnd(-0.5, 0.5), 0.9, 0.9, 0xeaf6ff, 0.6); jingle(0.5); all(() => say('A Magpie is inside', `It has the torch's ${PARTS[Q.parts]}. Listen for the jingle and run it down.`));
+  for (let i = 0; i < 16; i++) puff(E.g.position.x + rnd(-0.5, 0.5), E.g.position.y + rnd(0.2, 1.6), E.g.position.z + rnd(-0.5, 0.5), 0.9, 0.9, 0xeaf6ff, 0.6); jingle(0.5); all(() => say('A Magpie is nearby', `It has the torch's ${PARTS[Q.parts]}. Follow the arrow and run it down.`));
 }
 function jingle(v) { if (!Snd.ctx) return; for (let i = 0; i < 4; i++) { const f = 2600 + Math.random() * 1900; Snd.tone(Snd.ctx.currentTime + i * 0.05, 'sine', f, f * 0.99, v * 0.2, 0.18, [Snd.bus, Snd.room]); } }
 enemyStep = function (E, dt) {
@@ -84,7 +86,7 @@ enemyStep = function (E, dt) {
   const near2 = Math.min(...up1().map(q => Math.hypot(q.pos.x - p.x, q.pos.z - p.z)));
   if ((E.next -= dt) <= 0 || E.flow[ni(p.x, p.z, p.y)] < 12) fleeTo(E); if ((E.jing -= dt) <= 0) { E.jing = 0.75; jingle(1.1 / (1 + near2 * 0.3)); } E.sp = near2 < 4 ? 4.1 : 3; const keep = flow; flow = E.flow; E.atk = 9; E.land = 0; E.voice = 9; E.seeT = 9; E.see = false; let r; try { r = rawEnemyStep(E, dt); } finally { flow = keep; } return r;
 };
-kill = function (E, dir, head) { rawKill(E, dir, head); if (E.kind === 'magpie') { Q.parts++; jingle(1.4); const n = Q.parts; all(() => say(`Torch ${PARTS[n - 1]} recovered`, n < 3 ? `${n} of 3 parts` : 'That\'s all three. Build it at the boiler.')); } };
+kill = function (E, dir, head) { rawKill(E, dir, head); if (E.kind === 'magpie') { Q.parts++; jingle(1.4); const n = Q.parts; all(() => say(`Torch ${PARTS[n - 1]} recovered`, n < 3 ? `${n} of 3 parts` : 'That\'s all three. Build it at the workbench')); } };
 hurt = function (n, from) { if (P.carry) { dropIce(); say('You dropped the ice', ''); } rawHurt(n, from); };
 
 /* ---------- once a frame, and once a night ---------- */
