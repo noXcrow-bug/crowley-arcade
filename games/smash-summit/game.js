@@ -146,7 +146,8 @@ SC.how = {
 };
 
 /* ---------- the match ---------- */
-let H = null, popN = 0, sirenN = 0;
+let H = null, popN = 0;
+SND.onsong = t => { const o = $('song'); if (o) o.remove(); const e = document.createElement('div'); e.id = 'song'; e.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="#14305e" stroke-width="2.600" stroke-linejoin="round"/><circle cx="6" cy="18" r="3.500" fill="#14305e"/><circle cx="17" cy="16" r="3.500" fill="#14305e"/></svg>'; e.append(t); document.body.appendChild(e); setTimeout(() => e.remove(), 5200); };
 function start() {
   SND.hush(); const wipe = $('wipe'); wipe.className = ''; void wipe.offsetWidth; wipe.className = 'on'; ui.innerHTML = ''; st.name = 'wait'; focus = null; SND.fx('cut');
   setTimeout(() => {

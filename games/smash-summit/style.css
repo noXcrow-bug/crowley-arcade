@@ -90,6 +90,8 @@ a.corner{text-decoration:none;color:inherit}
 .boss{position:absolute;left:28vw;right:28vw;top:2.4vh}.boss .hp{height:2.6rem;border-radius:99px;background:#fff;box-shadow:0 0 0 .55rem var(--ink);overflow:hidden}.boss .hp i{display:block;height:100%;border-radius:99px;background:linear-gradient(#ff8a5c,#ff4d3d);transition:width .2s}
 .hearts{display:flex;justify-content:center;gap:.7rem;margin-top:1rem}.hearts svg{width:2.8rem;height:2.8rem;transition:transform .3s,opacity .3s}.hearts svg.no{opacity:.22;transform:scale(.7)}
 
+#song{position:fixed;right:2vw;top:3vh;display:flex;align-items:center;gap:1rem;padding:.7rem 1.8rem;border-radius:99px;background:#fff;box-shadow:0 0 0 .35rem var(--ink);font-size:2.1rem;pointer-events:none;animation:songin 5.2s ease both}#song svg{width:2.6rem;height:2.6rem}
+@keyframes songin{0%,100%{opacity:0;transform:translateX(3rem)}8%,90%{opacity:1;transform:none}}
 #big{display:grid;place-items:center}
 #big b{grid-area:1/1;font-weight:400;font-size:15rem;text-align:center;color:#fff;-webkit-text-stroke:2rem var(--ink);paint-order:stroke fill;animation:slam .85s cubic-bezier(.2,1.5,.4,1) both;line-height:.9}
 #big b.long{font-size:10rem;animation-duration:2.1s}#big b.gd{color:var(--gold)}

@@ -84,7 +84,7 @@ Free browser games by Noah Crowley. No accounts, no downloads.
 - **Smash Summit** (`games/smash-summit.html`, code in `games/smash-summit/`) is a party game for up to four controllers on one TV, in plain
   JavaScript with three.js r128. `sim.js` holds the rules (riders in `RIDERS`, computer riders in `SKILL`, the three summits in `MAPS`, match length in `T`,
   the giant in `bossTick`) and needs no screen, so it can be tested in Node. `models.js` builds riders, hats and Grumble; `view.js` draws; `sound.js` makes the
-  sound, music and read-aloud voice (name mp3 files in `SONGS` to use real songs); `game.js` is controllers, menus and scoreboard. Menus ask one thing per
+  sound, music and read-aloud voice (Noah's own songs are in `songs/`; `SONGS` says which play in the menus, Smash, the race and the boss fight, and an empty list uses the built-in band); `game.js` is controllers, menus and scoreboard. Menus ask one thing per
   screen, with pictures. Steering wheels are ignored so they don't take a player's spot. Saved as `smash-summit.v1`. Bump `?v=` in its page when files change.
   `node games/smash-summit/pack.js "Smash Summit.html"` makes the one-file version that runs without Wi-Fi. The font is Lilita One (SIL Open Font License).
 - **Counterweight** (`games/counterweight.html`, code in `games/counterweight/`) is a siege game in plain JavaScript with

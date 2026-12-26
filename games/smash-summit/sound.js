@@ -1,7 +1,13 @@
-/* Smash Summit: every sound, made on the spot. To use real songs, put mp3 files in this folder and name them in SONGS. */
+/* Smash Summit: sound effects and the built-in band are made on the spot; the songs are Noah Crowley's own, in songs/. */
 (function () {
 'use strict';
-const SONGS = { menu: '', smash: '', race: '', boss: '' };   /* e.g. smash: 'smash-summit/my-song.mp3' */
+/* which songs play where: [file in songs/ without .mp3, title]. Each new match takes the next one. An empty list uses the built-in band. */
+const VOL = .42, SONGS = {
+  menu:  [['stay-strong', 'Stay Strong and You Will Get Through This']],
+  smash: [['when-in-rome', 'When In Rome'], ['all-the-weight', 'All the Weight'], ['shocked', 'Shocked'], ['progressive-thinking', 'Progressive Thinking'], ['dopamine-state-of-mind', 'Dopamine State of Mind'], ['the-space-between', 'The Space Between']],
+  race:  [['shadow-of-my-hands', 'Shadow of My Hands']],
+  boss:  [['polyrhythmic-bones', 'Polyrhythmic Bones']]
+};
 const M = Math, A = {}; let ac, out, mus, fx, noiseB, on = { music: true, voice: true }, cur = null, timer = 0, nextT = 0, stepN = 0, carve, carveG, rumb, rumbG, tagEl;
 A.on = on;
 A.start = () => {
@@ -54,9 +60,18 @@ function tick() {
     nextT += st; stepN++;
   }
 }
-A.music = k => { if (cur === k) return; cur = k; clearInterval(timer); if (tagEl) { tagEl.pause(); tagEl = null; } if (!k || !ac) return; if (SONGS[k]) { tagEl = new Audio(SONGS[k]); tagEl.loop = true; tagEl.volume = on.music ? .5 : 0; tagEl.play().catch(() => {}); return; } stepN = 0; nextT = ac.currentTime + .08; timer = setInterval(tick, 45); };
-A.duck = v => { if (ac) mus.gain.setTargetAtTime(on.music ? .3 * v : 0, now(), .1); };
-A.setMusic = v => { on.music = v; if (ac) mus.gain.setTargetAtTime(v ? .3 : 0, now(), .05); if (tagEl) tagEl.volume = v ? .5 : 0; };
+/* real songs, from SONGS. If one can't play, the built-in band takes over. */
+const url = {}, src = f => { if (!window.SS_SONGS) return 'smash-summit/songs/' + f + '.mp3?v=1'; if (!url[f]) { const b = atob(SS_SONGS[f]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); url[f] = URL.createObjectURL(new Blob([a], { type: 'audio/mpeg' })); } return url[f]; };
+const turn = {}; let dk = 1; const lvl = () => on.music ? VOL * dk : 0;
+const band = () => { stepN = 0; nextT = ac.currentTime + .08; clearInterval(timer); timer = setInterval(tick, 45); };
+const fade = el => { let v = el.volume; const t = setInterval(() => { v -= .05; if (v <= 0) { clearInterval(t); el.pause(); el.removeAttribute('src'); el.load(); } else el.volume = v; }, 40); };
+A.music = k => {
+  if (cur === k) return; cur = k; clearInterval(timer); if (tagEl) { const o = tagEl; tagEl = null; fade(o); } if (!k || !ac) return;
+  const L = SONGS[k] || []; if (!L.length) return band(); if (turn[k] == null) turn[k] = 0; const q = L[turn[k]++ % L.length], el = tagEl = new Audio(src(q[0])); el.loop = true; el.volume = lvl();
+  let bad = 0; const no = () => { if (!bad && tagEl === el) { bad = 1; tagEl = null; band(); } }; el.onerror = no; el.play().then(() => { if (tagEl === el && A.onsong && k !== 'menu') A.onsong(q[1]); }).catch(e => { if (e.name !== 'AbortError') no(); });
+};
+A.duck = v => { dk = v; if (ac) mus.gain.setTargetAtTime(on.music ? .3 * v : 0, now(), .1); if (tagEl) tagEl.volume = lvl(); };
+A.setMusic = v => { on.music = v; if (ac) mus.gain.setTargetAtTime(v ? .3 * dk : 0, now(), .05); if (tagEl) tagEl.volume = lvl(); };
 
 /* ---------- reads the menus out loud, for kids who can't read yet ---------- */
 let voice = null; const pickV = () => { try { const l = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && v.localService !== false); voice = l.find(v => /en-CA/i.test(v.lang) && /clara|linda/i.test(v.name)) || l.find(v => /aria|jenny|zira|samantha|linda/i.test(v.name)) || l[0] || null; } catch (e) {} }; if (window.speechSynthesis) { pickV(); try { speechSynthesis.onvoiceschanged = pickV; } catch (e) {} }
