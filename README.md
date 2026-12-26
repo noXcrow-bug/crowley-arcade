@@ -117,7 +117,9 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   `minds.js` what each soldier is like (`LEAN`, `TEMPER`), squads and smoke, for every mode but Reinforcements;
   `vendetta.js` badges and the Vendetta rule (`VEN` holds its numbers); soldiers are hit on the joints they are drawn with (`seg` in `troops.js`);
   `arms2.js` ten more guns and `FAM`, the gun families; `orders.js` perks (`PERKS`: one list for main guns, one for sidearms, earned per gun, one fitted at a time), assists (`ASSIST`, `helped`), what a shotgun does to whoever it hits or just misses (`touched`, `rattle`), stars, standing orders, the guns
-  headquarters asks for, and rockets; `menu.js` every menu, the armory screen, the deploy cards and controller navigation (`maps.jpg` holds the six map pictures);
+  headquarters asks for, and rockets; `menu.js` every menu, the armory screen, the deploy cards and controller navigation (`maps.jpg` holds the map pictures, three to a row);
+  `beach.js` Normandy, the machine guns on mounts (`gunMount`, any map can have them) and the run in; `breaker.js` the Breaker rifle and breakable walls (`breach` cuts a hole, `heal` mends everything for the next battle);
+  solid shapes can be `air` (stops people only), `shot` (stops rounds only) or `rd` (round, for rounds): see `solid` and `bar` in `world.js`. `debris` in `fx.js` is what flies off a hit;
   `sounds2.mp3` the new guns' recordings, from the same library, cut up by `CLIPS2`;
   `front.js` the Reinforcements mode (`WAVE` holds its timings; pillboxes and lines come from `works` in `maps.js`); `foley.js` the bolts, magazines and brass; `audio.js`, `fx.js`,
   `game.js` (rules and players) and `ui.js` (screens and loop) are the rest. Saved as `cold-front.v1`. Bump `?v=` when files change.

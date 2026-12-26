@@ -28,7 +28,7 @@ h1,h2{margin:0;font-size:32px;line-height:1;font-weight:700;white-space:nowrap}.
 #plan{text-align:right;line-height:1.2}#plan b{display:block;font-size:19px}#plan span{font-size:14px;color:#cdd5d8}
 .rk{display:grid;grid-template-columns:max-content minmax(90px,1fr) max-content;gap:12px;align-items:center}.bar .rk{flex:1;justify-content:end;max-width:460px;margin-left:auto}.rk i{height:8px;background:#161c20;display:block}.rk u{display:block;height:100%;background:var(--us)}.rk small{color:#cdd5d8;font-size:14px}
 main{overflow:auto;padding:20px 28px}.sheet .tab{display:grid;gap:22px 32px;align-content:start}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-#t-play{grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr)}#maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#maps button{padding:0 0 8px;text-align:left;display:block;overflow:hidden}#maps .th{display:block;aspect-ratio:16/8.2;background:#1b2226 url(cold-front/maps.jpg?v=10) 0 0/300% 200%;margin-bottom:7px;filter:saturate(.8) brightness(.82)}#maps button:hover .th,#maps [aria-pressed=true] .th{filter:none}#maps b{display:block;font-size:19px;line-height:1.15;padding:0 11px}#maps span{font-size:14px;color:var(--quiet);padding:0 11px}#mb{margin-top:12px}#mb span{color:var(--ink)}
+#t-play{grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr)}#maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#maps button{padding:0 0 8px;text-align:left;display:block;overflow:hidden}#maps .th{display:block;aspect-ratio:16/8.2;background:#1b2226 url(cold-front/maps.jpg?v=11) 0 0/300% 300%;margin-bottom:7px;filter:saturate(.8) brightness(.82)}#maps button:hover .th,#maps [aria-pressed=true] .th{filter:none}#maps b{display:block;font-size:19px;line-height:1.15;padding:0 11px}#maps span{font-size:14px;color:var(--quiet);padding:0 11px}#mb{margin-top:12px}#mb span{color:var(--ink)}
 .setup{display:grid;gap:15px;align-content:start}.fld p{margin-top:6px;font-size:15px}.fld h3{font-size:16px;color:#cdd5d8;font-weight:500;margin-bottom:5px}.seg{display:flex}.seg+.seg{margin-top:6px}.seg button{flex:1;border-radius:0;margin-left:-1px;padding:8px 6px;font-size:15px;background:rgba(22,29,33,.9);white-space:nowrap}.seg button:first-child{margin-left:0;border-radius:2px 0 0 2px}.seg button:last-child{border-radius:0 2px 2px 0}.seg [aria-pressed=true]{position:relative;color:#fff;font-weight:700;background:#39423f}
 .ords{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}.ord{background:rgba(24,31,35,.9);border:1px solid var(--line);padding:13px 15px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-content:start}.ord>b{font-size:18px;line-height:1.2;grid-column:1/-1}.ord span{font-variant-numeric:tabular-nums}.ord em{font-style:normal;color:var(--go);grid-row:2;grid-column:2}.ord .pb{grid-column:1/-1;height:7px}.ord .row{grid-column:1/-1;margin-top:8px}.ord .row button{font-size:14px;padding:5px 11px}.ord.done{border-color:var(--go)}.ord.done span{color:var(--go);font-weight:700}
 .ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ways p{font-size:15px}.ways b{display:block;color:var(--ink);font-size:17px}
@@ -104,34 +104,36 @@ table{border-collapse:collapse;font-size:15px}#board table{width:min(420px,100%)
 <div class="sheet" id="over" hidden><header class="bar"><h2 id="ot"></h2><div class="rk" id="orank"></div></header><main><section><div id="sum"></div><div id="news"></div></section><section id="oord"></section><section id="board"></section></main><footer class="bar"><button id="omenu">Main menu</button><a class="b" href="../index.html#mature">Back to the arcade</a><p></p><button class="hot" id="again">Fight again</button></footer></div>
 <div class="sheet" id="arm" hidden><header class="bar"><h2>Armory</h2><p></p></header><main><div id="armin" class="tab arm3"></div></main><footer class="bar"><p></p><button class="hot" id="armx">Done</button></footer></div>
 <div id="load">Loading the field</div>
-<script src="cold-front/three.min.js?v=12"></script>
+<script src="cold-front/three.min.js?v=13"></script>
 <script src="whiteout-station/sound.js?v=8"></script>
 <script src="whiteout-station/guns.js?v=8"></script>
-<script src="cold-front/world.js?v=12"></script>
-<script src="cold-front/paint.js?v=12"></script>
-<script src="cold-front/green.js?v=12"></script>
-<script src="cold-front/maps.js?v=12"></script>
-<script src="cold-front/arms.js?v=12"></script>
-<script src="cold-front/arms2.js?v=12"></script>
-<script src="cold-front/audio.js?v=12"></script>
-<script src="cold-front/foley.js?v=12"></script>
-<script src="cold-front/recs.js?v=12"></script>
-<script src="cold-front/troops.js?v=12"></script>
-<script src="cold-front/front.js?v=12"></script>
-<script src="cold-front/vendetta.js?v=12"></script>
-<script src="cold-front/armory.js?v=12"></script>
-<script src="cold-front/radio.js?v=12"></script>
-<script src="cold-front/fx.js?v=12"></script>
-<script src="cold-front/orders.js?v=12"></script>
-<script src="cold-front/sky.js?v=12"></script>
-<script src="cold-front/post.js?v=12"></script>
-<script src="cold-front/killcam.js?v=12"></script>
-<script src="cold-front/minds.js?v=12"></script>
-<script src="cold-front/rides.js?v=12"></script>
-<script src="cold-front/moments.js?v=12"></script>
-<script src="cold-front/grounds.js?v=12"></script>
-<script src="cold-front/game.js?v=12"></script>
-<script src="cold-front/menu.js?v=12"></script>
-<script src="cold-front/ui.js?v=12"></script>
+<script src="cold-front/world.js?v=13"></script>
+<script src="cold-front/paint.js?v=13"></script>
+<script src="cold-front/green.js?v=13"></script>
+<script src="cold-front/maps.js?v=13"></script>
+<script src="cold-front/arms.js?v=13"></script>
+<script src="cold-front/arms2.js?v=13"></script>
+<script src="cold-front/audio.js?v=13"></script>
+<script src="cold-front/foley.js?v=13"></script>
+<script src="cold-front/recs.js?v=13"></script>
+<script src="cold-front/troops.js?v=13"></script>
+<script src="cold-front/front.js?v=13"></script>
+<script src="cold-front/vendetta.js?v=13"></script>
+<script src="cold-front/armory.js?v=13"></script>
+<script src="cold-front/radio.js?v=13"></script>
+<script src="cold-front/fx.js?v=13"></script>
+<script src="cold-front/orders.js?v=13"></script>
+<script src="cold-front/sky.js?v=13"></script>
+<script src="cold-front/post.js?v=13"></script>
+<script src="cold-front/killcam.js?v=13"></script>
+<script src="cold-front/minds.js?v=13"></script>
+<script src="cold-front/rides.js?v=13"></script>
+<script src="cold-front/moments.js?v=13"></script>
+<script src="cold-front/grounds.js?v=13"></script>
+<script src="cold-front/game.js?v=13"></script>
+<script src="cold-front/beach.js?v=13"></script>
+<script src="cold-front/breaker.js?v=13"></script>
+<script src="cold-front/menu.js?v=13"></script>
+<script src="cold-front/ui.js?v=13"></script>
 </body>
 </html>
