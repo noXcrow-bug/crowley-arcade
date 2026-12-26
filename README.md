@@ -72,6 +72,13 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   Each lab has its physics on its own (`sim.js` for Tidal Wave, `hole-sim.js` for Black Hole, `shoot-sim.js` for Shoot Through Stuff, `light-sim.js` for Light Bender, `moon-sim.js` for Moon Smasher, `quake-sim.js` for Earthquake Table) and its drawing and controls
   in `tidal.js`, `hole.js`, `shoot.js`, `light.js`, `smash.js` and `quake.js`. `blocks.js` draws buildings and `toys.js` holds the shared models. It uses three.js and Rapier (Apache 2.0). To add a lab,
   add a card to the picker, a `<template id="t-name">` and a `name.js`.
+- **Smash Stars** (`games/smash-stars.html`, code in `games/smash-stars/`) is a phone-first 4 against 4 team battle in plain
+  JavaScript with three.js r128. Blocks and the three maps are in `maps.js` (anything placed with `box` is mirrored for the other
+  team); the rules, weapons (`WEP`), bots (`SKILL`) and route finding are in `sim.js`. Neither needs a screen, so both can be tested in Node.
+  `view.js` draws (block pictures in `atlas`, hats in `HAT`, capes in `CAPE`), `sound.js` makes every sound, `cabin.js` is the menu's cabin
+  and trophies, `game.js` the controls, on-screen display, menus and loop. Hat and cape prices are in `SHOP`; nothing for sale changes play.
+  Two players on one touch screen sit across from each other when it's upright (the top view is turned round) and side by side when it's sideways.
+  Saved as `smash-stars.v1`. When files change, bump `?v=` in its page.
 - **Counterweight** (`games/counterweight.html`, code in `games/counterweight/`) is a siege game in plain JavaScript with
   three.js and Rapier 2D (Apache 2.0). Physics, engines and ammo numbers are in `sim.js`, the 30 castles and their star targets
   (`PAR`) in `castles.js`, models in `engines.js` and `field.js`, sounds in `sound.js`, the rest in `game.js` (difficulty is in

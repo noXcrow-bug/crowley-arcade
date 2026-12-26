@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../profiles.js" data-game="smash-stars"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#140d09"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Smash Stars</title>
+<style>
+@font-face{font-family:Lilita;src:url(smash-stars/lilita.woff2) format("woff2")}@font-face{font-family:Nunito;src:url(smash-stars/nunito.woff2) format("woff2");font-weight:200 1000}
+:root{color-scheme:dark;--ink:#fff4e0;--quiet:#d5c3ad;--panel:#2b1c14;--edge:#54382a;--btn:#4a3226;--lo:#1a0f0a;--gold:#ffc53a;--blue:#2f7dff;--orange:#ff7a1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#140d09;color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
+#c,#hud{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#hud{pointer-events:none}.playing #hud{pointer-events:auto}
+#safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,a.b{font:400 18px/1.1 Lilita,"Arial Black",sans-serif;letter-spacing:.01em;color:var(--ink);background:var(--btn);border:0;border-radius:12px;padding:12px 12px 14px;min-height:46px;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -4px 0 rgba(0,0,0,.3);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s}
+button:active,a.b:active{transform:translateY(2px)}button:focus-visible,a.b:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}@media(hover:hover){button:hover,a.b:hover{filter:brightness(1.14)}}
+[aria-pressed=true]{background:var(--gold);color:#3b2500;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 #c88a10}
+.hot{background:#ff5a2a;font-size:30px;padding:14px 24px 18px;width:100%;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -6px 0 #b8330d}
+.st{width:20px;height:20px;fill:var(--gold);flex:none}
+#top{position:fixed;z-index:4;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);display:flex;justify-content:space-between;align-items:center;pointer-events:none}#top>*{pointer-events:auto}#wallet{display:flex;gap:6px;align-items:center;font:22px/1 Lilita,sans-serif;background:rgba(26,15,10,.75);border-radius:99px;padding:9px 16px 9px 12px}
+.sheet{position:fixed;z-index:3;left:0;right:0;bottom:0;max-height:64%;overflow:auto;background:var(--panel);border-radius:22px 22px 0 0;box-shadow:0 -3px 0 var(--edge),0 -20px 50px rgba(0,0,0,.45);padding:16px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px);display:grid;gap:11px;align-content:start;-webkit-overflow-scrolling:touch}
+h1,h2{font:400 42px/1 Lilita,"Arial Black",sans-serif;margin:0;color:var(--gold)}#home h1{text-align:center}.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}p{margin:0;color:var(--quiet);text-wrap:pretty}#mline,#how2{text-align:center;font-size:15px;min-height:1.35em}#note,#need{color:#ffd9a0}#need{min-height:1.35em;font-size:15px}
+.maps button{padding:0 0 10px;flex-direction:column;overflow:hidden;font-size:16px;gap:8px;justify-content:flex-start}.maps i{display:block;width:100%;height:clamp(46px,7.4vh,80px);background:url(smash-stars/maps.jpg?v=1) 0 50%/300% auto;border-bottom:3px solid rgba(0,0,0,.35)}.maps button:nth-child(2) i{background-position:50% 50%}.maps button:nth-child(3) i{background-position:100% 50%}
+#sets{background:rgba(0,0,0,.22);border-radius:14px;padding:12px 14px;display:grid;gap:10px}#sets label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:32px}input[type=checkbox]{width:26px;height:26px;accent-color:var(--gold)}input[type=range]{width:55%;accent-color:var(--gold)}
+#dress{max-height:52%}#rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}#rack button{flex-direction:column;gap:5px;padding:10px 6px 12px;font-size:16px}#rack button b{font-weight:400}#rack span{font:800 14px/1.2 Nunito,sans-serif;display:flex;align-items:center;gap:4px}#rack .st{width:15px;height:15px}#rack i{width:32px;height:26px;border-radius:4px 4px 10px 10px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}#rack .poor{opacity:.62}
+.tr{background:rgba(0,0,0,.24);border-radius:12px;padding:10px 12px;min-height:74px}.tr b{display:block;font:400 17px/1.15 Lilita,sans-serif;color:var(--quiet)}.tr.got b{color:var(--gold)}#rack .tr span{display:block;margin-top:3px;font-weight:700;color:var(--quiet)}#rack:has(.tr){grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#pause{position:fixed;z-index:4;top:calc(env(safe-area-inset-top) + 6px);left:calc(env(safe-area-inset-left) + 8px);width:44px;height:44px;min-height:44px;padding:0;background:rgba(16,20,36,.5);box-shadow:none}#pause svg{width:18px;height:18px;fill:#fff}
+#paused,#over{inset:0;max-height:none;border-radius:0;background:rgba(26,15,10,.9);align-content:center;justify-items:center;text-align:center;box-shadow:none;padding-top:calc(env(safe-area-inset-top) + 16px)}#paused>*,#over>*{width:min(440px,100%)}
+#os{font:400 64px/1 Lilita,sans-serif;display:flex;justify-content:center;align-items:center;gap:16px}#os i{font:800 18px Nunito,sans-serif;color:var(--quiet)}b.t0{color:#6fb1ff}b.t1{color:#ffab5e}#os b{font-weight:400}#og b{font:400 28px/1 Lilita,sans-serif;color:var(--gold);display:inline-flex;gap:6px;align-items:center;margin-right:10px}#og .st{width:26px;height:26px}#og span{color:var(--quiet)}#on b{color:var(--gold);display:block}
+#ob{display:grid;gap:8px}table{width:100%;border-collapse:collapse;font-size:15px;background:rgba(0,0,0,.25);border-radius:12px;overflow:hidden}th{font-weight:800;text-align:right;padding:6px 10px;font-size:14px}th:first-child,td:first-child{text-align:left}td{text-align:right;padding:4px 10px;font-variant-numeric:tabular-nums}.t0 thead{background:#1d4fae}.t1 thead{background:#b5500e}.me td{color:var(--gold);font-weight:900}
+#load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#140d09;font:26px Lilita,sans-serif;color:var(--gold)}
+@media(orientation:landscape){.sheet{left:auto;top:0;width:min(440px,54%);max-height:none;border-radius:22px 0 0 22px;box-shadow:-3px 0 0 var(--edge),-20px 0 50px rgba(0,0,0,.45);align-content:safe center}#dress{max-height:none;align-content:start;padding-top:22px}#top{right:calc(min(440px,54%) + 14px)}#paused,#over{left:0;width:auto}#over{grid-template-columns:1fr 1fr;align-items:center;column-gap:24px;justify-content:center}#over>*{width:min(400px,100%)}#over .ov1{justify-self:end}#over .ov2{justify-self:start}}
+@media(max-height:500px){.sheet{gap:8px;padding-top:12px;padding-bottom:12px}h1,h2{font-size:32px}button{min-height:42px;padding:9px 10px 11px;font-size:16px}.hot{font-size:24px;padding:10px 20px 13px}.maps i{height:46px}#ob{gap:5px}td{padding:2px 10px}#os{font-size:46px}}
+.ov1,.ov2{display:grid;gap:12px}@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path d="M12 1.6l3.2 6.8 7.3 1-5.3 5.2 1.3 7.4L12 18.4 5.5 22l1.3-7.4L1.5 9.4l7.3-1z"/></symbol></svg>
+<div id="safe"></div>
+<canvas id="c" aria-label="Smash Stars game"></canvas><canvas id="hud" aria-hidden="true"></canvas>
+<div id="top"><a class="b" href="../index.html#fun">← Arcade</a><div id="wallet" aria-label="Your stars"></div></div>
+<section class="sheet" id="home" hidden>
+  <h1>Smash Stars</h1>
+  <div class="row maps"><button data-set="map:0"><i></i>The Quarry</button><button data-set="map:1"><i></i>Old Mill</button><button data-set="map:2"><i></i>Frostkeep</button></div>
+  <p id="mline"></p>
+  <div class="row"><button data-set="players:1">1 player</button><button data-set="players:2">2 on a team</button><button data-set="players:3">2 rivals</button></div>
+  <p id="how2" hidden></p>
+  <div class="row"><button data-set="diff:easy">Easy</button><button data-set="diff:normal">Normal</button><button data-set="diff:hard">Hard</button></div>
+  <p id="note" role="alert" hidden></p>
+  <button class="hot" id="go">Play</button>
+  <div class="row"><button id="dressb">Dress up</button><button id="setb" aria-expanded="false">Settings</button></div>
+  <div id="sets" hidden><label>Sound <input type="checkbox" id="snd"></label><label>Screen shake <input type="checkbox" id="shk"></label><label>Turning speed <input type="range" id="lok" min="0.5" max="1.8" step="0.1"></label><button id="full">Full screen</button></div>
+</section>
+<section class="sheet" id="dress" hidden>
+  <div class="row" id="who"><button data-who="0">Player 1</button><button data-who="1">Player 2</button></div>
+  <div class="row" id="tabs"><button data-tab="hat">Hats</button><button data-tab="cape">Capes</button><button data-tab="trophy">Trophies</button></div>
+  <p id="need" role="status"></p><div id="rack"></div><button class="homeb">Done</button>
+</section>
+<section class="sheet" id="paused" hidden><h2>Paused</h2><p>Smash more knights than the other team before time runs out. Three ore makes a weapon at your forge. Fill your star to leap and slam.</p><button class="hot" id="res">Keep playing</button><button class="homeb">Leave the match</button><a class="b" href="../index.html#fun">← Arcade</a></section>
+<section class="sheet" id="over" hidden><div class="ov1"><h2 id="ot"></h2><div id="os"></div><div id="og"></div><div id="on"></div><button class="hot" id="again">Play again</button><button class="homeb">Back to the cabin</button></div><div class="ov2"><div id="ob"></div></div></section>
+<button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 18 18"><rect x="2" y="1" width="5" height="16" rx="1.5"/><rect x="11" y="1" width="5" height="16" rx="1.5"/></svg></button>
+<div id="load">Lighting the fire</div>
+<script src="smash-stars/three.min.js?v=1"></script>
+<script src="smash-stars/maps.js?v=1"></script>
+<script src="smash-stars/sim.js?v=1"></script>
+<script src="smash-stars/view.js?v=1"></script>
+<script src="smash-stars/sound.js?v=1"></script>
+<script src="smash-stars/cabin.js?v=1"></script>
+<script src="smash-stars/game.js?v=1"></script>
+</body>
+</html>
