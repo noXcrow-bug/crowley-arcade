@@ -59,6 +59,8 @@ u{text-decoration:none}s{text-decoration:none}.goal u,.mcard u{display:block;hei
 #medals{justify-content:flex-start;background:rgba(6,11,17,.95)}#medals .lhead{width:min(1180px,100%)}#mcount{margin-left:auto;color:#e8c987;font-size:28px;font-weight:700}#mback{font-size:16px;padding:8px 16px}#mlist{width:min(1180px,100%)}.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}.mcard{display:grid;grid-template-columns:34px 1fr;column-gap:14px;align-content:start;padding:12px 14px;border:1px solid #33475a;background:linear-gradient(180deg,#17232e,#111b25)}.mcard.on{border-color:#a87a26;background:linear-gradient(180deg,#2b2a24,#1c1d1c)}.mcard .md{grid-row:span 4;margin-top:3px}.mcard b{font-size:19px;line-height:1.2}.mcard.on b{color:#f0cf86}.mcard span{color:#cfe0ec;font-size:15px}.mcard small{color:var(--quiet);font-size:14px;margin-top:4px}
 #lguns{display:flex;gap:6px;flex-wrap:wrap;width:var(--w)}#lguns::before{content:'Show it on';align-self:center;color:var(--quiet);font-size:14px;margin-right:6px}#lguns button{font-size:14px;padding:6px 12px;background:rgba(10,18,27,.85)}#lguns [aria-pressed=true]{border-color:var(--ember)}
 body.loose{cursor:none}
+#fade{position:fixed;inset:0;z-index:3;background:#000;opacity:0;pointer-events:none}#boss{position:fixed;z-index:3;left:50%;top:2.4vh;transform:translateX(-50%);width:min(520px,46vw);text-align:center;pointer-events:none;text-shadow:0 1px 3px #000}#boss b{font-size:20px}#boss i{display:block;height:12px;margin-top:4px;background:rgba(8,14,20,.8);border:1px solid #8a97a3}#boss u{display:block;height:100%;width:100%;background:linear-gradient(180deg,#ffc56a,#d8661c)}
+#won{align-items:center;text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(70,40,22,.72),rgba(8,10,16,.92) 72%)}#won p{color:#dfe8ef;text-shadow:0 1px 3px #000}#won h2{font-size:clamp(64px,13vw,168px);line-height:.86;text-transform:uppercase;color:#ffe3b0;text-shadow:0 3px 0 #a8501a,0 10px 40px rgba(255,150,60,.55)}#won .big{font-size:clamp(20px,2.4vw,30px);color:var(--ink);font-weight:700;max-width:34ch}#won dl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 34px}#won dl div{display:block;min-width:0;border:0}#won dd{font-size:34px;color:#ffd08a}#won dt{color:#cfe0ec;font-size:15px}#won .row{justify-content:center}#won .goals{width:auto;text-align:left}#won button{min-width:200px}@media (max-height:760px){#won{justify-content:center}#won h2{font-size:clamp(54px,10vw,110px)}}
 </style>
 </head>
 <body>
@@ -89,6 +91,7 @@ body.loose{cursor:none}
 <div class="sheet" id="paused" hidden><h2>Paused</h2><div class="row"><button class="hot" id="back">Back to it</button><button id="quit">Main menu</button><button class="fsb" hidden>Fullscreen</button></div>
   <div class="keys" id="pkeys"></div>
   <div class="set"><label for="p1">Look speed</label><input id="p1" data-s="sens" type="range" min=".3" max="2.5" step=".05"><label for="p2">Volume</label><input id="p2" data-s="vol" type="range" min="0" max="1" step=".05"><label for="p4">Screen shake</label><input id="p4" data-s="shake" type="range" min="0" max="1" step=".1"><label for="p6">Play in fullscreen</label><input id="p6" data-s="full" type="checkbox"></div></div>
+<div class="sheet" id="won" hidden><h2>You won</h2><p class="big">You brought down the Operator and outlasted Whiteout Station. You did it.</p><dl id="wsum"></dl><p id="wspot"></p><div class="goals" id="wgot"></div><p id="wtimes"></p><div class="row"><button class="hot" id="wgo">Keep going</button><button id="wend">Finish here</button></div><p class="fine">Keep going for Overtime: endless laps with the roof open and new parts for your guns. Your win is already saved.</p></div>
 <div class="sheet" id="over" hidden><h2 id="ot"></h2><dl id="sum"></dl><p class="gain" id="ogain"></p><div class="xp" id="oxp"></div><div class="side"><div class="goals" id="ogot" role="status"></div><div class="goals" id="ogoal"></div></div><div class="row"><button class="hot" id="again">Go again</button><button id="omenu">Main menu</button><button id="omedals">Medals</button><button id="olocker">Locker</button><a class="b" href="../index.html#mature">Back to the arcade</a></div></div>
 <div id="toast" role="status"></div>
 <div class="sheet" id="medals" hidden>
@@ -108,18 +111,20 @@ body.loose{cursor:none}
 <script src="whiteout-station/three.min.js?v=10"></script>
 <script src="whiteout-station/sound.js?v=8"></script>
 <script src="whiteout-station/guns.js?v=8"></script>
-<script src="whiteout-station/station.js?v=10"></script>
-<script src="whiteout-station/game.js?v=15"></script>
-<script src="whiteout-station/light.js?v=1"></script>
-<script src="whiteout-station/gfx.js?v=2"></script>
+<script src="whiteout-station/station.js?v=11"></script>
+<script src="whiteout-station/game.js?v=16"></script>
+<script src="whiteout-station/light.js?v=2"></script>
+<script src="whiteout-station/gfx.js?v=3"></script>
 <script src="whiteout-station/models.js?v=2"></script>
-<script src="whiteout-station/takes.js?v=1"></script>
-<script src="whiteout-station/locker.js?v=9"></script>
-<script src="whiteout-station/heavy.js?v=10"></script>
-<script src="whiteout-station/rimed.js?v=3"></script>
-<script src="whiteout-station/perks.js?v=2"></script>
-<script src="whiteout-station/medals.js?v=1"></script>
-<script src="whiteout-station/screen.js?v=1"></script>
-<script src="whiteout-station/menus.js?v=13"></script>
+<script src="whiteout-station/takes.js?v=2"></script>
+<script src="whiteout-station/locker.js?v=10"></script>
+<script src="whiteout-station/heavy.js?v=11"></script>
+<script src="whiteout-station/rimed.js?v=4"></script>
+<script src="whiteout-station/perks.js?v=3"></script>
+<script src="whiteout-station/medals.js?v=2"></script>
+<script src="whiteout-station/finale.js?v=1"></script>
+<script src="whiteout-station/overtime.js?v=1"></script>
+<script src="whiteout-station/screen.js?v=2"></script>
+<script src="whiteout-station/menus.js?v=14"></script>
 </body>
 </html>

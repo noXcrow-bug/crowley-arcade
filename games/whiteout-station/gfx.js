@@ -30,13 +30,13 @@ function dressMats() {
 }
 /* ---------- the sky: stars, a hazy moon and northern lights that drift very slowly ---------- */
 const MOON = new T.Vector3(-0.42, 0.62, -0.66).normalize();
-const skyM = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { t: { value: 0 }, fogc: { value: new T.Color() }, m: { value: MOON } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;uniform float t;uniform vec3 fogc,m;${NOISE}
+const skyM = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { t: { value: 0 }, dawn: { value: 0 }, fogc: { value: new T.Color() }, m: { value: MOON } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;uniform float t,dawn;uniform vec3 fogc,m;${NOISE}
 void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(fogc*1.05,vec3(.004,.009,.024),pow(smoothstep(0.,.75,y),.55));
  vec3 q=v*150.;vec3 id=floor(q);float r=h13(id);vec3 f=fract(q)-.5;float s=smoothstep(.3,.0,length(f))*step(.9925,r);c+=s*mix(vec3(.7,.82,1.),vec3(1.,.88,.7),fract(r*77.))*(.5+fract(r*311.)*1.3)*smoothstep(.06,.4,y);
  vec2 p=v.xz/(y+.32);float a=0.;for(int i=0;i<3;i++){float k=float(i);float w=fb(vec3(p.x*.9+k*3.7,t*.012+k,p.y*.35))*2.4;float b=p.y*1.15+w-1.9+k*.75;float cur=exp(-b*b*9.)*(.35+.65*vn(vec3(p.x*5.+w*4.,t*.05,k*9.)));a+=cur*(1.-k*.22);}
  a*=smoothstep(.1,.34,y)*smoothstep(1.02,.55,y);c+=a*mix(vec3(.05,.52,.27),vec3(.26,.12,.5),smoothstep(.32,.78,y))*.42;
  float md=dot(v,m);float cl=fb(vec3(p*1.3+vec2(t*.006,0.),2.));c+=smoothstep(.99905,.9993,md)*vec3(1.9,2.05,2.3)*(.78+.3*vn(v*40.));c+=vec3(.2,.28,.42)*pow(max(md,0.),90.)*.55+vec3(.1,.15,.26)*pow(max(md,0.),9.)*.35;
- c=mix(c,fogc*1.5+vec3(.02,.03,.05)*pow(max(md,0.),4.),smoothstep(.5,.85,cl)*.65*(1.-y*.4));gl_FragColor=vec4(c,1.);
+ c=mix(c,fogc*1.5+vec3(.02,.03,.05)*pow(max(md,0.),4.),smoothstep(.5,.85,cl)*.65*(1.-y*.4));c=mix(c,mix(vec3(.95,.42,.2),vec3(.16,.2,.42),smoothstep(.0,.62,y)),dawn*.86);gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }` });
@@ -102,7 +102,7 @@ function drawNice() {
   outM.uniforms.s.value = rt.texture; outM.uniforms.ao.value = aoT.texture; outM.uniforms.bl.value = u.texture; outM.uniforms.px.value.set(1 / aoT.width, 1 / aoT.height); outM.uniforms.ex.value = GFX.exposure; outM.uniforms.n.value = n; outM.uniforms.gloom.value = G.gloom || 0; R.setScissorTest(false); R.setViewport(0, 0, innerWidth, innerHeight); blit(outM, null);
 }
 /* the gun is lit by the room you are standing in: warm under the lamps, blue and dim in the yard */
-const gl0 = vs.children.filter(o => o.isLight).map(l => [l, l.intensity]); function gunLight(p) { const r = roomAt(p.pos.x, p.pos.z), out = !r || r.open, k = p.lit = lerp(p.lit === undefined ? 1 : p.lit, show3d.g ? 1 : out ? 0 : 1, 0.06), dim = (1 - 0.35 * (G.gloom || 0)); gl0.forEach(([l, b]) => l.intensity = show3d.g ? b * 1.9 : b * dim * (l.isHemisphereLight ? 0.32 + 0.2 * k : l === gl0[1][0] ? 0.3 + 0.6 * k : 1.15 - 0.45 * k)); }
+const gl0 = vs.children.filter(o => o.isLight).map(l => [l, l.intensity]); function gunLight(p) { const r = roomAt(p.pos.x, p.pos.z), out = !r || r.open || p.ride || onRoof(p.pos.x, p.pos.z, p.pos.y), k = p.lit = lerp(p.lit === undefined ? 1 : p.lit, show3d.g ? 1 : out ? 0 : 1, 0.06), dim = (1 - 0.35 * (G.gloom || 0)); gl0.forEach(([l, b]) => l.intensity = show3d.g ? b * 1.9 : b * dim * (l.isHemisphereLight ? 0.32 + 0.2 * k : l === gl0[1][0] ? 0.3 + 0.6 * k : 1.15 - 0.45 * k)); }
 { const raw = draw; draw = function () { skyM.uniforms.t.value = 40 + (G.time || 0); lampLevel(); if (lights.cones) lights.cones.forEach((o, i) => o.visible = !o.userData.off && lights.lamps[i].intensity > 0.5); players.forEach(p => { if (p.blob) p.blob.visible = LV.now < 2 && !p.down; }); if (LV.now === 2 && !GFX.failed) { try { return drawNice(); } catch (e) { GFX.failed = true; console.warn(e); R.setRenderTarget(null); } } R.setRenderTarget(null); R.toneMappingExposure = GFX.exposure; gunLight(P); raw(); }; }
 { const raw = step; step = function (dt) { raw(dt); for (let i = 0; i < DN; i++) { const v = dustV[i]; if (!v) continue; if ((v[3] -= dt) < 0) mote(i); else { dustP[i * 3] += v[0] * dt; dustP[i * 3 + 1] += v[1] * dt; dustP[i * 3 + 2] += v[2] * dt; } } dustG.attributes.position.needsUpdate = true; }; }
 /* ---------- quality: pick a step, and in Auto keep the picture moving by drawing fewer pixels, then simpler ones ---------- */

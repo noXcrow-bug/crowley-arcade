@@ -49,7 +49,7 @@ Snd.act = function (g, part, v = 1, delay = 0) {
 /* brass on the floor: a dull patter on boards, a ring on stone, next to nothing in snow */
 { const old = Snd.casing; let t0 = 0; Snd.casing = function (shell, p) {
   if (!this.ctx || !Takes.bank) return old.call(this, shell); const t = this.ctx.currentTime; if (t - t0 < 0.045) return; t0 = t;
-  const r = p && roomAt(p.x, p.z), out = !r || r.open, k = out ? 'Snow' : !shell && r.w === 'stone' ? 'Stone' : 'Wood', far = p ? Math.min(...players.map(q => Math.hypot(q.pos.x - p.x, q.pos.z - p.z))) : 1;
+  const r = p && roomAt(p.x, p.z), out = !r || r.open || onRoof(p.x, p.z, p.y), k = out ? 'Snow' : !shell && r.w === 'stone' ? 'Stone' : 'Wood', far = p ? Math.min(...players.map(q => Math.hypot(q.pos.x - p.x, q.pos.z - p.z))) : 1;
   this.take((shell ? 'hull' : 'brass') + k + '*', { v: (out ? 0.2 : shell ? 0.3 : 0.24) * (0.7 + Math.random() * 0.5) / (1 + far * 0.25), r: 0.92 + Math.random() * 0.16, wet: out ? 0 : 0.22 });
 }; }
 { const old = Snd.ping; Snd.ping = function () { if (!Takes.bank) return old.call(this); this.take('ping', { v: 0.42, delay: 0.03, wet: 0.35 }); }; }
