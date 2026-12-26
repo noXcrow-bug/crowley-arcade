@@ -20,6 +20,7 @@ export class Plane{
     e.SetRootDir('/run');e.SetAircraftPath('aircraft');e.SetEnginePath('engine');e.SetSystemsPath('systems');e.SetOutputPath('output');
     if(!e.LoadModel(name,true))throw Error('Aircraft model failed to load');
     e.Setdt(DT);
+    this.s('wheelsup/engine-pull',0); // must exist before the first step: 0 = no propeller pull, 1 = the real thing
   }
   g(p){return this.e.GetPropertyValue(p)}
   s(p,v){this.e.SetPropertyValue(p,v)}

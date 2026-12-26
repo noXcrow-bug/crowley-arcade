@@ -1,6 +1,6 @@
 // Wheels Up: everything you see out of the window.
 import * as T from './three.module.min.js';
-import D from './terrain.js?v=2';
+import D from './terrain.js?v=3';
 
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const H=new Uint16Array(bytes(D.h).buffer),CLS=bytes(D.cls);
@@ -183,10 +183,13 @@ export function createScene(canvas,{low=false}={}){
   const sc=document.createElement('canvas');sc.width=sc.height=64;{const g=sc.getContext('2d'),q=g.createRadialGradient(32,32,2,32,32,32);q.addColorStop(0,'rgba(0,0,0,.55)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}
   const shadow=flat(new T.CanvasTexture(sc),12,8);shadow.renderOrder=-3;scene.add(shadow);
 
+  // crash: a burst of dust (or spray) and a few broken pieces
+  const puffs=Array.from({length:22},()=>{const s=new T.Sprite(new T.SpriteMaterial({map:ct,transparent:true,depthWrite:false}));s.visible=false;scene.add(s);return s}),bits=Array.from({length:14},(_,i)=>{const m=new T.Mesh(new T.BoxGeometry(.2+rnd()*.8,.05,.15+rnd()*.5),i%3?white:blue);m.visible=false;scene.add(m);return m});let bang=null;
   const e=new T.Euler(0,0,0,'YXZ'),qa=new T.Quaternion(),v3=new T.Vector3(),chase=new T.Vector3();let first=true,W=0,Hh=0,spin=0,scale=1,slow=0;
   const api={R,scene,cam,calls:()=>R.info.render,
     resize(w,h){W=w;Hh=h;R.setPixelRatio(Math.min(devicePixelRatio||1,low?1.25:1.75)*scale);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h>1.2?56:68;cam.updateProjectionMatrix()},
     snap(){first=true;lastU=1e9},
+    crash(x,y,z,wet){bang=x===null?null:{x,y:height(x,z),z,t:0};for(const s of puffs){s.visible=!!bang;s.material.color.set(wet?0xffffff:0xb9a684);s.u=[(rnd()-.5)*9,1+rnd()*5,(rnd()-.5)*9]}for(const b of bits){b.visible=!!bang;b.u=[(rnd()-.5)*16,4+rnd()*8,(rnd()-.5)*16,rnd()*9]}},
     wind(from,kt){sleeve.rotation.y=-(from+180)*Math.PI/180;sleeve.rotation.x=-(1-Math.min(1,kt/15))*1.25;sleeve.rotation.order='YXZ'},
     gates(list){gates.clear();(list||[]).forEach((p,i,l)=>{const n=l[i+1]||p,q=l[i-1]||p,m=new T.Mesh(new T.TorusGeometry(130,6,10,48),new T.MeshBasicMaterial({color:0xff7a1a,transparent:true,fog:false}));m.position.set(...p);m.rotation.y=Math.atan2(n[0]-q[0],n[2]-q[2]);gates.add(m)})},
     gate(k){gates.children.forEach((m,i)=>{m.visible=i>=k&&i<k+2;m.material.opacity=i===k?.95:.35;m.material.color.set(i===k?0xff7a1a:0xffffff)})},
@@ -199,6 +202,8 @@ export function createScene(canvas,{low=false}={}){
       if(ck){v3.set(-.24,.55,.0).applyQuaternion(qa);cam.position.copy(plane.position).add(v3);e.set((look[1]||0)-.02,-(look[0]||0),0);cam.quaternion.copy(qa).multiply(new T.Quaternion().setFromEuler(e))}
       else{const a=s.psi+(look[0]||0);v3.set(-Math.sin(a)*13,3.2+(look[1]||0)*-8,Math.cos(a)*13).add(plane.position);if(first)chase.copy(v3);else chase.lerp(v3,1-Math.exp(-dt*5));const d=chase.distanceTo(v3);if(d>40)chase.copy(v3);
         cam.position.copy(chase);cam.position.y=Math.max(cam.position.y,height(chase.x,chase.z)+1.2);cam.lookAt(plane.position.x,plane.position.y+.8,plane.position.z)}
+      if(bang){bang.t+=dt;const t=bang.t;puffs.forEach(s=>{const k=1-Math.exp(-t*1.6);s.position.set(bang.x+s.u[0]*k*1.4,bang.y+1+s.u[1]*k,bang.z+s.u[2]*k*1.4);s.scale.setScalar(2.5+k*9);s.material.opacity=Math.max(0,.8-t*.22)});
+        bits.forEach(b=>{const f=Math.min(t,(b.u[1]+Math.sqrt(b.u[1]**2+20))/9.8);b.position.set(bang.x+b.u[0]*f,Math.max(bang.y+.05,bang.y+1+b.u[1]*f-4.9*f*f),bang.z+b.u[2]*f);b.rotation.set(b.u[3]*f,b.u[3]*f*.7,0)});if(t<.7){const q=(.7-t)*.5;cam.position.x+=(rnd()-.5)*q;cam.position.y+=(rnd()-.5)*q}}
       first=false;U.uT.value+=dt;sky.position.copy(cam.position);base.position.x=0;
       const gy=height(s.x,s.z);shadow.position.set(s.x-SUN.x/SUN.y*(s.y-gy),gy+.05,s.z-SUN.z/SUN.y*(s.y-gy));shadow.rotation.y=-s.psi;shadow.material.opacity=clamp(1-(s.y-gy)/250,0,1);
       scatter(s.x,s.z);const col=papiPts.geometry.attributes.color,pp=papiPts.geometry.attributes.position;papi.forEach((p,i)=>{const d=Math.hypot(cam.position.x-p.x,cam.position.z-p.z),w=Math.atan2(cam.position.y-p.y,d)*57.3>p.a;const o=onRunway(p.r,cam.position.x,cam.position.z);const on=o.along<AIM&&Math.abs(o.side)<(AIM-o.along)*.5+60?1:0;col.setXYZ(i,1,w?1:0,w?.95:0);pp.setY(i,on?p.y:-9e4)});col.needsUpdate=pp.needsUpdate=true;

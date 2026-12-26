@@ -217,7 +217,7 @@ export default {
                     <yaw> 0.0 </yaw>
                 </orient>
                 <sense> 1 </sense>
-                <p_factor> 5 </p_factor>
+                <p_factor>0</p_factor>
             </thruster>
         </engine>
         <tank type="FUEL">    <!-- Tank number 0 -->
@@ -717,7 +717,9 @@ export default {
         </axis>
 
         <axis name="ROLL">
- <function name="aero/moment/rigging-roll"><description>Fixed_trim_set_for_cruise</description><product><property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/bw-ft</property><value>0.001265</value></product></function>
+ <function name="aero/moment/swirl-recovery"><description>Torque_cancelled_by_the_wing_in_the_slipstream</description>
+ <quotient><product><property>propulsion/engine/power-hp</property><value>5567.12</value></product><max><property>propulsion/engine/engine-rpm</property><value>300</value></max></quotient></function>
+ <function name="aero/moment/rigging-roll"><description>Fixed_trim_set_for_cruise</description><product><property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/bw-ft</property><value>0.00009</value></product></function>
             <function name="aero/coefficient/Clb">
                 <description>Roll_moment_due_to_beta</description>
                 <product>
@@ -727,9 +729,9 @@ export default {
                       <table>
                           <independentVar>aero/beta-rad</independentVar>
                           <tableData>
-                              -0.3490	0.0322
-                              0.0000	0.0000
-                              0.3490	-0.0322
+                              -0.3490 0.04186
+ 0 0
+ 0.3490 -0.04186
                           </tableData>
                       </table>
                 </product>
@@ -865,17 +867,17 @@ export default {
         </axis>
 
         <axis name="YAW">
- <function name="aero/moment/rigging-yaw"><description>Fixed_trim_set_for_cruise</description><product><property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/bw-ft</property><value>0.00106</value></product></function>
+ <function name="aero/moment/rigging-yaw"><description>Fixed_trim_set_for_cruise</description><product><property>wheelsup/engine-pull</property><property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/bw-ft</property><value>0.00064</value></product></function>
  <function name="aero/moment/slipstream"><description>Left_yaw_from_propeller_slipstream</description>
- <product><property>propulsion/engine/thrust-lbs</property>
+ <product><property>wheelsup/engine-pull</property><property>propulsion/engine/thrust-lbs</property>
  <table><independentVar>velocities/u-aero-fps</independentVar><tableData>
- 0 -0.05
- 40 -0.15
- 80 -0.7
- 125 -1.5
- 175 -0.7
- 210 0
- 300 0
+ 0 -0.015
+ 40 -0.05
+ 80 -0.225
+ 125 -0.75
+ 175 -0.55
+ 210 -0.4
+ 300 -0.25
  </tableData></table></product></function>
             <function name="aero/coefficient/Cnb">
                 <description>Yaw_moment_due_to_beta</description>
@@ -912,7 +914,7 @@ export default {
                     <property>metrics/bw-ft</property>
                     <property>aero/bi2vel</property>
                     <property>velocities/r-aero-rad_sec</property>
-                    <value>-0.0937</value>
+                    <value>-0.16866</value>
                 </product>
             </function>
             <function name="aero/coefficient/Cnda">

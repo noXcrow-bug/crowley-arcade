@@ -1,17 +1,17 @@
 // Wheels Up, phase 1: Cessna 172S. Flight physics by JSBSim (120 steps a second); this file is input, rules and glue.
 import factory from './jsbsim.js';
 import wasm64 from './jsbsim-wasm.js';
-import files from './aircraft.js?v=2';
-import {loadJSBSim,Plane,DT,iasToCas} from './fdm.js?v=2';
-import {CARD,RUN} from './testcard.js?v=2';
-import {createScene,RUNWAYS,onRunway,height,groundClass,toXZ,toLL,AIM} from './scene.js?v=2';
-import {createPanel} from './panel.js?v=2';
-import {createControls} from './controls.js?v=2';
+import files from './aircraft.js?v=3';
+import {loadJSBSim,Plane,DT,iasToCas} from './fdm.js?v=3';
+import {CARD,RUN} from './testcard.js?v=3';
+import {createScene,RUNWAYS,onRunway,height,groundClass,toXZ,toLL,AIM} from './scene.js?v=3';
+import {createPanel} from './panel.js?v=3';
+import {createControls} from './controls.js?v=3';
 
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.min(b,Math.max(a,v)),M=.3048,DEG=180/Math.PI;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('wheelsup.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('wheelsup.'+k,JSON.stringify(v))}catch{}}};
 const touch=matchMedia('(pointer:coarse)').matches;
-const opt=Object.assign({wind:'calm',autoRudder:true,hints:true,sound:true},store.get('opt',{}));
+const opt=Object.assign({wind:'calm',autoRudder:true,pull:false,hints:true,sound:true},store.get('opt',{}));
 const WINDS={calm:[0,0,0,'calm'],breeze:[330,8,0,'330° at 8'],gusty:[330,12,6,'330° at 12, gusts 18'],cross:[332,13,2,'332° at 13']};
 const rw=(icao,id)=>RUNWAYS.find(r=>r.icao===icao&&r.id===id);
 const W25=rw('CYQG','25');
@@ -28,16 +28,19 @@ const FLIGHTS=[
  {id:'dtw',n:'Take off from Detroit Metro',d:'Runway 22L, 12,000 ft long',r:rw('KDTW','22L'),ground:true}];
 
 let mod,p=null,scene,panel,view='cockpit',mode='menu',flight=FLIGHTS[0];
-let acc=0,last=0,S={},prev=null,cur=null,air=0,vsPrev=0,touchInfo=null,crash='',gust=0,gustT=0,msgT=0,time=0,ctrl,gateN=0,fps=[0,0],ri=0,shown=0;
+let last0=null,acc=0,last=0,S={},prev=null,cur=null,air=0,vsPrev=0,touchInfo=null,crash='',gust=0,gustT=0,msgT=0,time=0,ctrl,view0=null,gateN=0,fps=[0,0],ri=0,shown=0;
+let keysFly=true;
 const C={pitch:0,roll:0,yaw:0,thr:0,flap:0,trim:0,brake:0,look:[0,0]},keys={},pad={},tch={x:0,y:0,on:false,brake:false};
 
 const curWind=()=>WINDS[flight.wind||opt.wind];
 function wind(k=0){const [d,v]=curWind(),a=(d+180)/DEG,q=(v+k)*1.68781;p.s('atmosphere/wind-north-fps',Math.cos(a)*q);p.s('atmosphere/wind-east-fps',Math.sin(a)*q);p.s('atmosphere/wind-down-fps',k*.12)}
 function start(f){
+  if(view0){view=view0;view0=null}scene.crash(null);
   flight=f;try{p?.e.delete()}catch{}p=new Plane(mod,files,'c172s');
   let x,z,hdg,agl=f.agl||0;
   if(f.r){hdg=f.r.hdg;const a=f.ground?25:AIM-f.dist;x=f.r.x+f.r.ux*a;z=f.r.z+f.r.uz*a}else if(f.xz)[x,z,hdg]=f.xz;else{[x,z]=toXZ(f.at[0],f.at[1]);hdg=f.at[2]}
   const el=height(x,z)/M,[lat,lon]=toLL(x,z);
+  p.s('wheelsup/engine-pull',opt.pull?.6:0);
   p.reset({lat,lon,hdg,elev:el,agl:f.ground?4.15:agl,kcas:f.ground?0:iasToCas(f.ias,f.flap||0),theta:f.ground?2.7:2,lbs:2300,fuel:140});
   C.thr=f.thr||0;C.flap=f.flap||0;C.trim=f.ground?.05:0;C.pitch=C.roll=C.yaw=0;C.look=[0,0];ri=rt=0;tch.x=tch.y=0;S.agl=agl;for(const k of['vs','rpm','flap','alpha','alt'])S[k]=0;S.ias=f.ias||0;S.gz=1;S.gk=0;S.wow=!!f.ground;S.stall=S.horn=false;air=f.ground?0:9;touchInfo=null;crash='';time=0;gust=0;shown=0;
   p.s('fcs/throttle-cmd-norm',C.thr);p.s('fcs/flap-cmd-norm',C.flap/30);p.s('fcs/flap-pos-deg',C.flap);wind();
@@ -73,6 +76,7 @@ function input(dt){
   const ap=(k,t,rate)=>C[k]+=cl(t-C[k],-rate*dt,rate*dt);
   const P=ctrl.read();if(P){rl=P.roll;pt=P.pitch;yw=P.yaw;br=P.brake;if(rl||pt)analog=true;if(P.thr!==null)C.thr=P.thr;C.thr=cl(C.thr+P.thrRate*dt*.6,0,1);if(P.flap)flap(P.flap*10);if(P.view)nextView();if(P.pause)pause();C.look[0]+=(P.look*1.6-C.look[0])*Math.min(1,dt*(P.look?6:3))*(P.look||!drag?1:0)}
   if(tch.on){rl=curve(tch.x);pt=curve(tch.y);analog=true}
+  keysFly=!analog;
   if(analog){C.roll=rl;C.pitch=pt}
   else{const k=(keys.up?1:0)-(keys.down?1:0),fast=cl((S.ias-60)/60,0,1); // a tap is gentle; a long hold still reaches a full stall
     ap('pitch',k*(.95-.55*fast),k?(Math.abs(C.pitch)<.16||k*C.pitch<0?.7:.17-.07*fast):2);const j=(keys.right?1:0)-(keys.left?1:0);ap('roll',j*.6,!j||j*C.roll<0?3.5:Math.abs(C.roll)<.2?1.1:.35)}
@@ -82,11 +86,11 @@ function input(dt){
   C.brake=Math.max(br,keys.brake||tch.brake?1:0);if(window.WU.bot)WU.bot(C,S,cur);
 }
 function controls(){
-  const steady=opt.autoRudder&&!S.wow&&!window.WU.bot?p.g('velocities/q-rad_sec')*2.2:0; // help mode damps sudden pitching
+  const steady=S.wow||window.WU.bot?0:p.g('velocities/q-rad_sec')*(opt.autoRudder?2.2:keysFly?1.8:0); // keys can't be eased like a real yoke, so sudden pitching is softened
   p.s('fcs/elevator-cmd-norm',cl(-C.pitch+steady,-1,1));p.s('fcs/pitch-trim-cmd-norm',-C.trim);p.s('fcs/aileron-cmd-norm',cl(C.roll+level(),-1,1));p.s('fcs/throttle-cmd-norm',C.thr);p.s('fcs/flap-cmd-norm',C.flap/30);
   const h=S.agl||0;p.s('fcs/mixture-cmd-norm',flight.out?0:cl(1-(p.g('position/h-sl-ft')-3000)/24000,.7,1));p.brakes(C.brake);
   const v=p.g('velocities/vg-fps'),gnd=S.wow;
-  if(gnd){const want=cl(C.yaw+(opt.autoRudder?C.roll*1.4:0),-1,1);let ped=want;if(opt.autoRudder){const r=p.g('velocities/r-rad_sec');ped=cl(want*(v>60?.35:1)+(want*.25-r)*(v>25?3.2:0)*Math.min(1,v/40),-1,1)}
+  if(gnd){const want=cl(C.yaw+(opt.autoRudder||!(ctrl.map.pedL||ctrl.map.pedR||ctrl.map.yaw)?C.roll*1.4:0),-1,1); /* no pedals: stick or arrow keys steer on the ground */ let ped=want;if(opt.autoRudder){const r=p.g('velocities/r-rad_sec');ped=cl(want*(v>60?.35:1)+(want*.25-r)*(v>25?3.2:0)*Math.min(1,v/40),-1,1)}
     p.s('fcs/rudder-cmd-norm',-ped);p.s('fcs/steer-cmd-norm',ped*cl(1.1-v/95,.12,1));ri=0}
   else{p.s('fcs/steer-cmd-norm',0);if(opt.autoRudder)autoRudder(C.yaw);else p.s('fcs/rudder-cmd-norm',-C.yaw)}
 }
@@ -95,16 +99,19 @@ function controls(){
 let rt=0;function level(){if(!opt.autoRudder||S.wow){rt=0;return 0}const w=p.g('velocities/p-rad_sec'),f=p.g('attitude/phi-rad');if(Math.abs(C.roll)>.04)return rt*.8;rt=cl(rt-w*DT*1.2-(Math.abs(f)<.2?f*DT*.12:0),-.2,.2);return rt-w*.25-(Math.abs(f)<.2?f*.35:0)}
 
 /* ---------- one physics step and the rules around it ---------- */
-const wow=i=>p.g(`gear/unit[${i}]/WOW`)>0;
+const wow=i=>p.g(`${i>2?'contact':'gear'}/unit[${i}]/WOW`)>0; // 0-2 wheels, 3 propeller, 4 tail, 5-6 wingtips
 function step(){
   controls();p.s('position/terrain-elevation-asl-ft',height(cur.x,cur.z)/M);
   vsPrev=p.g('velocities/h-dot-fps')*60;p.step();time+=DT;
   const main=wow(1)||wow(2);S.wow=main||wow(0);
   if(!S.wow)air+=DT;else{if(air>1.5&&main){const c=pose();land(c)}air=0}
-  if(main&&vsPrev<-900)boom('The landing gear collapsed. Touchdown was '+Math.round(-vsPrev)+' ft a minute; aim for under 200.');
+  // whatever touches first, an airplane on its side, its nose or its back is a crash
+  const ph=Math.abs(p.g('attitude/phi-rad'))*DEG,th=p.g('attitude/theta-rad')*DEG,low=p.g('position/h-sl-ft')*M-height(cur.x,cur.z)<3.2,hit=S.wow||wow(3)||wow(4)||wow(5)||wow(6);
+  if((hit||low)&&(ph>40||th<-20||th>40))boom(ph>110?'The airplane hit the ground upside down.':ph>40?'A wing dug into the ground.':th<0?'The nose hit the ground.':'The tail hit the ground.');
+  else if((main||wow(0))&&vsPrev<-900)boom('The landing gear collapsed. Touchdown was '+Math.round(-vsPrev)+' ft a minute; aim for under 200.');
   else if(wow(3)||wow(5)||wow(6))boom(wow(3)?'The propeller hit the ground.':'A wingtip hit the ground.');
 }
-function boom(t){if(crash)return;crash=t;mode='over';$('hint').textContent='';sound.crash();setTimeout(()=>showOver('Crashed',t),500)}
+function boom(t){if(crash)return;crash=t;mode='over';prev=cur=pose();S.rpm=0;view0=view;view='chase';scene.snap();scene.crash(cur.x,cur.y,cur.z,groundClass(cur.x,cur.z)>1);$('hint').textContent='';sound.crash();setTimeout(()=>{if(mode==='over'&&crash===t)showOver('Crashed',t)},1900)}
 function land(c){const list=RUNWAYS.map(r=>({r,...onRunway(r,c.x,c.z)})).filter(o=>o.along>-50&&o.along<o.r.len&&Math.abs(o.side)<o.r.w&&Math.cos((c.psi*DEG-o.r.hdg)/DEG)>.8);const o=list.sort((a,b)=>Math.abs(a.side)-Math.abs(b.side))[0],vs=Math.round(-vsPrev);
   if(vs>900)return;sound.chirp();if(touchInfo&&time-touchInfo.t<6){touchInfo.bounce++;touchInfo.vs=Math.max(touchInfo.vs,vs);return}
   touchInfo={t:time,vs,bounce:0,o,ias:S.ias,done:false};say(vs<150?'Smooth touchdown':vs<350?'Down safely':'Firm landing',3)}
@@ -117,7 +124,7 @@ function report(){const t=touchInfo;t.done=true;if(!t.o){showOver('Off-field lan
 /* ---------- messages ---------- */
 function say(t,s=2.5){$('msg').textContent=t;$('msg').hidden=false;msgT=s}
 function hint(){if(!opt.hints)return'';if(flight.out&&!S.wow&&!S.stall){if(S.agl<35)return'Raise the nose slowly and hold it just off the runway';if(S.ias<61)return'Lower the nose: hold 68 knots or you will stall';const n=near();if(!n){const o=onRunway(W25,cur.x,cur.z),al=Math.cos((cur.psi*DEG-W25.hdg)/DEG);if(al>.8&&o.along>0&&o.along<W25.len&&Math.abs(o.side)<250)return S.agl>250?'High: full flaps, and land further down the runway':'Land straight ahead';return o.along>-700&&S.agl>1200?'Hold 68 knots. The runway is on your left':'Turn left toward the runway now. Hold 68 knots'}const gs=Math.atan2(S.agl*M,Math.max(50,AIM+150-n.along))*DEG;return gs>9?'High: add flaps':gs<5?'Low: flaps up, hold 68 knots, aim for the near end':'You can make it. Hold 68 knots'}
-  if(!opt.autoRudder&&S.wow&&!touchInfo&&S.ias>8){const r=flight.r?Math.sin((cur.psi*DEG-flight.r.hdg)/DEG):0;if(r<-.045)return ctrl.map.pedR?'Drifting left: press the right pedal':'Drifting left: hold E for right rudder';if(r>.045)return ctrl.map.pedL?'Drifting right: press the left pedal':'Drifting right: hold Q for left rudder'}
+  if(!opt.autoRudder&&S.wow&&!touchInfo&&S.ias>8){const r=flight.r?Math.sin((cur.psi*DEG-flight.r.hdg)/DEG):0;if(r<-.045)return ctrl.map.pedR?'Drifting left: press the right pedal':'Drifting left: tap the right arrow';if(r>.045)return ctrl.map.pedL?'Drifting right: press the left pedal':'Drifting right: tap the left arrow'}
   if(!opt.autoRudder&&!S.wow&&Math.abs(S.ball||0)>.45&&S.agl>60&&!S.stall)return S.ball>0?'Step on the ball: add right rudder':'Step on the ball: add left rudder';const f=S.flap,K=touch?{pull:'pull the stick back',thr:'slide power to the top'}:{pull:'hold ↓ or S',thr:'hold Shift'};
   if(S.stall)return'Stalled: release the back pressure, then add full power';if(S.horn&&S.agl>60)return'Stall warning: lower the nose';
   if(S.ias>163)return'Over the red line: reduce power and ease the nose up';if(C.flap>0&&S.ias>(C.flap>10?86:111))return'Too fast for flaps: raise them or slow down';
@@ -144,7 +151,7 @@ function frame(t){requestAnimationFrame(frame);if(mode==='fly'&&last&&t-last<500
 function tick(dt){
   if(mode==='fly'){input(dt);acc+=dt;const w=curWind();if(w[2]){gustT-=dt;if(gustT<0){gust=(Math.random()*2-1)*w[2];gustT=1+Math.random()*3}S.gk=(S.gk||0)+(gust-(S.gk||0))*Math.min(1,dt*1.4);wind(S.gk)}
     let n=0;while(acc>=DT&&n++<14&&mode==='fly'){prev=cur;step();cur=pose();acc-=DT}if(n>13)acc=0;
-    if(![cur.x,cur.y,cur.theta].every(Number.isFinite)){crash='';start(flight);return}
+    if(![cur.x,cur.y,cur.theta].every(Number.isFinite)){cur=prev=last0||cur;crash='x';mode='over';sound.crash();setTimeout(()=>showOver('Crashed','The airplane broke up.'),900);return}last0=cur;
     const g=x=>p.g(x),gy=height(cur.x,cur.z);S.ias=p.ias;S.alt=cur.y/M;S.agl=Math.max(0,(cur.y-gy)/M-4.2);S.vs=g('velocities/h-dot-fps')*60;S.rpm=g('propulsion/engine/engine-rpm');S.flap=p.flap;S.alpha=g('aero/alpha-rad');S.stall=g('aero/stall-hyst-norm')>.5&&S.agl>20;S.horn=S.ias>25&&!S.wow&&(S.alpha>.232||S.stall);S.g=-g('accelerations/Nz')||0;S.gz=g('accelerations/Nz');S.ball=-g('accelerations/Ny')*5;
     if(flight.tour&&gateN<TOUR.length){const t=TOUR[gateN];if(Math.hypot(t[0]-cur.x,t[1]-cur.y,t[2]-cur.z)<185){gateN++;scene.gate(gateN);sound.gate();say(gateN<TOUR.length?`Gate ${gateN} of ${TOUR.length}`:'Last gate. Land on runway 12, just to your left',3)}}
     if(!S.wow&&groundClass(cur.x,cur.z)>1&&S.agl<3)boom('You went into the water.');
@@ -164,8 +171,8 @@ function logFps(){if(fps[1]>8000)store.set('perf',Math.round(fps[0]/fps[1]*1000)
 function menu(){mode='menu';scene.gates(null);const pf=store.get('perf',0);$('perf').textContent=pf?`Last flight ran at ${pf} frames a second on this device${pf<45?'. Closing other tabs and programs helps':''}.`:'';sound.mute();$('menu').hidden=false;$('over').hidden=true;$('hud').hidden=true;document.body.classList.remove('flying');const b=store.get('best',{});$('rec').textContent=b.n?`${b.n} landing${b.n>1?'s':''} logged. Best: ${b.land||0} of 3 test standards met.`:''}
 function ui(){
   $('flights').replaceChildren(...FLIGHTS.map((f,i)=>{const b=document.createElement('button');b.className=i?'':'main';const n=document.createElement('b'),d=document.createElement('span');n.textContent=f.n;d.textContent=f.d;b.append(n,d);b.onclick=()=>start(f);return b}));
-  $('wind').value=opt.wind;for(const k of['autoRudder','hints','sound'])$(k).checked=opt[k];
-  $('wind').onchange=e=>{opt.wind=e.target.value;store.set('opt',opt)};for(const k of['autoRudder','hints','sound'])$(k).onchange=e=>{opt[k]=e.target.checked;store.set('opt',opt)};
+  $('wind').value=opt.wind;for(const k of['autoRudder','pull','hints','sound'])$(k).checked=opt[k];
+  $('wind').onchange=e=>{opt.wind=e.target.value;store.set('opt',opt)};for(const k of['autoRudder','pull','hints','sound'])$(k).onchange=e=>{opt[k]=e.target.checked;store.set('opt',opt)};
   $('again').onclick=()=>start(flight);$('tomenu').onclick=menu;$('resume').onclick=pause;$('pause').onclick=pause;$('vw').onclick=nextView;$('ctlb').onclick=()=>{$('menu').hidden=true;ctrl.open()};
   $('runcard').onclick=runCard;
   // touch

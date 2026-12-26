@@ -11,8 +11,8 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#8fb3cc;color:var(--ink);font:16px/1.45 B612,Arial,sans-serif;overscroll-behavior:none}
 button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid #f59a23;outline-offset:2px}
 .metal{background:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,rgba(30,34,38,.05) 1px 2px,transparent 2px 3px),linear-gradient(180deg,#d3d7da,#b4babe 55%,#9aa1a6)}
-#gl{position:fixed;top:0;right:0;bottom:0;left:0 0 auto 0;width:100%;height:calc(100% - var(--ph));display:block;touch-action:none}
-#panel{position:fixed;inset:auto 0 0 0;width:100%;height:var(--ph);display:block}
+#gl{position:fixed;top:0;left:0;right:0;width:100%;height:calc(100% - var(--ph));display:block;touch-action:none}
+#panel{position:fixed;left:0;right:0;bottom:0;width:100%;height:var(--ph);display:block}
 body:not(.flying) #gl{height:100%}body:not(.flying) #panel{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -20,7 +20,7 @@ body:not(.flying) #gl{height:100%}body:not(.flying) #panel{display:none}
 <style>#load{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:#8fb3cc;padding:24px;text-align:center;font-size:18px;z-index:9}</style>
 <div id="load" role="status">Warming up the engine…</div>
 <style>
-#hud{position:fixed;top:0;right:0;bottom:0;left:0 0 var(--ph) 0;pointer-events:none}
+#hud{position:fixed;top:0;left:0;right:0;bottom:var(--ph);pointer-events:none}
 #nav{position:absolute;left:12px;top:12px;background:rgba(18,22,25,.62);color:#fff;padding:5px 10px;border-radius:4px;font-size:14px;max-width:calc(100% - 150px)}
 #msg{position:absolute;left:50%;top:16%;transform:translateX(-50%);color:#fff;font-weight:700;font-size:clamp(20px,3.4vw,32px);text-shadow:0 1px 8px rgba(0,20,40,.75);text-align:center;width:90%}
 #hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(18,22,25,.72);color:#fff;padding:6px 14px;border-radius:4px;font-size:15px;text-align:center;max-width:min(92%,560px)}#hint:empty{display:none}
@@ -28,12 +28,12 @@ body:not(.flying) #gl{height:100%}body:not(.flying) #panel{display:none}
 .b{border:1px solid #60676c;border-radius:5px;min-height:44px;min-width:44px;padding:0 12px;font-size:14px;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.4)}.b.on{background:var(--org);color:#fff}
 .t{display:none}.touch .t{display:block;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 #stick{position:absolute;right:16px;bottom:58px;width:136px;height:136px;border-radius:50%;background:rgba(18,22,25,.34);border:2px solid rgba(255,255,255,.55)}
-#knob{position:absolute;inset:34px;border-radius:50%;pointer-events:none;border:1px solid #60676c}
+#knob{position:absolute;top:34px;right:34px;bottom:34px;left:34px;border-radius:50%;pointer-events:none;border:1px solid #60676c}
 #thr{position:absolute;left:16px;bottom:58px;width:52px;height:150px;border-radius:8px;background:rgba(18,22,25,.34);border:2px solid rgba(255,255,255,.55)}
 #thk{position:absolute;left:-4px;right:-4px;height:26px;margin-bottom:-13px;border-radius:5px;border:1px solid #60676c;pointer-events:none}#thv{position:absolute;top:-22px;left:-10px;right:-10px;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000}
 #tb{position:absolute;left:80px;bottom:58px;width:104px}.touch #tb{display:grid;grid-template-columns:1fr 1fr;gap:6px}#tb .b{padding:0;font-size:13px}#brk{grid-column:1/-1}
 body.touch #hint{bottom:auto;top:66px}body.touch #msg{top:112px}
-@media(max-height:520px){body.touch #hint{top:10px;max-width:46%}#nav{max-width:26%}body.touch #msg{top:64px}#stick,#thr,#tb{bottom:46px}#thr{height:112px}#stick{width:112px;height:112px}#knob{inset:28px}}
+@media(max-height:520px){body.touch #hint{top:10px;max-width:46%}#nav{max-width:26%}body.touch #msg{top:64px}#stick,#thr,#tb{bottom:46px}#thr{height:112px}#stick{width:112px;height:112px}#knob{top:28px;right:28px;bottom:28px;left:28px}}
 </style>
 <div id="hud" hidden><div id="nav"></div><div id="msg" role="status" hidden></div><div id="hint"></div>
 <div id="top"><button class="b metal" id="vw">View</button><button class="b metal" id="pause">Pause</button></div>
@@ -58,12 +58,12 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}td{padding
 <a class="arc" href="../index.html#fun">‹ Arcade</a><h1>Wheels Up</h1><p>Fly a Cessna 172 over the real Windsor and Detroit, with flight physics tuned to match the real airplane's published numbers.</p>
 <div id="flights"></div><p id="rec" class="small"></p>
 <div class="set"><label>Wind <select id="wind"><option value="calm">Calm</option><option value="breeze">8 knot crosswind</option><option value="gusty">Gusty, 12 to 18 knots</option></select></label>
-<label><input type="checkbox" id="autoRudder">Steady-hands help</label><label><input type="checkbox" id="hints">Coaching</label><label><input type="checkbox" id="sound">Sound</label></div>
+<label><input type="checkbox" id="autoRudder">Steady-hands help</label><label><input type="checkbox" id="pull">Real engine pull</label><label><input type="checkbox" id="hints">Coaching</label><label><input type="checkbox" id="sound">Sound</label></div>
 <p id="perf" class="small"></p><button class="go" id="ctlb">Set up joystick, pedals or gamepad</button>
 <details><summary>Controls</summary>
-<dl class="kb"><dt>Pull up / push down</dt><dd>↓ / ↑ or S / W</dd><dt>Roll</dt><dd>← → or A / D</dd><dt>Power</dt><dd>Shift / Ctrl, or + / −</dd><dt>Rudder</dt><dd>Q / E</dd><dt>Flaps</dt><dd>F down, V up</dd><dt>Trim</dt><dd>] nose up, [ nose down. Hold T to trim off the pressure you're holding</dd><dt>Brakes</dt><dd>B or Space</dd><dt>View, pause, restart</dt><dd>C, P, R. Drag to look around</dd></dl>
+<dl class="kb"><dt>Pull up / push down</dt><dd>↓ / ↑ or S / W</dd><dt>Roll</dt><dd>← → or A / D</dd><dt>Power</dt><dd>Shift / Ctrl, or + / −</dd><dt>Rudder</dt><dd>Q / E in the air. On the ground the left and right arrows steer</dd><dt>Flaps</dt><dd>F down, V up</dd><dt>Trim</dt><dd>] nose up, [ nose down. Hold T to trim off the pressure you're holding</dd><dt>Brakes</dt><dd>B or Space</dd><dt>View, pause, restart</dt><dd>C, P, R. Drag to look around</dd></dl>
 <dl class="tc"><dt>Stick</dt><dd>Pull down to raise the nose, like a real yoke</dd><dt>Power</dt><dd>Slide the left lever</dd><dt>On the ground</dt><dd>Stick left and right steers</dd></dl>
-<dl><dt>Steady-hands help</dt><dd>Works the rudder, levels small banks and softens sudden pitching. Turn it off to fly the real airplane. Then a bank stays where you put it: press the other arrow briefly to level the wings, and use E for right rudder on takeoff</dd><dt>Gamepad</dt><dd>Left stick flies, right stick up and down sets power, triggers are rudder, bumpers move flaps, D-pad trims, A brakes, Y changes view</dd></dl></details>
+<dl><dt>Steady-hands help</dt><dd>Works the rudder, levels small banks and softens sudden pitching. Turn it off to fly the real airplane. Then a bank stays where you put it: tap the other arrow to level the wings</dd><dt>Real engine pull</dt><dd>At full power a real Cessna swings left and the pilot holds right rudder. This turns that on. Best with pedals</dd><dt>Gamepad</dt><dd>Left stick flies, right stick up and down sets power, triggers are rudder, bumpers move flaps, D-pad trims, A brakes, Y changes view</dd></dl></details>
 <details><summary>Cessna test card</summary><p id="cardsum">An automatic pilot flies each test on this device and compares it with published 172S figures.</p><button class="go" id="runcard">Fly the tests</button><table><tbody id="card"></tbody></table></details>
 <details><summary>What's real, and credits</summary><p class="small">Lift, drag, engine, propeller, stall, landing gear and air are simulated 120 times a second. The shoreline, elevation and runways come from real data. Houses, trees, most buildings, field patterns and streets are filled in. Engine start, radios and failures come later. This is a game and is not approved for flight training.</p>
 <p class="small">Flight physics: <a href="https://github.com/JSBSim-Team/jsbsim">JSBSim</a> (LGPL 2.1), WebAssembly build by Benedict Lewis. Airplane data adapted from JSBSim's c172p model, which is not to be sold. Graphics: three.js (MIT). Elevation: Terrain Tiles, Mapzen; 3DEP, SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; contains information licensed under the Open Government Licence – Canada. Runways: OurAirports. Urban areas: Natural Earth.</p></details>
@@ -81,4 +81,4 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}td{padding
 <p class="small" style="margin-top:12px">The clutch becomes left rudder, the gas becomes right rudder and the middle pedal brakes. The driving wheel stays out of it: a wheel can't push or pull, and real airplanes steer on the ground with their feet. For the pedals to do all the rudder work, turn Steady-hands help off. A normal gamepad works without any setup.</p>
 <h3>Flying</h3><div id="crows"></div><h3>Buttons</h3><div id="cbtns"></div><p style="margin-top:14px"><button class="go" id="creset">Clear everything</button></p></div></div>
 <div id="over" hidden role="dialog" aria-labelledby="ot"><div class="plate metal" style="max-width:440px"><h2 id="ot"></h2><p id="od"></p><ul id="or"></ul><div class="row"><button class="go main" id="resume">Resume</button><button class="go main" id="again">Fly again</button><button class="go" id="tomenu">Menu</button></div></div></div>
-<script type="module" src="./wheels-up/game.js?v=2"></script></body></html>
+<script type="module" src="./wheels-up/game.js?v=3"></script></body></html>
