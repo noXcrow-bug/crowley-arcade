@@ -120,6 +120,7 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   headquarters asks for, and rockets; `menu.js` every menu, the armory screen, the deploy cards and controller navigation (`maps.jpg` holds the map pictures, three to a row);
   `beach.js` Normandy, the machine guns on mounts (`gunMount`, any map can have them) and the run in; `breaker.js` the Breaker rifle and breakable walls (`breach` cuts a hole, `heal` mends everything for the next battle);
   solid shapes can be `air` (stops people only), `shot` (stops rounds only) or `rd` (round, for rounds): see `solid` and `bar` in `world.js`; rounds that touch a lumpy one are then checked against the drawn triangles (`roundHit`); `debris` in `fx.js` is what flies off a hit;
+  `sounds3.mp3` the heavy rifles (shots, bolts and the big case; `CLIPS3`), and `POWER` in `breaker.js` is how hard each one throws a man;
   `sounds2.mp3` the new guns' recordings, from the same library, cut up by `CLIPS2`;
   `front.js` the Reinforcements mode (`WAVE` holds its timings; pillboxes and lines come from `works` in `maps.js`); `foley.js` the bolts, magazines and brass; `audio.js`, `fx.js`,
   `game.js` (rules and players) and `ui.js` (screens and loop) are the rest. Saved as `cold-front.v1`. Bump `?v=` when files change.
