@@ -71,6 +71,8 @@ const pads = () => { try { return [...(navigator.getGamepads ? navigator.getGame
 const dz = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84;
 let padOld = [];
 /* aim help for thumbs: [how near counts, turning speed over a target, pull]. Never aims or picks a target. */
+/* fastest the view keeps turning with the thumb outside the ring (radians a second) */
+const EDGE = 1.35;
 const AID = { easy: [.035, .7, .9], normal: [.012, .8, 0], hard: [0, .9, 0] };
 function control(h, dt) {
   const k = S.ks[h.k], i = k.in, p = panes[h.n]; if (!p) return; let mx = 0, mz = 0, yaw = 0, pit = 0, aim = false, assist = 0; const look = D.set.look; h.nostar = Math.max(0, (h.nostar || 0) - dt);
@@ -78,10 +80,12 @@ function control(h, dt) {
     assist = AID[D.set.diff][0]; let l = null, r = null; for (const t of touches.values()) if (t.p === h.n) { if (t.s === 'L') l = t; if (t.s === 'R') r = t; }
     if (l) { let x = (l.x - l.ox) / p.r, y = (l.y - l.oy) / p.r; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; l.ox = l.x - x * p.r; l.oy = l.y - y * p.r; } if (m > .14) { mx = x; mz = -y; } h.sl = [x, y]; } else h.sl = null;
     if (r) {
+      h.rest = 0;
       const held = performance.now() - r.t; if (held > 130 || r.far > 9) aim = !cancelling(r);
-      /* the thumb turns you directly; held near the rim it keeps turning */
-      yaw = -r.dx * .0066 * look / Math.max(.85, p.u); pit = -r.dy * .0042 * look; r.dx = r.dy = 0; const x = (r.x - r.ox) / p.r, y = (r.y - r.oy) / p.r, m = Math.hypot(x, y); if (Math.abs(x) > .72 && !cancelling(r)) yaw -= Math.sign(x) * Math.min(1, (Math.abs(x) - .72) / .5) * 2.9 * look * dt; h.sr = [m > 1 ? x / m : x, m > 1 ? y / m : y]; h.put = cancelling(r);
-    } else { h.sr = null; h.put = false; if (l) yaw -= mx * Math.min(1, .35 + Math.abs(mx)) * 1.15 * look * dt; if (l) k.pitch *= Math.exp(-dt * .5); }
+      /* the thumb turns you directly, always at the same rate. Only when it's pushed right outside the ring does the view
+         also keep turning: slowly, easing in, and stopping at once when the thumb comes back or reverses */
+      const mv = clamp(r.dx, -70, 70); yaw = -mv * .0066 * look / Math.max(.85, p.u); pit = -clamp(r.dy, -70, 70) * .0042 * look; r.dx = r.dy = 0; const x = (r.x - r.ox) / p.r, y = (r.y - r.oy) / p.r, m = Math.hypot(x, y); const out = clamp((Math.abs(x) - 1.08) / .4, 0, 1), want = cancelling(r) || mv * x < -.5 ? 0 : Math.sign(x) * out * out * (3 - 2 * out) * EDGE; r.spin = !want || want * (r.spin || 0) < 0 ? 0 : (r.spin || 0) + (want - (r.spin || 0)) * (1 - Math.exp(-dt * 3.5)); if (Math.abs(r.spin) > Math.abs(want)) r.spin = want; h.spin = r.spin; yaw -= r.spin * look * dt; h.sr = [m > 1 ? x / m : x, m > 1 ? y / m : y]; h.put = cancelling(r);
+    } else { h.sr = null; h.put = false; h.spin = 0; h.rest = (h.rest || 0) + dt; if (l) yaw -= mx * Math.min(1, .35 + Math.abs(mx)) * .95 * clamp((h.rest - .45) / .6, 0, 1) * look * dt; if (l) k.pitch *= Math.exp(-dt * .5); }
     if (!k.dead) i.draw = aim;
   }
   if (h.how === 'keys' || humans.length === 1) {
@@ -183,7 +187,7 @@ function overlay(p, dt) {
     if (!touch) { const sx = p.w - p.rt - 52 * u, sy = p.h - p.bot - 52 * u; starBtn(sx, sy, 32 * u, k, h, u); if (k.star >= 1) txt(h.how === 'pad' ? 'Y' : 'E', sx, sy + 2, 17 * u, '#5a3b00', 'center', F1, 0); } }
   if (touch && !S.over) {
     const base = (q, s, c) => { let o = q; for (const t of touches.values()) if (t.p === p.i && t.s === c) o = [t.ox, t.oy]; g2.globalAlpha = s ? .95 : .7; g2.fillStyle = 'rgba(16,20,36,.32)'; g2.beginPath(); g2.arc(o[0], o[1], p.r, 0, 7); g2.fill(); g2.lineWidth = 3 * u; g2.strokeStyle = 'rgba(255,255,255,.55)'; g2.stroke(); const n = s || [0, 0], kx = o[0] + n[0] * p.r * .62, ky = o[1] + n[1] * p.r * .62; g2.fillStyle = c === 'L' ? 'rgba(255,255,255,.88)' : k.cd > .15 && k.wep !== 'bow' ? 'rgba(190,190,200,.8)' : 'rgba(255,122,60,.95)'; g2.beginPath(); g2.arc(kx, ky, p.r * .43, 0, 7); g2.fill(); g2.globalAlpha = 1; return [kx, ky]; };
-    if (!k.dead) { const a = base(p.L, h.sl, 'L'); g2.fillStyle = 'rgba(16,20,36,.5)'; for (let i = 0; i < 4; i++) { const q = i * PI / 2; g2.beginPath(); g2.arc(a[0] + Math.cos(q) * 11 * u, a[1] + Math.sin(q) * 11 * u, 2.6 * u, 0, 7); g2.fill(); } const b = base(p.R, h.sr, 'R'); g2.strokeStyle = '#fff'; g2.lineWidth = 3 * u; g2.beginPath(); g2.arc(b[0], b[1], 8 * u, 0, 7); g2.stroke(); g2.fillStyle = '#fff'; g2.beginPath(); g2.arc(b[0], b[1], 2.5 * u, 0, 7); g2.fill();
+    if (!k.dead) { const a = base(p.L, h.sl, 'L'); g2.fillStyle = 'rgba(16,20,36,.5)'; for (let i = 0; i < 4; i++) { const q = i * PI / 2; g2.beginPath(); g2.arc(a[0] + Math.cos(q) * 11 * u, a[1] + Math.sin(q) * 11 * u, 2.6 * u, 0, 7); g2.fill(); } const b = base(p.R, h.sr, 'R'); if (h.spin) { let o = p.R; for (const t of touches.values()) if (t.p === p.i && t.s === 'R') o = [t.ox, t.oy]; const a = h.spin > 0 ? 0 : PI; g2.globalAlpha = .35 + .65 * Math.abs(h.spin) / EDGE; g2.strokeStyle = '#ffd23f'; g2.lineWidth = 6 * u; g2.lineCap = 'round'; g2.beginPath(); g2.arc(o[0], o[1], p.r, a - .6, a + .6); g2.stroke(); g2.globalAlpha = 1; } g2.strokeStyle = '#fff'; g2.lineWidth = 3 * u; g2.beginPath(); g2.arc(b[0], b[1], 8 * u, 0, 7); g2.stroke(); g2.fillStyle = '#fff'; g2.beginPath(); g2.arc(b[0], b[1], 2.5 * u, 0, 7); g2.fill();
       if (k.draw || h.put) { const [x, y, r] = p.star; g2.fillStyle = h.put ? '#ff4a3a' : 'rgba(16,20,36,.6)'; g2.beginPath(); g2.arc(x, y, r, 0, 7); g2.fill(); g2.strokeStyle = '#fff'; g2.lineWidth = 5 * u; g2.lineCap = 'round'; for (const s of [-1, 1]) { g2.beginPath(); g2.moveTo(x - 9 * u, y - 9 * u * s); g2.lineTo(x + 9 * u, y + 9 * u * s); g2.stroke(); } } else starBtn(...p.star, k, h, u); }
   }
   /* big words */
