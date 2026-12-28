@@ -550,8 +550,8 @@ function result(S) {
   const by = {}; S.R.forEach(r => { const t = by[r.team] || (by[r.team] = { team: r.team, pts: 0, best: 9, riders: [] }); t.pts += S.mode === 'race' ? r.rp || 0 : r.stars; t.best = Math.min(t.best, r.place || 9); t.riders.push(r); });
   return Object.values(by).sort((a, b) => b.pts - a.pts || a.best - b.best);
 }
-/* the best fighter among the people playing: most knockouts, then the most damage dealt */
-const fighter = S => S.R.filter(r => !r.bot).sort((a, b) => b.kos - a.kos || b.dealt - a.dealt || a.falls - b.falls)[0] || null;
-const api = { fighter, SLOPES, GAP, base, make, step, result, ground, weak, RIDERS, KEYS, ITEMS, MAPS, SKILL, CUE, LEAD, V0, IN, SECT, edge, sector, cx, DROP, HALF: HALFW, TRICK, rampH, helpless, wrap, clamp };
+/* the best fighter, computers included: most knockouts, then the most damage dealt */
+const fighter = S => S.R.slice().sort((a, b) => b.kos - a.kos || b.dealt - a.dealt || a.falls - b.falls)[0] || null;
+const api = { PTS: RACE_PTS, fighter, SLOPES, GAP, base, make, step, result, ground, weak, RIDERS, KEYS, ITEMS, MAPS, SKILL, CUE, LEAD, V0, IN, SECT, edge, sector, cx, DROP, HALF: HALFW, TRICK, rampH, helpless, wrap, clamp };
 if (typeof module !== 'undefined') module.exports = api; else root.SIM = api;
 })(this);
