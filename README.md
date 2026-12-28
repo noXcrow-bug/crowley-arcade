@@ -49,6 +49,10 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   `snd/` are MIT-licensed from engine-sim. Saved as
   `crowleygt.v1`. The wheel setup is shared in `ca.wheel.gt` and starts from `ca.wheel.truck` or `ca.wheel`; family lap records
   are shared in `ca.gt.best`. When files change, bump `?v=` in its page.
+- **Ironvale** (`games/ironvale.html`, code in `games/ironvale/`) is the medieval building game in plain JavaScript with three.js r128.
+  `art.js` holds the shared light and the modelling kit, `tiles.js` the painted blocks, `world.js` the land and how it is drawn (natural
+  blocks are smoothed, built ones stay crisp), `beings.js` creatures, items and the six knight looks (`LOOKS`), `build.js` the build
+  wheel, undo and chest crafting. Saved in `ironvale-save-v3`; block numbers must never change. Bump `?v=` in its page when files change.
 - **Homestead Dynasty** (`games/homestead-dynasty.html`, code in `games/homestead-dynasty/`) is a farming sim in plain
   JavaScript, ported from the Claude artifact of the same name. The farm list is saved in `hd-profiles` and each farm in
   `hd-save:<id>` (cleared through `savePrefix` in `profiles.js`). Bump the `?v=` numbers in its page when its files change.
