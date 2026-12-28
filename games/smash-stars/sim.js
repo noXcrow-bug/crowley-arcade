@@ -7,7 +7,7 @@ const SS = G.SS, { W, L, H, B, HP, solid, MAPS, PADS, SPAWN } = SS;
 const WEP = {
   bow:    { name: 'Bow',         dmg: [7, 40], speed: [19, 42], g: 9,  cd: .28, draw: .6,  range: 24 },
   cross:  { name: 'Crossbow',    dmg: [78, 78], speed: [64, 64], g: 3,  cd: 1.25, draw: .12, range: 40 },
-  cannon: { name: 'Hand cannon', dmg: [82, 82], speed: [25, 25], g: 13, cd: 1.3, draw: .12, range: 15, boom: 3.1, wall: 95 },
+  cannon: { name: 'Hand cannon', dmg: [60, 60], speed: [25, 25], g: 13, cd: 1.3, draw: .12, range: 15, boom: 2.8, wall: 110 },
   staff:  { name: 'Rune staff',  dmg: [17, 17], speed: [15, 15], g: 0,  cd: .95, draw: .12, range: 20, home: 8, n: 3 }
 };
 /* SWEET: how long after full draw a bow shot counts as perfect. PERFECT and BONK (a hit on the helmet) multiply damage. */

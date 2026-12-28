@@ -125,10 +125,47 @@ function weapon(id) {
   return [cyl(.04, .05, 1.25, 0, .05, 0, WOOD), ring(.15, .035, 0, .76, 0, GOLD), tint(new THREE.OctahedronGeometry(.13), 0xb77bff, 0, .76, 0), ball(.06, 0, -.58, 0, GOLD)];
 }
 const WG = {}, wGeo = id => WG[id] || (WG[id] = glue(weapon(id)));
+/* forging a weapon turns a knight into someone else. Each returns the shapes that replace the armour; team colour stays
+   on the biggest parts, and nobody gets easier or harder to hit. b: base colour of the face */
+const SKIN = [0xf2c39b, 0xc98a5c, 0x8d5a3a, 0xe0a878];
+const eyes = (z, y) => [ball(.05, .12, y, z, 0x1d1a24, { sc: [1, 1.35, .5] }), ball(.05, -.12, y, z, 0x1d1a24, { sc: [1, 1.35, .5] }), ball(.018, .135, y + .03, z + .025, 0xffffff), ball(.018, -.105, y + .03, z + .025, 0xffffff)];
+const CLASS = {
+  staff: { name: 'Wizard', make(t, b) { const HAIR = 0xf4f4fa; return {
+    /* a robe to the floor, a big beard, and a hat with a bent tip */
+    torso: [cyl(.27, .5, .74, 0, -.2, 0, t.c, { s: 18 }), cyl(.505, .52, .08, 0, -.56, 0, GOLD, { s: 18 }), soft(.58, .4, .42, .15, 0, .12, 0, t.c), soft(.13, .62, .06, .02, 0, -.12, .3, GOLD, { rx: -.2 }), ring(.31, .045, 0, -.06, 0, 0x5a36b0, { rx: Math.PI / 2 }), ball(.09, .2, -.16, .3, 0xb77bff)],
+    face: [soft(.56, .54, .54, .24, 0, .16, 0, b), ball(.075, 0, .1, .3, b), ...eyes(.262, .19), soft(.15, .05, .08, .02, .13, .29, .27, HAIR, { rz: -.25 }), soft(.15, .05, .08, .02, -.13, .29, .27, HAIR, { rz: .25 }), ball(.2, 0, -.06, .23, HAIR, { sc: [1.15, .9, .6] }), cone(.17, .42, 0, -.26, .25, HAIR, { rx: Math.PI - .1 }), ball(.09, .1, .035, .3, HAIR, { sc: [1.3, .6, .7] }), ball(.09, -.1, .035, .3, HAIR, { sc: [1.3, .6, .7] }), ball(.27, 0, .06, -.12, HAIR, { sc: [1.05, 1, .8] })],
+    hat: [cyl(.56, .6, .06, 0, .2, 0, t.d, { s: 24 }), cyl(.24, .37, .4, 0, .42, 0, t.c, { s: 18 }), cyl(.13, .24, .3, .03, .75, -.05, t.c, { rz: -.16, rx: -.16 }), cone(.13, .36, .13, 1.02, -.15, t.c, { rz: -.62, rx: -.3 }), cyl(.375, .385, .1, 0, .27, 0, GOLD, { s: 20 }), ball(.07, .24, 1.17, -.2, GOLD), tint(starGeo(.12, .055, .03), 0xffe27a, 0, .47, .33), tint(starGeo(.12, .055, .03), 0xffe27a, 0, .47, -.33)],
+    leg: [soft(.2, .24, .22, .08, 0, -.12, 0, t.d), soft(.22, .15, .36, .07, 0, -.34, .06, 0x5a36b0)],
+    arm: [ball(.15, 0, 0, 0, t.c), cyl(.1, .2, .38, 0, -.17, 0, t.c), cyl(.205, .205, .05, 0, -.345, 0, GOLD), ball(.1, 0, -.4, .02, b)] }; } },
+  cross: { name: 'Ranger', make(t, b) { const G = 0x3f7a3a, G2 = 0x2e5c2c, L = 0x7a4a28; return {
+    /* a green hood with a feather, a leather jerkin, and a quiver over the shoulder */
+    torso: [soft(.54, .52, .38, .13, 0, .03, 0, G), cyl(.28, .39, .24, 0, -.27, 0, t.c, { s: 14 }), soft(.58, .1, .42, .04, 0, -.15, 0, L), soft(.13, .12, .06, .02, 0, -.15, .215, GOLD), soft(.1, .72, .42, .03, 0, .05, .005, L, { rz: .72 }), cyl(.34, .4, .12, 0, .27, 0, t.c, { s: 16 }),
+      cyl(.13, .11, .62, .12, .1, -.34, L, { rz: .42 }), cyl(.14, .14, .06, -.005, .38, -.34, GOLD, { rz: .42 }), ...[[-.07, 0], [0, .05], [.05, -.04]].map(([x, z], i) => soft(.05, .2, .12, .02, -.07 + x, .52 + i * .02, -.34 + z, i === 1 ? 0xffffff : t.l2, { rz: .42 }))],
+    face: [soft(.54, .52, .5, .23, 0, .16, 0, b), ball(.06, 0, .12, .275, b), ...eyes(.245, .2), soft(.17, .04, .07, .02, .12, .29, .25, 0x5a3218, { rz: .12 }), soft(.17, .04, .07, .02, -.12, .29, .25, 0x5a3218, { rz: -.12 }), soft(.2, .035, .05, .015, 0, .015, .255, 0x7a3a28), soft(.44, .13, .1, .05, 0, .36, .19, 0x5a3218)],
+    hat: [ball(.38, 0, .05, -.19, G, { sc: [1, 1.06, .95] }), ring(.31, .075, 0, .03, .03, G2, { rx: -.1 }), cone(.2, .5, 0, .32, -.46, G, { rx: -1.05 }), soft(.05, .46, .16, .02, .33, .42, -.12, t.c, { rx: -.5, rz: -.22 }), soft(.02, .4, .03, .008, .345, .42, -.12, 0xffffff, { rx: -.5, rz: -.22 }), ball(.06, .33, .2, 0, GOLD)],
+    leg: [soft(.2, .3, .22, .08, 0, -.1, 0, 0x6b5a3a), soft(.24, .1, .27, .04, 0, -.2, 0, L), soft(.22, .19, .34, .07, 0, -.32, .04, L)],
+    arm: [ball(.15, 0, 0, 0, t.c), soft(.16, .3, .18, .07, 0, -.15, 0, G2), soft(.19, .16, .2, .05, 0, -.26, 0, L), ball(.105, 0, -.38, .02, b)] }; } },
+  cannon: { name: 'Gunner', make(t, b) { const L = 0x4a3226, R = 0xd8344a; return {
+    /* a captain's hat, goggles and moustache, bombs on the belt, and a powder keg on the back */
+    torso: [soft(.68, .56, .48, .15, 0, .02, 0, t.c), soft(.24, .5, .05, .02, 0, .02, .235, 0xfff3dc), ...[-.12, .06, .24].flatMap(y => [ball(.035, .16, y - .02, .245, GOLD), ball(.035, -.16, y - .02, .245, GOLD)]), soft(.72, .12, .52, .04, 0, -.2, 0, L), soft(.18, .15, .06, .03, 0, -.2, .265, GOLD), ...[.28, -.28].flatMap(x => [ball(.1, x, -.28, .2, 0x2b2f3a), ball(.03, x, -.17, .22, 0xffa23a)]), cyl(.36, .42, .16, 0, -.31, 0, t.d, { s: 14 }),
+      cyl(.25, .25, .54, 0, .1, -.44, 0xa8642f, { s: 14 }), cyl(.29, .29, .16, 0, .1, -.44, 0x8a4d22, { s: 14 }), ...[-.16, .36].map(y => cyl(.265, .265, .06, 0, y, -.44, DARK, { s: 14 })), cyl(.02, .02, .16, .06, .44, -.44, 0xf3e3bf, { rz: -.4, s: 6 }), ball(.045, .1, .53, -.44, 0xffa23a), ball(.09, 0, .1, -.725, 0xfff3dc, { sc: [1, 1, .4] })],
+    face: [soft(.58, .54, .54, .22, 0, .16, 0, b), ball(.085, 0, .1, .3, b), ring(.1, .035, .13, .19, .28, GOLD), ring(.1, .035, -.13, .19, .28, GOLD), ball(.095, .13, .19, .265, 0x8fe3ff, { sc: [1, 1, .5] }), ball(.095, -.13, .19, .265, 0x8fe3ff, { sc: [1, 1, .5] }), soft(.62, .07, .56, .03, 0, .19, -.02, L), ball(.1, .1, .01, .29, 0x5a3218, { sc: [1.5, .7, .7], rz: .25 }), ball(.1, -.1, .01, .29, 0x5a3218, { sc: [1.5, .7, .7], rz: -.25 }), ball(.26, 0, .02, -.1, 0x5a3218, { sc: [1, .8, .8] })],
+    hat: [ball(.33, 0, .22, 0, DARK, { sc: [1, .8, 1] }), ...[0, 2.094, 4.189].map(a => { const g = soft(.74, .24, .08, .04, 0, .3, -.33, DARK, { rx: .22 }); g.rotateY(a); return g; }), ...[0, 2.094, 4.189].map(a => { const g = soft(.76, .05, .1, .02, 0, .42, -.36, GOLD, { rx: .22 }); g.rotateY(a); return g; }), tint(starGeo(.11, .05, .03), GOLD, 0, .33, -.4), soft(.05, .44, .17, .02, -.3, .6, -.06, R, { rx: .35, rz: .35 }), soft(.05, .3, .13, .02, -.25, .55, .1, 0xffffff, { rx: .5, rz: .3 })],
+    leg: [soft(.24, .28, .25, .08, 0, -.1, 0, 0x2f3850), soft(.27, .26, .35, .08, 0, -.3, .03, L), soft(.28, .06, .3, .02, 0, -.18, 0, GOLD)],
+    arm: [ball(.165, 0, 0, 0, GOLD), soft(.19, .32, .21, .08, 0, -.16, 0, t.c), soft(.22, .1, .23, .03, 0, -.29, 0, 0xfff3dc), ball(.125, 0, -.39, .02, L)] }; } }
+};
+TEAM.forEach(t => t.l2 = t.c); const CG = {};
+/* swap a knight's shapes for its weapon's character (and back to armour for the bow) */
+function become(K, wep) {
+  const parts = { torso: K.torso, face: K.face, hat: K.hatM, lL: K.lL.children[0], lR: K.lR.children[0], aL: K.aL.children[0], aR: K.aR.children[0] }; K.mine = K.mine || Object.fromEntries(Object.entries(parts).map(([n, m]) => [n, m.geometry]));
+  if (!CLASS[wep]) { for (const n in parts) parts[n].geometry = K.mine[n]; K.cm.position.z = -.23; K.cm.rotation.x = 0; K.robe = 0; return; }
+  const key = wep + K.team + K.tone, g = CG[key] || (CG[key] = (() => { const p = CLASS[wep].make(TEAM[K.team], SKIN[K.tone]), o = {}; for (const n in p) o[n] = glue(p[n]); return o; })());
+  parts.torso.geometry = g.torso; parts.face.geometry = g.face; parts.hat.geometry = g.hat; parts.lL.geometry = parts.lR.geometry = g.leg; parts.aL.geometry = parts.aR.geometry = g.arm; K.robe = wep === 'staff' ? 1 : 0; K.cm.position.z = wep === 'staff' ? -.26 : -.235; K.cm.rotation.x = wep === 'staff' ? .4 : 0;
+}
 /* capes: a gold star and a hem in the team colour, since it's what you look at all match */
 const CT = {}; function capeTex(c, team) { const k = c + '/' + team; if (CT[k]) return CT[k]; const cv = document.createElement('canvas'); cv.width = 96; cv.height = 128; const g = cv.getContext('2d'), h = v => '#' + v.toString(16).padStart(6, '0'); g.fillStyle = h(c); g.fillRect(0, 0, 96, 128); g.fillStyle = 'rgba(0,0,0,.13)'; for (const x of [12, 40, 70]) g.fillRect(x, 0, 9, 128); g.fillStyle = h(team); g.fillRect(0, 104, 96, 24); g.fillStyle = '#ffd23f'; g.fillRect(0, 99, 96, 6); g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, q = i % 2 ? 11 : 24; g.lineTo(48 + Math.sin(a) * q, 54 - Math.cos(a) * q); } g.fill(); const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return CT[k] = t; }
 /* a knight: chunky body, big head; team colour on the tabard, cape and shield arm */
-function Knight(team, hat, cape) {
+function Knight(team, hat, cape, tone) {
   const t = TEAM[team], root = new THREE.Group(), body = new THREE.Group(), mat = toyMat(); root.add(body);
   const M = (list, p, x, y, z) => { const m = new THREE.Mesh(glue(list), mat); m.castShadow = true; m.position.set(x, y, z); p.add(m); return m; };
   const torso = M([soft(.6, .56, .42, .13, 0, .02, 0, t.c), soft(.3, .5, .05, .02, 0, -.02, .2, 0xfff3dc), tint(starGeo(.11, .05, .04), GOLD, 0, .05, .225), soft(.64, .1, .46, .04, 0, -.2, 0, 0x6b4124), soft(.14, .12, .06, .02, 0, -.2, .235, GOLD), soft(.5, .12, .36, .05, 0, .29, 0, STEEL)], body, 0, .68, 0);
@@ -141,7 +178,7 @@ function Knight(team, hat, cape) {
   const cg = new THREE.PlaneGeometry(.56, .74, 3, 5); cg.translate(0, -.37, 0); const cm = new THREE.Mesh(cg, new THREE.MeshLambertMaterial({ map: capeTex(cape && CAPE[cape] != null ? CAPE[cape] : t.c, t.c), side: THREE.DoubleSide })); cm.position.set(0, .98, -.23); cm.castShadow = true; body.add(cm);
   const hand = new THREE.Group(); hand.position.set(-.3, .8, .42); body.add(hand); const wm = new THREE.Mesh(wGeo('bow'), mat); wm.castShadow = true; hand.add(wm);
   const nock = new THREE.Mesh(arrowGeo, mat); hand.add(nock);
-  return { root, body, head, torso, lL, lR, aL, aR, cm, cg, hand, wm, nock, mat, wep: 'bow', lean: 0, phase: 0, team, cp: cg.attributes.position.array.slice() };
+  return { face, hatM: H1, tone: (tone || 0) % SKIN.length, pop: 0, root, body, head, torso, lL, lR, aL, aR, cm, cg, hand, wm, nock, mat, wep: 'bow', lean: 0, phase: 0, team, cp: cg.attributes.position.array.slice() };
 }
 function starGeo(r, r2, d) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, q = i % 2 ? r2 : r; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * q, Math.cos(a) * q); } const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: r * .12, bevelThickness: r * .16, bevelSegments: 2 }); g.translate(0, 0, -d / 2); return g; }
 const arrowGeo = glue([cyl(.022, .022, .8, 0, 0, 0, 0xd8a868, { rx: Math.PI / 2, s: 6 }), cone(.06, .16, 0, 0, .46, STEEL, { rx: Math.PI / 2, s: 6 }), soft(.14, .012, .18, .005, 0, 0, -.34, 0xffffff, { n: 1 }), soft(.012, .14, .18, .005, 0, 0, -.34, 0xff5b4a, { n: 1 })]);
@@ -159,7 +196,9 @@ function pose(K, k, dt, t) {
   const f = (k.vx * Math.sin(k.yaw) + k.vz * Math.cos(k.yaw)) / 5, sd = (-k.vx * Math.cos(k.yaw) + k.vz * Math.sin(k.yaw)) / 5, a = 1 - Math.exp(-dt * 10);
   K.lx = lerp(K.lx || 0, f * .16, a); K.lz = lerp(K.lz || 0, sd * .13, a); K.body.rotation.set(K.lx + (k.leaping ? .5 : 0), 0, K.lz);
   const w = WEP[k.wep], ch = Math.min(1, k.ch / w.draw), aim = lerp(K.aim || 0, k.draw || k.shotT > t - .35 ? 1 : 0, 1 - Math.exp(-dt * 16)); K.aim = aim; const kick = Math.max(0, 1 - (t - (k.shotT || -9)) * 6);
-  if (K.wep !== k.wep) { K.wep = k.wep; K.wm.geometry = wGeo(k.wep); }
+  if (K.wep !== k.wep) { K.wep = k.wep; K.wm.geometry = wGeo(k.wep); become(K, k.wep); K.pop = k.wep === 'bow' ? 0 : 1; }
+  /* the change itself: a spin and a bounce */
+  K.pop = Math.max(0, K.pop - dt * 1.7); const po = K.pop; K.body.rotation.y = po * po * Math.PI * 4; const bo = Math.sin(po * Math.PI * 3) * po * .28; K.body.scale.set(1 - bo * .6, 1 + bo, 1 - bo * .6); if (K.robe) { K.lL.rotation.x *= .55; K.lR.rotation.x *= .55; }
   K.head.rotation.x = -k.pitch * .7; K.head.rotation.y = 0;
   const up = -1.45 - k.pitch;
   K.aR.rotation.set(lerp(-.55 - s * .35, up + kick * .25, aim), 0, lerp(-.12, .18, aim)); K.aL.rotation.set(k.mine > 0 ? -1.6 + Math.sin(t * 14) * .8 : lerp(s * .8 - .1, up + .1, aim), lerp(0, -.5 + ch * .55, aim), lerp(.12, -.3, aim));
@@ -205,7 +244,7 @@ function World(sim, R) {
   const ores = S.ore.map(o => { const g = new THREE.Group(), m = new THREE.Mesh(oreGeo, new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, emissive: 0x0b5a54 })); m.castShadow = true; const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: 0x39e6d2, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .4 })); gl.scale.set(2.6, 2.6, 1); gl.position.y = .7; g.add(m, gl); g.position.set(o.x, o.y, o.z); sc.add(g); return { o, g, m, gl, s: 1 }; });
   const pads = S.pads.map(p => { const t = TEAM[p.team], g = new THREE.Group(), base = new THREE.Mesh(glue([cyl(.85, .98, .16, 0, .08, 0, 0x6a7182, { s: 8 }), cyl(.7, .7, .05, 0, .18, 0, t.c, { s: 24 }), cyl(.56, .56, .05, 0, .2, 0, 0x2b3040, { s: 24 })]), toy); base.receiveShadow = true; const w = new THREE.Mesh(wGeo(p.wep), toy); w.position.y = 1.15; w.scale.setScalar(1.25); w.castShadow = true; g.add(base, w); g.position.set(p.x, p.y, p.z); sc.add(g); return { p, w }; });
   const banner = []; for (const t of [0, 1]) for (const x of [11.2, 18.8]) { const g = new THREE.PlaneGeometry(.9, 1.7, 2, 6); g.translate(0, -.85, 0); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: new THREE.Color(TEAM[t].c).convertSRGBToLinear(), side: THREE.DoubleSide })), po = new THREE.Mesh(glue([cyl(.06, .07, 3.6, 0, 1.8, 0, WOOD, { s: 8 }), soft(1.1, .08, .08, .03, 0, 3.4, 0, WOOD), ball(.12, 0, 3.66, 0, GOLD)]), toy); po.castShadow = m.castShadow = true; const wx = t ? W - x : x, wz = t ? L - 4.6 : 4.6; po.position.set(wx, 2, wz); m.position.set(wx, 5.38, wz + (t ? -.08 : .08)); sc.add(po, m); banner.push([m, g.attributes.position.array.slice()]); }
-  for (const k of S.ks) { const K = Knight(k.team, k.hat, k.cape); sc.add(K.root); X.ks.push(K); }
+  for (const k of S.ks) { const K = Knight(k.team, k.hat, k.cape, k.i * 3 + (k.i > 3 ? 1 : 0)); sc.add(K.root); X.ks.push(K); }
   const pool = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; sc.add(m); return m; }, I = { bow: pool(arrowGeo, toy, 60), cross: pool(boltGeo, toy, 30), cannon: pool(ballGeo, toy, 16), staff: pool(sparkGeo, glowMat, 48), star: pool(starMesh, toy, 24), ore: pool(oreBit, toy, 40) }, stuck = [];
   /* crumbs and sparkles */
   const NP = R.low ? 220 : 420, bits = [], bm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), NP); bm.frustumCulled = false; bm.castShadow = !R.low; const col = new THREE.Color(); for (let i = 0; i < NP; i++) bm.setColorAt(i, col.set(0xffffff)); sc.add(bm); let bi = 0; for (let i = 0; i < NP; i++) bits.push({ l: 0 });
@@ -228,7 +267,7 @@ function World(sim, R) {
     else if (e.t === 'shot') { if (e.w === 'cannon') { puff(e.x, e.y, e.z, 0xffc060, 1.5, .12, 1, 1); for (let i = 0; i < 3; i++) puff(e.x, e.y, e.z, 0xe8e0d4, rnd(.8, 1.5), .6, .55, 0, .8); } else if (e.w === 'staff') puff(e.x, e.y + .4, e.z, 0xb77bff, 1.3, .16, 1, 1); }
     else if (e.t === 'pick') crumb(e.x, e.y, e.z, [0x45e8d8, 0xb8fff4, 0x8a8c9a], 5, 2.4, .09, 3.4);
     else if (e.t === 'ore' || e.t === 'got') { crumb(e.x, e.y + .5, e.z, e.what === 'star' ? [0xffd23f, 0xfff0a8] : [0x45e8d8, 0xb8fff4], 9, 2.6, .11, 5); puff(e.x, e.y + .6, e.z, e.what === 'star' ? 0xffd23f : 0x45e8d8, 1.5, .2, .9, 1); }
-    else if (e.t === 'forge') { puff(e.x, 3, e.z, 0xffa040, 2.8, .4, 1, 1); wave(e.x, 2.25, e.z, 2, 0xffc060); crumb(e.x, 2.8, e.z, [0xffd070, 0xff8a2b, 0xfff0c0], 22, 3, .1, 7); }
+    else if (e.t === 'forge') { puff(e.x, 3, e.z, 0xffa040, 2.8, .4, 1, 1); for (let i = 0; i < 6; i++) puff(k.x + rnd(-.6, .6), k.y + rnd(.2, 1.7), k.z + rnd(-.6, .6), i % 2 ? 0xffffff : 0xffe08a, rnd(1, 1.7), rnd(.35, .6), .8, 0, 1); wave(e.x, 2.25, e.z, 2, 0xffc060); crumb(e.x, 2.8, e.z, [0xffd070, 0xff8a2b, 0xfff0c0], 22, 3, .1, 7); }
     else if (e.t === 'spawn') { puff(k.x, k.y + .8, k.z, TEAM[k.team].c, 2.4, .35, .9, 1); wave(k.x, k.y + .1, k.z, 1.5, TEAM[k.team].c); }
     else if (e.t === 'leap') { crumb(k.x, k.y + .1, k.z, [0xffd23f, 0xe8dccb], 10, 2.5, .13, 3); wave(k.x, k.y + .1, k.z, 1.3, 0xffd23f); }
     else if (e.t === 'land') crumb(k.x, k.y + .1, k.z, 0xd8c8a8, 4, 1.4, .08, 1.2);
@@ -272,5 +311,5 @@ function follow(cam, S, k, X, dt, flip, pane) {
 }
 /* before each view is drawn: leave out anyone standing right in front of its camera */
 function clear(cam, S, k, X) { S.ks.forEach((e, i) => { X.ks[i].root.visible = !e.dead && (e === k ? cam.back > 1.15 : Math.hypot(e.x - cam.position.x, e.y + .9 - cam.position.y, e.z - cam.position.z) > Math.max(2.3, cam.back * .74)); }); }
-window.VIEW = { clear, World, Knight, pose, lens, follow, skyDome, soft, tint, cyl, ball, cone, ring, glue, toy, glowMat, blockGeo, blockMat, starMesh, oreGeo, wGeo, TEAM, HAT, CAPE, DOT, STEEL, GOLD, WOOD, DARK };
+window.VIEW = { CLASS, become, clear, World, Knight, pose, lens, follow, skyDome, soft, tint, cyl, ball, cone, ring, glue, toy, glowMat, blockGeo, blockMat, starMesh, oreGeo, wGeo, TEAM, HAT, CAPE, DOT, STEEL, GOLD, WOOD, DARK };
 })();
