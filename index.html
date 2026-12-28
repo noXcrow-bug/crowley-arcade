@@ -340,7 +340,7 @@ const PLAY = {
   "gunsmith-frontier": ["Computer · tablet · phone · controllers", "1 player"]
 };
 /* Each game's picture is covers/<id>.jpg (square, 512px). A game without one yet falls back to its art svg, or its initial. */
-const COVER_V = 1;   // bump this when a cover file is replaced
+const COVER_V = 2;   // bump this when a cover file is replaced
 const artSvg = g => g.art ? `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g.art}</svg>` : `<span class="noart" aria-hidden="true">${g.title[0]}</span>`;
 const art = g => `<img src="covers/${g.id}.jpg?v=${COVER_V}" width="512" height="512" alt="" loading="lazy" decoding="async" data-cover="${g.id}">`;
 document.addEventListener("error", e => {
