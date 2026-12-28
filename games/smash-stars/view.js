@@ -119,6 +119,7 @@ const HAT = {
 };
 const CAPE = { team: null, red: 0xd8344a, night: 0x2a2f55, leaf: 0x4f9d3f, gold: 0xf0b429, pink: 0xff86c3, snow: 0xeaf4ff };
 function weapon(id) {
+  if (id === 'sword') return [soft(.115, .84, .04, .02, 0, .56, 0, 0xe6eef8), cone(.082, .16, 0, 1.03, 0, 0xe6eef8, { s: 4, ry: Math.PI / 4 }), soft(.03, .7, .055, .01, 0, .5, 0, 0xaab8ca), soft(.36, .075, .1, .03, 0, .13, 0, GOLD), cyl(.035, .035, .2, 0, .01, 0, 0x6b4124, { s: 8 }), ball(.06, 0, -.11, 0, GOLD)];
   if (id === 'bow') return [ring(.44, .035, 0, 0, -.12, WOOD, { arc: 2.3, rz: -1.15, }), ring(.44, .045, 0, 0, -.12, WOOD, { arc: .5, rz: -.25 })].map(g => (g.rotateY(-Math.PI / 2), g)).concat([soft(.07, .2, .09, .03, 0, 0, .33, 0x4a2c16)]);
   if (id === 'cross') return [soft(.1, .12, .8, .03, 0, 0, .1, WOOD), soft(.84, .07, .1, .03, 0, .05, .42, STEEL), soft(.07, .07, .22, .03, .42, .05, .36, STEEL, { ry: -.6 }), soft(.07, .07, .22, .03, -.42, .05, .36, STEEL, { ry: .6 }), soft(.05, .05, .5, .02, 0, .1, .25, GOLD)];
   if (id === 'cannon') return [cyl(.15, .17, .62, 0, .02, .2, DARK, { rx: Math.PI / 2 }), cyl(.2, .2, .12, 0, .02, .5, GOLD, { rx: Math.PI / 2 }), cyl(.19, .19, .08, 0, .02, 0, GOLD, { rx: Math.PI / 2 }), ball(.17, 0, .02, -.12, DARK), soft(.1, .22, .12, .03, 0, -.14, -.08, WOOD), cyl(.11, .11, .02, 0, .02, .565, 0x111111, { rx: Math.PI / 2 })];
@@ -137,7 +138,8 @@ const CLASS = {
     hat: [cyl(.56, .6, .06, 0, .2, 0, t.d, { s: 24 }), cyl(.24, .37, .4, 0, .42, 0, t.c, { s: 18 }), cyl(.13, .24, .3, .03, .75, -.05, t.c, { rz: -.16, rx: -.16 }), cone(.13, .36, .13, 1.02, -.15, t.c, { rz: -.62, rx: -.3 }), cyl(.375, .385, .1, 0, .27, 0, GOLD, { s: 20 }), ball(.07, .24, 1.17, -.2, GOLD), tint(starGeo(.12, .055, .03), 0xffe27a, 0, .47, .33), tint(starGeo(.12, .055, .03), 0xffe27a, 0, .47, -.33)],
     leg: [soft(.2, .24, .22, .08, 0, -.12, 0, t.d), soft(.22, .15, .36, .07, 0, -.34, .06, 0x5a36b0)],
     arm: [ball(.15, 0, 0, 0, t.c), cyl(.1, .2, .38, 0, -.17, 0, t.c), cyl(.205, .205, .05, 0, -.345, 0, GOLD), ball(.1, 0, -.4, .02, b)] }; } },
-  cross: { name: 'Ranger', make(t, b) { const G = 0x3f7a3a, G2 = 0x2e5c2c, L = 0x7a4a28; return {
+  sword: { name: 'Knight' },
+  bow: { name: 'Ranger', make(t, b) { const G = 0x3f7a3a, G2 = 0x2e5c2c, L = 0x7a4a28; return {
     /* a green hood with a feather, a leather jerkin, and a quiver over the shoulder */
     torso: [soft(.54, .52, .38, .13, 0, .03, 0, G), cyl(.28, .39, .24, 0, -.27, 0, t.c, { s: 14 }), soft(.58, .1, .42, .04, 0, -.15, 0, L), soft(.13, .12, .06, .02, 0, -.15, .215, GOLD), soft(.1, .72, .42, .03, 0, .05, .005, L, { rz: .72 }), cyl(.34, .4, .12, 0, .27, 0, t.c, { s: 16 }),
       cyl(.13, .11, .62, .12, .1, -.34, L, { rz: .42 }), cyl(.14, .14, .06, -.005, .38, -.34, GOLD, { rz: .42 }), ...[[-.07, 0], [0, .05], [.05, -.04]].map(([x, z], i) => soft(.05, .2, .12, .02, -.07 + x, .52 + i * .02, -.34 + z, i === 1 ? 0xffffff : t.l2, { rz: .42 }))],
@@ -145,6 +147,14 @@ const CLASS = {
     hat: [ball(.38, 0, .05, -.19, G, { sc: [1, 1.06, .95] }), ring(.31, .075, 0, .03, .03, G2, { rx: -.1 }), cone(.2, .5, 0, .32, -.46, G, { rx: -1.05 }), soft(.05, .46, .16, .02, .33, .42, -.12, t.c, { rx: -.5, rz: -.22 }), soft(.02, .4, .03, .008, .345, .42, -.12, 0xffffff, { rx: -.5, rz: -.22 }), ball(.06, .33, .2, 0, GOLD)],
     leg: [soft(.2, .3, .22, .08, 0, -.1, 0, 0x6b5a3a), soft(.24, .1, .27, .04, 0, -.2, 0, L), soft(.22, .19, .34, .07, 0, -.32, .04, L)],
     arm: [ball(.15, 0, 0, 0, t.c), soft(.16, .3, .18, .07, 0, -.15, 0, G2), soft(.19, .16, .2, .05, 0, -.26, 0, L), ball(.105, 0, -.38, .02, b)] }; } },
+  cross: { name: 'Hunter', make(t, b) { const L = 0x7b4b2a, D2 = 0x4d3020; return {
+    /* a wide-brimmed hat, a scarf over the chin, a long coat, and bolts across the chest and back */
+    torso: [soft(.6, .56, .42, .13, 0, .03, 0, L), cyl(.27, .46, .46, 0, -.32, -.02, L, { s: 16 }), soft(.2, .8, .06, .02, 0, -.12, .2, t.c, { rx: -.08 }), soft(.64, .1, .46, .04, 0, -.17, 0, D2), soft(.15, .13, .06, .02, 0, -.17, .25, GOLD), cyl(.31, .42, .2, 0, .27, 0, t.c, { s: 16 }), soft(.11, .7, .45, .03, 0, .04, .01, D2, { rz: -.75 }), ...[-.16, -.04, .08, .2].map((x, i) => cyl(.028, .028, .15, x * .95, x * .9 + .03, .245, i % 2 ? STEEL : GOLD, { s: 6 })),
+      soft(.44, .5, .16, .05, 0, .1, -.32, D2), ...[-.14, 0, .14].flatMap(x => [cyl(.03, .03, .5, x, .2, -.44, 0xd8a868, { s: 6 }), soft(.09, .16, .02, .005, x, .44, -.44, t.c, { n: 1 }), soft(.02, .16, .09, .005, x, .44, -.44, 0xffffff, { n: 1 })])],
+    face: [soft(.54, .52, .5, .23, 0, .16, 0, b), ball(.06, 0, .14, .28, b), ...eyes(.245, .21), soft(.16, .04, .07, .02, .12, .3, .25, 0x2b1d14, { rz: -.15 }), soft(.16, .04, .07, .02, -.12, .3, .25, 0x2b1d14, { rz: .15 }), soft(.6, .22, .56, .1, 0, -.02, .02, t.c), ball(.28, 0, .14, -.07, 0x2b1d14, { sc: [1.02, 1, .85] }), soft(.16, .4, .05, .02, .2, -.12, -.3, t.c, { rz: .3 })],
+    hat: [cyl(.62, .66, .05, 0, .2, 0, D2, { s: 26 }), ring(.63, .035, 0, .21, 0, D2, { rx: Math.PI / 2 }), cyl(.27, .35, .3, 0, .36, 0, D2, { s: 18 }), ball(.27, 0, .5, 0, D2, { sc: [1, .4, 1] }), cyl(.356, .362, .1, 0, .26, 0, t.c, { s: 18 }), soft(.04, .42, .14, .02, .34, .46, -.08, 0xffffff, { rx: -.6, rz: -.2 }), tint(starGeo(.08, .036, .03), GOLD, 0, .27, .37)],
+    leg: [soft(.22, .28, .24, .08, 0, -.1, 0, 0x3b4256), soft(.25, .24, .34, .07, 0, -.3, .04, D2)],
+    arm: [ball(.16, 0, 0, 0, L), soft(.18, .34, .2, .07, 0, -.16, 0, L), soft(.21, .09, .22, .03, 0, -.3, 0, t.c), ball(.11, 0, -.39, .02, D2)] }; } },
   cannon: { name: 'Gunner', make(t, b) { const L = 0x4a3226, R = 0xd8344a; return {
     /* a captain's hat, goggles and moustache, bombs on the belt, and a powder keg on the back */
     torso: [soft(.68, .56, .48, .15, 0, .02, 0, t.c), soft(.24, .5, .05, .02, 0, .02, .235, 0xfff3dc), ...[-.12, .06, .24].flatMap(y => [ball(.035, .16, y - .02, .245, GOLD), ball(.035, -.16, y - .02, .245, GOLD)]), soft(.72, .12, .52, .04, 0, -.2, 0, L), soft(.18, .15, .06, .03, 0, -.2, .265, GOLD), ...[.28, -.28].flatMap(x => [ball(.1, x, -.28, .2, 0x2b2f3a), ball(.03, x, -.17, .22, 0xffa23a)]), cyl(.36, .42, .16, 0, -.31, 0, t.d, { s: 14 }),
@@ -158,7 +168,7 @@ TEAM.forEach(t => t.l2 = t.c); const CG = {};
 /* swap a knight's shapes for its weapon's character (and back to armour for the bow) */
 function become(K, wep) {
   const parts = { torso: K.torso, face: K.face, hat: K.hatM, lL: K.lL.children[0], lR: K.lR.children[0], aL: K.aL.children[0], aR: K.aR.children[0] }; K.mine = K.mine || Object.fromEntries(Object.entries(parts).map(([n, m]) => [n, m.geometry]));
-  if (!CLASS[wep]) { for (const n in parts) parts[n].geometry = K.mine[n]; K.cm.position.z = -.23; K.cm.rotation.x = 0; K.robe = 0; return; }
+  if (!CLASS[wep] || !CLASS[wep].make) { for (const n in parts) parts[n].geometry = K.mine[n]; K.cm.position.z = -.23; K.cm.rotation.x = 0; K.robe = 0; return; }
   const key = wep + K.team + K.tone, g = CG[key] || (CG[key] = (() => { const p = CLASS[wep].make(TEAM[K.team], SKIN[K.tone]), o = {}; for (const n in p) o[n] = glue(p[n]); return o; })());
   parts.torso.geometry = g.torso; parts.face.geometry = g.face; parts.hat.geometry = g.hat; parts.lL.geometry = parts.lR.geometry = g.leg; parts.aL.geometry = parts.aR.geometry = g.arm; K.robe = wep === 'staff' ? 1 : 0; K.cm.position.z = wep === 'staff' ? -.26 : -.235; K.cm.rotation.x = wep === 'staff' ? .4 : 0;
 }
@@ -176,10 +186,13 @@ function Knight(team, hat, cape, tone) {
   const leg = s => limb(s * .16, .42, [soft(.22, .32, .24, .08, 0, -.12, 0, DARK), soft(.25, .17, .34, .07, 0, -.33, .04, STEEL)]), arm = s => limb(s * .38, .9, [ball(.15, 0, 0, 0, STEEL), soft(.17, .34, .19, .07, 0, -.18, 0, t.d), ball(.115, 0, -.37, .02, 0xcfd8e4)]);
   const lL = leg(1), lR = leg(-1), aL = arm(1), aR = arm(-1);
   const cg = new THREE.PlaneGeometry(.56, .74, 3, 5); cg.translate(0, -.37, 0); const cm = new THREE.Mesh(cg, new THREE.MeshLambertMaterial({ map: capeTex(cape && CAPE[cape] != null ? CAPE[cape] : t.c, t.c), side: THREE.DoubleSide })); cm.position.set(0, .98, -.23); cm.castShadow = true; body.add(cm);
-  const hand = new THREE.Group(); hand.position.set(-.3, .8, .42); body.add(hand); const wm = new THREE.Mesh(wGeo('bow'), mat); wm.castShadow = true; hand.add(wm);
+  const hand = new THREE.Group(); hand.position.set(-.3, .8, .42); body.add(hand); const shield = new THREE.Mesh(shieldGeo(team), mat); shield.castShadow = true; body.add(shield); const wm = new THREE.Mesh(wGeo('sword'), mat); wm.castShadow = true; hand.add(wm);
   const nock = new THREE.Mesh(arrowGeo, mat); hand.add(nock);
-  return { face, hatM: H1, tone: (tone || 0) % SKIN.length, pop: 0, root, body, head, torso, lL, lR, aL, aR, cm, cg, hand, wm, nock, mat, wep: 'bow', lean: 0, phase: 0, team, cp: cg.attributes.position.array.slice() };
+  return { shield, face, hatM: H1, tone: (tone || 0) % SKIN.length, pop: 0, root, body, head, torso, lL, lR, aL, aR, cm, cg, hand, wm, nock, mat, wep: 'sword', lean: 0, phase: 0, team, cp: cg.attributes.position.array.slice() };
 }
+/* the shield a knight carries, in the team colour */
+const SHG = []; function shieldGeo(team) { if (SHG[team]) return SHG[team]; const sh = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w, h * .5); s.quadraticCurveTo(0, h * .62, w, h * .5); s.lineTo(w, 0); s.quadraticCurveTo(w * .9, -h * .45, 0, -h * .72); s.quadraticCurveTo(-w * .9, -h * .45, -w, 0); s.lineTo(-w, h * .5); return s; }, ex = (w, h, d) => new THREE.ExtrudeGeometry(sh(w, h), { depth: d, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }), t = TEAM[team];
+  return SHG[team] = glue([tint(ex(.33, .72, .05), STEEL, 0, 0, -.03), tint(ex(.265, .6, .03), t.c, 0, .01, .03), soft(.07, .74, .03, .01, 0, -.03, .085, 0xfff3dc), tint(starGeo(.17, .08, .03), GOLD, 0, .06, .12), soft(.1, .3, .06, .02, 0, 0, -.07, 0x6b4124)]); }
 function starGeo(r, r2, d) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, q = i % 2 ? r2 : r; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * q, Math.cos(a) * q); } const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: r * .12, bevelThickness: r * .16, bevelSegments: 2 }); g.translate(0, 0, -d / 2); return g; }
 const arrowGeo = glue([cyl(.022, .022, .8, 0, 0, 0, 0xd8a868, { rx: Math.PI / 2, s: 6 }), cone(.06, .16, 0, 0, .46, STEEL, { rx: Math.PI / 2, s: 6 }), soft(.14, .012, .18, .005, 0, 0, -.34, 0xffffff, { n: 1 }), soft(.012, .14, .18, .005, 0, 0, -.34, 0xff5b4a, { n: 1 })]);
 const boltGeo = glue([cyl(.035, .035, .6, 0, 0, 0, DARK, { rx: Math.PI / 2, s: 6 }), cone(.08, .2, 0, 0, .38, GOLD, { rx: Math.PI / 2, s: 6 }), soft(.18, .015, .16, .005, 0, 0, -.24, 0xffd070, { n: 1 })]);
@@ -196,7 +209,7 @@ function pose(K, k, dt, t) {
   const f = (k.vx * Math.sin(k.yaw) + k.vz * Math.cos(k.yaw)) / 5, sd = (-k.vx * Math.cos(k.yaw) + k.vz * Math.sin(k.yaw)) / 5, a = 1 - Math.exp(-dt * 10);
   K.lx = lerp(K.lx || 0, f * .16, a); K.lz = lerp(K.lz || 0, sd * .13, a); K.body.rotation.set(K.lx + (k.leaping ? .5 : 0), 0, K.lz);
   const w = WEP[k.wep], ch = Math.min(1, k.ch / w.draw), aim = lerp(K.aim || 0, k.draw || k.shotT > t - .35 ? 1 : 0, 1 - Math.exp(-dt * 16)); K.aim = aim; const kick = Math.max(0, 1 - (t - (k.shotT || -9)) * 6);
-  if (K.wep !== k.wep) { K.wep = k.wep; K.wm.geometry = wGeo(k.wep); become(K, k.wep); K.pop = k.wep === 'bow' ? 0 : 1; }
+  if (K.wep !== k.wep) { K.wep = k.wep; K.wm.geometry = wGeo(k.wep); become(K, k.wep); K.pop = !K.met || k.dead ? 0 : k.wep === 'bow' || k.wep === 'sword' ? .55 : 1; } K.met = 1;
   /* the change itself: a spin and a bounce */
   K.pop = Math.max(0, K.pop - dt * 1.7); const po = K.pop; K.body.rotation.y = po * po * Math.PI * 4; const bo = Math.sin(po * Math.PI * 3) * po * .28; K.body.scale.set(1 - bo * .6, 1 + bo, 1 - bo * .6); if (K.robe) { K.lL.rotation.x *= .55; K.lR.rotation.x *= .55; }
   K.head.rotation.x = -k.pitch * .7; K.head.rotation.y = 0;
@@ -204,6 +217,13 @@ function pose(K, k, dt, t) {
   K.aR.rotation.set(lerp(-.55 - s * .35, up + kick * .25, aim), 0, lerp(-.12, .18, aim)); K.aL.rotation.set(k.mine > 0 ? -1.6 + Math.sin(t * 14) * .8 : lerp(s * .8 - .1, up + .1, aim), lerp(0, -.5 + ch * .55, aim), lerp(.12, -.3, aim));
   K.hand.position.set(lerp(-.42, -.24, aim), lerp(.62, .93, aim) + bob * .3 - k.pitch * -.12 * aim, lerp(.3, .46, aim) - kick * .16); K.hand.rotation.set(lerp(k.wep === 'staff' ? .15 : .5, -k.pitch, aim) - kick * .3, 0, k.wep === 'bow' ? lerp(.3, .12, aim) : 0);
   if (k.wep === 'staff') K.hand.rotation.x = lerp(.1, .55 - k.pitch, aim);
+  K.shield.visible = k.wep === 'sword'; if (K.shield.visible) {
+    /* shield up while held; the blade goes back over the shoulder, then sweeps across */
+    const up = K.up = lerp(K.up || 0, k.draw ? 1 : 0, 1 - Math.exp(-dt * 20)), sw = k.swAt != null ? (t - k.swAt) / .3 : 9, on = sw >= 0 && sw < 1, e = on ? 1 - (1 - sw) * (1 - sw) : 0, br = k.broke > 0 ? 1 : 0;
+    K.shield.position.set(lerp(.47, .16, up), lerp(.62, .8, up) - br * .22, lerp(.2, .55, up)); K.shield.rotation.set(br * .7, lerp(1.05, .06, up), 0); K.aL.rotation.set(lerp(-.55 + s * .2, -1.45, up), lerp(0, -.35, up), .1);
+    if (on) { const a = lerp(1.25, -1.35, e); K.hand.position.set(-Math.sin(a) * .5 - .08, lerp(1.15, .72, e), .2 + Math.cos(a) * .42); K.hand.rotation.set(lerp(.5, 1.75, Math.min(1, e * 1.6)), -a * .9, 0); K.aR.rotation.set(-1.5, -a * .6, 0); K.body.rotation.y -= Math.sin(e * Math.PI) * .35; }
+    else { K.hand.position.set(-.45, lerp(.56, 1.02, ch * up) + bob * .3, lerp(.24, -.04, ch * up)); K.hand.rotation.set(lerp(.55, -.75, ch * up), 0, lerp(.12, .3, up)); K.aR.rotation.set(lerp(-.4 - s * .3, -2.5, ch * up), 0, -.12); }
+  }
   K.nock.visible = k.wep === 'bow' && k.draw && k.cd <= 0; K.nock.position.set(0, .02, .3 - ch * .34);
   const p = K.cg.attributes.position, b = K.cp; for (let i = 0; i < p.count; i++) { const y = -b[i * 3 + 1]; p.array[i * 3 + 2] = -y * y * (.3 + run * .8 + (air ? .5 : 0)) + Math.sin(t * 7 + y * 6 + b[i * 3] * 3) * .05 * y * (1 + run); p.array[i * 3 + 1] = b[i * 3 + 1] * (1 - run * .2 * y); } p.needsUpdate = true;
   const h = k.flash > 0 ? .75 : k.safe > 0 ? .22 + Math.sin(t * 14) * .18 : 0; K.mat.emissive.setRGB(h, h, h * (k.safe > 0 ? 1.4 : 1)); K.mat.emissiveIntensity = 1;
@@ -251,6 +271,7 @@ function World(sim, R) {
   const crumb = (x, y, z, c, n, sp, sz, up) => { for (let i = 0; i < n; i++) { const b = bits[bi]; b.x = x + rnd(-.35, .35); b.y = y + rnd(-.35, .35); b.z = z + rnd(-.35, .35); b.vx = rnd(-sp, sp); b.vy = rnd(.2, 1) * (up || sp); b.vz = rnd(-sp, sp); b.s = sz * rnd(.6, 1.2); b.l = b.m = rnd(.7, 1.5); b.r = rnd(0, 6); bm.setColorAt(bi, col.set(Array.isArray(c) ? c[i % c.length] : c).convertSRGBToLinear()); bi = (bi + 1) % NP; } bm.instanceColor.needsUpdate = true; };
   const puffs = []; for (let i = 0; i < (R.low ? 24 : 44); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, transparent: true, depthWrite: false })); s.visible = false; sc.add(s); puffs.push({ s, l: 0 }); } let pi = 0;
   const puff = (x, y, z, c, r, life, op, add, vy) => { const p = puffs[pi++ % puffs.length]; p.l = p.m = life; p.r = r; p.o = op; p.vy = vy || 0; p.s.position.set(x, y, z); p.s.material.color.set(c).convertSRGBToLinear(); p.s.material.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending; p.s.visible = true; };
+  const slashes = []; const slash = (k, q, gold) => { const g = new THREE.RingGeometry(1.15, 2.1 + q * .35, 22, 1, Math.PI / 2 - .95, 1.9), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: gold ? 0xffd23f : 0xffffff, transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })), h = new THREE.Group(); m.rotation.x = Math.PI / 2; h.add(m); h.rotation.set(0, k.yaw, .12); h.position.set(k.x, k.y + .95, k.z); sc.add(h); slashes.push({ h, m, k, l: .2 }); };
   const waves = []; const wave = (x, y, z, r, c) => { const m = new THREE.Mesh(new THREE.RingGeometry(.72, 1, 36), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), transparent: true, side: THREE.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); sc.add(m); waves.push({ m, r, l: .45 }); };
   /* weather */
   const NW = R.low ? 120 : 260, wp = new Float32Array(NW * 3); for (let i = 0; i < NW; i++) { wp[i * 3] = rnd(-2, 32); wp[i * 3 + 1] = rnd(1, 14); wp[i * 3 + 2] = rnd(-2, 54); } const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.BufferAttribute(wp, 3)); sc.add(new THREE.Points(wg, new THREE.PointsMaterial({ map: DOT, color: { snow: 0xffffff, leaves: 0xf29a3a, dust: 0xffe9b8 }[map.fx], size: { snow: .17, leaves: .2, dust: .09 }[map.fx], transparent: true, depthWrite: false, opacity: .85 })));
@@ -264,6 +285,10 @@ function World(sim, R) {
     else if (e.t === 'smash') { const t = TEAM[k.team]; crumb(e.x, e.y + .7, e.z, [t.c, t.d, STEEL, 0xcfd8e4, GOLD], R.low ? 16 : 34, 4.4, .24, 7); puff(e.x, e.y + .9, e.z, 0xfff0b8, 2.8, .25, 1, 1); wave(e.x, e.y + .1, e.z, 2.2, 0xffffff); }
     else if (e.t === 'hit') { crumb(e.x, e.y, e.z, [STEEL, 0xffffff], 5, 3, .09, 3); puff(e.x, e.y, e.z, 0xffffff, .9, .12, .9, 1); }
     else if (e.t === 'stick') { crumb(e.x, e.y, e.z, CRUMB[e.b] || 0xd8c8a8, 3, 1.8, .08, 2); if (e.w === 'staff') puff(e.x, e.y, e.z, 0xb77bff, 1.1, .2, 1, 1); else { stuck.push({ x: e.x, y: e.y, z: e.z, d: new V3(e.vx, e.vy, e.vz).normalize(), w: e.w, l: 7, b: [Math.floor(e.x + e.vx * .02), Math.floor(e.y + e.vy * .02), Math.floor(e.z + e.vz * .02)] }); if (stuck.length > 26) stuck.shift(); } }
+    else if (e.t === 'swing') slash(k, e.q, e.perfect);
+    else if (e.t === 'guard') { puff(e.x, e.y, e.z, 0xbfe3ff, 1.5, .16, 1, 1); crumb(e.x, e.y, e.z, [0xffffff, 0xffd23f], e.broke ? 14 : 6, 3.4, .08, 3); }
+    else if (e.t === 'tink') crumb(e.x, e.y, e.z, CRUMB[e.b] || 0xffffff, 5, 2.4, .1, 2.5);
+    else if (e.t === 'swap') { for (let i = 0; i < 4; i++) puff(k.x + rnd(-.4, .4), k.y + rnd(.3, 1.5), k.z + rnd(-.4, .4), 0xffffff, rnd(.8, 1.3), .3, .6, 0, 1); }
     else if (e.t === 'shot') { if (e.w === 'cannon') { puff(e.x, e.y, e.z, 0xffc060, 1.5, .12, 1, 1); for (let i = 0; i < 3; i++) puff(e.x, e.y, e.z, 0xe8e0d4, rnd(.8, 1.5), .6, .55, 0, .8); } else if (e.w === 'staff') puff(e.x, e.y + .4, e.z, 0xb77bff, 1.3, .16, 1, 1); }
     else if (e.t === 'pick') crumb(e.x, e.y, e.z, [0x45e8d8, 0xb8fff4, 0x8a8c9a], 5, 2.4, .09, 3.4);
     else if (e.t === 'ore' || e.t === 'got') { crumb(e.x, e.y + .5, e.z, e.what === 'star' ? [0xffd23f, 0xfff0a8] : [0x45e8d8, 0xb8fff4], 9, 2.6, .11, 5); puff(e.x, e.y + .6, e.z, e.what === 'star' ? 0xffd23f : 0x45e8d8, 1.5, .2, .9, 1); }
@@ -288,6 +313,7 @@ function World(sim, R) {
     for (const w in I) { I[w].count = cnt[w]; I[w].instanceMatrix.needsUpdate = true; }
     for (let i = 0; i < NP; i++) { const b = bits[i]; if (b.l > 0) { b.l -= dt; b.vy -= 17 * dt; const ny = b.y + b.vy * dt; if (S.sol(b.x, ny, b.z)) { b.vy *= -.35; b.vx *= .6; b.vz *= .6; } else b.y = ny; b.x += b.vx * dt; b.z += b.vz * dt; const s = b.s * Math.min(1, b.l * 3); bm.setMatrixAt(i, m4.compose(P.set(b.x, b.y, b.z), Q.setFromEuler(E.set(b.r + b.l * 5, b.r, b.l * 4)), SZ.setScalar(Math.max(.001, s)))); } else bm.setMatrixAt(i, m4.makeScale(0, 0, 0)); } bm.instanceMatrix.needsUpdate = true;
     for (const p of puffs) if (p.l > 0) { p.l -= dt; const q = Math.max(0, p.l / p.m), s = p.r * (1.25 - q * .5); p.s.scale.set(s, s, 1); p.s.material.opacity = p.o * q; p.s.position.y += p.vy * dt; if (p.l <= 0) p.s.visible = false; }
+    for (const q of slashes) { q.l -= dt; q.m.material.opacity = Math.max(0, q.l / .2) * .85; q.h.position.set(q.k.x, q.k.y + .95, q.k.z); if (q.l <= 0) { sc.remove(q.h); q.m.geometry.dispose(); q.m.material.dispose(); } } for (let i = slashes.length; i--;) if (slashes[i].l <= 0) slashes.splice(i, 1);
     for (const w of waves) { w.l -= dt; const q = 1 - w.l / .45; w.m.scale.setScalar(.3 + w.r * Math.sqrt(q)); w.m.material.opacity = (1 - q) * .8; if (w.l <= 0) { sc.remove(w.m); w.m.geometry.dispose(); w.m.material.dispose(); } } for (let i = waves.length; i--;) if (waves[i].l <= 0) waves.splice(i, 1);
     const f = map.fx; for (let i = 0; i < NW; i++) { const j = i * 3; wp[j + 1] -= dt * (f === 'snow' ? 1.1 : f === 'leaves' ? .8 : .1); wp[j] += dt * (Math.sin(t + i) * .5 + (f === 'dust' ? .9 : .4)); if (wp[j + 1] < 1.5) wp[j + 1] = 14; if (wp[j] > 32) wp[j] = -2; } wg.attributes.position.needsUpdate = true;
     for (let i = 0; i < 2; i++) X.shake[i] = Math.max(0, X.shake[i] - dt * 1.5);

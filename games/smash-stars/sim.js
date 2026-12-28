@@ -5,7 +5,9 @@
 const SS = G.SS, { W, L, H, B, HP, solid, MAPS, PADS, SPAWN } = SS;
 /* every weapon works the same way: hold to ready it, let go to shoot */
 const WEP = {
-  bow:    { name: 'Bow',         dmg: [7, 40], speed: [19, 42], g: 9,  cd: .28, draw: .6,  range: 24 },
+  /* hold: shield up, and the swing winds up; let go: swing */
+  sword:  { name: 'Sword and shield', dmg: [24, 52], speed: [1, 1], g: 0, cd: .45, draw: .42, range: 2.3, melee: 1, sweet: 1 },
+  bow:    { name: 'Bow',         dmg: [7, 40], speed: [19, 42], g: 9,  cd: .28, draw: .6,  range: 24, sweet: 1 },
   cross:  { name: 'Crossbow',    dmg: [78, 78], speed: [64, 64], g: 3,  cd: 1.25, draw: .12, range: 40 },
   cannon: { name: 'Hand cannon', dmg: [60, 60], speed: [25, 25], g: 13, cd: 1.3, draw: .12, range: 15, boom: 2.8, wall: 110 },
   staff:  { name: 'Rune staff',  dmg: [17, 17], speed: [15, 15], g: 0,  cd: .95, draw: .12, range: 20, home: 8, n: 3 }
@@ -13,10 +15,12 @@ const WEP = {
 /* SWEET: how long after full draw a bow shot counts as perfect. PERFECT and BONK (a hit on the helmet) multiply damage. */
 const SWEET = .24, PERFECT = 1.3, BONK = 1.5;
 const SPEED = 5.3, GRAV = 22, HOP = 7, R = .36, TALL = 1.5, ROUND = 180, MINE = 1.5, ORE_BACK = 9, RESPAWN = 3;
+/* a shield stops GUARD damage from the front before it's knocked aside for BROKEN seconds */
+const GUARD = 110, BROKEN = 2.2;
 const SKILL = {
-  easy:   { react: .95, err: .1,   turn: 3.2, dmg: .5, rest: 1.5, slam: .15 },
-  normal: { react: .5,  err: .05,  turn: 5,   dmg: .7, rest: .8,  slam: .5 },
-  hard:   { react: .32, err: .032, turn: 7,   dmg: .85,  rest: .2,  slam: 1 }
+  easy:   { react: .95, err: .1,   turn: 3.2, dmg: .5, rest: 1.5, slam: .15, guard: .2 },
+  normal: { react: .5,  err: .05,  turn: 5,   dmg: .7, rest: .8,  slam: .5, guard: .5 },
+  hard:   { react: .32, err: .032, turn: 7,   dmg: .85,  rest: .2,  slam: 1, guard: .8 }
 };
 const NAMES = ['Biscuit', 'Clank', 'Pip', 'Thistle', 'Boulder', 'Mabel', 'Rusty', 'Fern', 'Noodle', 'Gus', 'Tansy', 'Bramble'];
 const HATS = ['pot', 'horns', 'wizard', 'crown', 'pumpkin', 'bear', 'frog', 'bucket'];
@@ -33,11 +37,13 @@ function Sim(o) {
   map.ore.forEach(p => S.ore.push({ x: p[0], z: p[1], y: 0, on: true, back: 0 }));
   for (const t of [0, 1]) for (const p of PADS) S.pads.push({ team: t, x: t ? W - p[0] : p[0], z: t ? L - p[1] : p[1], wep: p[2], y: 2 });
   const names = NAMES.slice().sort(() => Math.random() - .5), JOB = ['miner', 'hunter', 'guard', 'wild'];
+  /* each team starts with two knights, a ranger, and one of either, dealt at random */
+  const mixUp = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0, x = a[i]; a[i] = a[j]; a[j] = x; } return a; }, deal = [0, 1].map(() => mixUp(['sword', 'sword', 'bow', pick(['sword', 'bow'])]));
   for (let i = 0; i < 8; i++) {
     const team = i < 4 ? 0 : 1, seat = i % 4;
-    S.ks.push({ i, team, seat, human: -1, name: names[i], hat: HATS[(i * 3 + (o.map || 0)) % HATS.length], job: JOB[seat], x: 0, y: 2, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, hp: 100, dead: false, wait: 0, safe: 0, ore: 0, wep: 'bow',
+    S.ks.push({ i, team, seat, human: -1, name: names[i], hat: HATS[(i * 3 + (o.map || 0)) % HATS.length], job: JOB[seat], base: deal[team][seat], rng: 'bow', guard: 1, broke: 0, swT: 0, x: 0, y: 2, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, hp: 100, dead: false, wait: 0, safe: 0, ore: 0, wep: 'bow',
       ch: 0, draw: false, cd: 0, want: 0, star: 0, leap: 0, lz: 0, lx: 0, mine: 0, ground: true, hurt: 9, k: 0, d: 0, mined: 0, forged: {}, best: 0, run: 0, sh: 1, walk: 0, by: -1, flash: 0,
-      in: { mx: 0, mz: 0, draw: false, fire: false, quick: false, jump: false, slam: false }, ai: { t: Math.random() * .4, see: 0, tgt: -1, path: null, pi: 0, goal: null, err: [0, 0], rest: 0, side: 1, sideT: 0, stuck: 0, lx: 0, lz: 0, last: null, fav: pick(['cross', 'cannon', 'staff']) } });
+      in: { mx: 0, mz: 0, draw: false, fire: false, quick: false, jump: false, slam: false, swap: false }, ai: { t: Math.random() * .4, see: 0, tgt: -1, path: null, pi: 0, goal: null, err: [0, 0], rest: 0, side: 1, sideT: 0, stuck: 0, lx: 0, lz: 0, last: null, fav: pick(['cross', 'cannon', 'staff']) } });
   }
   (o.humans || []).forEach((h, n) => { const k = S.ks.find(k => k.team === h.team && k.human < 0 && k.seat !== 0); k.human = n; k.name = h.name; k.hat = h.hat || 'pot'; k.cape = h.cape; });
   /* both sides play at the chosen difficulty, except that on Hard your own team stays at Normal */
@@ -47,7 +53,7 @@ function Sim(o) {
   function spawn(k, first) {
     const p = SPAWN[(k.seat + (first ? 0 : Math.random() * 4 | 0)) % 4];
     k.x = k.team ? W - p[0] : p[0]; k.z = k.team ? L - p[1] : p[1]; k.y = 2; k.vx = k.vy = k.vz = 0; k.yaw = k.team ? Math.PI : 0; k.pitch = 0;
-    k.hp = 100; k.dead = false; k.safe = first ? 0 : 2; k.ore = 0; k.wep = 'bow'; k.ch = 0; k.draw = false; k.cd = 0; k.leap = 0; k.run = 0; k.hurt = 9; k.mine = 0;
+    k.hp = 100; k.dead = false; k.safe = first ? 0 : 2; k.ore = 0; k.wep = k.base; k.rng = 'bow'; k.guard = 1; k.broke = 0; k.swT = 0; k.ch = 0; k.draw = false; k.cd = 0; k.leap = 0; k.run = 0; k.hurt = 9; k.mine = 0;
     Object.assign(k.ai, { path: null, goal: null, tgt: -1, last: null, t: 0 });
     if (!first) S.ev.push({ t: 'spawn', k: k.i });
   }
@@ -109,7 +115,8 @@ function Sim(o) {
   /* A player's shot goes exactly where the crosshair points: nothing picks a target for them.
      k.assist is a small forgiveness (radians) that shrinks with difficulty; moving foes always need leading. */
   function playerShoot(k, quick) {
-    const w = WEP[k.wep], ch = quick ? 0 : k.ch / w.draw, perfect = k.wep === 'bow' && k.ch >= w.draw && k.ch < w.draw + SWEET, o = look(k), wall = ray(o.x, o.y, o.z, ...o.d, 50);
+    if (WEP[k.wep].melee) return swing(k, quick ? 0 : k.ch / WEP[k.wep].draw, !quick && k.ch >= WEP[k.wep].draw && k.ch < WEP[k.wep].draw + SWEET);
+    const w = WEP[k.wep], ch = quick ? 0 : k.ch / w.draw, perfect = w.sweet && k.ch >= w.draw && k.ch < w.draw + SWEET, o = look(k), wall = ray(o.x, o.y, o.z, ...o.d, 50);
     let d = wall; const near = under(k, .4, Math.min(45, wall + 1)); if (near) d = Math.min(wall, near[2]);
     let p = [o.x + o.d[0] * d, o.y + o.d[1] * d, o.z + o.d[2] * d];
     /* a shot already on the knight is left alone (so helmets are yours to hit); a near miss is moved only to their edge */
@@ -117,9 +124,29 @@ function Sim(o) {
     shoot(k, p, ch, w.home && !quick ? (under(k, .08, 24) || [null])[0] : null, perfect);
   }
 
+  /* a sword swing lands a moment after it starts, on everyone in front and close */
+  function swing(k, ch, perfect) {
+    const w = WEP.sword, q = clamp(ch, 0, 1), f = 3.5 + q * 3.5; k.swD = (w.dmg[0] + (w.dmg[1] - w.dmg[0]) * q) * (k.sk ? k.sk.dmg : 1) * (perfect ? PERFECT : 1); k.swP = perfect; k.swT = .09; k.swAt = S.t; k.cd = w.cd + q * .1; k.ch = 0; k.safe = 0; k.shotT = S.t;
+    k.vx += Math.sin(k.yaw) * f; k.vz += Math.cos(k.yaw) * f; S.ev.push({ t: 'swing', k: k.i, q, perfect });
+  }
+  function strike(k) {
+    let n = 0; for (const e of foes(k)) { const d = Math.hypot(e.x - k.x, e.z - k.z), a = Math.abs(wrap(Math.atan2(e.x - k.x, e.z - k.z) - k.yaw)); if (d < WEP.sword.range + .15 && (a < .95 || d < .9) && Math.abs(e.y - k.y) < 1.5 && sees(k, e)) { hurt(e, k.swD, k.i, k.x, k.z, 'sword', false, k.swP); n++; } }
+    if (!n) for (const r of [1, 1.7]) { const x = Math.floor(k.x + Math.sin(k.yaw) * r), z = Math.floor(k.z + Math.cos(k.yaw) * r), y = Math.floor(k.y + 1.1); if (y > 1 && solid(M.get(x, y, z))) { chip(x, y, z, k.swD * .6, k.i); S.ev.push({ t: 'tink', x: x + .5, y: y + .5, z: z + .5, b: M.get(x, y, z) }); break; } }
+  }
+  /* free any time: sword and shield, or whatever you shoot with */
+  function swap(k) {
+    if (k.dead || k.leaping || k.swT > 0) return; k.wep = k.wep === 'sword' ? k.rng : 'sword'; k.ch = 0; k.draw = false; k.cd = Math.max(k.cd, .28);
+    if (k.human >= 0 && (k.wep === 'sword' || k.rng === 'bow')) k.base = k.wep; S.ev.push({ t: 'swap', k: k.i, w: k.wep });
+  }
+  S.swap = swap;
   function hurt(k, dmg, by, x, z, how, bonk, perfect) {
     if (k.dead || k.safe > 0 || S.over || k.leap > 0) return false;
-    const a = by >= 0 ? S.ks[by] : null; dmg = Math.min(dmg, k.hp + 30);
+    const a = by >= 0 ? S.ks[by] : null; 
+    if (k.wep === 'sword' && k.draw && k.broke <= 0 && how !== 'slam' && Math.abs(wrap(Math.atan2(x - k.x, z - k.z) - k.yaw)) < 1.15) {
+      k.guard -= dmg / GUARD; k.guardT = 0; k.star = Math.min(1, k.star + dmg / 520); if (k.guard <= 0) { k.guard = 0; k.broke = BROKEN; k.draw = false; k.ch = 0; } S.ev.push({ t: 'guard', k: k.i, by, x: k.x + Math.sin(k.yaw) * .5, y: k.y + .9, z: k.z + Math.cos(k.yaw) * .5, broke: k.broke > 0 });
+      if (how !== 'cannon') return false; dmg *= .4; /* a blast still shakes you */
+    }
+    dmg = Math.min(dmg, k.hp + 30);
     k.hp -= dmg; k.hurt = 0; k.flash = .16; k.by = by; k.from = [x, z];
     const d = Math.hypot(k.x - x, k.z - z) || 1, f = Math.min(7, dmg * .09); k.vx += (k.x - x) / d * f; k.vz += (k.z - z) / d * f;
     if (a) a.star = Math.min(1, a.star + dmg / 260);
@@ -181,7 +208,7 @@ function Sim(o) {
     const nx = k.x + k.vx * dt; if (free(nx, k.y, k.z)) k.x = nx; else { hit = true; if (!k.leap) k.vx *= .2; }
     const nz = k.z + k.vz * dt; if (free(k.x, k.y, nz)) k.z = nz; else { hit = true; if (!k.leap) k.vz *= .2; }
     /* walk into a low block and you hop it, unless you're aiming (so low walls work as cover) */
-    if (hit && k.ground && !k.draw && m > .4) { const l = Math.hypot(k.vx, k.vz), s = Math.sin(k.yaw), c = Math.cos(k.yaw), dx = s * mz - c * mx, dz = c * mz + s * mx; if (free(k.x + dx * .3, k.y + 1.02, k.z + dz * .3) && free(k.x, k.y + 1.02, k.z)) { k.vy = HOP; k.ground = false; } }
+    if (hit && k.ground && (!k.draw || k.wep === 'sword') && m > .4) { const l = Math.hypot(k.vx, k.vz), s = Math.sin(k.yaw), c = Math.cos(k.yaw), dx = s * mz - c * mx, dz = c * mz + s * mx; if (free(k.x + dx * .3, k.y + 1.02, k.z + dz * .3) && free(k.x, k.y + 1.02, k.z)) { k.vy = HOP; k.ground = false; } }
     const ny = k.y + k.vy * dt, was = k.ground;
     if (free(k.x, ny, k.z)) { k.y = ny; k.ground = false; } else {
       if (k.vy < 0) { k.y = Math.floor(k.y + .001) >= k.y - .0011 ? Math.floor(k.y + .001) : Math.floor(ny) + 1; if (!free(k.x, k.y, k.z)) k.y = Math.floor(ny) + 1; k.ground = true; if (!was && k.vy < -7) S.ev.push({ t: 'land', k: k.i }); }
@@ -239,12 +266,12 @@ function Sim(o) {
   /* ---------------- bots ---------------- */
   function goal(k) {
     const a = k.ai, mine = z => k.team ? L - z : z;
-    if (k.ore >= 3 && k.wep === 'bow') { const p = S.pads.find(p => p.team === k.team && p.wep === a.fav); return [p.x, p.z, 'pad']; }
+    if (k.ore >= 3 && k.rng === 'bow') { const p = S.pads.find(p => p.team === k.team && p.wep === a.fav); return [p.x, p.z, 'pad']; }
     let best = null, bd = 9; for (const d of S.drops) { const q = Math.hypot(d.x - k.x, d.z - k.z); if (q < bd && (d.t === 'star' || k.ore < 3) && d.y < k.y + 1.5) { bd = q; best = d; } }
     if (best) return [best.x, best.z, 'drop'];
     if (k.hp < 38 && k.hurt < 4) return [k.team ? W - 15 : 15, mine(6), 'rest'];
     const digs = k.job === 'miner' || k.job === 'wild' && a.dig || k.ore > 0;
-    if (digs && k.wep === 'bow' && k.ore < 3) {
+    if (digs && k.rng === 'bow' && k.ore < 3) {
       let bo = null, b = 1e9; for (const o of S.ore) { if (!o.on && o.back > 2.5) continue; const taken = S.ks.some(m => m !== k && m.team === k.team && !m.dead && m.ai.ore === o && m.human < 0), q = Math.hypot(o.x - k.x, o.z - k.z) + (taken ? 14 : 0) + Math.random() * 4; if (q < b) { b = q; bo = o; } }
       if (bo) { a.ore = bo; return [bo.x, bo.z, 'ore']; }
     }
@@ -254,13 +281,16 @@ function Sim(o) {
     return e ? [e.x + rnd(-3, 3), e.z + rnd(-3, 3), 'hunt'] : [15, 26, 'mid'];
   }
   function think(k, dt) {
-    const a = k.ai, s = k.sk, i = k.in, w = WEP[k.wep]; a.t -= dt; a.sideT -= dt; a.rest -= dt;
+    const a = k.ai, s = k.sk, i = k.in, w = WEP[k.wep], blade = !!w.melee; a.t -= dt; a.sideT -= dt; a.rest -= dt;
     if (a.sideT < 0) { a.side = Math.random() < .5 ? -1 : 1; a.sideT = rnd(.5, 1.4); if (Math.random() < .06) a.dig = !a.dig; }
     let t = a.tgt >= 0 ? S.ks[a.tgt] : null; if (t && (t.dead || t.safe > 1)) { t = null; a.tgt = -1; }
     if (a.t <= 0) {
       a.t = rnd(.35, .6); let b = 1e9, n = -1;
       for (const e of foes(k)) { const d = Math.hypot(e.x - k.x, e.z - k.z), off = Math.abs(wrap(Math.atan2(e.x - k.x, e.z - k.z) - k.yaw)); if (d > 30 || e.safe > 1 || off > 1.35 && d > 5 && k.hurt > 1.5 || !sees(k, e)) continue; const c = d * (e.i === a.tgt ? .7 : 1) + e.hp * .05; if (c < b) { b = c; n = e.i; } }
       if (n !== a.tgt) { a.see = 0; aimOff(k); } a.tgt = n; t = n >= 0 ? S.ks[n] : null;
+      /* bots draw a sword when it gets close, and put it away when it doesn't */
+      const far = t ? Math.hypot(t.x - k.x, t.z - k.z) : 99, home = k.rng !== 'bow' ? k.rng : k.base; a.up = Math.random() < s.guard;
+      if (t ? (k.wep !== 'sword' ? far < 3.2 && Math.random() < .5 : far > (k.base === 'sword' && k.rng === 'bow' ? 11 : 6) && Math.random() < .4) : k.wep !== home) i.swap = true;
       const gl = goal(k); a.goal = gl; a.path = route(k, gl[0], gl[1]); a.pi = 0; if (!a.path && gl[2] === 'post') a.post = null;
     }
     /* legs: along the route, with some sideways dancing in a fight */
@@ -270,8 +300,9 @@ function Sim(o) {
     let see = false, dist = 0;
     if (t) {
       const dx = t.x - k.x, dz = t.z - k.z; dist = Math.hypot(dx, dz) || 1; a.see += dt; see = true;
-      const nx = dx / dist, nz = dz / dist, busy = gl && (gl[2] === 'pad' || gl[2] === 'rest' || gl[2] === 'ore' || gl[2] === 'drop'), keep = Math.min(w.range * .55, 11);
-      if (!busy) { const f = dist > keep + 2 ? .7 : dist < keep - 3 ? -.8 : 0; wx = wx * .25 + nx * f - nz * a.side; wz = wz * .25 + nz * f + nx * a.side; }
+      const nx = dx / dist, nz = dz / dist, busy = !(blade && dist < 5) && gl && (gl[2] === 'pad' || gl[2] === 'rest' || gl[2] === 'ore' || gl[2] === 'drop'), keep = Math.min(w.range * .55, 11);
+      if (!busy && blade) { const f = dist > 1.5 ? .95 : dist < 1 ? -.4 : 0; wx = wx * (dist > 6 ? .7 : .2) + nx * f - nz * a.side * .3; wz = wz * (dist > 6 ? .7 : .2) + nz * f + nx * a.side * .3; }
+      else if (!busy) { const f = dist > keep + 2 ? .7 : dist < keep - 3 ? -.8 : 0; wx = wx * .25 + nx * f - nz * a.side; wz = wz * .25 + nz * f + nx * a.side; }
       else if (gl[2] !== 'ore') { wx += -nz * a.side * .5; wz += nx * a.side * .5; }
       /* don't back or strafe off into a wall for long */
       const l = Math.hypot(wx, wz); if (l > 1) { wx /= l; wz /= l; }
@@ -280,10 +311,11 @@ function Sim(o) {
     /* eyes and hands */
     let yaw = k.yaw, pitch = 0;
     if (see) {
-      const v = w.speed[1], tt = dist / v, px = t.x + t.vx * tt * .8, pz = t.z + t.vz * tt * .8; yaw = Math.atan2(px - k.x, pz - k.z) + a.err[0]; pitch = Math.atan2(t.y + .85 - k.y - 1.1, dist) + a.err[1];
-      if (a.see > s.react && a.rest <= 0 && dist < w.range + 6 && k.cd <= 0) i.draw = true;
+      const v = w.speed[1], tt = blade ? 0 : dist / v, px = t.x + t.vx * tt * .8, pz = t.z + t.vz * tt * .8; yaw = Math.atan2(px - k.x, pz - k.z) + a.err[0]; pitch = Math.atan2(t.y + .85 - k.y - 1.1, dist) + a.err[1];
+      if (blade) { i.draw = k.broke <= 0 && a.see > s.react * .6 && (dist < 3.4 && a.rest <= 0 || a.up && dist < 16); if (dist < 2.1 && k.draw && k.cd <= 0 && a.rest <= 0 && k.ch > w.draw * .8 && Math.abs(wrap(yaw - k.yaw)) < .4) { swing(k, k.ch / w.draw, false); i.draw = false; k.draw = false; a.rest = s.rest * rnd(.4, 1); aimOff(k); } }
+      else if (a.see > s.react && a.rest <= 0 && dist < w.range + 6 && k.cd <= 0) i.draw = true;
       const off = Math.abs(wrap(yaw - k.yaw));
-      if (i.draw && k.ch >= w.draw * .95 && off < .09) {
+      if (!blade && i.draw && k.ch >= w.draw * .95 && off < .09) {
         const d2 = dist, p = [k.x + Math.sin(yaw) * d2, t.y + .85 + Math.tan(a.err[1]) * d2, k.z + Math.cos(yaw) * d2]; shoot(k, p, k.ch / w.draw, t); i.draw = false; k.draw = false; a.rest = s.rest * rnd(.5, 1.5); aimOff(k);
       }
       if (k.star >= 1 && dist < 7 && Math.random() < s.slam * dt * 2.5) i.slam = true;
@@ -326,14 +358,16 @@ function Sim(o) {
         k.sh += (k.shW - k.sh) * (1 - Math.exp(-dt * 7));
       }
       i.fire = i.quick = false;
-      if (i.slam) { slam(k); i.slam = false; }
-      const was = k.draw; k.draw = i.draw && k.leap <= 0 && !k.leaping; if (k.draw && k.cd <= 0) { if (!k.ch) S.ev.push({ t: 'draw', k: k.i }); { const was = k.ch; k.ch = Math.min(9, k.ch + dt); if (was < w.draw && k.ch >= w.draw) S.ev.push({ t: 'full', k: k.i }); } } else if (!k.draw && was) k.ch = 0;
+      if (i.slam) { slam(k); i.slam = false; } if (i.swap) { swap(k); i.swap = false; }
+      if (k.swT > 0) { k.swT -= dt; if (k.swT <= 0) { k.swT = 0; strike(k); } }
+      k.broke = Math.max(0, k.broke - dt); k.guardT = (k.guardT || 0) + dt; if (k.guardT > 1.2 && k.broke <= 0) k.guard = Math.min(1, k.guard + dt * .45); else if (k.broke > 0 && k.broke <= dt) k.guard = .5;
+      const was = k.draw; k.draw = i.draw && k.leap <= 0 && !k.leaping && !(k.wep === 'sword' && k.broke > 0); if (k.draw && k.cd <= 0) { if (!k.ch) S.ev.push({ t: 'draw', k: k.i }); { const was = k.ch; k.ch = Math.min(9, k.ch + dt); if (was < w.draw && k.ch >= w.draw) S.ev.push({ t: 'full', k: k.i }); } } else if (!k.draw && was) k.ch = 0;
       move(k, dt);
       if (k.hurt > 4 && k.hp < 100) k.hp = Math.min(100, k.hp + 22 * dt);
       /* ore: just stand beside it */
       let o = null; if (k.ore < 3) for (const q of S.ore) if (q.on && Math.hypot(q.x - k.x, q.z - k.z) < 1.35 && Math.abs(q.y - k.y) < 1.6) o = q;
       if (o && !S.over) { k.mine += dt; k.at = o; if ((k.mine % .5) < dt) S.ev.push({ t: 'pick', k: k.i, x: o.x, y: o.y + .5, z: o.z }); if (k.mine >= MINE) { k.mine = 0; k.ore++; k.mined++; o.on = false; o.back = ORE_BACK; S.ev.push({ t: 'ore', k: k.i, x: o.x, y: o.y, z: o.z }); } } else k.mine = 0;
-      if (k.ore >= 3) for (const p of S.pads) if (p.team === k.team && p.wep !== k.wep && Math.hypot(p.x - k.x, p.z - k.z) < .95) { k.ore -= 3; k.wep = p.wep; k.forged[p.wep] = 1; k.ch = 0; k.cd = .3; if (k.ai) k.ai.fav = pick(['cross', 'cannon', 'staff']); S.ev.push({ t: 'forge', k: k.i, w: p.wep, x: p.x, y: 2, z: p.z }); break; }
+      if (k.ore >= 3) for (const p of S.pads) if (p.team === k.team && p.wep !== k.rng && Math.hypot(p.x - k.x, p.z - k.z) < .95) { k.ore -= 3; k.wep = k.rng = p.wep; k.forged[p.wep] = 1; k.ch = 0; k.cd = .3; if (k.ai) k.ai.fav = pick(['cross', 'cannon', 'staff']); S.ev.push({ t: 'forge', k: k.i, w: p.wep, x: p.x, y: 2, z: p.z }); break; }
       for (const d of S.drops) if (!d.got && d.life < 15.4 && Math.hypot(d.x - k.x, d.z - k.z) < .95 && Math.abs(d.y - k.y - .5) < 1.4 && (d.t === 'star' || k.ore < 3)) { d.got = 1; if (d.t === 'ore') k.ore++; else k.star = Math.min(1, k.star + .34); S.ev.push({ t: 'got', k: k.i, what: d.t, x: d.x, y: d.y, z: d.z }); }
     }
     /* knights don't stand inside each other */

@@ -21,7 +21,7 @@ button:active,a.b:active{transform:translateY(2px)}button:focus-visible,a.b:focu
 #top{position:fixed;z-index:4;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);display:flex;justify-content:space-between;align-items:center;pointer-events:none}#top>*{pointer-events:auto}#wallet{display:flex;gap:6px;align-items:center;font:22px/1 Lilita,sans-serif;background:rgba(26,15,10,.75);border-radius:99px;padding:9px 16px 9px 12px}
 .sheet{position:fixed;z-index:3;left:0;right:0;bottom:0;max-height:64%;overflow:auto;background:var(--panel);border-radius:22px 22px 0 0;box-shadow:0 -3px 0 var(--edge),0 -20px 50px rgba(0,0,0,.45);padding:16px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px);display:grid;gap:11px;align-content:start;-webkit-overflow-scrolling:touch}
 h1,h2{font:400 42px/1 Lilita,"Arial Black",sans-serif;margin:0;color:var(--gold)}#home h1{text-align:center}.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}p{margin:0;color:var(--quiet);text-wrap:pretty}#mline,#how2{text-align:center;font-size:15px;min-height:1.35em}#note,#need{color:#ffd9a0}#need{min-height:1.35em;font-size:15px}
-.maps button{padding:0 0 10px;flex-direction:column;overflow:hidden;font-size:16px;gap:8px;justify-content:flex-start}.maps i{display:block;width:100%;height:clamp(46px,7.4vh,80px);background:url(smash-stars/maps.jpg?v=4) 0 50%/300% auto;border-bottom:3px solid rgba(0,0,0,.35)}.maps button:nth-child(2) i{background-position:50% 50%}.maps button:nth-child(3) i{background-position:100% 50%}
+.maps button{padding:0 0 10px;flex-direction:column;overflow:hidden;font-size:16px;gap:8px;justify-content:flex-start}.maps i{display:block;width:100%;height:clamp(46px,7.4vh,80px);background:url(smash-stars/maps.jpg?v=5) 0 50%/300% auto;border-bottom:3px solid rgba(0,0,0,.35)}.maps button:nth-child(2) i{background-position:50% 50%}.maps button:nth-child(3) i{background-position:100% 50%}
 #sets{background:rgba(0,0,0,.22);border-radius:14px;padding:12px 14px;display:grid;gap:10px}#sets label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:32px}input[type=checkbox]{width:26px;height:26px;accent-color:var(--gold)}input[type=range]{width:55%;accent-color:var(--gold)}
 #dress{max-height:52%}#rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}#rack button{flex-direction:column;gap:5px;padding:10px 6px 12px;font-size:16px}#rack button b{font-weight:400}#rack span{font:800 14px/1.2 Nunito,sans-serif;display:flex;align-items:center;gap:4px}#rack .st{width:15px;height:15px}#rack i{width:32px;height:26px;border-radius:4px 4px 10px 10px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}#rack .poor{opacity:.62}
 .tr{background:rgba(0,0,0,.24);border-radius:12px;padding:10px 12px;min-height:74px}.tr b{display:block;font:400 17px/1.15 Lilita,sans-serif;color:var(--quiet)}.tr.got b{color:var(--gold)}#rack .tr span{display:block;margin-top:3px;font-weight:700;color:var(--quiet)}#rack:has(.tr){grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
@@ -57,16 +57,16 @@ h1,h2{font:400 42px/1 Lilita,"Arial Black",sans-serif;margin:0;color:var(--gold)
   <div class="row" id="tabs"><button data-tab="hat">Hats</button><button data-tab="cape">Capes</button><button data-tab="trophy">Trophies</button></div>
   <p id="need" role="status"></p><div id="rack"></div><button class="homeb">Done</button>
 </section>
-<section class="sheet" id="paused" hidden><h2>Paused</h2><p>Smash more knights than the other team before time runs out. Three ore at your forge turns you into a Ranger, a Gunner or a Wizard. Let go of the bow when the ring turns gold for extra damage, and aim for helmets. Fill your star to leap and slam.</p><button class="hot" id="res">Keep playing</button><button class="homeb">Leave the match</button><a class="b" href="../index.html#fun">← Arcade</a></section>
+<section class="sheet" id="paused" hidden><h2>Paused</h2><p>Smash more knights than the other team before time runs out. Three ore at your forge turns you into a Hunter, a Gunner or a Wizard. Swap between sword and bow any time. Let go when the ring turns gold for extra damage, and aim for helmets. Fill your star to leap and slam.</p><button class="hot" id="res">Keep playing</button><button class="homeb">Leave the match</button><a class="b" href="../index.html#fun">← Arcade</a></section>
 <section class="sheet" id="over" hidden><div class="ov1"><h2 id="ot"></h2><div id="os"></div><div id="og"></div><div id="on"></div><button class="hot" id="again">Play again</button><button class="homeb">Back to the cabin</button></div><div class="ov2"><div id="ob"></div></div></section>
 <button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 18 18"><rect x="2" y="1" width="5" height="16" rx="1.5"/><rect x="11" y="1" width="5" height="16" rx="1.5"/></svg></button>
 <div id="load">Lighting the fire</div>
-<script src="smash-stars/three.min.js?v=4"></script>
-<script src="smash-stars/maps.js?v=4"></script>
-<script src="smash-stars/sim.js?v=4"></script>
-<script src="smash-stars/view.js?v=4"></script>
-<script src="smash-stars/sound.js?v=4"></script>
-<script src="smash-stars/cabin.js?v=4"></script>
-<script src="smash-stars/game.js?v=4"></script>
+<script src="smash-stars/three.min.js?v=5"></script>
+<script src="smash-stars/maps.js?v=5"></script>
+<script src="smash-stars/sim.js?v=5"></script>
+<script src="smash-stars/view.js?v=5"></script>
+<script src="smash-stars/sound.js?v=5"></script>
+<script src="smash-stars/cabin.js?v=5"></script>
+<script src="smash-stars/game.js?v=5"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@ window.Cabin = function () {
   const hung = [['cross', 6.75, 5.9], ['cannon', 8.5, 5.4], ['staff', 9.4, 5.2], ['bow', 7.6, 5.7]].map(([w, x, y]) => { const m = new THREE.Mesh(V.wGeo(w), V.toy); m.position.set(x, y, 1.12); m.rotation.set(0, w === 'staff' ? 0 : Math.PI / 2, 0); m.scale.setScalar(w === 'staff' ? 1.2 : 1); sc.add(m); return [w, m]; });
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), new THREE.MeshBasicMaterial({ map: V.DOT, color: 0, transparent: true, opacity: .6, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(5.1, 1.09, 4.4); sc.add(sh);
   const cam = new THREE.PerspectiveCamera(46, 1, .1, 60); let K = null, sig = '', turn = 0, hop = 0;
-  const k = { i: 0, vx: 0, vz: 0, yaw: 0, pitch: 0, ground: true, walk: 0, ch: 0, wep: 'bow', draw: false, mine: 0, flash: 0, safe: 0, shotT: -9, cd: 0 };
+  const k = { i: 0, vx: 0, vz: 0, yaw: 0, pitch: 0, ground: true, walk: 0, ch: 0, wep: 'sword', draw: false, mine: 0, flash: 0, safe: 0, shotT: -9, cd: 0 };
   return {
     sc, cam, spin(d) { turn += d; },
     dress(team, hat, cape) { const s = team + hat + cape; if (s === sig) return; sig = s; if (K) sc.remove(K.root); K = V.Knight(team, hat, cape); K.root.position.set(5.1, 1.06, 4.4); K.root.scale.setScalar(1.28); sc.add(K.root); hop = 1; },
