@@ -1476,7 +1476,7 @@ const GOALS=[['Take out the pioneer tool and fell two pines',()=>S.v.felled>=2],
 /* the next goal is the first one not done, but one that you have gone past (two later ones are done) steps aside. the forge and boss steps never do: everything after leans on them */
 const KEYG=/defeat Old Ironhide|geared lathe|hardened head|canyon forge|Rail Baron|bog steel anvil|kill Mother Mire|cold forge|bring the Warden down/;
 /* what turned your last bullet, and what to do about it */
-const csG=()=>{const n=V_().n,g=n.cgd|0;if(g<2||[2,3,4].some(q=>q>=g&&n['mk_'+q]))return null;return`Your casings are too weak out here. Make ${CSN[g].toLowerCase()} casings at the loading bench`};
+const csG=()=>{const n=V_().n,g=n.cgd|0;if(g<2||[2,3,4].some(q=>q>=g&&n['mk_'+q]))return null;return[`Your casings are too weak out here. Make ${CSN[g].toLowerCase()} casings at the loading bench`]};
 const bncG=()=>{const g=V_().n.bgd|0;if(g<2)return csG();if(Object.values(S.v.guns).some(q=>(q.parts.mt|0)+1>=g))return csG();const b=LV('bench');return[g===2?'Your bullets glance off. Make a mine iron barrel at the workbench. The iron is in the mine':b<2?'Your bullets glance off. Better barrels start with a geared lathe, and that takes Old Ironhide\u2019s core':g===3?b<3?'Your bullets glance off. Build the canyon forge for a canyon brass barrel':'Your bullets glance off. Make a canyon brass barrel at the workbench':b<4?'Your bullets glance off. Build the bog steel anvil for a bog steel barrel':'Your bullets glance off. Make a bog steel barrel at the workbench']};
 const nextGoal=()=>{let later=0,b=null,f=null;for(let i=GOALS.length;i--;){const g=GOALS[i];if(g[1]())later++;else{f=g;if(later<2||KEYG.test(g[0]))b=g}}return b||f};
 /* ---------- heads-up display ---------- */
