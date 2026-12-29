@@ -60,7 +60,10 @@ const matPaint = shaderMat({
       float up = smoothstep(0.46, 0.66, N.y + (n2.r - 0.5) * 0.42 + (n1.g - 0.5) * 0.2); vec3 top = vA.rgb, side = vB.rgb; float g = clamp(top.g * 2.0 - top.r - top.b, 0.0, 1.0);
       top = mix(top, top * vec3(1.26, 1.1, 0.72), g * smoothstep(0.42, 0.78, n0.r + (n1.r - 0.5) * 0.5) * 1.5); top *= mix(1.0, 0.7 + 0.6 * n1.r, 0.85); top *= 0.84 + 0.32 * mix(n2.g, n2.b, g * 0.5);
       float strata = texture2D(uNoise, vec2(vW.y * 0.16 + n1.r * 0.13, (vW.x + vW.z) * 0.01)).g; side *= 0.8 + 0.16 * strata + 0.28 * n2.r; side *= 1.0 - 0.13 * (1.0 - smoothstep(0.05, 0.4, n1.a)) * (1.0 - g);
-      alb = mix(side, top, up); }
+      // grass and snow hang a ragged lip over the sides; blocks close by show a soft edge so each one is easy to pick out
+      vec3 aN = abs(N); float lip = step(0.03, distance(vA.rgb, vB.rgb)) * step(aN.y, 0.3) * smoothstep(0.0, 0.05, fract(vW.y - 0.002) - 0.8 + 0.24 * (texture2D(uNoise, vec2(q.x * 0.33, 0.21)).g - 0.35));
+      alb = mix(side, top, max(up, lip));
+      vec2 e = aN.y > 0.6 ? vW.xz : aN.x > aN.z ? vW.zy : vW.xy; e = min(fract(e), 1.0 - fract(e)); alb *= 1.0 - 0.13 * (1.0 - smoothstep(0.008, 0.032, min(e.x, e.y))) * (1.0 - smoothstep(7.0, 20.0, distance(vW, cameraPosition))); }
     else alb *= 0.9 + 0.2 * n2.g;
     float sh = getShadowMask(); vec3 c = shine(toLin(alb), N, vL.rgb, sh, vA.a, vB.a > 0.0 ? 0.45 : 0.0); gl_FragColor = vec4(finish(c), 1.0); gl_FragColor.rgb = mist(gl_FragColor.rgb, vW); }`,
   side: THREE.DoubleSide

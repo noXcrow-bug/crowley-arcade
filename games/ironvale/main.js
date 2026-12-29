@@ -428,7 +428,7 @@ function playerUpdate(dt, inp) {
   // targets
   curHit = dead ? null : raycast(camera.position, dirV, 6);
   lookEnt = dead ? null : entityTarget(dirV, curHit ? curHit.t : 99);
-  selBox.visible = !!curHit && !lookEnt && !(held() != null && isBlock(held())); if (curHit) selBox.position.set(curHit.x + .5, curHit.y + .5, curHit.z + .5);
+  selBox.visible = !!curHit && !lookEnt; if (curHit) selBox.position.set(curHit.x + .5, curHit.y + .5, curHit.z + .5);
   let lbl = '';
   if (lookEnt) { const lv = lookEnt.role && villages.find(o => o.id === lookEnt.vid);
     lbl = lookEnt.role ? `${lookEnt.name} · ${ROLES[lookEnt.role].n}${lv && lv.req && lv.req.by === lookEnt.id ? ' · has a request' : ''}` : lookEnt.type === 'dog' ? (lookEnt.tame ? `${lookEnt.tame.name} · use to ${lookEnt.tame.sit ? 'call' : 'make sit'}` : 'Stray pup · use with a bone') : lookEnt.type[0].toUpperCase() + lookEnt.type.slice(1) + (lookEnt.type === 'horse' ? ' · use to ride' : lookEnt.cd ? '' : ' · use'); }
