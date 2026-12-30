@@ -263,7 +263,7 @@ const PARTS={
  action:[{n:'Pine Valley iron',d:'Honest and easy to clear',mat:'iron',m:{}},
   {n:'Canyon brass',d:'Slick and fast, fouls early',mat:'brass',m:{rpm:1.32,recoil:1.08,rel:.5,click:1.3}},
   {n:'Heavy bog steel',d:'Hits hard and never jams',mat:'bog',m:{rpm:.76,power:1.22,recoil:1.1,rel:2,click:.75}},
-  {n:'Frost alloy',d:'Fast, strong and never jams',mat:'frost',m:{rpm:1.12,power:1.14,recoil:.92,rel:2,click:1.15}},
+  {n:'Frost alloy',d:'Fast, strong and never jams, but slower to bring up to your eye',mat:'frost',m:{rpm:1.12,power:1.14,recoil:.92,rel:2,click:1.15,ads:1.15}},
   {n:'Claw-cut',d:'Runner claws for the hooks and the sear. The fastest action there is, and it never lets go of a case',mat:'clawm',m:{rpm:1.42,power:1.08,recoil:1.04,rel:2,click:1.3}}],
  stock:[{n:'Carved bone',d:'Light as air, kicks like a mule',mat:'bone',m:{ads:.72,recoil:1.4,sway:1.4}},
   {n:'Pine',d:'Plain and serviceable',mat:'pine',m:{}},
@@ -2020,7 +2020,7 @@ const PAGES={help:['How to play',()=>`<h2>How to play</h2>
 <h3>Dressing a kill</h3><p>A body you have not been through stays where it fell for two days, even if you leave, sleep or fall yourself. A shot through the body spoils some of the meat, and an unpractised knife spoils more, so now and then there is none left to take. A killing shot to the head saves all of it. Hunting skill saves more every level. Bones always survive, and people leave them too.</p>
 <h3>Small game</h3><p>Rabbits give fur, birds give feathers, and both make good meals. Look for rabbits in the meadows, grouse near the trees and ducks on the lake. Bones dug into a garden bed make crops grow faster.</p>
 <h3>Garden and kitchen</h3><p>Wild plants give seeds. Put a garden bed on open ground, plant it and water it once a day. Dry crops grow slowly but never die. Each garden meal gives a bonus for the next trip, and flax with sunflowers makes gun oil.</p>
-<h3>Skills</h3><p>Ten skills rise as you play. Each opens something new every five levels.</p>
+<h3>Skills</h3><p>Eleven skills rise as you play. Each opens something new every five levels.</p>
 <h3>The gun wall</h3><p>You can carry 7 weight to begin with: 2 for a revolver, 3 for a rifle or shotgun, 1 for the charge pouch. Hang the rest, build extra guns for special jobs, and save a kit for each kind of trip.</p>
 <h3>The mine</h3><p>Blow the boards off with a charge, then dig in any direction. Charges clear rock fast but waste ore and shake the roof. Dust falling means the roof is about to go. Posts, beams and walls from the build menu hold it up. Crawlers hunt by sound, so go quietly or bring the shotgun.</p>
 <h3>Barrels and armour</h3><p>Out past Pine Country everything wears something: plate and helmets on raiders, bony hide on animals. Each barrel has a grade, set by its metal, and each land needs a better one. Mine iron does for Red Canyon and the Deepwood, canyon brass for the Drowned Marsh, bog steel for Frostline, frost alloy for dinosaurs. One grade short does a quarter, and a head shot only knocks the helmet off. Two short barely marks them, and will not slow a charging wolf. Bosses ask for more: each one wants the barrel you make in its own land. The Timberjack is content with mine iron. The casing counts as much as the barrel: a shot is only as strong as the weaker of the two. No round makes up for a weak barrel, but hard-cast ones go straight through heavy plate: brutes, Old Ironhide\u2019s scrap, the Baron\u2019s tanks. What you wear adds up to one armour number: head, body and legs. Better plates raise it, and so does reinforcing a piece, twice for each. Each land asks for a total, and the Gear page shows them all in green, amber or red. Meet it and a good hit takes about a third of you. A long way short and one or two will finish you. Every point counts. The number sits under your health, and turns amber or red where it is not enough. A creature you can turn or dodge is safe to fight in anything. A helmet takes one blow that should have killed you, and then it is on the ground with its armour. Charges and the launcher do not care what anybody is wearing. Once one gun has a metal, the next one costs less.</p> <h3>Your guns grow</h3><p>A gun you use gains levels. Every five levels it learns a trait that you choose at the workbench. Bosses drop cores, which reforge an old gun to the next tier without losing its name or history.</p>
@@ -4372,8 +4372,10 @@ const THRW=new Set(['shift','troll','cinder','hag','drake','lam','stoker','hollo
 const snT_=new WeakMap();let lastGap=0,lastG=0;
 function hitK(p,d,x,z,ty){if(x===undefined)return d*(hasB('guard')?.85:1)*(perk('voss')?.95:1);
  const w=whoHit(x,z,ty),b=ty==='b'||ty==='x',g=ty==='x'?landGr(x,z):w?crG(w):0,gap=w||ty==='x'?g-myG():0;lastGap=gap;lastG=g;if(w&&tough(w))d*=1+.12*((w.gd||1)-1);
+ const flr=b?d/(slpL>3&&S.v.rested>0?.9:1)/3:0;
  let q=d*(b?GPB(gap):w?GPK(gap):1);if(!b)q*=barkK(x,z,ty);q*=SDM[WRN()][b?0:1]*(perk('voss')?.95:1)*(hasB('guard')?.85:1)*prDef(ty,x);
- if(b)q=Math.min(q,maxHP()*.5);else if(w&&gap>=2.8&&d>=8)q=Math.max(q,maxHP()+5);
+ /* a third of a bullet always gets through, whatever you wear, eat, pray for or slept on */
+ if(b)q=Math.min(Math.max(q,Math.ceil(flr-1e-6)),maxHP()*.5);else if(w&&gap>=2.8&&d>=8)q=Math.max(q,maxHP()+5);
  /* one you never saw coming cannot finish you if you were well */
  if(w&&!b&&q>=p.hp&&p.hp>maxHP()*.6&&performance.now()-(snT_.get(w)||-1e9)>5000){q=p.hp-8;snT_.set(w,performance.now())}
  if(w&&gap>1.3&&!p.down&&performance.now()>(hitK.t||0)){hitK.t=performance.now()+60000;const nm=SETS[WRN()][0].toLowerCase().replace('baron','Baron');setTimeout(()=>{if(!P.down)say(`That went straight through my ${nm}. My armour is ${armN()}, and that wanted ${NEED[g]}`,3600)},900)}
