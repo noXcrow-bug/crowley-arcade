@@ -13,7 +13,7 @@ function tex(mat, win) {
   x.strokeStyle = 'rgba(16,49,74,.42)'; x.lineWidth = 4; x.strokeRect(1, 1, 126, 126);
   const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.anisotropy = 4; return t;
 }
-let scene; const CAP = 440, bricks = {}, cube = new T3.BoxGeometry(2, 2, 2);
+let scene; const CAP = 1100, bricks = {}, cube = new T3.BoxGeometry(2, 2, 2);
 { const n = cube.attributes.uv; /* tops and bottoms use a plain corner so windows stay on the walls */ for (let i = 8; i < 16; i++) n.setXY(i, n.getX(i) * .12 + .03, n.getY(i) * .1 + .03); }
 export function setup(sc) { scene = sc; for (const m in MATS) for (const w of [0, 1]) { const I = new T3.InstancedMesh(cube, new T3.MeshLambertMaterial({ map: tex(m, w) }), CAP); I.instanceMatrix.setUsage(T3.DynamicDrawUsage); I.castShadow = I.receiveShadow = true; I.frustumCulled = false; I.setColorAt(0, new T3.Color()); I.count = 0; bricks[m + w] = I; scene.add(I); } }
 const M4 = new T3.Matrix4(), Q = new T3.Quaternion(), V = new T3.Vector3(), S = new T3.Vector3(), C3 = new T3.Color(), cc = {};

@@ -76,6 +76,9 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   Each lab has its physics on its own (`sim.js` for Tidal Wave, `hole-sim.js` for Black Hole, `shoot-sim.js` for Shoot Through Stuff, `light-sim.js` for Light Bender, `moon-sim.js` for Moon Smasher, `quake-sim.js` for Earthquake Table) and its drawing and controls
   in `tidal.js`, `hole.js`, `shoot.js`, `light.js`, `smash.js` and `quake.js`. `blocks.js` draws buildings and `toys.js` holds the shared models. It uses three.js and Rapier (Apache 2.0). To add a lab,
   add a card to the picker, a `<template id="t-name">` and a `name.js`.
+  In Tidal Wave the map size is `NX`/`NZ`/`X0`/`Z0` in `sim.js`, wave power runs 0 to 2 (over 1 is MEGA) in `launch`, the pull back to sea is `ebb`,
+  single building blocks are `BITS`/`addBlock`, rubble is `shatter` (capped by `maxBits`) and the meteor is `meteor`/`strike`. When `sim.js`, `tidal.js` or
+  `blocks.js` change, bump the numbers in the page's import map.
 - **Smash Stars** (`games/smash-stars.html`, code in `games/smash-stars/`) is a phone-first 4 against 4 team battle in plain
   JavaScript with three.js r128. Blocks and the three maps are in `maps.js` (anything placed with `box` is mirrored for the other
   team); the rules, weapons (`WEP`), bots (`SKILL`) and route finding are in `sim.js`. Neither needs a screen, so both can be tested in Node.

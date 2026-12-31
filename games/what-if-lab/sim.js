@@ -3,7 +3,7 @@
    - Water: shallow-water equations on a 1 m grid (real wave speed, real pile-up).
    - Solids: Rapier 3D. A building is a group of blocks held by bonds. Bonds snap when pushed too hard. */
 
-export const NX = 84, NZ = 44, X0 = -44, Z0 = -22, TOWN = 1;
+export const NX = 116, NZ = 68, X0 = -52, Z0 = -34, TOWN = 1, CURB = .9;
 export const X1 = X0 + NX, Z1 = Z0 + NZ;
 export const MATS = {
   wood:  { name: 'Wood',  rho: 0.40, push: 95,  base: 105, hit: 420,  energy: 160,  load: 11 },
@@ -11,6 +11,8 @@ export const MATS = {
   steel: { name: 'Steel', rho: 1.15, push: 720, base: 800, hit: 5200, energy: 2600, load: 34 }
 };
 export const WORLDS = { earth: 9.81, moon: 1.62, jupiter: 24.8 };
+/* how often a block breaks up as it is knocked loose */
+const BREAK = { wood: .65, brick: .75, steel: .2 };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const ground = x => x <= -24 ? -6 : x >= 2 ? TOWN : -6 + 7 * (x + 24) / 26;
 
@@ -27,11 +29,23 @@ export class Water {
   }
   reset() {
     for (let k = 0; k < this.h.length; k++) this.h[k] = Math.max(0, -this.b[k]);
-    this.u.fill(0); this.w.fill(0); this.wave = null; this.pull = 0;
+    this.u.fill(0); this.w.fill(0); this.wave = null; this.pull = 0; this.ebb = 0; this.ebbT = 99; this.mh = 7; this.mv = 1;
   }
-  launch(power, g = 9.81) { this.wave = { t: 0, A: .8 + 9.4 * power, T: (2.4 + 1.6 * power) * Math.sqrt(9.81 / g) }; this.pull = 0; }
+  /* power 0 to 1 is an ordinary wave, up to 2 is a MEGA wave */
+  launch(power, g = 9.81) { const k = Math.sqrt(9.81 / g); this.wave = { t: 0, A: .8 + 10.4 * Math.min(1, power) + 6.5 * Math.max(0, power - 1), T: (2.4 + 1.8 * power + 1.6 * Math.max(0, power - 1)) * k }; this.pull = 0; this.ebbK = k; this.ebbT = -this.wave.T - 3.2 * k; this.ebbL = 13 + 6 * Math.max(0, power - 1); this.ebbP = Math.min(1.5, .5 + power * .5); }
+  /* a rock landing: water is thrown out of the middle and rushes away in a ring */
+  splash(x, z, r, v) {
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+      const c = i + j * NX, dx = X0 + i + .5 - x, dz = Z0 + j + .5 - z, d = Math.hypot(dx, dz); if (d > r * 1.7 || this.h[c] < .05) continue;
+      if (d < r) this.h[c] *= .15 + .5 * d / r; else this.h[c] += Math.min(7, this.h[c] * 1.1) * (1 - (d - r) / (r * .7));
+      const q = v * (1 - d / (r * 1.7)) / (d || 1); this.u[i + 1 + j * (NX + 1)] = dx * q; this.w[c + NX] = dz * q;
+    }
+    this.mh = Math.max(this.mh, 14); this.mv = Math.max(this.mv, v);
+  }
   inflow(dt) {
     let e = -this.pull;
+    /* after the wave the sea drops and drags everything back out */
+    this.ebbT += dt; const s = this.ebbT / (this.ebbK || 1); this.ebb = s > 0 && s < this.ebbL ? this.ebbP * Math.min(1, s / 1.2, (this.ebbL - s) / 3) : 0; if (this.ebb) e -= 2.3 * this.ebb;
     if (this.wave) {
       const w = this.wave; w.t += dt;
       if (w.t >= w.T) this.wave = null; else e = w.A * Math.sin(Math.PI * w.t / w.T) ** 2;
@@ -40,12 +54,12 @@ export class Water {
   }
   step(dt, g) {
     /* wave speed is sqrt(g × depth); split the step so nothing crosses a cell at once */
-    const sub = Math.max(1, Math.ceil(dt * (Math.sqrt(g * 13) + 14) / .55));
+    const deep = Math.max(this.mh, this.wave ? 6 + this.wave.A : 0), sub = clamp(Math.ceil(dt * (Math.sqrt(g * deep) + this.mv) / .5), 1, 5);
     for (let s = 0; s < sub; s++) this.sub(dt / sub, g);
   }
   sub(dt, g) {
     const { h, b, u, w, u2, w2, fu, fw, cover } = this, NU = NX + 1, eps = .02, vmax = .45 / dt;
-    const eta = this.inflow(dt);
+    const eta = this.inflow(dt), tilt = this.ebb * g * .17 * dt;
     /* carry the flow along with itself */
     const su = (x, z) => { x = clamp(x, 0, NX); z = clamp(z, 0, NZ - 1); const i = Math.min(x | 0, NX - 1), j = Math.min(z | 0, NZ - 2), a = x - i, c = z - j, k = i + j * NU;
       return (u[k] * (1 - a) + u[k + 1] * a) * (1 - c) + (u[k + NU] * (1 - a) + u[k + NU + 1] * a) * c; };
@@ -57,7 +71,7 @@ export class Water {
       const sl = b[l] + hl, sr = b[r] + hr;
       if ((hl < eps && b[l] > sr) || (hr < eps && b[r] > sl)) { u2[k] = 0; continue; }
       const vz = (w[l] + w[r] + w[l + NX] + w[r + NX]) * .25;
-      let v = su(i - u[k] * dt, j - vz * dt) - g * dt * (sr - sl);
+      let v = su(i - u[k] * dt, j - vz * dt) - g * dt * (sr - sl); if (tilt && b[r] > -1.5) v -= tilt;
       const c = Math.max(cover[l], cover[r]);
       v /= 1 + dt * (.012 * Math.abs(v) / Math.max(.15, (hl + hr) * .5) + 45 * c);
       u2[k] = clamp(v, -vmax, vmax);
@@ -78,13 +92,14 @@ export class Water {
       const c = j * NX, H = Math.max(.5, h[c]);
       u2[j * NU] = clamp(Math.sqrt(g / H) * (2 * eta - (h[c] + b[c])), -vmax, vmax);
       const e = NX - 1 + j * NX;
-      u2[NX + j * NU] = h[e] > eps ? Math.min(vmax, Math.max(u2[NX - 1 + j * NU], .6 * Math.sqrt(g * h[e]))) : 0;
+      /* a low kerb runs along the back, so only deep water gets over */
+      u2[NX + j * NU] = h[e] > CURB + eps ? Math.min(vmax, Math.max(u2[NX - 1 + j * NU], .6 * Math.sqrt(g * (h[e] - CURB)))) : 0;
     }
     u.set(u2); w.set(w2);
     /* move the water */
     for (let j = 0; j < NZ; j++) for (let i = 0; i <= NX; i++) {
       const k = i + j * NU, l = i - 1 + j * NX, r = l + 1, v = u[k]; let d;
-      if (i === 0) d = h[r]; else if (i === NX) d = h[l];
+      if (i === 0) d = h[r]; else if (i === NX) d = h[l] - CURB;
       else { const m = Math.max(b[l], b[r]); d = v > 0 ? Math.min(h[l], b[l] + h[l] - m) : Math.min(h[r], b[r] + h[r] - m); }
       fu[k] = v * Math.max(0, d) * dt;
     }
@@ -95,11 +110,14 @@ export class Water {
       if (out > h[c] && out > 0) { const q = h[c] / out;
         if (fu[a] < 0) fu[a] *= q; if (fu[a + 1] > 0) fu[a + 1] *= q; if (fw[c] < 0) fw[c] *= q; if (fw[c + NX] > 0) fw[c + NX] *= q; }
     }
+    let mh = 1, mv = 0;
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
       const c = i + j * NX, a = i + j * NU;
       h[c] = Math.max(0, h[c] + fu[a] - fu[a + 1] + fw[c] - fw[c + NX]);
       if (b[c] > 0 && h[c] > 0) h[c] = Math.max(0, h[c] - .05 * dt);
+      if (h[c] > mh) mh = h[c]; if (h[c] > .1) { const q = Math.max(Math.abs(u[a]), Math.abs(w[c])); if (q > mv) mv = q; }
     }
+    this.mh = mh; this.mv = mv;
   }
   cell(x, z) { const i = Math.floor(x - X0), j = Math.floor(z - Z0); return i < 0 || j < 0 || i >= NX || j >= NZ ? -1 : i + j * NX; }
   /* depth, surface height and flow at a spot */
@@ -129,6 +147,8 @@ export const PLANS = {
     for (const z of [-4, 4]) for (let y = 0; y < 4; y++) for (const x of [-1, 1]) a.push({ p: [x, y * 2 + 1, z], s: [1, 1, 1], c: 0, win: false });
     for (let z = -4; z <= 4; z += 2) for (const x of [-1, 1]) a.push({ p: [x, 9, z], s: [1, 1, 1], c: 1, win: false }); return a; }
 };
+/* single blocks for building by hand: half sizes */
+export const BITS = { block: [1, 1, 1], window: [1, 1, 1], slab: [1, .5, 1], small: [.5, .5, .5] };
 export const THINGS = {
   duck:    { r: 2.1, m: 5,   bounce: .45 },
   boulder: { r: 1.7, m: 48,  bounce: .05 },
@@ -144,16 +164,17 @@ export class Tank {
   constructor(R, flat = false) {
     this.flat = flat; this.R = R; this.water = new Water(); this.g = 9.81; this.time = 0;
     this.blocks = new Set(); this.groups = new Set(); this.things = new Set(); this.byCol = new Map();
-    this.on = {}; this.peak = 0; this.push = 0; this._o = {}; this._f = {};
+    this.on = {}; this.crumble = false; this.maxBits = 260; this.bits = []; this.meteors = []; this.shocks = []; this.peak = 0; this.push = 0; this._o = {}; this._f = {};
     const w = this.world = new R.World({ x: 0, y: -9.81, z: 0 }); this.q = new R.EventQueue(true);
     const fixed = this.ground = w.createRigidBody(R.RigidBodyDesc.fixed());
-    const slab = (xa, ya, xb, yb) => { const p = []; for (const z of [Z0, Z1]) p.push(xa, ya, z, xb, yb, z, xa, -10, z, xb, -10, z);
+    const slab = (xa, ya, xb, yb, h = Z1) => { const p = []; for (const z of [-h, h]) p.push(xa, ya, z, xb, yb, z, xa, -10, z, xb, -10, z);
       w.createCollider(R.ColliderDesc.convexHull(new Float32Array(p)).setFriction(.9).setCollisionGroups(0x0001ffff), fixed); };
-    if (flat) { slab(X0, 1, X1, 1); return; }
+    if (flat) { slab(-44, 1, 40, 1, 22); return; }
     slab(X0, -6, -24, -6); slab(-24, -6, 2, 1); slab(2, 1, X1, 1);
+    w.createCollider(R.ColliderDesc.cuboid(.4, CURB / 2, NZ / 2).setTranslation(X1 - .4, TOWN + CURB / 2, 0).setFriction(.4).setCollisionGroups(0x0001ffff), fixed);
     /* glass sides stop everything except cannonballs, which are fired in from outside */
-    for (const z of [Z0 - .5, Z1 + .5]) w.createCollider(R.ColliderDesc.cuboid(NX / 2, 9, .5).setTranslation(X0 + NX / 2, 3, z).setFriction(.1).setCollisionGroups(0x0002fffb), fixed);
-    w.createCollider(R.ColliderDesc.cuboid(.5, 9, NZ / 2).setTranslation(X0 - .5, 3, 0).setCollisionGroups(0x0002fffb), fixed);
+    for (const z of [Z0 - .5, Z1 + .5]) w.createCollider(R.ColliderDesc.cuboid(NX / 2, 16, .5).setTranslation(X0 + NX / 2, 5, z).setFriction(.1).setCollisionGroups(0x0002fffb), fixed);
+    w.createCollider(R.ColliderDesc.cuboid(.5, 16, NZ / 2).setTranslation(X0 - .5, 5, 0).setCollisionGroups(0x0002fffb), fixed);
   }
   setGravity(g) { this.g = g; this.world.gravity = { x: 0, y: -g, z: 0 }; for (const c of this.groups) if (!c.fixed) c.body.wakeUp(); for (const t of this.things) t.body.wakeUp(); }
 
@@ -174,6 +195,32 @@ export class Tank {
       if (touch === 1 && over === 2) { a.bonds.add(c); c.bonds.add(a); }
     }
     this.groups.add(G); return G;
+  }
+  /* ---- one block at a time. kind is from BITS, x y z is the middle, y counts up from the ground */
+  addBlock(kind, mat, x, y, z, hue = 0) {
+    const s = BITS[kind], o = {}, near = [];
+    for (const n of this.blocks) { if (!n.G.fixed) continue; this.where(n, o); const h = n.G.site.turn ? [n.s[2], n.s[1], n.s[0]] : n.s; let touch = 0, over = 0, k = 0;
+      for (const d of [Math.abs(o.x - x), Math.abs(o.y - TOWN - y), Math.abs(o.z - z)]) { const g = d - h[k] - s[k]; k++; if (g > .03) over = -9; else if (g > -.03) touch++; else over++; }
+      if (over === 3) return null; if (touch === 1 && over === 2) near.push(n); }
+    const foot = y - s[1] < .01; if (!foot && !near.length) return null;
+    const mine = near.find(n => n.site.plan === 'blocks'), site = (mine || near[0])?.site || { plan: 'blocks', mat, x, z, turn: 0, hue, n: 0, lost: 0, fell: false }; site.n++;
+    let G = near[0]?.G; if (!G) { G = { body: this.world.createRigidBody(this.R.RigidBodyDesc.fixed().setTranslation(x, TOWN, z)), blocks: [], fixed: true, mat, site, load: 0 }; this.groups.add(G); }
+    for (const n of near) if (n.G !== G) this.merge(G, n.G);
+    const t = G.body.translation(), dx = x - t.x, dz = z - t.z, yaw = G.site.turn;
+    const b = { p: yaw ? [-dz, y, dx] : [dx, y, dz], s: yaw ? [s[2], s[1], s[0]] : [...s], c: 0, win: kind === 'window', mat, hue, bonds: new Set(), foot, G, stress: 0, v: s[0] * s[1] * s[2] * 8, tint: .92 + Math.random() * .12, site };
+    G.blocks.push(b); this.blocks.add(b); this.attach(b, G.body); for (const n of near) { n.bonds.add(b); b.bonds.add(n); } return b;
+  }
+  /* glue one standing building onto another */
+  merge(A, B) {
+    const t = A.body.translation(), ya = A.site.turn, swap = ya !== B.site.turn, o = {};
+    for (const b of B.blocks) { this.where(b, o); this.drop(b); const dx = o.x - t.x, dz = o.z - t.z; b.p = ya ? [-dz, o.y - t.y, dx] : [dx, o.y - t.y, dz]; if (swap) b.s = [b.s[2], b.s[1], b.s[0]]; }
+    for (const b of B.blocks) { b.G = A; A.blocks.push(b); this.attach(b, A.body); } this.groups.delete(B); this.world.removeRigidBody(B.body);
+  }
+  /* take pieces away again, for undo */
+  erase(list) {
+    const by = new Map(); for (const b of list) if (this.blocks.has(b)) { if (!by.has(b.G)) by.set(b.G, []); by.get(b.G).push(b); }
+    for (const [G, l] of by) if (l.length < G.blocks.length) this.snap(G, l, null, 'undo');
+    for (const G of new Set([...by.values()].flat().map(b => b.G))) if (G.blocks.every(b => list.includes(b))) this.remove(G);
   }
   attach(b, body) {
     const R = this.R, M = MATS[b.mat], k = .985;
@@ -197,6 +244,20 @@ export class Tank {
       while (st.length) { const e = st.pop(); c.push(e); for (const n of e.bonds) if (!seen.has(n)) { seen.add(n); st.push(n); } } comps.push(c); }
     if (comps.length > 1 || G.fixed) this.split(G, comps, set, vel);
     if (this.on.snap) { const p = this.where(list[0], {}); this.on.snap(p, list.length, how, list[0].mat); }
+    if (this.crumble && how !== 'grab' && how !== 'undo') for (const b of set) if (b.G.blocks.length === 1 && Math.random() < BREAK[b.mat]) this.shatter(b.G);
+  }
+  /* a loose block breaks into planks, chunks or beams */
+  shatter(G) {
+    const b = G.blocks[0]; if (!this.groups.has(G) || G.fixed || G.blocks.length > 1 || b.bit || !(Math.max(...b.s) > .9)) return;
+    const cut = n => { const a = [-1]; for (let i = 1; i < n; i++) a.push(-1 + 2 * (i + (Math.random() - .5) * .5) / n); a.push(1); return a; }, long = b.s[0] >= b.s[2] ? 0 : 2;
+    const N = b.mat === 'brick' ? [2, 2, 2] : b.mat === 'wood' ? [2, 3, 2] : [2, 2, 2]; if (b.mat !== 'brick') N[long] = 1; if (b.s[1] < .9) N[1] = 1;
+    const X = cut(N[0]), Y = cut(N[1]), Z = cut(N[2]), R = this.R, t = G.body.translation(), r = G.body.rotation(), v = G.body.linvel(), w = G.body.angvel(), at = this.where(b, {}); this.remove(G);
+    for (let i = 0; i < N[0]; i++) for (let j = 0; j < N[1]; j++) for (let k = 0; k < N[2]; k++) {
+      const lo = [X[i], Y[j], Z[k]], hi = [X[i + 1], Y[j + 1], Z[k + 1]], s = lo.map((a, q) => (hi[q] - a) / 2 * b.s[q] * .94), p = lo.map((a, q) => b.p[q] + (hi[q] + a) / 2 * b.s[q]);
+      const body = this.world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(t.x, t.y, t.z).setRotation(r).setLinearDamping(.02).setAngularDamping(.4)), e = { p, s, c: b.c, win: false, mat: b.mat, hue: b.hue, bonds: new Set(), foot: false, stress: 0, v: s[0] * s[1] * s[2] * 8, tint: b.tint * (.88 + Math.random() * .2), site: b.site, bit: true };
+      const H = e.G = { body, blocks: [e], fixed: false, mat: b.mat, site: b.site, load: 0, bit: true }; this.groups.add(H); this.blocks.add(e); this.attach(e, body); body.recomputeMassPropertiesFromColliders();
+      const q = this.where(e, this._o), f = 3.2, dx = q.x - at.x, dy = q.y - at.y, dz = q.z - at.z; body.setLinvel({ x: v.x + dx * f, y: v.y + dy * f + 1, z: v.z + dz * f }, true); body.setAngvel({ x: w.x + (Math.random() - .5) * 6, y: w.y + (Math.random() - .5) * 6, z: w.z + (Math.random() - .5) * 6 }, true); this.bits.push(H); }
+    if (this.on.crumble) this.on.crumble(at, b.mat, v);
   }
   split(G, comps, hit, vel) {
     const R = this.R, old = G.body, t = old.translation(), r = old.rotation(), lv = old.linvel(), av = old.angvel(), oc = old.worldCom(), wasFixed = G.fixed;
@@ -205,7 +266,7 @@ export class Tank {
       const fixed = wasFixed && c.some(e => e.foot); let N = G;
       if (i > 0) {
         const d = (fixed ? R.RigidBodyDesc.fixed() : R.RigidBodyDesc.dynamic()).setTranslation(t.x, t.y, t.z).setRotation(r).setLinearDamping(.02).setAngularDamping(.12);
-        N = { body: this.world.createRigidBody(d), blocks: c, fixed, mat: G.mat, site: G.site, load: 0 };
+        N = { body: this.world.createRigidBody(d), blocks: c, fixed, mat: c[0].mat, site: G.site, load: 0 };
         for (const b of c) { this.drop(b); b.G = N; this.attach(b, N.body); }
         this.groups.add(N);
       } else { G.blocks = c; if (wasFixed && !fixed) this.loosen(G); }
@@ -224,15 +285,15 @@ export class Tank {
   loosen(G) { G.fixed = false; for (const b of G.blocks) b.foot = false; G.body.setBodyType(this.R.RigidBodyType.Dynamic, true); G.body.setLinearDamping(.02); G.body.setAngularDamping(.12); G.body.recomputeMassPropertiesFromColliders(); }
   /* can each floor still hold what is above it? */
   check(G) {
-    const lim = MATS[G.mat].load, ys = [...new Set(G.blocks.map(b => b.p[1]))].sort((a, b) => a - b);
+    const ys = [...new Set(G.blocks.map(b => b.p[1]))].sort((a, b) => a - b);
     for (const y of ys) {
-      const at = G.blocks.filter(b => Math.abs(b.p[1] - y) < .3 && (y > 1.2 || b.foot)), up = G.blocks.filter(b => b.p[1] > y + .3); if (!up.length) break;
-      let mx = 0, mz = 0, xa = 99, xb = -99, za = 99, zb = -99;
-      for (const b of up) { mx += b.p[0]; mz += b.p[2]; } mx /= up.length; mz /= up.length;
-      for (const b of at) { xa = Math.min(xa, b.p[0] - b.s[0]); xb = Math.max(xb, b.p[0] + b.s[0]); za = Math.min(za, b.p[2] - b.s[2]); zb = Math.max(zb, b.p[2] + b.s[2]); }
-      if (!at.length || up.length / at.length > lim || mx < xa + .15 || mx > xb - .15 || mz < za + .15 || mz > zb - .15) {
+      const at = G.blocks.filter(b => Math.abs(b.p[1] - y) < b.s[1] && (y > 1.2 || b.foot)), up = G.blocks.filter(b => b.p[1] - b.s[1] > y - .01); if (!up.length) continue;
+      let mx = 0, mz = 0, wt = 0, can = 0, xa = 99, xb = -99, za = 99, zb = -99;
+      for (const b of up) { mx += b.p[0] * b.v; mz += b.p[2] * b.v; wt += b.v / 8; } mx /= wt * 8; mz /= wt * 8;
+      for (const b of at) { can += MATS[b.mat].load * b.s[0] * b.s[2]; xa = Math.min(xa, b.p[0] - b.s[0]); xb = Math.max(xb, b.p[0] + b.s[0]); za = Math.min(za, b.p[2] - b.s[2]); zb = Math.max(zb, b.p[2] + b.s[2]); }
+      if (!at.length || wt > can || mx < xa + .15 || mx > xb - .15 || mz < za + .15 || mz > zb - .15) {
         if (y < 1.2) { this.loosen(G); if (this.on.topple) this.on.topple(G); }
-        else { for (const b of at) for (const n of [...b.bonds]) if (n.p[1] > b.p[1] + .3) { b.bonds.delete(n); n.bonds.delete(b); }
+        else { for (const b of at) for (const n of [...b.bonds]) if (n.p[1] - n.s[1] > y - .01) { b.bonds.delete(n); n.bonds.delete(b); }
           const seen = new Set(), comps = []; for (const b of G.blocks) { if (seen.has(b)) continue; const c = [], st = [b]; seen.add(b); while (st.length) { const e = st.pop(); c.push(e); for (const n of e.bonds) if (!seen.has(n)) { seen.add(n); st.push(n); } } comps.push(c); }
           if (comps.length > 1) this.split(G, comps, new Set(), null); if (this.on.topple) this.on.topple(G); }
         return;
@@ -274,28 +335,55 @@ export class Tank {
     if (t.boost && t.gas > 0) t.body.applyImpulse({ x: fx * 420 * dt, y: 0, z: fz * 420 * dt }, true);
   }
   flip() { const t = this.truck; if (!t) return; const p = t.body.translation(), f = t.f || { x: 1, z: 0 }, a = Math.atan2(f.x, f.z) / 2;
-    const inside = p.y > -8 && p.x < X1 && p.x > X0; t.body.setTranslation({ x: inside ? p.x : 30, y: Math.max(TOWN, p.y) + 3, z: inside ? clamp(p.z, Z0 + 4, Z1 - 4) : 0 }, true);
+    const inside = p.y > -8 && p.x < X1 - 1 && p.x > X0; t.body.setTranslation({ x: inside ? clamp(p.x, X0 + 4, X1 - 4) : 36, y: Math.max(TOWN, p.y) + 3, z: inside ? clamp(p.z, Z0 + 4, Z1 - 4) : 0 }, true);
     t.body.setRotation({ x: 0, y: Math.sin(a), z: 0, w: Math.cos(a) }, true); t.body.setLinvel({ x: 0, y: 0, z: 0 }, true); t.body.setAngvel({ x: 0, y: 0, z: 0 }, true); }
   remove(t) {
     if (t.blocks) { for (const b of t.blocks) { this.byCol.delete(b.col.handle); this.blocks.delete(b); } this.groups.delete(t); }
     else { this.byCol.delete(t.col.handle); this.things.delete(t); if (t.car) { this.world.removeVehicleController(t.car); this.truck = null; } }
     this.world.removeRigidBody(t.body);
   }
-  clear() { for (const g of [...this.groups]) this.remove(g); for (const t of [...this.things]) this.remove(t); this.water.reset(); this.peak = 0; this.push = 0; }
+  clear() { for (const g of [...this.groups]) this.remove(g); for (const t of [...this.things]) this.remove(t); this.water.reset(); this.bits.length = this.meteors.length = this.shocks.length = 0; this.peak = 0; this.push = 0; }
+
+  /* ---- meteors: a rock drops, then a shock front races out and flings whatever it reaches */
+  meteor(x, z) { const y = Math.max(ground(x), 0); this.meteors.push({ x, z, y, t: 0, T: 1.25, px: x - 42, py: y + 78, pz: z - 26 }); }
+  strike(dt) {
+    for (const m of [...this.meteors]) { m.t += dt; const k = Math.min(1, m.t / m.T); m.px = m.x - 42 * (1 - k); m.py = m.y + 1 + 78 * (1 - k); m.pz = m.z - 26 * (1 - k); if (k < 1) continue;
+      this.meteors.splice(this.meteors.indexOf(m), 1); const wet = ground(m.x) < -.5; this.shocks.push({ x: m.x, z: m.z, r: 0, k: wet ? .55 : 1 }); this.water.splash(m.x, m.z, wet ? 11 : 9, wet ? 24 : 16); if (this.on.impact) this.on.impact(m, wet);
+      for (let i = 0; i < 3; i++) { const a = Math.random() * 6.28, b = this.add('boulder', m.x + Math.cos(a) * 3, m.y + 3, m.z + Math.sin(a) * 3, { x: Math.cos(a) * 17, y: 13, z: Math.sin(a) * 17 }); b.hot = true; } }
+    const o = {};
+    for (const s of [...this.shocks]) {
+      const r0 = s.r, r1 = s.r += dt * 62, REACH = 74; if (r0 > REACH) { this.shocks.splice(this.shocks.indexOf(s), 1); continue; }
+      const jobs = new Map(), P = d => s.k * Math.max(0, 1 - d / 92);
+      for (const G of [...this.groups]) {
+        if (!G.fixed) { const c = G.body.worldCom(), d = Math.hypot(c.x - s.x, c.z - s.z); if (d < r0 || d >= r1) continue; const q = P(d) * (G.blocks.length > 8 ? 9 : 19) / (d || 1), v = G.body.linvel(); G.body.setLinvel({ x: v.x + (c.x - s.x) * q, y: v.y + P(d) * 10, z: v.z + (c.z - s.z) * q }, true); continue; }
+        for (const b of G.blocks) { this.where(b, o); const d = Math.hypot(o.x - s.x, o.z - s.z); if (d < r0 || d >= r1) continue;
+          const p = P(d); if (d < 13 * s.k || Math.random() < p * (b.mat === 'steel' ? .42 : .6)) { if (!jobs.has(G)) jobs.set(G, []); jobs.get(G).push(b); } G.blown = (G.blown || 0) + p * b.v; } }
+      for (const [G, l] of jobs) { const c = this.where(l[0], {}), d = Math.hypot(c.x - s.x, c.z - s.z) || 1, v = P(d) * 21, vel = { x: (c.x - s.x) / d * v, y: v * .65, z: (c.z - s.z) / d * v };
+        this.snap(G, l, vel, 'meteor');
+        /* what is left of the building gets knocked off its feet */
+        if (this.groups.has(G) && G.fixed && P(d) > .3 * (G.mat === 'steel' ? 1.25 : 1)) { this.loosen(G); const e = v * .4; G.body.setLinvel({ x: vel.x * .4, y: e * .2, z: vel.z * .4 }, true); G.body.setAngvel({ x: vel.z * .05, y: 0, z: -vel.x * .05 }, true); if (this.on.topple) this.on.topple(G); } }
+      for (const t of [...this.things]) { if (t.hot) continue; const p = t.body.translation(), d = Math.hypot(p.x - s.x, p.z - s.z); if (d < r0 || d >= r1) continue; const q = P(d) * (t.car ? 15 : 20) / (d || 1), v = t.body.linvel(); t.body.setLinvel({ x: v.x + (p.x - s.x) * q, y: v.y + P(d) * 10, z: v.z + (p.z - s.z) * q }, true); }
+    }
+  }
 
   /* ---- one tick */
   step(dt) {
-    this.time += dt; this.drive(dt); if (!this.flat) { this.cover(); this.water.step(dt, this.g); this.soak(dt); } this.plough(dt);
+    this.time += dt; this.drive(dt); if (!this.flat) { this.cover(); this.water.step(dt, this.g); this.soak(dt); this.strike(dt); } this.plough(dt);
     /* a boosting truck bulldozes loose rubble out of its way */
     const tk = this.truck; if (tk && tk.boost && tk.gas > 0 && tk.f) { const p = tk.body.translation(), f = tk.f, o = {};
       for (const G of this.groups) if (!G.fixed && G.blocks.length < 9) { const c = G.body.worldCom(), dx = c.x - p.x, dy = c.y - p.y, dz = c.z - p.z, a = dx * f.x + dz * f.z, b = dx * f.z - dz * f.x; if (a > -3 && a < 5.5 && Math.abs(b) < 3.2 && dy > -3 && dy < 4) { const v = G.body.linvel(), w = Math.max(12, Math.abs(tk.sp) * 1.15), q = Math.min(1, dt * 14), sd = (b < 0 ? -1 : 1) * 7; G.body.setLinvel({ x: v.x + (f.x * w + f.z * sd - v.x) * q, y: v.y + (4 - v.y) * q * .5, z: v.z + (f.z * w - f.x * sd - v.z) * q }, true); } } }
     this.world.timestep = dt; this.world.step(this.q);
-    const jobs = new Map();
+    const jobs = new Map(), burst = new Set();
     this.q.drainContactForceEvents(e => { const F = e.totalForceMagnitude();
       for (const [h, o] of [[e.collider1(), e.collider2()], [e.collider2(), e.collider1()]]) { const b = this.byCol.get(h); if (!b || !b.bonds) continue;
         if (F > MATS[b.mat].hit && b.G.blocks.length > 1 && this.byCol.get(o)?.G !== b.G) { let j = jobs.get(b.G); if (!j) jobs.set(b.G, j = new Set()); j.add(b); }
+        /* judged on the size of the knock, not the size of the time step, so slow motion breaks the same things */
+        else if (this.crumble && !b.G.fixed && b.G.blocks.length === 1 && !b.bit && F * dt * 60 > MATS[b.mat].hit * 4) burst.add(b.G);
         if (this.on.thud) this.on.thud(b, F); } });
     for (const [G, s] of jobs) this.snap(G, [...s], null, 'crash');
+    for (const G of burst) this.shatter(G);
+    /* too much rubble would slow a phone down, so the oldest bits go first */
+    while (this.bits.length > this.maxBits) { const o = this.bits.shift(); if (this.groups.has(o)) this.remove(o); }
     for (const c of [...this.groups]) { const p = c.body.translation(); if (!c.fixed && this.where(c.blocks[0], this._o).y < -26) this.remove(c); }
     for (const t of [...this.things]) if (t.body.translation().y < -26) { if (t.car) this.flip(); else this.remove(t); }
   }
@@ -303,7 +391,7 @@ export class Tank {
   cover() {
     const W = this.water, C = W.cover, o = this._o; C.fill(0);
     for (const b of this.blocks) {
-      this.where(b, o); const c = W.cell(o.x, o.z); if (c < 0 || W.h[c] < .02 && !b.G.fixed) continue;
+      if (b.bit) continue; this.where(b, o); const c = W.cell(o.x, o.z); if (c < 0 || W.h[c] < .02 && !b.G.fixed) continue;
       if (o.y - b.s[1] > W.b[c] + Math.max(.6, W.h[c] * .6)) continue;
       const k = b.G.fixed ? 1 : b.G.blocks.length > 5 ? .5 : .12, i0 = Math.floor(o.x - b.s[0] * .9 - X0), i1 = Math.floor(o.x + b.s[0] * .9 - X0), j0 = Math.floor(o.z - b.s[2] * .9 - Z0), j1 = Math.floor(o.z + b.s[2] * .9 - Z0);
       for (let j = Math.max(0, j0); j <= Math.min(NZ - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(NX - 1, i1); i++) { const n = i + j * NX; if (C[n] < k) C[n] = k; }
@@ -314,10 +402,10 @@ export class Tank {
     const W = this.water, g = this.g, o = {}, f = {}, k = {}; let worst = 0;
     for (const G of [...this.groups]) {
       if (G.fixed) {
-        const M = MATS[G.mat]; let FX = 0, FZ = 0, MX = 0, MZ = 0, feet = 0, xa = 99, xb = -99, za = 99, zb = -99, wt = 0; const pop = [], yaw = G.site.turn;
+        let hold = 0, FX = 0, FZ = 0, MX = 0, MZ = 0, feet = 0, xa = 99, xb = -99, za = 99, zb = -99, wt = 0; const pop = [], yaw = G.site.turn;
         for (const b of G.blocks) {
-          this.where(b, o); wt += b.v * M.rho * g; const hx = yaw ? b.s[2] : b.s[0], hz = yaw ? b.s[0] : b.s[2];
-          if (b.foot) { feet++; xa = Math.min(xa, o.x - hx); xb = Math.max(xb, o.x + hx); za = Math.min(za, o.z - hz); zb = Math.max(zb, o.z + hz); }
+          const M = MATS[b.mat]; this.where(b, o); wt += b.v * M.rho * g; const hx = yaw ? b.s[2] : b.s[0], hz = yaw ? b.s[0] : b.s[2];
+          if (b.foot) { feet++; hold += M.base * b.s[0] * b.s[2]; xa = Math.min(xa, o.x - hx); xb = Math.max(xb, o.x + hx); za = Math.min(za, o.z - hz); zb = Math.max(zb, o.z + hz); }
           let bx = 0, bz = 0;
           for (const ax of [0, 1]) {
             const e = ax ? hz : hx, A = 4 * (ax ? hx : hz) * b.s[1];
@@ -335,7 +423,7 @@ export class Tank {
         }
         const F = Math.hypot(FX, FZ); worst = Math.max(worst, F); G.load = F;
         /* slide or tip over? a wide base has more leverage, which is the whole trick to surviving */
-        const lx = (xb - xa) / 2, lz = (zb - za) / 2, tip = Math.abs(MX) / ((wt + M.base * feet) * lx + 1) + Math.abs(MZ) / ((wt + M.base * feet) * lz + 1), slide = F / (M.base * feet + wt * .4 + 1);
+        const lx = (xb - xa) / 2, lz = (zb - za) / 2, tip = Math.abs(MX) / ((wt + hold) * lx + 1) + Math.abs(MZ) / ((wt + hold) * lz + 1), slide = F / (hold + wt * .4 + 1);
         G.strain = Math.max(tip, slide, 0);
         if (feet && (tip > 1 || slide > 1)) { this.loosen(G);
           /* start it turning about its downstream edge, the way the water was levering it */
@@ -343,10 +431,12 @@ export class Tank {
         else if (pop.length) { const c = pop[0]; W.at(this.where(c, o).x - 1.5, o.z, f); this.snap(G, pop.slice(0, 4), { x: f.u * .6 || 2, y: 1, z: f.w * .6 }, 'water'); }
         continue;
       }
-      const rho = MATS[G.mat].rho, B = G.body; let live = false; const lv = B.linvel(), av = B.angvel(), cm = B.worldCom();
+      const B = G.body; let live = false; const lv = B.linvel(), av = B.angvel(), cm = B.worldCom();
       for (const b of G.blocks) { this.where(b, o); W.at(o.x, o.z, f); if (f.d < .05 || o.y - b.s[1] > f.s) continue;
         if (!live) { live = true; B.resetForces(false); B.resetTorques(false); }
-        this.wet(B, b.v, b.v * rho, b.s[1], o, f, lv, av, cm, dt); }
+        this.wet(B, b.v, b.v * MATS[b.mat].rho, b.s[1], o, f, lv, av, cm, dt);
+        /* the backwash scrapes loose rubble along the ground with it */
+        if (W.ebb && f.u < -.3 && G.blocks.length < 9 && lv.x > f.u * 1.1) { const m = b.v * MATS[b.mat].rho; B.addForce({ x: -m * g * 1.05 * Math.min(1, W.ebb) * Math.min(1, f.d / (b.s[1] * .6)), y: 0, z: 0 }, true); } }
       if (live) G.wet = true; else if (G.wet) { B.resetForces(false); B.resetTorques(false); G.wet = false; }
     }
     for (const t of this.things) {

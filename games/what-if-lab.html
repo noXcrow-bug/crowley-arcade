@@ -51,6 +51,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 .quake #load{background:#1f8f73}.quake #wave{background:#ef5b2c}.quake #wave.on{background:#10314a}
 #dials{background:var(--paper);border:3px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--line);padding:6px 14px;pointer-events:auto;width:min(430px,100%)}#dials label{display:flex;align-items:center;gap:10px;height:42px}#dials label>b{width:86px;text-align:right;font-size:14px}.rail{position:relative;flex:1;display:block;height:42px}.rail input{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;margin:0;appearance:none;-webkit-appearance:none;background:none;touch-action:none}.rail input::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:#cfe9dd;border:2px solid var(--line)}.rail input::-moz-range-track{height:7px;border-radius:9px;background:#cfe9dd;border:2px solid var(--line)}.rail input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:var(--sun);border:3px solid var(--line)}.rail input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--sun);border:3px solid var(--line)}#ticks i{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--line);pointer-events:none}
 .hole #load{background:#2a1747}.hole #wave{background:#7a3fd0}.hole #wave.busy{background:#a48cc4}
+@media(max-width:560px){.tidal .tool{font-size:11.5px;padding-left:0;padding-right:0}.tidal #tools{gap:4px}.tidal #wave small{font-size:11px}}
 </style>
 </head>
 <body>
@@ -65,7 +66,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 <template id="t-tidal"><canvas id="c" aria-label="A glass tank with a sea and a toy town"></canvas>
 <div id="top">
   <button class="chip" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-  <button class="chip" id="dares"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg><span id="dcount">0/7</span></button>
+  <button class="chip" id="dares"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg><span id="dcount">0/9</span></button>
   <div class="gap"></div>
   <button class="chip" id="world"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M4 10c5 3 11-3 16 1M6 17c4-2 8 1 12-1"/></svg><span id="wname">Earth</span></button>
   <button class="chip" id="slow" aria-label="Slow motion"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="hide">Slow-mo</span></button>
@@ -83,9 +84,10 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 <div id="bottom"><div id="tools">
   <button class="chip tool on" data-t="grab"><svg viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5v-7a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2 7-6 7-3 0-4.5-1.5-6-4l-2-3.5c-.8-1.6 1.2-2.6 2.3-1.3L8 15"/></svg>Grab</button>
   <button class="chip tool" data-t="cannon"><svg viewBox="0 0 24 24"><circle cx="8" cy="17" r="4"/><path d="M5 13 15 5l5 6-9 7M19 3l2-1M21 6h2"/></svg>Cannon</button>
+  <button class="chip tool" data-t="meteor"><svg viewBox="0 0 24 24"><circle cx="8" cy="16" r="5"/><path d="M11 9l8-7M14.500 12 22 5M7 8l5-5"/></svg>Meteor</button>
   <button class="chip tool" data-t="build"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21v-8h7v8M12 13V5h7v16M8 13V9h4"/></svg>Build</button>
   <button class="chip tool" data-t="truck"><svg viewBox="0 0 24 24"><path d="M2 14V9h6l2-4h6l1 4h5v5"/><circle cx="6.5" cy="16" r="4"/><circle cx="17.5" cy="16" r="4"/></svg>Truck</button></div>
-  <button id="wave"><i></i><span>WAVE<small>hold for big</small></span></button></div>
+  <button id="wave"><i></i><span>WAVE<small>hold = MEGA</small></span></button></div>
 <div class="sheet" id="sheet" hidden><div></div></div>
 <div id="load"><h1>Tidal<br>Wave</h1><p id="lmsg">Filling the tank…</p></div>
 </template>
@@ -212,6 +214,8 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 <div class="sheet" id="sheet" hidden><div></div></div>
 <div id="load"><h1>Earthquake<br>Table</h1><p id="lmsg">Bolting it down…</p></div>
 </template>
+<!-- when files change, bump the numbers here so nobody gets a mix of old and new -->
+<script type="importmap">{"imports":{"./what-if-lab/sim.js":"./what-if-lab/sim.js?v=2","./what-if-lab/tidal.js":"./what-if-lab/tidal.js?v=2","./what-if-lab/blocks.js":"./what-if-lab/blocks.js?v=2"}}</script>
 <script src="what-if-lab/three.min.js"></script>
 <script type="module">
 /* pick a lab, then load only what it needs */
