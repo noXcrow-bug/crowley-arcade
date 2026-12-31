@@ -247,7 +247,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ---------- gun data: base numbers, then parts multiply them ---------- */
 const BASE={
  revolver:{label:'Revolver',name:'First Light',spread:.42,hip:2.2,recoil:3,rpm:200,power:36,vel:190,ads:.17,reload:1.9,caps:[4,6,8],auto:0,pitch:1.15,boom:.8,rel:1},
- lever:{label:'Bolt rifle',name:'Old Faithful',spread:.16,hip:2.6,recoil:3,rpm:50,power:78,vel:390,ads:.25,reload:2.5,caps:[5,8,12],auto:0,pitch:.8,boom:1.15,rel:1},
+ lever:{label:'Bolt rifle',name:'Old Faithful',spread:.16,hip:4.6,recoil:3,rpm:50,power:78,vel:390,ads:.25,reload:2.5,caps:[5,8,12],auto:0,pitch:.8,boom:1.15,rel:1},
  ak:{label:'AK',name:'Rust Hymn',spread:.32,hip:2.4,recoil:.95,rpm:600,power:38,vel:480,ads:.27,reload:2.2,caps:[15,30,45],auto:1,pitch:.95,boom:1,rel:1},
  scatter:{label:'Shotgun',name:'Barn Door',spread:2.7,hip:3.2,recoil:5.4,rpm:150,power:15,vel:260,ads:.2,reload:2.3,caps:[1,2,3],auto:0,pitch:.8,boom:1.3,rel:2},
  thump:{label:'Launcher',name:'Thunderclap',spread:1,hip:2,recoil:4.4,rpm:150,power:60,vel:34,ads:.3,reload:2.1,caps:[1,1,2],auto:0,pitch:.55,boom:1.3,rel:2},
@@ -977,7 +977,8 @@ const ray=new T.Raycaster();
 
 const gs=()=>wild?S.v.guns:S.guns;
 /* ---------- player: everything one person owns lives here, so a second can join ---------- */
-const hipOf=p=>p.s.hip*Math.sqrt(p.s.spread/BASE[p.gun].spread)*(wild?.72:1)*(p.crouch?.8:1);
+/* how far a shot can stray from the hip, in degrees. the crosshair is drawn from this same number. a better barrel helps a little here, and least of all on the bolt rifle, which is made to be aimed */
+const hipOf=p=>p.s.hip*Math.pow(p.s.spread/BASE[p.gun].spread,p.gun==='lever'?.25:.5)*(wild?.72:1)*(p.crouch?.8:1);
 class Player{
  constructor(id){this.id=id;this.pos=new T.Vector3(0,0,.2);this.yaw=0;this.pitch=0;this.in={mx:0,my:0,fire:false,aim:false};this.gun='lever';this.ammo={};this.ck='charge';this.spent={};this.foul={revolver:0,lever:0,ak:0,scatter:0,pump:0,thump:0};this.ads=0;this.cool=0;this.rel=0;this.jam=false;this.sw=0;this.bob=0;this.cycle=0;this.sp={p:[0,0],y:[0,0],z:[0,0],r:[0,0],s:[0,0]};this.lag=[0,0];this.blind=null;this.eye=1.62;this.vx=this.vz=this.vy=0;this.hp=100;this.ouch=0;this.calm=0;this.runA=0;this.swing=0;this.load=0;this.ev=[];this.rt=0;this.mj=0;this.rp=[0,0,0,0,0,0].map(()=>[0,0]);this.pr_=0;this.toolOut=false;this.root=new T.Group();W.add(this.root);for(const k in BASE)this.ammo[k]=calc(k,gs()[k].parts).cap;this.fit()}
  get parts(){const p={...gs()[this.gun].parts};if(this.blind)p[this.blind.q]=this.blind.o[this.blind.c];return p}
