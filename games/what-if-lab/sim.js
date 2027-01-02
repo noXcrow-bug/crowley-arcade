@@ -12,7 +12,11 @@ export const MATS = {
 };
 export const WORLDS = { earth: 9.81, moon: 1.62, jupiter: 24.8 };
 /* how often a block breaks up as it is knocked loose */
+/* how hard moving air pushes, in kN per square metre per (m/s) squared. Real air is .0008; ours is boosted so toy blocks feel it */
+const GALE = .0085;
 const BREAK = { wood: .65, brick: .75, steel: .2 };
+/* hurricanes: top wind in km/h (the low end of each real category, 5 goes higher) and how far the sea rises in metres */
+export const STORMS = [null, { kmh: 130, surge: 1.4 }, { kmh: 165, surge: 2.1 }, { kmh: 195, surge: 3 }, { kmh: 230, surge: 4.2 }, { kmh: 285, surge: 5.6 }];
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const ground = x => x <= -24 ? -6 : x >= 2 ? TOWN : -6 + 7 * (x + 24) / 26;
 
@@ -29,7 +33,7 @@ export class Water {
   }
   reset() {
     for (let k = 0; k < this.h.length; k++) this.h[k] = Math.max(0, -this.b[k]);
-    this.u.fill(0); this.w.fill(0); this.wave = null; this.pull = 0; this.ebb = 0; this.ebbT = 99; this.mh = 7; this.mv = 1;
+    this.u.fill(0); this.w.fill(0); this.wave = null; this.pull = 0; this.ebb = 0; this.ebbT = 99; this.surge = 0; this.blow = null; this.mh = 7; this.mv = 1;
   }
   /* power 0 to 1 is an ordinary wave, up to 2 is a MEGA wave */
   launch(power, g = 9.81) { const k = Math.sqrt(9.81 / g); this.wave = { t: 0, A: .8 + 10.4 * Math.min(1, power) + 6.5 * Math.max(0, power - 1), T: (2.4 + 1.8 * power + 1.6 * Math.max(0, power - 1)) * k }; this.pull = 0; this.ebbK = k; this.ebbT = -this.wave.T - 3.2 * k; this.ebbL = 13 + 6 * Math.max(0, power - 1); this.ebbP = Math.min(1.5, .5 + power * .5); }
@@ -43,7 +47,7 @@ export class Water {
     this.mh = Math.max(this.mh, 14); this.mv = Math.max(this.mv, v);
   }
   inflow(dt) {
-    let e = -this.pull;
+    let e = -this.pull + this.surge * .5;
     /* after the wave the sea drops and drags everything back out */
     this.ebbT += dt; const s = this.ebbT / (this.ebbK || 1); this.ebb = s > 0 && s < this.ebbL ? this.ebbP * Math.min(1, s / 1.2, (this.ebbL - s) / 3) : 0; if (this.ebb) e -= 2.3 * this.ebb;
     if (this.wave) {
@@ -59,7 +63,7 @@ export class Water {
   }
   sub(dt, g) {
     const { h, b, u, w, u2, w2, fu, fw, cover } = this, NU = NX + 1, eps = .02, vmax = .45 / dt;
-    const eta = this.inflow(dt), tilt = this.ebb * g * .17 * dt;
+    const eta = this.inflow(dt), blow = this.blow, tilt = this.ebb * g * .17 * dt;
     /* carry the flow along with itself */
     const su = (x, z) => { x = clamp(x, 0, NX); z = clamp(z, 0, NZ - 1); const i = Math.min(x | 0, NX - 1), j = Math.min(z | 0, NZ - 2), a = x - i, c = z - j, k = i + j * NU;
       return (u[k] * (1 - a) + u[k + 1] * a) * (1 - c) + (u[k + NU] * (1 - a) + u[k + NU + 1] * a) * c; };
@@ -72,6 +76,7 @@ export class Water {
       if ((hl < eps && b[l] > sr) || (hr < eps && b[r] > sl)) { u2[k] = 0; continue; }
       const vz = (w[l] + w[r] + w[l + NX] + w[r + NX]) * .25;
       let v = su(i - u[k] * dt, j - vz * dt) - g * dt * (sr - sl); if (tilt && b[r] > -1.5) v -= tilt;
+      if (blow) v += blow[((j >> 2) * 29 + (i >> 2)) * 2] * dt / Math.max(.6, (hl + hr) * .5);
       const c = Math.max(cover[l], cover[r]);
       v /= 1 + dt * (.012 * Math.abs(v) / Math.max(.15, (hl + hr) * .5) + 45 * c);
       u2[k] = clamp(v, -vmax, vmax);
@@ -83,6 +88,7 @@ export class Water {
       if ((hl < eps && b[l] > sr) || (hr < eps && b[k] > sl)) { w2[k] = 0; continue; }
       const vx = (u[i + (j - 1) * NU] + u[i + 1 + (j - 1) * NU] + u[i + j * NU] + u[i + 1 + j * NU]) * .25;
       let v = sw(i - vx * dt, j - w[k] * dt) - g * dt * (sr - sl);
+      if (blow) v += blow[((j >> 2) * 29 + (i >> 2)) * 2 + 1] * dt / Math.max(.6, (hl + hr) * .5);
       const c = Math.max(cover[l], cover[k]);
       v /= 1 + dt * (.012 * Math.abs(v) / Math.max(.15, (hl + hr) * .5) + 45 * c);
       w2[k] = clamp(v, -vmax, vmax);
@@ -164,7 +170,7 @@ export class Tank {
   constructor(R, flat = false) {
     this.flat = flat; this.R = R; this.water = new Water(); this.g = 9.81; this.time = 0;
     this.blocks = new Set(); this.groups = new Set(); this.things = new Set(); this.byCol = new Map();
-    this.on = {}; this.crumble = false; this.maxBits = 260; this.bits = []; this.meteors = []; this.shocks = []; this.peak = 0; this.push = 0; this._o = {}; this._f = {};
+    this.on = {}; this.crumble = false; this.maxBits = 260; this.bits = []; this.meteors = []; this.shocks = []; this.storm = null; this.peak = 0; this.push = 0; this._o = {}; this._f = {};
     const w = this.world = new R.World({ x: 0, y: -9.81, z: 0 }); this.q = new R.EventQueue(true);
     const fixed = this.ground = w.createRigidBody(R.RigidBodyDesc.fixed());
     const slab = (xa, ya, xb, yb, h = Z1) => { const p = []; for (const z of [-h, h]) p.push(xa, ya, z, xb, yb, z, xa, -10, z, xb, -10, z);
@@ -342,7 +348,32 @@ export class Tank {
     else { this.byCol.delete(t.col.handle); this.things.delete(t); if (t.car) { this.world.removeVehicleController(t.car); this.truck = null; } }
     this.world.removeRigidBody(t.body);
   }
-  clear() { for (const g of [...this.groups]) this.remove(g); for (const t of [...this.things]) this.remove(t); this.water.reset(); this.bits.length = this.meteors.length = this.shocks.length = 0; this.peak = 0; this.push = 0; }
+  clear() { for (const g of [...this.groups]) this.remove(g); for (const t of [...this.things]) this.remove(t); this.water.reset(); this.bits.length = this.meteors.length = this.shocks.length = 0; this.storm = null; this.peak = 0; this.push = 0; }
+
+  /* ---- hurricanes: one big whirl that drifts in from the sea, crosses town and leaves */
+  hurricane(cat) { const S = STORMS[cat]; this.storm = { cat, t: 0, T: 46, V: S.kmh / 3.6, surge: S.surge, x: -96, z: -7, k: 0, gust: 1 }; }
+  calm() { const s = this.storm; if (s && s.t < s.T - 4) { s.t = s.T - 4; s.cut = true; } }
+  /* wind at a spot: fastest in the ring round the eye, almost nothing inside it, turning anticlockwise and leaning inwards */
+  wind(x, z, y, o) {
+    const s = this.storm; if (!s) { o.x = o.z = o.v = 0; return o; }
+    const dx = x - s.x, dz = z - s.z, r = Math.hypot(dx, dz) || .01, q = Math.pow(19 / r, 1.25), v = s.V * s.k * s.gust * Math.sqrt(q * Math.exp(1 - q)) * clamp(.72 + y * .022, .72, 1.15), a = .93 / r, b = .36 / r;
+    o.x = v * (dz * a - dx * b); o.z = v * (-dx * a - dz * b); o.v = v; return o;
+  }
+  weather(dt) {
+    const s = this.storm, W = this.water; if (!s) { W.blow = null; if (W.surge) W.surge = Math.max(0, W.surge - dt * 1.5); return; }
+    s.t += dt; if (s.t >= s.T) { const c = s; this.storm = null; W.blow = null; if (this.on.stormEnd) this.on.stormEnd(c); return; }
+    s.k = Math.min(1, s.t / 4, (s.T - s.t) / 4); s.x = -62 + Math.min(s.t, s.T) * 4.1; s.gust = 1 + .13 * Math.sin(s.t * 2.3) + .1 * Math.sin(s.t * 5.1 + 1);
+    /* low pressure and wind heap the sea up against the land, with waves riding on top */
+    const near = Math.max(0, 1 - Math.abs(s.x - 2) / 62); W.surge = s.cut ? Math.max(0, W.surge - dt * 2) : s.surge * s.k * Math.min(1, near * 1.7) * (1 + .34 * Math.sin(s.t * 1.7) + .16 * Math.sin(s.t * 2.9));
+    if (s.x > 42 && !s.out && !W.wave) { s.out = true; W.ebbK = 1; W.ebbT = 0; W.ebbL = 11; W.ebbP = .35 + s.cat * .13; }
+    const B = this._blow || (this._blow = new Float32Array(29 * 17 * 2)), o = this._o; for (let j = 0; j < 17; j++) for (let i = 0; i < 29; i++) { this.wind(X0 + i * 4 + 2, Z0 + j * 4 + 2, 0, o); const f = .00045 * o.v; B[(j * 29 + i) * 2] = o.x * f; B[(j * 29 + i) * 2 + 1] = o.z * f; } W.blow = B;
+  }
+  /* shove anything loose. Pushes count once, so they never pile up between ticks */
+  gale(B, m, area, lift, p, lv, dt) {
+    const w = this.wind(p.x, p.z, p.y - TOWN, this._w || (this._w = {})); if (w.v < 8) return; this.water.at(p.x, p.z, this._f); const under = this._f.d > .05 && p.y < this._f.s - .2 ? .15 : 1;
+    const rx = w.x - lv.x, rz = w.z - lv.z, k = Math.min(GALE * area * Math.hypot(rx, rz) * dt * under, m * .2), up = k * Math.hypot(rx, rz) * lift * Math.random();
+    B.applyImpulse({ x: rx * k, y: p.y < 26 ? up : 0, z: rz * k }, k * w.v / m > .02);
+  }
 
   /* ---- meteors: a rock drops, then a shock front races out and flings whatever it reaches */
   meteor(x, z) { const y = Math.max(ground(x), 0); this.meteors.push({ x, z, y, t: 0, T: 1.25, px: x - 42, py: y + 78, pz: z - 26 }); }
@@ -368,7 +399,7 @@ export class Tank {
 
   /* ---- one tick */
   step(dt) {
-    this.time += dt; this.drive(dt); if (!this.flat) { this.cover(); this.water.step(dt, this.g); this.soak(dt); this.strike(dt); } this.plough(dt);
+    this.time += dt; this.drive(dt); if (!this.flat) { this.weather(dt); this.cover(); this.water.step(dt, this.g); this.soak(dt); this.strike(dt); } this.plough(dt);
     /* a boosting truck bulldozes loose rubble out of its way */
     const tk = this.truck; if (tk && tk.boost && tk.gas > 0 && tk.f) { const p = tk.body.translation(), f = tk.f, o = {};
       for (const G of this.groups) if (!G.fixed && G.blocks.length < 9) { const c = G.body.worldCom(), dx = c.x - p.x, dy = c.y - p.y, dz = c.z - p.z, a = dx * f.x + dz * f.z, b = dx * f.z - dz * f.x; if (a > -3 && a < 5.5 && Math.abs(b) < 3.2 && dy > -3 && dy < 4) { const v = G.body.linvel(), w = Math.max(12, Math.abs(tk.sp) * 1.15), q = Math.min(1, dt * 14), sd = (b < 0 ? -1 : 1) * 7; G.body.setLinvel({ x: v.x + (f.x * w + f.z * sd - v.x) * q, y: v.y + (4 - v.y) * q * .5, z: v.z + (f.z * w - f.x * sd - v.z) * q }, true); } } }
@@ -399,10 +430,10 @@ export class Tank {
   }
   /* water pushing on things: buoyancy, drag, and the weight of water piled on one side */
   soak(dt) {
-    const W = this.water, g = this.g, o = {}, f = {}, k = {}; let worst = 0;
+    const W = this.water, g = this.g, o = {}, f = {}, k = {}, wind = this.storm && this.storm.k > .1; let worst = 0;
     for (const G of [...this.groups]) {
       if (G.fixed) {
-        let hold = 0, FX = 0, FZ = 0, MX = 0, MZ = 0, feet = 0, xa = 99, xb = -99, za = 99, zb = -99, wt = 0; const pop = [], yaw = G.site.turn;
+        let hold = 0, FX = 0, FZ = 0, MX = 0, MZ = 0, feet = 0, xa = 99, xb = -99, za = 99, zb = -99, wt = 0; const pop = [], yaw = G.site.turn, wd = this.storm ? this.wind(G.blocks[0] && this.where(G.blocks[0], o).x, o.z, 0, this._g || (this._g = {})) : null;
         for (const b of G.blocks) {
           const M = MATS[b.mat]; this.where(b, o); wt += b.v * M.rho * g; const hx = yaw ? b.s[2] : b.s[0], hz = yaw ? b.s[0] : b.s[2];
           if (b.foot) { feet++; hold += M.base * b.s[0] * b.s[2]; xa = Math.min(xa, o.x - hx); xb = Math.max(xb, o.x + hx); za = Math.min(za, o.z - hz); zb = Math.max(zb, o.z + hz); }
@@ -415,6 +446,9 @@ export class Tank {
             const pa = wa * (.75 * va * va + g * Math.max(0, f.s - lo) * .5), pb = wb * (.75 * vb * vb + g * Math.max(0, k.s - lo) * .5);
             const F = (pa - pb) * A; if (ax) bz = F; else bx = F;
           }
+          /* wind on whatever is above the water, stronger higher up; top blocks get sucked at as well, so roofs go first */
+          if (wd && wd.v > 8) { const h = o.y - TOWN, c = clamp(.72 + h * .022, .72, 1.15) / .72; W.at(o.x, o.z, f); const dry = f.d > .05 ? clamp((o.y + b.s[1] - f.s) / (2 * b.s[1]), 0, 1) : 1; let top = 1.45; for (const n of b.bonds) if (n.p[1] - n.s[1] > b.p[1]) { top = 1; break; }
+            const q = GALE * wd.v * c * c * dry * top * 4 * b.s[1]; bx += q * wd.x * hz; bz += q * wd.z * hx; }
           /* only the outside face feels it */
           let sx = false, sz = false; for (const n of b.bonds) { const dx = n.p[0] - b.p[0], dz = n.p[2] - b.p[2], wx = yaw ? dz : dx, wz = yaw ? -dx : dz; if (Math.abs(wx) > 1 && wx * bx < 0) sx = true; if (Math.abs(wz) > 1 && wz * bz < 0) sz = true; }
           if (sx) bx = 0; if (sz) bz = 0; const F = Math.hypot(bx, bz); if (!F) { b.stress *= .9; continue; }
@@ -428,10 +462,11 @@ export class Tank {
         if (feet && (tip > 1 || slide > 1)) { this.loosen(G);
           /* start it turning about its downstream edge, the way the water was levering it */
           const hy = Math.max(1, G.body.worldCom().y - TOWN), sp = tip > slide ? .4 : .15; G.body.setAngvel({ x: FZ / F * sp, y: 0, z: -FX / F * sp }, true); G.body.setLinvel({ x: FX / F * sp * hy, y: 0, z: FZ / F * sp * hy }, true); if (this.on.topple) this.on.topple(G, tip > slide); }
-        else if (pop.length) { const c = pop[0]; W.at(this.where(c, o).x - 1.5, o.z, f); this.snap(G, pop.slice(0, 4), { x: f.u * .6 || 2, y: 1, z: f.w * .6 }, 'water'); }
+        else if (pop.length) { const c = pop[0]; W.at(this.where(c, o).x - 1.5, o.z, f); const air = wd && f.d < .3; this.snap(G, pop.slice(0, 4), air ? { x: wd.x * .3, y: 5, z: wd.z * .3 } : { x: f.u * .6 || 2, y: 1, z: f.w * .6 }, air ? 'wind' : 'water'); }
         continue;
       }
       const B = G.body; let live = false; const lv = B.linvel(), av = B.angvel(), cm = B.worldCom();
+      if (wind) { let m = 0, a = 0; for (const b of G.blocks) { m += b.v * MATS[b.mat].rho; a += Math.pow(b.v, .667); } this.gale(B, m, G.blocks.length > 6 ? a * .4 : a, .55, cm, lv, dt); }
       for (const b of G.blocks) { this.where(b, o); W.at(o.x, o.z, f); if (f.d < .05 || o.y - b.s[1] > f.s) continue;
         if (!live) { live = true; B.resetForces(false); B.resetTorques(false); }
         this.wet(B, b.v, b.v * MATS[b.mat].rho, b.s[1], o, f, lv, av, cm, dt);
@@ -440,7 +475,7 @@ export class Tank {
       if (live) G.wet = true; else if (G.wet) { B.resetForces(false); B.resetTorques(false); G.wet = false; }
     }
     for (const t of this.things) {
-      const B = t.body, p = B.translation(); W.at(p.x, p.z, f); const wet = f.d > .05 && p.y - t.hy < f.s;
+      const B = t.body, p = B.translation(); if (wind) this.gale(B, t.m, t.car ? 6 : Math.pow(t.vol, .667), t.car ? .1 : .5, p, B.linvel(), dt); W.at(p.x, p.z, f); const wet = f.d > .05 && p.y - t.hy < f.s;
       if (wet || t.wet) { B.resetForces(false); B.resetTorques(false); } t.wet = wet; if (!wet) continue;
       const lv = B.linvel(), av = B.angvel();
       if (t.car) { const r = B.rotation(); for (const [a, c] of [[-1.2, -2], [1.2, -2], [-1.2, 2], [1.2, 2]]) {

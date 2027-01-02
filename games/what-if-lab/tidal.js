@@ -1,6 +1,6 @@
 /* What-If Lab: Tidal Wave. Drawing, sound and controls. The physics is in sim.js. */
 import R from './rapier.mjs';
-import { Tank, PLANS, BITS, MATS, THINGS, WORLDS, NX, NZ, X0, Z0, X1, Z1, TOWN, CURB, ground } from './sim.js';
+import { Tank, PLANS, BITS, STORMS, MATS, THINGS, WORLDS, NX, NZ, X0, Z0, X1, Z1, TOWN, CURB, ground } from './sim.js';
 
 import { MAKE, mesh, ball, lam, lin2 } from './toys.js';
 import { setup, drawBlocks, HUES } from './blocks.js';
@@ -15,12 +15,12 @@ let ratio = Math.min(devicePixelRatio || 1, touch ? 1.75 : 2); gl.setPixelRatio(
 gl.shadowMap.enabled = true; gl.shadowMap.type = T3.PCFSoftShadowMap; gl.outputEncoding = T3.sRGBEncoding;
 const scene = new T3.Scene(); scene.background = new T3.Color('#ffc92e');
 const cam = new T3.PerspectiveCamera(50, 1, .5, 700);
-scene.add(new T3.HemisphereLight('#fff6e0', '#d9a05a', .62));
+const hemi = new T3.HemisphereLight('#fff6e0', '#d9a05a', .62); scene.add(hemi);
 const sun = new T3.DirectionalLight('#fff3d6', .72); sun.position.set(48, 80, 48); sun.target.position.set(8, 0, 0); scene.add(sun.target); sun.castShadow = true;
 sun.shadow.mapSize.setScalar(touch ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -66, right: 66, top: 56, bottom: -56, near: 5, far: 220 }); sun.shadow.bias = -.0012; sun.shadow.normalBias = .09; scene.add(sun);
 
 { /* table, sand, lawn, glass */
-  const table = new T3.Mesh(new T3.CylinderGeometry(230, 230, 2, 64), lam('#f5a623')); table.position.set(0, -12.2, 0); table.receiveShadow = true; scene.add(table);
+  const table = new T3.Mesh(new T3.CylinderGeometry(230, 230, 2, 64), lam('#f5a623')); table.position.set(0, -12.2, 0); table.receiveShadow = true; table.name = 'table'; scene.add(table);
   const prof = [[X0, -6], [-24, -6], [-1.7, 0], [2, 1], [X1, 1]], cols = ['#d9b877', '#e6c98a', '#f7e2ab', '#f7e2ab', '#f7e2ab'];
   const pos = [], col = [], C = new T3.Color(), tri = (a, b, c, k) => { for (const p of [a, b, c]) { pos.push(...p); C.set(k).convertSRGBToLinear(); col.push(C.r, C.g, C.b); } }, quad = (a, b, c, d, k) => { tri(a, b, c, k); tri(a, c, d, k); };
   for (let i = 0; i < prof.length - 1; i++) { const [xa, ya] = prof[i], [xb, yb] = prof[i + 1], grass = i === 3;
@@ -96,11 +96,11 @@ const CN = touch ? 420 : 900, crumbs = new T3.InstancedMesh(new T3.BoxGeometry(1
 crumbs.frustumCulled = false; crumbs.instanceMatrix.setUsage(T3.DynamicDrawUsage); crumbs.setColorAt(0, new T3.Color()); crumbs.receiveShadow = true; scene.add(crumbs);
 const CRUMB = { wood: ['#c98d4b', '#e0a765', '#a86f36'], brick: ['#d9b3a2', '#b98f80', '#efe2d8'], steel: ['#8b9faa', '#b9cbd6', '#6d818c'] }; for (const m in CRUMB) CRUMB[m] = CRUMB[m].map(lin);
 function crumble(p, mat, n, v, sp = 5) { while (n--) { const k = K[ki = (ki + 1) % CN]; k.on = true; k.x = p.x + rnd(-1, 1); k.y = p.y + rnd(-.8, .8); k.z = p.z + rnd(-1, 1); k.vx = (v?.x || 0) * .7 + rnd(-sp, sp); k.vy = (v?.y || 0) * .5 + rnd(0, sp); k.vz = (v?.z || 0) * .7 + rnd(-sp, sp); const s = rnd(.16, .48); k.sx = s * (mat === 'wood' ? rnd(1.6, 3) : rnd(.8, 1.4)); k.sy = s * (mat === 'wood' ? .5 : rnd(.6, 1)); k.sz = s; k.a = rnd(0, 6); k.c = CRUMB[mat][Math.random() * 3 | 0]; k.float = mat === 'wood'; } }
-const co = {};
-function drawCrumbs(W, dt, g) { let n = 0;
+const co = {}, cw = {};
+function drawCrumbs(W, dt, g) { let n = 0; const st = tank.storm;
   for (const k of K) { if (!k.on) continue; const f = k.x < X1 ? ground(k.x) + k.sy * .5 : -99; W.at(k.x, k.z, co); const wet = co.d > .06 && k.y < co.s + .1;
     if (dt) { if (wet) { const q = Math.min(1, dt * (k.float ? 5 : 3.2)); k.vx += (co.u * 1.05 - k.vx) * q; k.vz += (co.w - k.vz) * q; k.vy += ((k.float ? (co.s - .04 - k.y) * 6 : -1.6) - k.vy) * Math.min(1, dt * 6); k.a += k.vx * dt * .3; }
-      else { k.vy -= g * dt; if (k.y <= f + .02) { const q = Math.exp(-dt * 7); k.vx *= q; k.vz *= q; } else k.a += dt * 4; }
+      else { if (st) { const w = tank.wind(k.x, k.z, Math.max(0, k.y - TOWN), cw), q = Math.min(1, dt * w.v * .035); if (w.v > 14) { k.vx += (w.x * .7 - k.vx) * q; k.vz += (w.z * .7 - k.vz) * q; if (k.y < 20) k.vy += w.v * .62 * dt * Math.random(); k.a += dt * 6; } } k.vy -= g * dt; if (k.y <= f + .02) { const q = Math.exp(-dt * 7); k.vx *= q; k.vz *= q; } else k.a += dt * 4; }
       k.x += k.vx * dt; k.y += k.vy * dt; k.z += k.vz * dt; if (k.y < f) { k.y = f; k.vy *= -.25; } if (k.x > X1 - 1.1 && k.x < X1 && k.y < TOWN + CURB) k.x = X1 - 1.1; if (k.x < X0 + .4) k.x = X0 + .4; if (Math.abs(k.z) > Z1 - .3) k.z = Math.sign(k.z) * (Z1 - .3); if (k.y < -11) { k.on = false; continue; } }
     Q.setFromAxisAngle(V.set(0, 1, 0), k.a); M4.compose(V.set(k.x, k.y, k.z), Q, S.set(k.sx, k.sy, k.sz)); crumbs.setMatrixAt(n, M4); crumbs.setColorAt(n++, k.c); }
   crumbs.count = n; crumbs.instanceMatrix.needsUpdate = true; crumbs.instanceColor.needsUpdate = true; }
@@ -115,6 +115,30 @@ function drawMeteors(dt) {
   for (let i = tank.shocks.length; i < rings.length; i++) rings[i].visible = false;
   flash *= Math.exp(-dt * 5); flashL.intensity = flash * 1.1; for (const t of tank.things) if (t.hot && dt) { if (tank.time - t.born > 4) t.hot = false; else if (Math.random() < .5) { const p = t.body.translation(); puff(p.x, p.y, p.z, 1, 2, cFire[Math.random() * 2 | 0], .8, 1, .6); } }
 }
+/* hurricane: a turning spiral of cloud with a hole for the eye, slanting rain, and a dark sky */
+const RN = touch ? 450 : 1000, rpos = new Float32Array(RN * 6), rain = new T3.LineSegments(new T3.BufferGeometry(), new T3.LineBasicMaterial({ color: '#e6f4ff', transparent: true, opacity: 0, depthWrite: false })), drops = Array.from({ length: RN }, () => ({ x: rnd(X0, X1), y: rnd(0, 34), z: rnd(Z0, Z1) }));
+rain.geometry.setAttribute('position', new T3.BufferAttribute(rpos, 3).setUsage(T3.DynamicDrawUsage)); rain.frustumCulled = false; rain.renderOrder = 6; rain.visible = false; scene.add(rain);
+const swirl = (() => { const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); x.translate(N / 2, N / 2);
+  for (let arm = 0; arm < 5; arm++) for (let i = 0; i < 190; i++) { const u = i / 190, r = 30 + u * 215, a = arm * 1.2566 + Math.log(r / 30) * 2.5, s = (10 + 24 * u) * rnd(.7, 1.3), px = Math.cos(a) * r + rnd(-7, 7), py = Math.sin(a) * r + rnd(-7, 7), g = x.createRadialGradient(px, py, 0, px, py, s), A = .2 * (1 - u * .8); g.addColorStop(0, `rgba(255,255,255,${A})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(px - s, py - s, 2 * s, 2 * s); }
+  x.globalCompositeOperation = 'destination-out'; const g = x.createRadialGradient(0, 0, 14, 0, 0, 40); g.addColorStop(0, '#000'); g.addColorStop(.55, 'rgba(0,0,0,.9)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 40, 0, 7); x.fill();
+  x.globalCompositeOperation = 'destination-in'; const e = x.createRadialGradient(0, 0, 130, 0, 0, N / 2); e.addColorStop(0, '#000'); e.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = e; x.fillRect(-N / 2, -N / 2, N, N);
+  const t = new T3.CanvasTexture(c), G = new T3.Group(); for (const [y, s, o] of [[30, 205, .5], [36, 240, .38]]) { const m = new T3.Mesh(new T3.PlaneGeometry(s, s).rotateX(-Math.PI / 2), new T3.MeshBasicMaterial({ map: t, color: '#eef3f6', transparent: true, opacity: 0, depthWrite: false, side: T3.DoubleSide })); m.position.y = y; m.o = o; m.renderOrder = 7; G.add(m); } G.visible = false; scene.add(G); return G; })();
+const eyeRing = new T3.Mesh(new T3.RingGeometry(.9, 1, 56).rotateX(-Math.PI / 2), glow('#ffdd1f')); eyeRing.visible = false; eyeRing.renderOrder = 3; scene.add(eyeRing);
+const tableC = scene.getObjectByName('table').material.color, tableDay = tableC.clone(), tableDark = lin('#56616b'), skyDark = new T3.Color('#46535f'), skyNow = new T3.Color(), EYE = 9; let gloom = 0, bolt = 5, windNow = 0;
+function drawStorm(dt) {
+  const s = tank.storm, k = s ? s.k : 0; gloom += (k - gloom) * Math.min(1, dt * 1.6); if (gloom < .004) gloom = 0;
+  skyNow.set(SKY[world]).lerp(skyDark, gloom * .9); scene.background.copy(skyNow); tableC.copy(tableDay).lerp(tableDark, gloom * .85); hemi.intensity = .62 - gloom * .2; sun.intensity = .72 - gloom * .42;
+  const on = gloom > 0; rain.visible = swirl.visible = on; eyeRing.visible = !!s && k > .3; windNow = s ? tank.wind(camT.x, camT.z, 4, cw).v : 0; if (!on) return;
+  if (s) { swirl.position.set(s.x, 0, s.z); eyeRing.position.set(s.x, 1.35, s.z); eyeRing.scale.setScalar(EYE); eyeRing.material.opacity = .8 * k; }
+  swirl.children.forEach((m, i) => { m.rotation.y += dt * (i ? .55 : .8); m.material.opacity = m.o * gloom; });
+  rain.material.opacity = .5 * gloom; let n = 0;
+  for (const p of drops) { const w = tank.wind(p.x, p.z, 8, cw), calm = s && Math.hypot(p.x - s.x, p.z - s.z) < EYE + 2; p.x += w.x * .55 * dt; p.z += w.z * .55 * dt; p.y -= 30 * dt; if (p.y < 0 || p.x < X0 || p.x > X1 || p.z < Z0 || p.z > Z1) { p.x = rnd(X0, X1); p.z = rnd(Z0, Z1); p.y = rnd(18, 36); } if (calm) continue;
+    const q = n++ * 6, L = .05; rpos[q] = p.x; rpos[q + 1] = p.y; rpos[q + 2] = p.z; rpos[q + 3] = p.x - w.x * L; rpos[q + 4] = p.y + 30 * L; rpos[q + 5] = p.z - w.z * L; }
+  rain.geometry.setDrawRange(0, n * 2); rain.geometry.attributes.position.needsUpdate = true;
+  /* far-off lightning: soft, and never quick flickers */
+  if (s && s.cat > 1 && dt && (bolt -= dt) <= 0) { bolt = rnd(5, 10); flash = Math.max(flash, .45); noise('thunder', .6, 190, 2.2, 'lowpass', 1); }
+}
+const camT = { x: 25, z: 0 };
 let flash = 0; const flashL = new T3.AmbientLight('#ffe0a0', 0); scene.add(flashL);
 const scarT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(40,24,16,.95)'); g.addColorStop(.55, 'rgba(60,40,28,.75)'); g.addColorStop(1, 'rgba(60,40,28,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T3.CanvasTexture(c); })();
 function scar(x, z) { const m = new T3.Mesh(new T3.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T3.MeshBasicMaterial({ map: scarT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })), w = Math.min(20, 2 * Math.min(x - 2, X1 - 1 - x, Z1 - Math.abs(z))); if (w < 3) return; m.position.set(x, 1.07, z); m.scale.setScalar(w); m.renderOrder = 1; scene.add(m); scars.push(m); if (scars.length > 6) scene.remove(scars.shift()); }
@@ -130,7 +154,7 @@ function spray(W, dt) {
 const snd = { on: store.get('sound', true), last: {} };
 function audio() { if (snd.ac) { if (snd.ac.state === 'suspended') snd.ac.resume(); return; } try { const A = snd.ac = new (window.AudioContext || window.webkitAudioContext)(), m = snd.out = A.createGain(), c = A.createDynamicsCompressor(); m.gain.value = snd.on ? .8 : 0; m.connect(c); c.connect(A.destination);
   const b = snd.buf = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  const loop = (f, type) => { const s = A.createBufferSource(), l = A.createBiquadFilter(), g = A.createGain(); s.buffer = b; s.loop = true; l.type = type; l.frequency.value = f; g.gain.value = 0; s.connect(l); l.connect(g); g.connect(m); s.start(); return { g, l }; }; snd.roar = loop(300, 'lowpass'); snd.hiss = loop(2600, 'bandpass');
+  const loop = (f, type) => { const s = A.createBufferSource(), l = A.createBiquadFilter(), g = A.createGain(); s.buffer = b; s.loop = true; l.type = type; l.frequency.value = f; g.gain.value = 0; s.connect(l); l.connect(g); g.connect(m); s.start(); return { g, l }; }; snd.roar = loop(300, 'lowpass'); snd.hiss = loop(2600, 'bandpass'); snd.wind = loop(420, 'bandpass');
   const o = A.createOscillator(), g = A.createGain(), l = A.createBiquadFilter(); o.type = 'sawtooth'; l.type = 'lowpass'; l.frequency.value = 420; g.gain.value = 0; o.connect(l); l.connect(g); g.connect(m); o.start(); snd.eng = { o, g }; } catch (e) {} }
 function noise(k, vol, freq, len, type = 'lowpass', gap = .045) { const A = snd.ac; if (!A || !snd.on) return; const t = A.currentTime; if (t - (snd.last[k] || 0) < gap) return; snd.last[k] = t; const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = snd.buf; s.playbackRate.value = rnd(.8, 1.2) * (slow ? .55 : 1); f.type = type; f.frequency.setValueAtTime(freq * rnd(.8, 1.2), t); f.frequency.exponentialRampToValueAtTime(Math.max(40, freq * .25), t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f); f.connect(g); g.connect(snd.out); s.start(t, Math.random()); s.stop(t + len); }
 function tone(f, len = .15, vol = .2, type = 'triangle', to = f, at = 0) { const A = snd.ac; if (!A || !snd.on) return; const t = A.currentTime + at, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g); g.connect(snd.out); o.start(t); o.stop(t + len); }
@@ -138,6 +162,7 @@ const cheer = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, .22, 't
 
 /* ---------------------------------------------------------------- game state */
 let chase = -Math.PI / 2, tank, tool = 'grab', item = 'block', paint = 0, mat = 'brick', turn = 0, slow = false, world = 'earth', nerd = store.get('nerd', false), shake = 0, punch = 0, hue = 0, layout, hold = null, charge = -1, run = null, prev = null, busy = 0, booted = false;
+const SKY = { earth: '#ffc92e', moon: '#5d6b8f', jupiter: '#f0894a' };
 const SCENES = {
   Town: [['needle', 'wood', 8, -14, 0, 2], ['tower', 'brick', 8, 5, 0, 0], ['house', 'wood', 8, 14, 0, 1], ['house', 'brick', 19, -13, 0, 3], ['wide', 'brick', 19, 8, 1, 1], ['tower', 'steel', 30, 4, 0, 4], ['house', 'brick', 30, -14, 0, 5],
     ['house', 'brick', 8, 25, 0, 4], ['house', 'wood', 30, 18, 0, 3], ['shop', 'brick', 44, -16, 0, 1], ['needle', 'steel', 51, 3, 0, 2], ['house', 'wood', 43, 6, 0, 5], ['tower', 'brick', 48, 18, 0, 0]],
@@ -156,7 +181,9 @@ const DARES = [
   ['pull', 'Careful fingers', 'Pull 4 blocks out of one building without it falling.'],
   ['duck', 'Duck on tour', 'Float the giant duck right over the back of the tank.'],
   ['mason', 'Master builder', 'Build something from 8 or more single blocks that survives a full-power wave.'],
-  ['meteor', 'Lights out', 'Flatten 6 or more buildings with one meteor.']
+  ['meteor', 'Lights out', 'Flatten 6 or more buildings with one meteor.'],
+  ['eye', 'Eye of the storm', 'Park the truck in the calm eye of a Category 3 or stronger hurricane.'],
+  ['cat5', 'Hurricane proof', 'Build something from 8 or more single blocks that survives a Category 5.']
 ];
 const done = new Set(store.get('dares', [])), sum = (k, n = 1) => { const s = store.get('sum', {}); s[k] = (s[k] || 0) + n; store.set('sum', s); };
 let lastSnap = 0, sayT = 0; function say(a, b = '', ms = 3600) { const e = $('say'); e.textContent = ''; const h = document.createElement('b'); h.textContent = a; e.append(h); if (b) { const s = document.createElement('span'); s.textContent = b; e.append(s); } e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), ms); }
@@ -165,10 +192,20 @@ const queue = [];
 const refs = new Map(); /* what each line of the layout turned into, for undo */
 function put(a) { if (BITS[a[0]]) { const b = tank.addBlock(a[0], a[1], a[2], a[4], a[3], a[5]); if (b) refs.set(a, [b]); return b; } const G = tank.build(a[0], a[1], a[2], a[3], a[4], a[5]); G.site.pulled = 0; refs.set(a, [...G.blocks]); return G; }
 function undo() { const a = layout.pop(); if (!a) { say('Nothing to undo', '', 1200); return; } const l = refs.get(a); refs.delete(a); if (l) { for (const b of l) if (BITS[a[0]]) b.site.n--; tank.erase(l); } store.set('layout', layout); tone(400, .12, .2, 'triangle', 200); }
-function rebuild(l) { if (l) { layout = l.map(a => [...a]); store.set('layout', layout); } endRun(); hold = null; const tr = !!tank.truck; for (const t of tank.things) if (t.mesh) scene.remove(t.mesh); tank.clear(); foam.fill(0); refs.clear(); for (const k of K) k.on = false; for (const s of scars.splice(0)) scene.remove(s); boom = null; layout.forEach(put); if (tr || tool === 'truck') tank.addTruck(35, -5.6); shoreMax = flowMax = 0; prev = l ? null : prev; }
+function rebuild(l) { if (l) { layout = l.map(a => [...a]); store.set('layout', layout); } endRun(); hold = null; const tr = !!tank.truck; for (const t of tank.things) if (t.mesh) scene.remove(t.mesh); tank.clear(); foam.fill(0); refs.clear(); for (const k of K) k.on = false; for (const s of scars.splice(0)) scene.remove(s); boom = null; blown = null; stormBar(); layout.forEach(put); if (tr || tool === 'truck') tank.addTruck(35, -5.6); shoreMax = flowMax = 0; prev = l ? null : prev; }
 function endRun() { run = null; $('call').hidden = true; }
 
+/* ---- hurricane mode */
+let blown = null;
+const FACTS = ['A real Category 1 has winds of 119 km/h or more.', 'Wind twice as fast pushes 4 times as hard.', 'The wind is strongest in the ring right around the eye.', 'The storm pushes the sea onto land. That is called storm surge.', 'A real Category 5 has winds over 250 km/h.'];
+function stormBar() { const s = tank?.storm; $('storm').classList.toggle('on', !!s || !$('cats').hidden); document.querySelectorAll('#cats [data-c]').forEach(b => b.classList.toggle('on', !!s && !s.cut && +b.dataset.c === s.cat)); $('calm').hidden = !s || !!s.cut; }
+function startStorm(c) { audio(); tank.hurricane(c); endRun(); blown = { up: standing(), cat: c, seen: false }; sum('storms'); bolt = 7; stormBar(); say('Category ' + c + ' hurricane!', 'Winds up to ' + STORMS[c].kmh + ' km/h. Watch for the eye.', 3600); noise('gust', .7, 500, 2.4, 'bandpass'); }
+function stormTick(dt) { const s = tank.storm; if (!s) return; shake = Math.max(shake, Math.max(0, windNow - 30) * .0042);
+  if (blown && !blown.seen && !s.cut && Math.hypot(25 - s.x, s.z) < EYE + 2) { blown.seen = true; say('The eye!', 'It goes calm. Then the wind comes back the other way.', 4200); }
+  const t = tank.truck; if (t && tool === 'truck' && s.cat > 2 && s.k > .9) { const p = t.body.translation(); if (Math.hypot(p.x - s.x, p.z - s.z) < EYE && p.y > 0) win('eye'); } }
+
 function hookUp() {
+  tank.on.stormEnd = s => { stormBar(); const b = blown; blown = null; if (!b || s.cut) return; const ok = new Set(standing()), left = b.up.filter(q => ok.has(q)), n = b.up.length - left.length; if (s.cat === 5 && left.some(q => q.plan === 'blocks' && q.n >= 8)) win('cat5', 4.6); if (b.up.length) say(n === b.up.length ? 'Nothing left standing!' : n ? `${n} down, ${left.length} standing` : 'Everything held!', FACTS[s.cat - 1], 5200); };
   tank.on.crumble = (p, m, v) => { crumble(p, m, touch ? 3 : 6, v); noise('crumb', .3, m === 'wood' ? 1900 : 1100, .2); };
   tank.on.impact = (m, wet) => { shake = 3.2; flash = 1; punch = .14; sum('meteors'); noise('boom1', 1, 300, 2.6, 'lowpass', 0); noise('boom2', .9, 1400, .9, 'lowpass', 0); tone(70, 1.6, .7, 'sine', 24); try { navigator.vibrate?.([80, 40, 160]); } catch (e) {} puff(m.x, m.y + 2, m.z, 60, 24, wet ? cSpray : cFire[0], 1.5, 1.2, 1.5); puff(m.x, m.y + 2, m.z, 50, 17, wet ? cSpray : cFire[1], 1.9, 1.3, 1.6); if (!wet) { puff(m.x, m.y + 1, m.z, 50, 20, cDust.brick, 1.6, .6, 2); scar(m.x, m.z); } };
   tank.on.snap = (p, n, how, m) => { if (how === 'undo') return; if (how !== 'grab') crumble(p, m, Math.min(touch ? 5 : 10, 2 + n), null, how === 'meteor' ? 11 : 5); lastSnap = tank.time; puff(p.x, p.y, p.z, Math.min(14, 4 + n * 2), how === 'water' ? 4 : 7, cDust[m], .45, .9, .9); noise('snap' + m, Math.min(.9, .3 + n * .08), m === 'steel' ? 2600 : m === 'wood' ? 1500 : 800, m === 'steel' ? .5 : .32, m === 'steel' ? 'bandpass' : 'lowpass'); if (m === 'steel') tone(rnd(180, 320), .5, .08, 'square', 120); if (how !== 'grab') shake = Math.min(1.4, shake + .12 + n * .05); };
@@ -278,14 +315,16 @@ chips('mats', { wood: 'Wood', brick: 'Brick', steel: 'Steel' }, () => mat, v => 
 { const c = document.createElement('button'); c.className = 'chip'; const dot = document.createElement('i'); dot.style.cssText = 'width:24px;height:24px;border-radius:50%;border:3px solid var(--line)'; const f = () => dot.style.background = HUES[paint][0]; f(); c.append(dot, 'Colour'); c.onclick = e => { e.stopPropagation(); paint = (paint + 1) % HUES.length; f(); tone(500, .06, .12); };
   const n = document.createElement('button'); n.className = 'chip'; n.textContent = 'Undo'; n.onclick = e => { e.stopPropagation(); audio(); undo(); }; $('mats').prepend(n); $('mats').append(c);
   const b = document.createElement('button'); b.className = 'chip'; b.textContent = 'Turn'; b.onclick = e => { e.stopPropagation(); turn ^= 1; b.classList.toggle('on', !!turn); }; $('mats').append(b); }
-const WN2 = { earth: 'Earth', moon: 'Moon', jupiter: 'Jupiter' }, SKY = { earth: '#ffc92e', moon: '#5d6b8f', jupiter: '#f0894a' };
-$('world').onclick = () => { audio(); const k = Object.keys(WORLDS); world = k[(k.indexOf(world) + 1) % 3]; tank.setGravity(WORLDS[world]); $('wname').textContent = WN2[world]; scene.background.set(SKY[world]); say(WN2[world] + ' gravity', world === 'moon' ? 'Things weigh 6 times less. Waves crawl.' : world === 'jupiter' ? 'Everything weighs 2.5 times more. Even the water.' : 'Back to normal.', 2600); tone(world === 'jupiter' ? 140 : 440, .3, .25, 'sine', world === 'moon' ? 880 : 200); };
+const WN2 = { earth: 'Earth', moon: 'Moon', jupiter: 'Jupiter' };
+$('world').onclick = () => { audio(); const k = Object.keys(WORLDS); world = k[(k.indexOf(world) + 1) % 3]; tank.setGravity(WORLDS[world]); $('wname').textContent = WN2[world]; say(WN2[world] + ' gravity', world === 'moon' ? 'Things weigh 6 times less. Waves crawl.' : world === 'jupiter' ? 'Everything weighs 2.5 times more. Even the water.' : 'Back to normal.', 2600); tone(world === 'jupiter' ? 140 : 440, .3, .25, 'sine', world === 'moon' ? 880 : 200); };
 const setSlow = v => { slow = v; $('slow').classList.toggle('on', v); }; $('slow').onclick = () => { audio(); setSlow(!slow); tone(slow ? 500 : 250, .25, .2, 'sine', slow ? 250 : 500); };
+$('storm').onclick = () => { audio(); $('cats').hidden = !$('cats').hidden; stormBar(); tone(500, .06, .12); };
+$('cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'calm') { tank.calm(); stormBar(); say('Calming down', '', 1600); tone(500, .3, .2, 'sine', 250); } else startStorm(+b.dataset.c); };
 $('again').onclick = () => { audio(); rebuild(); tone(300, .15, .2, 'triangle', 600); };
 const sheet = $('sheet'), box = sheet.firstElementChild; sheet.onclick = e => { if (e.target === sheet || e.target.closest('[data-x]')) sheet.hidden = true; };
 $('menu').onclick = () => { audio(); box.innerHTML = `<h2>What-If Lab</h2><div class="grid">${Object.keys(SCENES).map(s => `<button class="chip" data-s="${s}">${s}</button>`).join('')}</div><div class="grid"><button class="chip ${nerd ? 'on' : ''}" data-o="nerd">Nerd Mode ${nerd ? 'on' : 'off'}</button><button class="chip ${snd.on ? 'on' : ''}" data-o="snd">Sound ${snd.on ? 'on' : 'off'}</button><button class="chip" data-o="fudge">What we fudged</button><button class="chip" data-o="labs">Switch labs</button></div><p style="margin:0;font-weight:700">Drag empty space to look around, pinch or scroll to zoom. Slide with two fingers or the right mouse button to move over town. Keys: W A S D drive, Shift boost, R flip, Space wave.</p><button class="chip" data-x style="margin-top:12px">Back to it</button>`; sheet.hidden = false;
   box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) { rebuild(SCENES[b.dataset.s]); sheet.hidden = true; } if (b.dataset.o === 'labs') window.labs(); if (b.dataset.o === 'nerd') { nerd = !nerd; store.set('nerd', nerd); $('nerd').hidden = !nerd; $('menu').onclick(); } if (b.dataset.o === 'snd') { snd.on = !snd.on; store.set('sound', snd.on); if (snd.out) snd.out.gain.value = snd.on ? .8 : 0; $('menu').onclick(); }
-    if (b.dataset.o === 'fudge') box.innerHTML = `<h2>What we fudged</h2><p>Every scientist's model leaves things out. Ours too.</p><p>A real tsunami is many kilometres long. This one is squeezed to fit a tank.</p><p>After a wave, we tip the land a little so the sea can drag the wreckage back out. Real towns by the sea often do slope that way.</p><p>A real meteor this size would dig a deep crater. Our ground only gets scorched.</p><p>The water cannot curl over like a surfing wave. The white spray is just for looks.</p><p>Real buildings bend and crack. Ours are blocks held by joints that snap.</p><p>The Moon has no sea. We poured one in.</p><button class="chip" data-x>Got it</button>`; }; };
+    if (b.dataset.o === 'fudge') box.innerHTML = `<h2>What we fudged</h2><p>Every scientist's model leaves things out. Ours too.</p><p>A real tsunami is many kilometres long. This one is squeezed to fit a tank.</p><p>After a wave, we tip the land a little so the sea can drag the wreckage back out. Real towns by the sea often do slope that way.</p><p>Real hurricanes are hundreds of kilometres wide and last for days. Ours is tiny and quick, and its wind pushes about 10 times harder than real air so toy blocks feel it.</p><p>A real meteor this size would dig a deep crater. Our ground only gets scorched.</p><p>The water cannot curl over like a surfing wave. The white spray is just for looks.</p><p>Real buildings bend and crack. Ours are blocks held by joints that snap.</p><p>The Moon has no sea. We poured one in.</p><button class="chip" data-x>Got it</button>`; }; };
 const tick = '<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>';
 $('dares').onclick = () => { audio(); box.onclick = null; box.innerHTML = `<h2>Dares</h2>${DARES.map(d => `<button class="dare ${done.has(d[0]) ? 'done' : ''}" data-d="${d[0]}"><i>${tick}</i><span><b>${d[1]}</b>${d[2]}</span></button>`).join('')}<p style="font-weight:700">Tap a dare to hear it.</p><button class="chip" data-x>Let me at it</button>`; sheet.hidden = false;
   box.onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const d = DARES.find(x => x[0] === b.dataset.d); try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(d[1] + '. ' + d[2])); } catch (x) {} }; };
@@ -311,10 +350,10 @@ function camera(dt) {
   const k = 1 - Math.exp(-dt * (t ? 7 : 12)); camP.lerp(want, k); look.lerp(wl, k); cam.position.copy(camP); if (shake > .01) { const s = shake * (t ? .5 : .55); cam.position.x += rnd(-s, s); cam.position.y += rnd(-s, s); cam.position.z += rnd(-s, s); shake *= Math.exp(-dt * 5); } cam.lookAt(look); cam.fov += (view.fov - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix();
 }
 function size() { gl.setPixelRatio(ratio); gl.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize', size);
-let last = 0, acc = 0, fps = 60, cut = 0, bad = 0, nt = 0, clock = 0;
+let last = 0, acc = 0, fps = 60, cut = 0, bad = 0, nt = 0, wt = 0, clock = 0;
 function sense() { const o = {}, W = tank.water; let d = 0, v = 0; for (let z = Z0 + 2; z < Z1; z += 4) { W.at(4, z, o); d = Math.max(d, o.d); v = Math.max(v, Math.hypot(o.u, o.w) * (o.d > .2)); } shoreMax = Math.max(shoreMax, d); flowMax = Math.max(flowMax, v); }
 function tickSim(h) { driveIn(); carry(h); const ducks = [...tank.things]; tank.step(h); for (const t of ducks) if (!tank.things.has(t)) { scene.remove(t.mesh); if (t.kind === 'duck' && t.wasWet) win('duck'); } else if (t.kind === 'duck' && t.wet) t.wasWet = true;
-  if (world === 'moon') for (const t of tank.things) if (t.body.translation().y > 25 && t.born < tank.time - .2) win('moon'); if (world === 'moon') for (const G of tank.groups) if (!G.fixed && G.body.worldCom().y > 25) win('moon'); sense(); settle(h); settleBoom(h); }
+  if (world === 'moon') for (const t of tank.things) if (t.body.translation().y > 25 && t.born < tank.time - .2) win('moon'); if (world === 'moon') for (const G of tank.groups) if (!G.fixed && G.body.worldCom().y > 25) win('moon'); sense(); settle(h); settleBoom(h); stormTick(h); }
 function frame(now) {
   requestAnimationFrame(frame); const raw = Math.min(.1, (now - last) / 1000 || .016); last = now; step(raw, true);
   fps += (1 / raw - fps) * .05; if (document.visibilityState === 'visible') { bad = fps < 38 ? bad + raw : 0; if (bad > 2.5 && cut < 4) { cut++; bad = 0; if (cut === 1) { ratio = Math.min(ratio, 1.25); size(); } if (cut === 2) { sun.shadow.mapSize.setScalar(512); sun.shadow.map?.dispose(); sun.shadow.map = null; partK = .5; tank.maxBits = 110; } if (cut === 3) { ratio = 1; size(); } if (cut === 4) sun.castShadow = false; } }
@@ -327,8 +366,10 @@ function step(raw, draw) {
   /* the physics always moves in the same size of step; slow motion just takes smaller ones */
   acc += raw; let n = 0; while (acc >= 1 / 60 && n < 3) { tickSim(rate / 60); acc -= 1 / 60; n++; } if (n === 3) acc = 0;
   if (raw) spray(tank.water, raw); if (tank.truck?.boost && tank.truck.f) { const p = tank.truck.body.translation(), f = tank.truck.f; puff(p.x - f.x * 3, p.y + .3, p.z - f.z * 3, 2, 2, cFire[Math.random() * 2 | 0], .32, .6, .28); }
-  if (snd.ac) { const t = snd.ac.currentTime, e = clamp((spray.e || 0) / 45, 0, 1); snd.roar.g.gain.setTargetAtTime(e * .75, t, .12); snd.roar.l.frequency.setTargetAtTime((slow ? 130 : 240) + e * 500, t, .1); snd.hiss.g.gain.setTargetAtTime(e * .14, t, .15); const k = tank.truck && tool === 'truck' && raw ? 1 : 0, sp = Math.abs(tank.truck?.sp || 0); snd.eng.g.gain.setTargetAtTime(k * (.05 + .07 * Math.abs(tank.truck?.gas || 0)), t, .08); snd.eng.o.frequency.setTargetAtTime((46 + sp * 4.5 % 70 + sp * 1.6) * (slow ? .6 : 1), t, .06); }
-  if (!draw) return; drawWater(tank.water, clock, raw * rate); drawBlocks(tank); drawThings(tank); drawMeteors(raw * rate); drawCrumbs(tank.water, raw * rate, tank.g); drawParts(raw * rate, tank.g); camera(raw || .001); gl.render(scene, cam);
+  if (snd.ac) { const t = snd.ac.currentTime, e = clamp((spray.e || 0) / 45, 0, 1); snd.roar.g.gain.setTargetAtTime(e * .75, t, .12); snd.roar.l.frequency.setTargetAtTime((slow ? 130 : 240) + e * 500, t, .1); snd.hiss.g.gain.setTargetAtTime(e * .14 + gloom * .03, t, .15); const wv = raw ? clamp(windNow / 75, 0, 1) : 0; snd.wind.g.gain.setTargetAtTime(wv * .95, t, .2); snd.wind.l.frequency.setTargetAtTime((slow ? 200 : 300) + wv * 520, t, .25); const k = tank.truck && tool === 'truck' && raw ? 1 : 0, sp = Math.abs(tank.truck?.sp || 0); snd.eng.g.gain.setTargetAtTime(k * (.05 + .07 * Math.abs(tank.truck?.gas || 0)), t, .08); snd.eng.o.frequency.setTargetAtTime((46 + sp * 4.5 % 70 + sp * 1.6) * (slow ? .6 : 1), t, .06); }
+  if (!draw) return; drawWater(tank.water, clock, raw * rate); drawBlocks(tank); drawThings(tank); drawMeteors(raw * rate); drawStorm(raw * rate); drawCrumbs(tank.water, raw * rate, tank.g); drawParts(raw * rate, tank.g); camera(raw || .001); gl.render(scene, cam);
+  if (tool === 'truck' && tank.truck) { const p = tank.truck.body.translation(); camT.x = p.x; camT.z = p.z; } else { camT.x = Math.max(8, view.x + 6); camT.z = view.z; }
+  if (tank.storm && (wt -= raw) <= 0) { wt = .25; $('gauge').textContent = Math.round(windNow * 3.6) + ' km/h'; } $('gauge').hidden = !tank.storm;
   if (nerd && (nt -= raw) <= 0) { nt = .15; const k = Math.round(tank.peak); $('nerd').innerHTML = [['Water in town', shoreMax.toFixed(1) + ' m deep'], ['Top speed', Math.round(flowMax * 3.6) + ' km/h'], ['Hardest push', k.toLocaleString() + ' kN'], ['That is about', Math.round(k / 59) + ' elephants'], ['Gravity', tank.g.toFixed(1) + ' m/s²'], ['Loose pieces', [...tank.groups].filter(g => !g.fixed).length], ['Frames', Math.round(fps) + ' a second']].map(([a, b]) => `<p>${a}<b>${b}</b></p>`).join(''); }
 }
 
