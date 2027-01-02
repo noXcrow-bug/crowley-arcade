@@ -106,6 +106,7 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   `hero.js` turns drawings into moving characters (`BONES`, `ANIM`) and reads weapon and sidekick shapes; `moon.js` is Moonbridge
   (levels in `LEVELS`); `firefly.js` is the Grade 1 side (letter strokes in `LET`, checking in `judge`); `studio.js` is the manga studio,
   trick scrolls and sketchbook; `main.js` the menus. Progress is saved in `inkwood.v1`, drawings in the IndexedDB `inkwood-art`.
+  Difficulty lives in `moon.js`: `CARRY` (glide time), `RIDE` (whirlwind lift), the holes in `ground`, and each boss's `hp` and `bossStep`.
   Finished butterflies are shared between players in `ca.inkwood.guests`. Bump `?v=` in its page when files change.
 - **Black Land** (`games/black-land.html`) is an Egyptian city builder in one file, drawn on a canvas with no libraries.
   Buildings, goods and houses are in the tables at the top of the script (`GOODS`, `T`, `LV`, `NEED1`, `NEED2`). Each city is one

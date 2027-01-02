@@ -2,26 +2,26 @@
 /* Moonbridge: the side-scrolling adventure. Levels are in LEVELS; positions are in game pixels, ground is 640 or so. */
 const LEVELS = [
   { id: 'gate', name: 'The Moon Gate', tune: 'moon', sky: ['#0b2f55', '#1c7a8c', '#f4d79a'], hill: ['#17566e', '#0f3f59', '#0a2c44'], top: '#35b58a', dirt: '#164a56', moon: '#fff2c4', kind: 'trees',
-    ground: [[-400, 640, 1500], [1500, 640, 900], [2560, 640, 440], [3000, 372, 520], [3520, 640, 840], [4760, 640, 1500]], plats: [[1980, 500, 170]],
-    blots: [[1750, 0], [2200, 0], [3180, 0], [3800, 0], [4060, 1], [4230, 0]], lights: [900, 2300, 3640, 4840], pots: [1420, 2660, 4300], secrets: [[2065, 420, 0], [3260, 170, 1]],
+    ground: [[-400, 640, 1440], [1560, 640, 820], [2560, 640, 440], [3000, 372, 520], [3520, 640, 800], [4820, 640, 1440]], plats: [[1980, 500, 170]],
+    blots: [[1750, 0], [2200, 0], [3180, 0], [3800, 0], [4060, 1], [4200, 0], [4570, 1]], lights: [900, 2300, 3640, 4900], pots: [1620, 2660, 4250], secrets: [[2065, 420, 0], [3260, 170, 1]],
     drops: [[1180, 540], [1300, 500], [1420, 540], [2010, 450], [2110, 450], [2870, 520], [2920, 440], [3100, 320], [3200, 320], [3300, 320], [4420, 540], [4540, 500], [4660, 540]],
-    signs: [[300, 'Run with A and D or the arrow keys. Jump with W, up or space.'], [860, 'Too wide to jump! Draw a line across the gap and run over it.'], [1640, 'Tap a blot with the pen to swing at it.'], [2640, 'A cliff! Draw a ramp, or draw a ^ to make a spring.'], [3560, 'Draw a fast zigzag over blots to call lightning!'], [4330, 'Big gap. A spiral makes a whirlwind that lifts you.']],
-    boss: { x: 5330, rounds: 2, hp: 7 }, end: 6260 },
+    signs: [[300, 'Run with A and D or the arrow keys. Jump with W, up or space.'], [860, 'Too wide to jump! Draw a line across and run over it. Falling in costs a heart!'], [1640, 'Tap a blot with the pen to swing at it.'], [2640, 'A cliff! Draw a ramp, or draw a ^ to make a spring.'], [3560, 'Draw a fast zigzag over blots to call lightning!'], [4330, 'Big gap. A spiral makes a whirlwind that lifts you.']],
+    boss: { x: 5330, rounds: 2, hp: 12 }, end: 6260 },
   { id: 'roofs', name: 'Lantern Rooftops', tune: 'moon', sky: ['#5a1f52', '#e2574c', '#ffc65c'], hill: ['#8d2f55', '#5e2350', '#3a1a42'], top: '#f0713f', dirt: '#472049', moon: '#fff0c9', kind: 'roofs',
-    ground: [[-400, 640, 1250], [1050, 560, 420], [1760, 470, 420], [2560, 620, 520], [3420, 300, 420], [4180, 640, 760], [5380, 520, 420], [6160, 640, 1500]], plats: [[3180, 480, 120], [4480, 480, 160], [4700, 330, 160]],
-    blots: [[1200, 0], [1900, 0], [2050, 1], [2700, 0], [2900, 0], [3600, 1], [4350, 0], [4620, 1], [5560, 0], [5660, 1]], stomps: [[2790, 2.6], [4860, 2.3]], lights: [700, 1950, 3000, 4260, 6240], pots: [1420, 2620, 4240, 5440], secrets: [[4780, 250, 2], [3630, 130, 3]],
+    ground: [[-400, 640, 1250], [1050, 560, 420], [1760, 470, 400], [2580, 620, 500], [3420, 300, 420], [4180, 640, 760], [5380, 520, 400], [6200, 640, 1460]], plats: [[3180, 480, 120], [4480, 480, 160], [4700, 330, 160]],
+    blots: [[1200, 0], [1900, 0], [2050, 1], [2700, 0], [2900, 0], [3600, 1], [4350, 0], [4620, 1], [5560, 0], [5660, 1], [1615, 1], [5160, 1]], stomps: [[2790, 2.6], [4860, 2.3]], lights: [700, 1950, 3000, 4260, 6280], pots: [1420, 2620, 4240, 5440], secrets: [[4780, 250, 2], [3630, 130, 3]],
     drops: [[930, 520], [1550, 420], [1640, 390], [1700, 420], [2260, 420], [2400, 430], [3220, 420], [3500, 240], [3600, 240], [3700, 240], [3980, 400], [4540, 420], [4760, 270], [5060, 540], [5200, 480], [5300, 460], [5950, 480]],
-    signs: [[360, 'Draw a circle around yourself for a shield. Around a blot, it makes a bubble!'], [1660, 'Hold jump while falling. A sidekick with wings lets you glide.'], [2560, 'Watch out for giant erasers. Wait, then run!'], [3040, 'Very tall. Springs, ramps, whirlwinds: your choice.'], [5000, 'Hurt? Draw a heart.']],
-    boss: { x: 6730, rounds: 3, hp: 8 }, end: 7660 },
+    signs: [[360, 'Draw a circle around yourself for a shield. Around a blot, it makes a bubble!'], [1660, 'Hold jump while falling. A sidekick with wings can carry you, but only for a moment.'], [2560, 'Watch out for giant erasers. Wait, then run!'], [3040, 'Very tall. Springs, ramps, whirlwinds: your choice.'], [5000, 'Hurt? Draw a heart.']],
+    boss: { x: 6730, rounds: 3, hp: 14 }, end: 7660 },
   { id: 'sea', name: 'The Eraser Sea', tune: 'moon', sky: ['#232a63', '#5a63b8', '#f3b8cf'], hill: ['#7f86cf', '#5b62ad', '#3c4287'], top: '#ff8fb4', dirt: '#6a3c80', moon: '#ffffff', kind: 'crystals',
-    ground: [[-400, 640, 1150], [1200, 640, 300], [1900, 520, 260], [2600, 400, 260], [3300, 640, 700], [4000, 300, 300], [4900, 640, 360], [5700, 560, 300], [6500, 640, 420], [7240, 640, 1500]], plats: [[3640, 470, 150], [5420, 440, 110], [6180, 400, 120]],
-    blots: [[1330, 0], [1500, 1], [2030, 0], [2300, 1], [2720, 0], [3500, 0], [3700, 0], [3850, 1], [4190, 0], [4500, 1], [5050, 0], [5500, 1], [5850, 0], [6200, 1], [6650, 0], [6800, 0]], stomps: [[3480, 2.2], [3900, 2.5], [6720, 2]], lights: [620, 2020, 3380, 4960, 6560, 7320], pots: [1240, 1960, 2660, 3360, 4080, 4960, 5760, 6560], secrets: [[2730, 210, 4], [6235, 310, 5]],
+    ground: [[-400, 640, 1150], [1200, 640, 300], [1900, 520, 260], [2600, 400, 260], [3300, 640, 700], [4000, 300, 300], [4900, 640, 360], [5700, 560, 300], [6500, 640, 400], [7280, 640, 1460]], plats: [[3640, 470, 150], [5420, 440, 110], [6180, 400, 120]],
+    blots: [[1330, 0], [1500, 1], [2030, 0], [2300, 1], [2720, 0], [3500, 0], [3700, 0], [3850, 1], [4190, 0], [4500, 1], [5050, 0], [5500, 1], [5850, 0], [6200, 1], [6650, 0], [6800, 0], [975, 1], [3080, 1], [7090, 1]], stomps: [[3480, 2.2], [3900, 2.5], [6720, 2]], lights: [620, 2020, 3380, 4960, 6560, 7350], pots: [1240, 1960, 2660, 3360, 4080, 4960, 5760, 6560], secrets: [[2730, 210, 4], [6235, 310, 5]],
     drops: [[840, 520], [960, 480], [1080, 520], [1600, 460], [1720, 420], [2280, 380], [2430, 330], [3000, 420], [3700, 410], [4440, 380], [4600, 420], [4750, 480], [5280, 460], [5460, 380], [6080, 380], [6230, 340], [7040, 520], [7140, 520]],
     signs: [[300, 'The last stretch! Everything here can be crossed with your pen.'], [3340, 'Ink pots fill your pen right up.'], [6900, 'The Smudge is waiting. Take a deep breath.']],
-    boss: { x: 7810, rounds: 3, hp: 11 }, end: 8740 }
+    boss: { x: 7810, rounds: 3, hp: 17 }, end: 8740 }
 ];
 const SAY = { hit: ['BONK!', 'WHAP!', 'POW!', 'THWACK!', 'BAP!'], bounce: ['BOING!', 'BOYOING!', 'SPROING!'], spiky: ['SKRITCH!', 'YOWCH!', 'POKE!'], heavy: ['KA-WHOMP!', 'KRUNCH!', 'BADOOM!'], pop: ['POP!', 'SPLAT!', 'PLOP!'] };
-const INKMAX = 1500;
+const INKMAX = 1500, CARRY = .5, RIDE = .75; // CARRY: seconds of gliding per jump. RIDE: seconds one whirlwind lifts you.
 
 function blobPath(g, x, y, r, t, wob = .08, sq = 1) {
   g.beginPath(); const n = 18; const P = i => { const a = i / n * TAU, q = r * (1 + wob * Math.sin(a * 3 + t * 3) + wob * .7 * Math.sin(a * 5 - t * 4.1)); return [x + Math.cos(a) * q / Math.sqrt(sq), y + Math.sin(a) * q * sq]; };
@@ -60,7 +60,7 @@ const Moon = {
   },
   enter() {
     const L = this.L; music(L.tune);
-    this.h = { x: 120, y: 600, vx: 0, vy: 0, dir: 1, on: true, t: 0, hp: 5, inv: 0, atk: 0, coy: 0, buf: 0, dbl: true, shield: 0, sq: 1, safe: 120, glide: false, cheer: 1.6, dead: 0 };
+    this.h = { x: 120, y: 600, vx: 0, vy: 0, dir: 1, on: true, t: 0, hp: 5, inv: 0, atk: 0, coy: 0, buf: 0, dbl: true, shield: 0, sq: 1, safe: 120, glide: false, fl: CARRY, wall: true, cheer: 1.6, dead: 0 };
     this.pal = { x: 40, y: 480 }; this.cam = 0; this.ink = INKMAX; this.draws = []; this.fx = []; this.txt = []; this.cur = null; this.shake = 0; this.light = 0; this.col = 620; this.colTo = 900; this.got = 0; this.tm = 0; this.won = 0; this.hint = ''; this.flash = 0; this.slow = 1; this.firsts = {};
     this.lights = L.lights.map(x => ({ x, y: this.groundAt(x), on: false })); this.drops = L.drops.map(([x, y]) => ({ x, y, on: true })); this.pots = L.pots.map(x => ({ x, y: this.groundAt(x), on: true, t: 0 }));
     this.sec = L.secrets.map(([x, y, id]) => ({ x, y, id, on: !save.tricks.includes(TRICKS[id].brush) })); this.stomps = (L.stomps || []).map(([x, p]) => ({ x, p, y: 0, g: this.groundAt(x) }));
@@ -126,7 +126,7 @@ const Moon = {
       if (inC(h.x, h.y - 50) || (!hits && hyp(b.cx - h.x, b.cy - h.y + 50) < 240)) { h.shield = 9; snd.shield(); this.pop('SHIELD!', h.x, h.y - 150, 46, '#7ff0f2'); } else snd.pop();
     } else if (what === 'spiral') { d.life = 5.5; d.c = '#bff6ff'; d.cx = b.cx; d.cy = b.cy; d.r = Math.max(100, Math.max(b.w, b.h) * .62); snd.wind(); this.pop('WHOOSH!', b.cx, b.y - 20, 56, '#bff6ff'); }
     else if (what === 'caret') { d.life = 15; const f = this.floor(b.cx, b.y, H + 50); d.cx = b.cx; d.cy = f ? f.y : b.y + b.h; snd.boing(); this.splash(d.cx, d.cy, '#ff6b57', 6, 160); this.pop('SPRING!', d.cx, d.cy - 90, 40, '#ff9f7f'); }
-    else if (what === 'heart') { d.life = 1.2; d.c = '#ff5d8a'; h.hp = Math.min(5, h.hp + 2); snd.heal(); this.pop('AWW!', b.cx, b.y - 12, 52, '#ff9fc0'); this.splash(h.x, h.y - 60, ['#ff5d8a', '#ffb3c7'], 16, 220); }
+    else if (what === 'heart') { d.life = 1.2; d.c = '#ff5d8a'; h.hp = Math.min(5, h.hp + (this.boss ? 1 : 2)); snd.heal(); this.pop('AWW!', b.cx, b.y - 12, 52, '#ff9fc0'); this.splash(h.x, h.y - 60, ['#ff5d8a', '#ffb3c7'], 16, 220); }
     this.draws.push(d);
   },
   swing(dir) {
@@ -145,32 +145,37 @@ const Moon = {
     h.hp--; h.inv = 1.5; h.vx = dir * 380; h.vy = -380; h.on = false; h.ouch = .4; snd.hurt(); this.shake = 8; this.pop('OW!', h.x, h.y - 130, 48, '#ff9f9f'); if (h.hp <= 0) this.faint();
   },
   faint() { const h = this.h; h.dead = 1.3; this.pop('PHEW…', h.x, h.y - 170, 60, '#fff', 1.2); },
-  back() { const h = this.h, l = this.lights.filter(q => q.on).pop(); h.x = l ? l.x : 120; h.y = this.groundAt(h.x) - 60; h.vx = h.vy = 0; h.hp = 5; h.dead = 0; h.inv = 2; this.ink = INKMAX; if (this.boss && this.boss.st !== 'gone') { this.boss.x = this.L.boss.x + 260; this.boss.st = 'wait'; this.boss.t = 0; this.boss.shots = []; } },
+  back() { const h = this.h, l = this.lights.filter(q => q.on).pop(); h.x = l ? l.x : 120; h.y = this.groundAt(h.x) - 60; h.vx = h.vy = 0; h.hp = 5; h.dead = 0; h.inv = 2; this.ink = INKMAX; if (this.boss && this.boss.st !== 'gone') { this.boss.x = this.L.boss.x + 260; this.boss.st = 'wait'; this.boss.t = 0; this.boss.n = 0; this.boss.hp = this.boss.max; this.boss.shots = []; } },
 
   /* ---- the Smudge ---- */
   makeBoss() { const L = this.L, b = L.boss; music('boss'); snd.slam(); this.shake = 20; this.boss = { x: b.x + 330, y: 640, vx: 0, vy: -700, r: 128, r0: 128, hp: b.hp, max: b.hp, round: 0, rounds: b.rounds, st: 'wait', t: 0, n: 0, shots: [], art: [], sq: 1, flash: 0 }; this.pop('THE SMUDGE', b.x, 220, 84, '#ff9fb8', 1.8); },
-  hurtBoss(d) { const b = this.boss; if (!/hop|wait|throw|tired/.test(b.st) || b.flash > .12) return false; b.hp -= d; b.flash = .22; b.sq = .8; this.splash(b.x, b.y - b.r, ['#8b8fa3', '#ff9fb8'], 10); if (b.hp <= 0) { b.st = 'dizzy'; b.t = 0; b.doodle = 0; b.vx = 0; snd.oops(); toast('It’s dizzy! Quick, draw something silly on its face!', 3500); this.pop('DIZZY!', b.x, b.y - b.r * 2.3, 60, '#ffd43a', 1.2); } return true; },
+  hurtBoss(d) { const b = this.boss; if (!/hop|wait|throw|tired/.test(b.st) || b.flash > .12) return false; if (b.st !== 'tired') d = d > 2 ? 1.5 : 1; /* full hits only land while it is puffed out */ b.hp -= d; b.flash = .22; b.sq = .8; this.splash(b.x, b.y - b.r, ['#8b8fa3', '#ff9fb8'], 10); if (b.hp <= 0) { b.st = 'dizzy'; b.t = 0; b.doodle = 0; b.shots = []; b.vx = 0; snd.oops(); toast('It’s dizzy! Quick, draw something silly on its face!', 3500); this.pop('DIZZY!', b.x, b.y - b.r * 2.3, 60, '#ffd43a', 1.2); } return true; },
   scribble(c, len) {
     const b = this.boss; if (!b) return; const k = b.r / b.r0, p = c.p.slice(); for (let i = 0; i < p.length; i += 3) { p[i] = (p[i] - b.x) / k; p[i + 1] = (p[i + 1] - (b.y - b.r)) / k; } const on = toPts(p).filter(q => hyp(q[0], q[1]) < b.r0 * 1.35).length; if (!on || len < 6) return;
     b.art.push({ k: 'pen', c: c.c, w: 8, p }); b.doodle += len; if (Math.random() < .5) this.pop(pick(['HEY!', 'NO!', 'STOP THAT!', 'TICKLES!']), b.x + rnd(-90, 90), b.y - b.r * 2.2, 36, '#ffb3c7'); snd.giggle();
   },
+  tire() { const b = this.boss; b.st = 'tired'; b.t = 0; b.n = 0; this.pop('PUFFED OUT!', b.x, b.y - b.r * 2.3, 46, '#7ff0f2', 1.1); if (!this.firsts.tired) { this.firsts.tired = 1; toast('It’s puffed out! Hit it now, every bonk counts for more!', 2600); } },
+  squash() { const b = this.boss; this.draws = this.draws.filter(d => { if (d.kind === 'line' && toPts(d.p).some(p => Math.abs(p[0] - b.x) < b.r + 30 && p[1] > b.y - b.r * 2)) { this.splash(d.p[0], d.p[1], '#20184a', 6); return false; } return true; }); },
+  /* hop x3 > throw > (from round 2) roll across the room > puffed out. Each round and each level is quicker. */
   bossStep(dt) {
     const b = this.boss, h = this.h, G = 640; if (!b) return; b.t += dt; b.flash = Math.max(0, b.flash - dt); b.sq = lerp(b.sq, 1, dt * 9); b.vy += 1900 * dt; b.y += b.vy * dt; b.x += b.vx * dt;
-    const lo = this.L.boss.x - 440 + b.r, hi = this.L.boss.x + 560 - b.r; b.x = clamp(b.x, lo, hi); let landed = false;
+    const lo = this.L.boss.x - 520 + b.r * .75, hi = this.L.boss.x + 590 - b.r * .75, lv = this.i, R2 = b.round; /* no safe corners */ b.x = clamp(b.x, lo, hi); let landed = false;
     if (b.y >= G) { if (b.vy > 300) { landed = true; b.sq = .66; snd.slam(); this.shake = 16; this.splash(b.x - b.r * .8, G, '#cfd3e2', 7, 260); this.splash(b.x + b.r * .8, G, '#cfd3e2', 7, 260); } b.y = G; b.vy = 0; b.vx = 0; }
-    const touch = Math.abs(h.x - b.x) < b.r * .82 + 14 && h.y > b.y - b.r * 1.75 && h.y - 90 < b.y;
+    const touch = Math.abs(h.x - b.x) < b.r * .82 + 14 && h.y > b.y - b.r * (b.st === 'roll' ? 1.25 : 1.75) && h.y - 90 < b.y;
     if (b.st === 'wait' && b.t > 1.1) { b.st = 'hop'; b.t = .6; b.n = 0; }
     else if (b.st === 'hop') {
-      if (landed) { b.n++; b.t = 0; for (const s of [-1, 1]) b.shots.push({ x: b.x + s * b.r, y: G, vx: s * 330, vy: 0, wave: true, l: .75, on: true }); this.draws = this.draws.filter(d => { if (d.kind === 'line' && toPts(d.p).some(p => Math.abs(p[0] - b.x) < b.r + 30 && p[1] > b.y - b.r * 2)) { this.splash(d.p[0], d.p[1], '#20184a', 6); return false; } return true; }); }
-      if (b.n >= 3) { b.st = 'throw'; b.t = 0; b.n = 0; } else if (b.y >= G && b.t > .75 - b.round * .1) { b.vy = -820; b.vx = clamp((h.x - b.x) * .95, -430, 430); b.sq = 1.3; b.t = 0; snd.jump(); }
-    } else if (b.st === 'throw') { if (b.t > .62) { b.t = 0; b.n++; const d = Math.sign(h.x - b.x) || -1; b.shots.push({ x: b.x + d * 60, y: b.y - b.r * 1.5, vx: (h.x - b.x) * .9, vy: -560, on: true, a: 0 }); snd.swing(); if (b.n > 2 + b.round) { b.st = 'tired'; b.t = 0; } } }
-    else if (b.st === 'tired' && b.t > 2) { b.st = 'hop'; b.t = 0; b.n = 0; }
+      if (landed) { b.n++; b.t = 0; for (const s of [-1, 1]) b.shots.push({ x: b.x + s * b.r, y: G, vx: s * (350 + R2 * 30 + lv * 15), vy: 0, wave: true, l: 1.05, on: true }); this.squash(); }
+      if (b.n >= 3) { b.st = 'throw'; b.t = 0; b.n = 0; } else if (b.y >= G && b.t > .62 - R2 * .1 - lv * .04) { b.vy = -820; b.vx = clamp((h.x + h.vx * .35 - b.x) * 1.1, -470, 470); b.sq = 1.3; b.t = 0; snd.jump(); }
+    } else if (b.st === 'throw') { if (b.t > .58 - R2 * .06) { b.t = 0; b.n++; const d = Math.sign(h.x - b.x) || -1; const to = h.x + h.vx * .5 - b.x; for (const k of lv && R2 ? [.9, .5] : [.9]) b.shots.push({ x: b.x + d * 60, y: b.y - b.r * 1.5, vx: to * k, vy: -560, on: true, a: 0 }); snd.swing(); if (b.n > 2 + R2) { if (R2) { b.st = 'wind'; b.t = 0; b.n = 0; b.dir = d; this.pop('RRRRR…', b.x, b.y - b.r * 2.3, 50, '#ff9fb8', .8); } else this.tire(); } } }
+    else if (b.st === 'wind') { b.sq = .74 + Math.sin(b.t * 50) * .04; b.dir = Math.sign(h.x - b.x) || b.dir; if (b.t > .75) { b.st = 'roll'; b.t = 0; b.a = 0; snd.jump(); } }
+    else if (b.st === 'roll') { b.vx = b.dir * (470 + lv * 35); b.a = (b.a || 0) + b.vx * dt / b.r; this.squash(); if ((b.dir < 0 ? b.x <= lo + 1 : b.x >= hi - 1) || b.t > 3) { b.vx = 0; snd.slam(); this.shake = 18; this.tire(); } }
+    else if (b.st === 'tired' && b.t > 1.7 - lv * .1) { b.st = 'hop'; b.t = 0; b.n = 0; }
     else if (b.st === 'dizzy') { if ((b.doodle > 620 && !this.cur) || (b.t > 9 && b.doodle > 40 && !this.cur) || b.t > 16) { b.st = 'shy'; b.t = 0; this.want = { cap: ['HA HA HA!', 'NOT MY FACE!', 'SO RUDE!'][b.round % 3], x: b.x, y: b.y - b.r, z: 1.9 }; snd.giggle(); } }
     else if (b.st === 'shy') { b.r = lerp(b.r0 * Math.pow(.74, b.round), b.r0 * Math.pow(.74, b.round + 1), clamp(b.t / 1.1, 0, 1)); if (b.t > 1.5) { b.round++; if (b.round >= b.rounds) { b.st = 'gone'; b.t = 0; this.win(); } else { b.hp = b.max; b.st = 'hop'; b.t = 0; b.n = 0; this.pop('GRRR!', b.x, b.y - b.r * 2.3, 60, '#ff9fb8'); } } }
-    if (touch && /hop|throw|wait/.test(b.st)) this.harm(Math.sign(h.x - b.x) || -1);
+    if (touch && /hop|throw|wait|wind|roll/.test(b.st)) this.harm(Math.sign(h.x - b.x) || -1);
     for (const s of b.shots) {
       if (!s.on) continue; s.x += s.vx * dt; if (s.wave) { s.l -= dt; if (s.l <= 0) s.on = false; if (Math.abs(s.x - h.x) < 26 && h.y > G - 34) this.harm(Math.sign(s.vx)); continue; }
-      s.vy += 1100 * dt; s.y += s.vy * dt; s.a += dt * 9; if (s.mine) { if (hyp(s.x - b.x, s.y - b.y + b.r) < b.r + 20) { s.on = false; b.flash = 0; this.hurtBoss(2); this.pop('RETURN!', s.x, s.y - 40, 50, '#ffd43a'); snd.bonk(); } } else if (hyp(s.x - h.x, s.y - h.y + 50) < 52) { s.on = false; this.harm(Math.sign(s.vx) || 1); }
+      s.vy += 1100 * dt; s.y += s.vy * dt; s.a += dt * 9; if (s.mine) { if (hyp(s.x - b.x, s.y - b.y + b.r) < b.r + 20) { s.on = false; b.flash = 0; this.hurtBoss(3); this.pop('RETURN!', s.x, s.y - 40, 50, '#ffd43a'); snd.bonk(); } } else if (hyp(s.x - h.x, s.y - h.y + 50) < 52) { s.on = false; this.harm(Math.sign(s.vx) || 1); }
       if (s.y > G - 10) { s.on = false; this.splash(s.x, G - 8, '#ffb3c7', 8, 200); }
     } b.shots = b.shots.filter(s => s.on);
   },
@@ -187,15 +192,15 @@ const Moon = {
     const dir = this.won || h.dead ? 0 : (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), jumping = K.KeyW || K.ArrowUp || K.Space;
     if (!h.ouch) { h.vx = lerp(h.vx, dir * 345, Math.min(1, dt * (h.on ? 13 : 7))); if (dir && h.atk <= 0) h.dir = dir; }
     h.vy += (h.vy > 0 ? 2200 : 1850) * dt; if (h.vy < -260 && !jumping && !h.flung) h.vy += 2600 * dt; if (h.vy >= 0) h.flung = false;
-    h.glide = s.wings && jumping && h.vy > 120 && !h.on; if (h.glide) h.vy = Math.min(h.vy, 150); h.vy = Math.min(h.vy, 1000);
-    for (const d of this.draws) if (d.kind === 'spiral' && Math.abs(h.x - d.cx) < d.r * .85 && h.y > d.cy - d.r * 1.8 && h.y - 90 < d.cy + d.r * 1.9) { h.vy = lerp(h.vy, -520, Math.min(1, dt * 9)); h.flung = true; h.on = false; h.dbl = true; }
-    if (h.buf > 0 && !h.dead && !this.won) { if (h.on || h.coy > 0) { h.vy = -790; h.on = false; h.coy = 0; h.buf = 0; h.sq = 1.25; snd.jump(); } else if (s.bounce && h.dbl) { h.vy = -760; h.dbl = false; h.buf = 0; h.sq = 1.3; this.pal.x = h.x; this.pal.y = h.y + 26; this.pal.sq = .5; snd.boing(); this.pop('BOING!', h.x, h.y + 30, 34, '#fff'); } }
-    const ox = h.x, oy = h.y; h.x += h.vx * dt; for (const [gx, gy, w] of L.ground) if (h.y > gy + 24 && h.x > gx - 20 && h.x < gx + w + 20 && !(h.ramp && (h.x < gx + 50 || h.x > gx + w - 50))) { if (h.y - gy < 50 && dir && h.vy > -420) { h.y = gy; h.vy = 0; h.on = true; h.x = clamp(h.x, gx + 4, gx + w - 4); continue; } /* close enough: climb over the edge */ h.x = ox <= gx + w / 2 ? gx - 20 : gx + w + 20; h.vx = 0; if (cast.stats && cast.stats.spiky && h.vy > 60 && dir) { h.vy = 60; h.coy = .1; } }
+    h.glide = s.wings && jumping && h.vy > 120 && !h.on && h.fl > 0; if (h.glide) { h.vy = Math.min(h.vy, 150); h.fl -= dt; if (h.fl <= 0) this.pop('TOO HEAVY!', h.x, h.y - 170, 32, '#fff'); } h.vy = Math.min(h.vy, 1000);
+    for (const d of this.draws) if (d.kind === 'spiral' && Math.abs(h.x - d.cx) < d.r * .85 && h.y > d.cy - d.r * 1.8 && h.y - 90 < d.cy + d.r * 1.9 && (d.ride = (d.ride || 0) + dt) < RIDE) { h.vy = lerp(h.vy, -520, Math.min(1, dt * 9)); h.flung = true; h.on = false; if (d.ride + dt >= RIDE) d.life = Math.min(d.life, d.t + .5); }
+    if (h.buf > 0 && !h.dead && !this.won) { if (h.on || h.coy > 0) { h.vy = -790; h.on = false; h.coy = 0; h.buf = 0; h.sq = 1.25; snd.jump(); } else if (s.bounce && h.dbl && h.fl > CARRY / 2 && h.vy < 380) { h.vy = -600; h.dbl = false; h.fl = 0; h.buf = 0; h.sq = 1.3; this.pal.x = h.x; this.pal.y = h.y + 26; this.pal.sq = .5; snd.boing(); this.pop('BOING!', h.x, h.y + 30, 34, '#fff'); } }
+    const ox = h.x, oy = h.y; h.x += h.vx * dt; for (const [gx, gy, w] of L.ground) if (h.y > gy + 24 && h.x > gx - 20 && h.x < gx + w + 20 && !(h.ramp && (h.x < gx + 50 || h.x > gx + w - 50))) { if (h.y - gy < 50 && dir && h.vy > -420) { h.y = gy; h.vy = 0; h.on = true; h.x = clamp(h.x, gx + 4, gx + w - 4); continue; } /* close enough: climb over the edge */ h.x = ox <= gx + w / 2 ? gx - 20 : gx + w + 20; h.vx = 0; if (cast.stats && cast.stats.spiky && h.vy > 60 && dir && h.wall) { h.wall = false; h.vy = 60; h.coy = .1; } }
     h.x = clamp(h.x, 20, L.end); if (this.boss && !this.won) h.x = clamp(h.x, L.boss.x - 520, L.boss.x + 590);
     h.y += h.vy * dt; const step = Math.abs(h.x - ox) * 3.6 + 9;
-    if (h.vy >= 0) { const f = this.floor(h.x, oy - step, h.y + (h.on ? step + 8 : 0)); if (f) { if (!h.on) { h.sq = .78; if (h.vy > 300) snd.land(); } h.y = f.y; h.vy = 0; h.on = true; h.dbl = true; h.coy = .1; h.ramp = f.k === 'ink'; if (f.k === 'g' && !h.dead) { const G = L.ground.find(q => h.x > q[0] + 50 && h.x < q[0] + q[2] - 50); if (G) h.safe = h.x; } } else h.on = h.ramp = false; } else h.on = h.ramp = false;
+    if (h.vy >= 0) { const f = this.floor(h.x, oy - step, h.y + (h.on ? step + 8 : 0)); if (f) { if (!h.on) { h.sq = .78; if (h.vy > 300) snd.land(); } h.y = f.y; h.vy = 0; h.on = true; h.dbl = h.wall = true; h.fl = CARRY; h.coy = .1; h.ramp = f.k === 'ink'; if (f.k === 'g' && !h.dead) { const G = L.ground.find(q => h.x > q[0] + 50 && h.x < q[0] + q[2] - 50); if (G) h.safe = h.x; } } else h.on = h.ramp = false; } else h.on = h.ramp = false;
     for (const d of this.draws) if (d.kind === 'caret' && h.vy >= 0 && Math.abs(h.x - d.cx) < 46 && h.y > d.cy - 40 && h.y < d.cy + 14) { h.vy = -1240; h.on = false; h.flung = true; h.sq = 1.45; d.boing = .3; snd.boing(); this.pop('BOING!', h.x, h.y - 40, 50, '#ff9f7f'); }
-    if (h.y > H + 170) { h.x = h.safe; h.y = this.groundAt(h.safe) - 120; h.vx = h.vy = 0; h.inv = 1; snd.oops(); this.pop('WHOOPS!', h.x, h.y - 60, 50, '#fff'); this.ink = Math.max(this.ink, INKMAX * .7); }
+    if (h.y > H + 170) { h.x = h.safe; h.y = this.groundAt(h.safe) - 120; h.vx = h.vy = 0; h.inv = 1; snd.oops(); this.pop('WHOOPS!', h.x, h.y - 60, 50, '#fff'); if (!h.dead && !this.won && --h.hp <= 0) this.faint(); this.ink = Math.max(this.ink, INKMAX * .7); }
     /* ink, drawings */
     if (!this.cur) this.ink = Math.min(INKMAX, this.ink + real * (h.on ? 190 : 90)); for (const d of this.draws) { d.t += dt; d.boing = Math.max(0, (d.boing || 0) - dt); } this.draws = this.draws.filter(d => d.t < d.life);
     /* sidekick floats behind */
@@ -282,13 +287,13 @@ const Moon = {
     if (b.bub) { g.strokeStyle = '#bff6ff'; g.fillStyle = 'rgba(191,246,255,.3)'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 44, 0, TAU); g.fill(); g.stroke(); g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, y, 34, -2.4, -1.7); g.stroke(); } g.restore();
   },
   smudge(g, b, T) {
-    const r = b.r, x = b.x, y = b.y - r * b.sq, dz = b.st === 'dizzy', shy = b.st === 'shy', wob = shy ? .1 : .05; g.save(); g.fillStyle = 'rgba(16,8,46,.35)'; g.beginPath(); g.ellipse(x, 642, r * .95, 14, 0, 0, TAU); g.fill();
+    const r = b.r, x = b.x, y = b.y - r * b.sq, dz = b.st === 'dizzy', shy = b.st === 'shy', wob = shy ? .1 : .05; g.save(); g.fillStyle = 'rgba(16,8,46,.35)'; g.beginPath(); g.ellipse(x, 642, r * .95, 14, 0, 0, TAU); g.fill(); g.save(); if (b.st === 'roll') { g.translate(x, y); g.rotate(b.a || 0); g.translate(-x, -y); }
     g.fillStyle = b.flash ? '#fff' : shy ? '#ff9fb8' : '#9aa0ba'; g.strokeStyle = INK; g.lineWidth = 7; blobPath(g, x, y, r, T, wob, b.sq); g.fill(); g.stroke(); g.save(); g.clip(); g.fillStyle = shy ? 'rgba(255,255,255,.3)' : 'rgba(70,72,105,.45)'; blobPath(g, x + r * .15, y + r * .55, r * .95, T + 2, .1, .8); g.fill(); g.fillStyle = tonePattern(g, 'rgba(40,40,70,.5)'); g.fillRect(x - r * 1.2, y + r * .2, r * 2.4, r); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(x - r * .45, y - r * .55, r * .2, r * .1, -.6, 0, TAU); g.fill(); g.restore();
     const look = clamp((this.h.x - x) / 60, -5, 5) * r / 128, k = r / 128; g.lineWidth = 5; for (const s of [-1, 1]) { const ex = x + s * 38 * k + (dz ? 0 : look), ey = y - 16 * k; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ex, ey, 25 * k, (shy ? 8 : 32) * k, 0, 0, TAU); g.fill(); g.stroke(); if (dz) { g.beginPath(); for (let i = 0; i < 26; i++) { const a = i * .5 + T * 5 * s; g.lineTo(ex + Math.cos(a) * i * .75 * k, ey + Math.sin(a) * i * .9 * k); } g.lineWidth = 3; g.stroke(); g.lineWidth = 5; } else if (!shy) { g.fillStyle = INK; g.beginPath(); g.arc(ex + look, ey + 4, 10 * k, 0, TAU); g.fill(); g.beginPath(); g.moveTo(ex - s * 26 * k, ey - 46 * k); g.lineTo(ex + s * -2 * k - s * 14 * k, ey - 28 * k); g.stroke(); } }
     g.beginPath(); if (dz) g.ellipse(x, y + 48 * k, 16 * k, 20 * k, 0, 0, TAU); else if (shy) { g.moveTo(x - 24 * k, y + 46 * k); for (let i = 1; i < 7; i++) g.lineTo(x + (-24 + i * 8) * k, y + (46 + (i % 2 ? -6 : 6)) * k); } else { g.moveTo(x - 44 * k, y + 34 * k); g.quadraticCurveTo(x, y + 74 * k, x + 44 * k, y + 34 * k); g.quadraticCurveTo(x, y + 48 * k, x - 44 * k, y + 34 * k); } g.fillStyle = '#5a1f3f'; if (!shy) g.fill(); g.stroke();
     g.save(); g.translate(x, y); g.scale(k, k); for (const a of b.art) drawStroke(g, a); g.restore();
     if (dz) { for (let i = 0; i < 5; i++) { g.fillStyle = '#ffd43a'; g.lineWidth = 3; starPath(g, x + Math.cos(T * 4 + i * 1.26) * r * .9, y - r * 1.12 + Math.sin(T * 4 + i * 1.26) * 18, 17, T * 2); g.fill(); g.stroke(); } }
-    for (const s of b.shots) { if (s.wave) { g.fillStyle = '#e6e8f2'; g.lineWidth = 4; g.beginPath(); g.moveTo(s.x - 30, 640); g.quadraticCurveTo(s.x - Math.sign(s.vx) * 6, 640 - 50 * s.l - 14, s.x + Math.sign(s.vx) * 26, 640 - 24); g.quadraticCurveTo(s.x + Math.sign(s.vx) * 10, 626, s.x + 30, 640); g.fill(); g.stroke(); } else { g.save(); g.translate(s.x, s.y); g.rotate(s.a); g.fillStyle = '#ff9fb8'; g.lineWidth = 4; g.beginPath(); g.roundRect(-26, -16, 52, 32, 8); g.fill(); g.stroke(); g.fillStyle = '#4b6fd8'; g.fillRect(-26, -16, 24, 32); g.strokeRect(-26, -16, 24, 32); g.restore(); } } g.restore();
+    g.restore(); for (const s of b.shots) { if (s.wave) { g.fillStyle = '#e6e8f2'; g.lineWidth = 4; g.beginPath(); g.moveTo(s.x - 30, 640); g.quadraticCurveTo(s.x - Math.sign(s.vx) * 6, 640 - 50 * s.l - 14, s.x + Math.sign(s.vx) * 26, 640 - 24); g.quadraticCurveTo(s.x + Math.sign(s.vx) * 10, 626, s.x + 30, 640); g.fill(); g.stroke(); } else { g.save(); g.translate(s.x, s.y); g.rotate(s.a); g.fillStyle = '#ff9fb8'; g.lineWidth = 4; g.beginPath(); g.roundRect(-26, -16, 52, 32, 8); g.fill(); g.stroke(); g.fillStyle = '#4b6fd8'; g.fillRect(-26, -16, 24, 32); g.strokeRect(-26, -16, 24, 32); g.restore(); } } g.restore();
   },
   bars(g) {
     const h = this.h; for (let i = 0; i < 5; i++) { const x = 44 + i * 42, y = 44; g.fillStyle = i < h.hp ? '#ff4f6d' : 'rgba(20,14,50,.45)'; g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y + 16); g.bezierCurveTo(x - 30, y - 6, x - 14, y - 24, x, y - 9); g.bezierCurveTo(x + 14, y - 24, x + 30, y - 6, x, y + 16); g.fill(); g.stroke(); }
