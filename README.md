@@ -156,6 +156,14 @@ Free browser games by Noah Crowley. No accounts, no downloads.
   the "Back to the arcade" links and the `gunsmith-frontier/` paths. Saved as `gunsmith-frontier-1`; New world and Load it keep the
   last world as `gunsmith-frontier-old`. Settings can copy a world out as a code and load it in another copy.
   Gun recordings are from the Free Firearm Sound Library (CC0).
+  Wyrmwall (`games/wyrmwall.html`, code in `games/wyrmwall/`) is a first-person castle defence game in plain JavaScript with
+  three.js r169. `data.js` holds every number you'd tune (weapons, shop, dragons, waves, skies, deeds); `world.js` the sky, land, castle,
+  walls that break stone by stone (`Wall`), film effects (`Post`) and the Fast graphics switch (`setLook`); `models.js` fire, people, weapons and
+  dragons (`extras` is what sets each kind apart); `hits.js` tests shots against the dragon as drawn, and stops shots at your own castle; `beasts.js`
+  how enemies behave (`roof` keeps dragons out of the stonework); `game.js` the player, crew, waves and saving; `ui.js` screens and input; `sound.js`
+  plays `audio/` (`clips.js` says where each sound sits in `sfx.mp3`). The music was written for the game and played on the MS Basic sound bank (MIT);
+  the cannon is built from Free Firearm Sound Library recordings (CC0). Saved as `wyrmwall.v1`. The master copy is the Claude artifact "Wyrmwall";
+  copying it here adds the Mature lock, the profiles line, `window.WW` and the `wyrmwall/` paths. Bump `?v=` in its page when files change.
   Their pages send anyone who hasn't unlocked the tab back to it. The unlock lasts until the browser closes.
 
 ## Players
